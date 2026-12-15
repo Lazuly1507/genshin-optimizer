@@ -558,7 +558,7 @@ const sheet: TalentSheet = {
         name: st('stack', { count: i }),
         fields: [
           {
-            node: c6Electro_dmg_,
+            node: infoMut(c6Electro_dmg_, { path: 'electro_dmg_' }),
           },
           {
             node: c6Beta_critDMG_,

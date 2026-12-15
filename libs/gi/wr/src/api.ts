@@ -38,9 +38,31 @@ export function inferInfoMut(data: Data, source?: Info['source']): Data {
         x.info.isTeamBuff = true
       }
       const reference: ReadNode<number> | undefined = objPathValue(input, path)
-      if (reference)
+      if (reference) {
         x.info = { ...x.info, ...reference.info, prefix: undefined, source }
-      else if (path[0] !== 'tally' && path[0] !== 'nonStacking')
+        // Display fields often reference a single summand inside
+        // sum(...)/max(...)/min(...) (e.g. Zhongli A1 shield_ inside
+        // sum(nodeP1, grandShield_)). crawlObject stops at the outer
+        // node, so without this the summand has no info and renders a
+        // blank label. Propagate the stat info to summands that do not
+        // already carry their own label/path.
+        const propagate = (node: any) => {
+          if (!node || typeof node !== 'object' || !node.operation) return
+          if (!node.info?.path) {
+            node.info = {
+              ...node.info,
+              ...reference.info,
+              ...(x.info?.isTeamBuff ? { isTeamBuff: true } : {}),
+              prefix: undefined,
+              source,
+            }
+          }
+          if (['add', 'max', 'min'].includes(node.operation))
+            node.operands?.forEach(propagate)
+        }
+        if (['add', 'max', 'min'].includes(x.operation))
+          (x as any).operands?.forEach(propagate)
+      } else if (path[0] !== 'tally' && path[0] !== 'nonStacking')
         console.error(
           `Detect ${source} buff into non-existant key path ${path}`
         )

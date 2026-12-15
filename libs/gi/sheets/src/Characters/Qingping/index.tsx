@@ -227,13 +227,13 @@ export const data = dataObjForCharacterSheet(
   },
 );
 
-const triStates = (node: typeof tri_all_dmg_) =>
+const triStates = (node: typeof tri_all_dmg_, path: string) =>
   Object.fromEntries(
     [1, 2, 3, 4, 5, 6].map((i) => [
       i,
       {
         name: st("stack", { count: i }),
-        fields: [{ node }],
+        fields: [{ node: infoMut(node, { path }) }],
       },
     ]),
   );
@@ -306,7 +306,7 @@ const sheet: TalentSheet = {
       states: {
         on: {
           fields: [
-            { node: blackstone_skill_dmgInc },
+            { node: infoMut(blackstone_skill_dmgInc, { path: "skill_dmgInc" }) },
             { text: ct.ch("betaUi.blackstoneNote") },
           ],
         },
@@ -331,19 +331,19 @@ const sheet: TalentSheet = {
       value: condTriDmg,
       path: condTriDmgPath,
       name: ct.ch("betaUi.triDmgCond"),
-      states: triStates(tri_all_dmg_),
+      states: triStates(tri_all_dmg_, "all_dmg_"),
     }),
     ct.condTem("passive1", {
       value: condTriCrit,
       path: condTriCritPath,
       name: ct.ch("betaUi.triCritCond"),
-      states: triStates(tri_critRate_),
+      states: triStates(tri_critRate_, "critRate_"),
     }),
     ct.condTem("passive1", {
       value: condTriEner,
       path: condTriEnerPath,
       name: ct.ch("betaUi.triEnerCond"),
-      states: triStates(tri_enerRech_),
+      states: triStates(tri_enerRech_, "enerRech_"),
     }),
   ]),
   passive2: ct.talentTem("passive2", [
@@ -353,7 +353,7 @@ const sheet: TalentSheet = {
       name: ct.ch("betaUi.p2Cond"),
       states: {
         on: {
-          fields: [{ node: p2_skill_dmgInc }],
+          fields: [{ node: infoMut(p2_skill_dmgInc, { path: "skill_dmgInc" }) }],
         },
       },
     }),
@@ -385,7 +385,7 @@ const sheet: TalentSheet = {
           i,
           {
             name: st("stack", { count: i }),
-            fields: [{ node: c2_all_dmg_ }],
+            fields: [{ node: infoMut(c2_all_dmg_, { path: "all_dmg_" }) }],
           },
         ]),
       ),

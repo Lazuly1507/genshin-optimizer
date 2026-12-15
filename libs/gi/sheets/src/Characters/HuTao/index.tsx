@@ -551,7 +551,7 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: critRateTeam_1Disp,
+              node: infoMut(critRateTeam_1Disp, { path: 'critRate_', isTeamBuff: true }),
             },
             {
               text: stg('duration'),
@@ -658,7 +658,7 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: critRateTeam_2Disp,
+              node: infoMut(critRateTeam_2Disp, { path: 'critRate_', isTeamBuff: true }),
             },
             {
               text: stg('duration'),

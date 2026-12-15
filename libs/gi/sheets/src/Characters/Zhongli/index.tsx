@@ -438,7 +438,7 @@ const sheet: TalentSheet = {
       name: ct.ch('p1cond'),
       states: objKeyMap(range(1, 5), (i) => ({
         name: st('stack', { count: i }),
-        fields: [{ node: nodeP1 }],
+        fields: [{ node: infoMut(nodeP1, { path: 'shield_', isTeamBuff: true }) }],
       })),
     }),
   ]),

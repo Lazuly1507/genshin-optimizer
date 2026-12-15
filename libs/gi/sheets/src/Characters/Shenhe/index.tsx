@@ -424,10 +424,10 @@ const sheet: TalentSheet = {
           name: st('afterUse.skillPress'),
           fields: [
             {
-              node: nodeAsc4Press_skill_dmg_,
+              node: infoMut(nodeAsc4Press_skill_dmg_, { path: 'skill_dmg_', isTeamBuff: true }),
             },
             {
-              node: nodeAsc4Press_burst_dmg_,
+              node: infoMut(nodeAsc4Press_burst_dmg_, { path: 'burst_dmg_', isTeamBuff: true }),
             },
             {
               text: stg('duration'),
@@ -442,13 +442,13 @@ const sheet: TalentSheet = {
           name: st('afterUse.skillHold'),
           fields: [
             {
-              node: nodeAsc4Hold_normal_dmg_,
+              node: infoMut(nodeAsc4Hold_normal_dmg_, { path: 'normal_dmg_', isTeamBuff: true }),
             },
             {
-              node: nodeAsc4Hold_charged_dmg_,
+              node: infoMut(nodeAsc4Hold_charged_dmg_, { path: 'charged_dmg_', isTeamBuff: true }),
             },
             {
-              node: nodeAsc4Hold_plunging_dmg_,
+              node: infoMut(nodeAsc4Hold_plunging_dmg_, { path: 'plunging_dmg_', isTeamBuff: true }),
             },
             {
               text: stg('duration'),

@@ -530,7 +530,7 @@ const sheet: TalentSheet = {
     }),
     {
       fields: [
-        { node: c1Panorama_atk_ },
+        { node: infoMut(c1Panorama_atk_, { path: "atk_" }) },
         { text: ct.ch("betaUi.c1PanoramaText") },
       ],
     },
@@ -569,7 +569,7 @@ const sheet: TalentSheet = {
       states: {
         on: {
           fields: [
-            { node: c6_critDMG_ },
+            { node: infoMut(c6_critDMG_, { path: "critDMG_" }) },
             { text: stg("duration"), value: 3, unit: "s" },
           ],
         },
@@ -582,7 +582,7 @@ const sheet: TalentSheet = {
       states: {
         on: {
           fields: [
-            { node: c6_normal_dmgInc },
+            { node: infoMut(c6_normal_dmgInc, { path: "normal_dmgInc" }) },
             { text: st("infusion.hydro"), variant: "hydro" },
             { text: stg("duration"), value: 8, unit: "s" },
           ],

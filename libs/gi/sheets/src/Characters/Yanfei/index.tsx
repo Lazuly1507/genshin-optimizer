@@ -318,7 +318,7 @@ const sheet: TalentSheet = {
                 name: ct.ch(`seals.${seals}`),
                 fields: [
                   {
-                    node: p1_pyro_dmg_,
+                    node: infoMut(p1_pyro_dmg_, { path: 'pyro_dmg_' }),
                   },
                   {
                     text: stg('duration'),
@@ -430,7 +430,7 @@ const sheet: TalentSheet = {
               unit: 's',
             },
             {
-              node: afterBurst_charged_dmg_,
+              node: infoMut(afterBurst_charged_dmg_, { path: 'charged_dmg_' }),
             },
           ],
         },
@@ -481,7 +481,7 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: c2EnemyHp_critRate_,
+              node: infoMut(c2EnemyHp_critRate_, { path: 'charged_critRate_' }),
             },
           ],
         },

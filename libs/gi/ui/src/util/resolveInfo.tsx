@@ -95,6 +95,9 @@ const localizedStatPaths = new Set([
   'pyro_dmgInc',
   'cryo_dmgInc',
   'dendro_dmgInc',
+  'skillBoost',
+  'burstBoost',
+  'plunging_impact_dmgInc',
 ])
 
 export function resolveInfo(info: Info): Info & InfoExtra {
