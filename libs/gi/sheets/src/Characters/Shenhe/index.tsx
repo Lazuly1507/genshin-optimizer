@@ -234,6 +234,13 @@ const c6Beta_normal_critDMG_ = greaterEq(
   betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6CritDMG_), 'accord')
 )
 const c6Beta_charged_critDMG_ = { ...c6Beta_normal_critDMG_ }
+// ZH Accord clause: "触发冰翎的效果时，还会使本次攻击的暴击伤害提升70%"
+// scopes to the attack that triggers Icy Quill, with no normal/charged
+// limit stated; plunge/skill/burst (and Hydro Accord hits) that trigger
+// Icy Quill also gain it. Do not inherit the previous clause's limit.
+const c6Beta_plunging_critDMG_ = { ...c6Beta_normal_critDMG_ }
+const c6Beta_skill_critDMG_ = { ...c6Beta_normal_critDMG_ }
+const c6Beta_burst_critDMG_ = { ...c6Beta_normal_critDMG_ }
 
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -294,6 +301,9 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       ),
       normal_critDMG_: c6Beta_normal_critDMG_,
       charged_critDMG_: c6Beta_charged_critDMG_,
+      plunging_critDMG_: c6Beta_plunging_critDMG_,
+      skill_critDMG_: c6Beta_skill_critDMG_,
+      burst_critDMG_: c6Beta_burst_critDMG_,
       cryo_critDMG_: nodeC2,
     },
   },

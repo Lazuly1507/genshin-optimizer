@@ -16,6 +16,7 @@ import {
   DataContext,
   DocumentDisplay,
   EquippedGrid,
+  QuickCreateArtifactSet,
   SetEffectDisplay,
 } from '@genshin-optimizer/gi/ui'
 import { uiInput as input } from '@genshin-optimizer/gi/wr'
@@ -27,7 +28,7 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material'
-import { useContext, useMemo } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 export default function EquipmentSection() {
@@ -169,8 +170,9 @@ function ArtifactSectionCard() {
   const { t } = useTranslation(['page_character', 'artifact'])
   const database = useDatabase()
   const {
-    character: { equippedArtifacts },
+    character: { key: characterKey, equippedArtifacts },
   } = useContext(CharacterContext)
+  const [showQuickCreate, setShowQuickCreate] = useState(false)
   const {
     loadoutDatum: { buildType, buildId },
   } = useContext(TeamCharacterContext)
@@ -198,6 +200,27 @@ function ArtifactSectionCard() {
 
   return (
     <CardThemed bgt="light">
+      <QuickCreateArtifactSet
+        open={showQuickCreate}
+        onClose={() => setShowQuickCreate(false)}
+        onEquip={(ids) => {
+          if (buildEquip) database.builds.set(buildId, { artifactIds: ids })
+          else
+            Object.values(ids).forEach((id) =>
+              database.arts.set(id, {
+                location: charKeyToLocCharKey(characterKey),
+              })
+            )
+        }}
+      />
+      <Button
+        color="success"
+        onClick={() => setShowQuickCreate(true)}
+        fullWidth
+        sx={{ borderBottomRightRadius: 0, borderBottomLeftRadius: 0 }}
+      >
+        {t('artifact:quickCreate.button')}
+      </Button>
       {hasEquipped && (
         <Button
           color="error"

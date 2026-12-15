@@ -23,6 +23,7 @@ export class GOSolver extends WorkerCoordinator<WorkerCommand, WorkerResult> {
     number
   >
   private exclusion: Count['exclusion']
+  private requiredSet: Count['requiredSet']
   private topN: number
   private buildValues: { w: Worker; val: number }[]
   private finalizedResults: FinalizeResult[] = []
@@ -56,9 +57,20 @@ export class GOSolver extends WorkerCoordinator<WorkerCommand, WorkerResult> {
           break
       }
     })
-    const { exclusion, topN } = problem
+    const { topN, requiredSet } = problem
+    // A required 4pc set overrides any 4pc exclusion of the same set.
+    const exclusion = { ...problem.exclusion }
+    if (requiredSet && exclusion[requiredSet as never]) {
+      const filtered = (exclusion[requiredSet as never] as (2 | 4)[]).filter(
+        (n) => n !== 4
+      )
+      if (filtered.length)
+        exclusion[requiredSet as never] = filtered as never
+      else delete exclusion[requiredSet as never]
+    }
     this.status = status
     this.exclusion = exclusion
+    this.requiredSet = requiredSet
     this.topN = topN
     this.status.total = Number.NaN
     this.status.testedPerSecond = 0
@@ -72,13 +84,15 @@ export class GOSolver extends WorkerCoordinator<WorkerCommand, WorkerResult> {
   }
 
   async solve() {
-    const { exclusion, maxIterateSize } = this
+    const { exclusion, requiredSet, maxIterateSize } = this
     this.finalizedResults = []
 
     // Cleanup function from the BPS tracker
     const stopTracking = this.trackBuildsPerSecond()
 
-    await this.execute([{ command: 'count', exclusion, maxIterateSize }])
+    await this.execute([
+      { command: 'count', exclusion, requiredSet, maxIterateSize },
+    ])
     stopTracking()
     this.notifiedBroadcast({ command: 'finalize' })
     await this.execute([])
@@ -90,9 +104,9 @@ export class GOSolver extends WorkerCoordinator<WorkerCommand, WorkerResult> {
     optimizationTarget,
     arts,
     topN,
-    exclusion,
     constraints,
   }: OptProblemInput): Setup {
+    const { exclusion, requiredSet } = this
     constraints = constraints.filter((x) => x.min > Number.NEGATIVE_INFINITY)
 
     let nodes = [...constraints.map((x) => x.value), optimizationTarget]
@@ -107,12 +121,20 @@ export class GOSolver extends WorkerCoordinator<WorkerCommand, WorkerResult> {
 
     nodes = pruneExclusion(nodes, exclusion)
     nodes = optimize(nodes, {}, (_) => false)
-    ;({ nodes, arts } = pruneAll(nodes, minimums, arts, topN, exclusion, {
-      reaffine: true,
-      pruneArtRange: true,
-      pruneNodeRange: true,
-      pruneOrder: true,
-    }))
+    ;({ nodes, arts } = pruneAll(
+      nodes,
+      minimums,
+      arts,
+      topN,
+      exclusion,
+      {
+        reaffine: true,
+        pruneArtRange: true,
+        pruneNodeRange: true,
+        pruneOrder: true,
+      },
+      requiredSet
+    ))
     nodes = optimize(nodes, {}, (_) => false)
 
     if (plotBase) plotBase = nodes.pop()

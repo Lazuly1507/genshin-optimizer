@@ -39,7 +39,8 @@ export function pruneAll(
   arts: ArtifactsBySlot,
   numTop: number,
   exclusion: ArtSetExclusion,
-  forced: Partial<Record<MicropassOperation, boolean>>
+  forced: Partial<Record<MicropassOperation, boolean>>,
+  requiredSet?: ArtifactSetKey
 ): { nodes: OptNode[]; arts: ArtifactsBySlot } {
   let should = forced
   /** If `key` makes progress, all operations in `value` should be performed */
@@ -56,7 +57,7 @@ export function pruneAll(
   while (Object.values(should).some((x) => x) && count++ < 20) {
     if (should.pruneOrder) {
       delete should.pruneOrder
-      const newArts = pruneOrder(arts, numTop, exclusion)
+      const newArts = pruneOrder(arts, numTop, exclusion, requiredSet)
       if (arts !== newArts) {
         arts = newArts
         should = { ...should, ...deps.pruneOrder }
@@ -253,7 +254,8 @@ function reaffine(
 function pruneOrder(
   arts: ArtifactsBySlot,
   numTop: number,
-  exclusion: ArtSetExclusion
+  exclusion: ArtSetExclusion,
+  requiredSet?: ArtifactSetKey
 ): ArtifactsBySlot {
   let progress = false
   /**
@@ -289,10 +291,13 @@ function pruneOrder(
         const otherBetter =
           otherBetterEqual && (otherMaybeBetter || other.id > art.id)
         const canSwitch =
-          (allowRainbow &&
+          art.set === other.set ||
+          // A required-set piece can only be switched for another piece of
+          // the same set, otherwise the build may drop below 4pc.
+          (art.set !== requiredSet &&
+            allowRainbow &&
             !noSwitchIn.has(other.set!) &&
-            !noSwitchOut.has(art.set!)) ||
-          art.set === other.set
+            !noSwitchOut.has(art.set!))
         if (otherBetter && canSwitch) count++
         return count < numTop
       })
@@ -636,8 +641,27 @@ export function exclusionToAllowed(
 /** A *disjoint* set of `RequestFilter` satisfying the exclusion rules */
 export function* artSetPerm(
   exclusion: ArtSetExclusion,
-  artSets: Set<ArtifactSetKey>
+  artSets: Set<ArtifactSetKey>,
+  requiredSet?: ArtifactSetKey
 ): Iterable<RequestFilter> {
+  if (requiredSet) {
+    // Force at least 4 pieces of `requiredSet` (4pc effect active).
+    // Disjoint partition: exactly-4 builds grouped by the off-piece slot
+    // (off piece must not be the required set), plus the 5pc build.
+    // A single off piece can never violate 2pc/4pc/rainbow exclusions of
+    // other sets, and 0-1 rainbow pieces are always allowed.
+    if (exclusion[requiredSet as ArtSetExclusionKey]?.includes(4)) return
+    const required = { kind: 'required' as const, sets: new Set([requiredSet]) }
+    for (const offSlot of allArtifactSlotKeys) {
+      yield objKeyMap(allArtifactSlotKeys, (slot) =>
+        slot === offSlot
+          ? { kind: 'exclude' as const, sets: new Set([requiredSet]) }
+          : required
+      )
+    }
+    yield objKeyMap(allArtifactSlotKeys, () => required)
+    return
+  }
   /**
    * This generation algorithm is separated into two parts:
    * - "Shape" generation

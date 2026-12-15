@@ -5,7 +5,7 @@
     "officialText": "未实装角色：关闭 Beta 仅关闭小合仪/大合仪，Beta 技能组保持不变。",
     "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
     "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
-    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordName": "大合仪（8 秒内触发，持续 30 秒，冷却 18 秒）",
     "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
   },
   "betaUi": {

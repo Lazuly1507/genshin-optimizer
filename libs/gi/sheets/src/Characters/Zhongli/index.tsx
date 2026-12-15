@@ -208,12 +208,10 @@ const c2Beta_all_dmg_ = greaterEq(
   2,
   betaGate(
     conds,
-    // Jade Shield protects the active character only.
-    equal(
-      input.activeCharKey,
-      target.charKey,
-      equal(condC2BetaShield, 'on', dmBeta.c2Dmg_)
-    ),
+    // ZH "处于玉璋护盾庇护下的角色" only requires being protected by a
+    // Jade Shield; it does not state active/on-field, so no field gate.
+    // The toggle represents the shielded state.
+    equal(condC2BetaShield, 'on', dmBeta.c2Dmg_),
     'accord'
   )
 )
@@ -392,6 +390,16 @@ const sheet: TalentSheet = {
         {
           text: ct.ch('skill.maxStele'),
           value: (data) => (data.get(input.constellation).value >= 1 ? 2 : 1),
+        },
+        {
+          // Beta C1: Elemental Skill +1 charge (Official restores 1).
+          text: st('charges'),
+          value: (data) =>
+            1 +
+            (data.get(input.constellation).value >= 1 &&
+            data.get(conds.betaOn).value >= 1
+              ? 1
+              : 0),
         },
         {
           node: infoMut(dmgFormulas.skill.holdDMG, {

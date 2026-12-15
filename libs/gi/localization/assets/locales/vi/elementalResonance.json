@@ -5,8 +5,8 @@
   "Enlightenment": {
     "accordCond": "Tiểu Hợp Nghi — cả đội (≥1 Hiển Dương + ≥1 Động Âm)",
     "accordOnText": "Tiểu Hợp Nghi cấp đội đang bật: áp cho mọi nhân vật beta trong đội (nhân vật tắt beta/Official không nhận). Nút Tiểu Hợp Nghi riêng của từng nhân vật vẫn dùng được; bật cả hai không cộng trùng.",
-    "desc": "Cộng hưởng Khải Huyền (beta 7.3.50): Tiểu Hợp Nghi khi đội có ít nhất 1 nhân vật Hiển Dương và 1 nhân vật Động Âm; Đại Hợp Nghi là cửa sổ 30s sau khi nhân vật Hiển Dương và Động Âm cùng dùng Kỹ Năng Nguyên Tố/Kỹ Năng Nộ. Bật ở đây áp cho mọi nhân vật beta trong đội; nút Tiểu/Đại Hợp Nghi riêng của từng nhân vật vẫn dùng được, bật cả hai nơi không cộng trùng hệ số. Chỉ có tác dụng khi beta của nhân vật đang bật.",
-    "grandAccordCond": "Đại Hợp Nghi — cả đội (cửa sổ 30s)",
+    "desc": "Cộng hưởng Khải Huyền (beta 7.3.50): Tiểu Hợp Nghi khi đội có ít nhất 1 nhân vật Hiển Dương và 1 nhân vật Động Âm; Đại Hợp Nghi kích hoạt khi nhân vật Hiển Dương và Động Âm dùng Kỹ Năng Nguyên Tố/Kỹ Năng Nộ trong vòng 8s của nhau, duy trì 30s, mỗi 18s kích hoạt tối đa 1 lần. Bật ở đây áp cho mọi nhân vật beta trong đội; nút Tiểu/Đại Hợp Nghi riêng của từng nhân vật vẫn dùng được, bật cả hai nơi không cộng trùng hệ số. Chỉ có tác dụng khi beta của nhân vật đang bật.",
+    "grandAccordCond": "Đại Hợp Nghi — cả đội (kích hoạt trong 8s, duy trì 30s, hồi 18s)",
     "grandAccordOnText": "Đại Hợp Nghi cấp đội đang bật: áp cho mọi nhân vật beta trong đội (nhân vật tắt beta/Official không nhận). Nút Đại Hợp Nghi riêng của từng nhân vật vẫn dùng được; bật cả hai không cộng trùng.",
     "name": "Khải Huyền"
   },

@@ -114,9 +114,24 @@ const makeCleansingInc = (arr: number[]) =>
     min(input.total.atk, cleansingAtkCap),
     subscript(input.total.skillIndex, arr, { unit: "%" }),
   );
-const normal_dmgInc = makeCleansingInc(dm.skill.normalInc);
-const charged_dmgInc = makeCleansingInc(dm.skill.normalInc);
-const plunging_dmgInc = makeCleansingInc(dm.skill.normalInc);
+// Glossary: normal/charged/plunging portion requires the Cleansing
+// holder to be the active character (当前场上角色); skill/burst portion
+// requires off-field (后台). Both field limits are stated in text.
+const normal_dmgInc = equal(
+  input.activeCharKey,
+  key,
+  makeCleansingInc(dm.skill.normalInc),
+);
+const charged_dmgInc = equal(
+  input.activeCharKey,
+  key,
+  makeCleansingInc(dm.skill.normalInc),
+);
+const plunging_dmgInc = equal(
+  input.activeCharKey,
+  key,
+  makeCleansingInc(dm.skill.normalInc),
+);
 // Skill/Burst portion only applies while the Cleansing holder is off-field
 // (后台元素战技或元素爆发伤害提升): gate on the holder not being active.
 const skill_dmgInc = unequal(
@@ -144,17 +159,20 @@ const makeTeamCleansingInc = (arr: number[], path: string) =>
     ),
     { path, isTeamBuff: true },
   );
-const team_normal_dmgInc = makeTeamCleansingInc(
-  dm.skill.normalInc,
-  "normal_dmgInc",
+const team_normal_dmgInc = equal(
+  input.activeCharKey,
+  target.charKey,
+  makeTeamCleansingInc(dm.skill.normalInc, "normal_dmgInc"),
 );
-const team_charged_dmgInc = makeTeamCleansingInc(
-  dm.skill.normalInc,
-  "charged_dmgInc",
+const team_charged_dmgInc = equal(
+  input.activeCharKey,
+  target.charKey,
+  makeTeamCleansingInc(dm.skill.normalInc, "charged_dmgInc"),
 );
-const team_plunging_dmgInc = makeTeamCleansingInc(
-  dm.skill.normalInc,
-  "plunging_dmgInc",
+const team_plunging_dmgInc = equal(
+  input.activeCharKey,
+  target.charKey,
+  makeTeamCleansingInc(dm.skill.normalInc, "plunging_dmgInc"),
 );
 const team_skill_dmgInc = unequal(
   input.activeCharKey,

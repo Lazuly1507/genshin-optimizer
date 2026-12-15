@@ -10,9 +10,11 @@
 // old saves where the conditional was never touched).
 //
 // Accord (小合仪) requires at least one Radiant Yang (显阳) and one Profound
-// Yin (洞阴) Enlightened character in the party. Grand Accord (大合仪) is
-// the 30s window after a Yang and a Yin character each use Skill/Burst
-// within an unspecified interval (Lunaris glossary still shows "Xs").
+// Yin (洞阴) Enlightened character in the party. Grand Accord (大合仪):
+// ZH glossary "若此前8秒内，另一名拥有与之相反的启玄特性的角色也施放过
+// 元素战技或元素爆发，则会使队伍中的角色获得持续30秒的大合仪效果；
+// 该效果每18秒至多触发一次" -- trigger window 8s, duration 30s, ICD 18s
+// (EN glossary still shows "Xs" for the window; ZH is decisive).
 // Both are manual conditionals, default off, because the engine does not
 // track Enlightened team composition yet.
 //

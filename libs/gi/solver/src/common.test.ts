@@ -80,6 +80,66 @@ describe('common.ts', () => {
     }
   })
 
+  describe('artSetPerm with required 4pc set', () => {
+    const artSets: Set<ArtifactSetKey> = new Set([
+      'EmblemOfSeveredFate',
+      'ArchaicPetra',
+      'Berserker',
+    ])
+    const matchCount = (
+      perm: ReturnType<typeof artSetPerm> extends Iterable<infer T> ? T[] : never,
+      combination: Record<ArtifactSlotKey, ArtifactSetKey>
+    ) =>
+      perm.filter((filters) =>
+        allArtifactSlotKeys.every((slot) => {
+          const art = combination[slot]
+          const filter = filters[slot]
+          switch (filter.kind) {
+            case 'id':
+              throw new Error('ID filter in artSetPerm')
+            case 'required':
+              return filter.sets.has(art)
+            case 'exclude':
+              return !filter.sets.has(art)
+          }
+        })
+      ).length
+
+    test('only builds with at least 4 required pieces match, exactly once', () => {
+      const perm = [...artSetPerm({}, artSets, 'EmblemOfSeveredFate')]
+      for (const combination of allCombinations(
+        objKeyMap(allArtifactSlotKeys, (_) => artSets)
+      )) {
+        const requiredCount = Object.values(combination).filter(
+          (x) => x === 'EmblemOfSeveredFate'
+        ).length
+        expect(matchCount(perm, combination)).toEqual(
+          requiredCount >= 4 ? 1 : 0
+        )
+      }
+    })
+
+    test('required set excluded at 4pc yields no builds', () => {
+      const perm = [
+        ...artSetPerm(
+          { EmblemOfSeveredFate: [4] },
+          artSets,
+          'EmblemOfSeveredFate'
+        ),
+      ]
+      expect(perm).toEqual([])
+    })
+
+    test('clearing the requirement restores previous behavior', () => {
+      const perm = [...artSetPerm({}, artSets, undefined)]
+      const combination = objKeyMap(
+        allArtifactSlotKeys,
+        () => 'ArchaicPetra' as ArtifactSetKey
+      )
+      expect(matchCount(perm, combination)).toEqual(1)
+    })
+  })
+
   function testFormulasEqual(
     f1: { nodes: OptNode[]; arts: ArtifactsBySlot },
     f2: { nodes: OptNode[]; arts: ArtifactsBySlot }

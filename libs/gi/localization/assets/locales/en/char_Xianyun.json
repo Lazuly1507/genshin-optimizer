@@ -10,7 +10,7 @@
     "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
     "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
     "accordOnText": "Accord is on (only applies while beta is on).",
-    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordName": "Grand Accord (8s trigger window, 30s duration, 18s ICD)",
     "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
   },
   "betaUi": {

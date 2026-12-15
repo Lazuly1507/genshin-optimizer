@@ -477,8 +477,11 @@ const sheet: TalentSheet = {
           fixed: 1,
         },
         {
+          // Accord extends Burst duration by 4s (16s -> 20s).
           text: stg('duration'),
-          value: dm.burst.duration,
+          value: (data) =>
+            dm.burst.duration +
+            (data.get(conds.accordOn).value >= 1 ? 4 : 0),
           unit: 's',
         },
         {

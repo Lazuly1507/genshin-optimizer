@@ -128,7 +128,10 @@ const cryo_dmg_ = sum(
   // Beta: all party members in the AoE gain it, not only the active one.
   betaGate(conds, unequal(input.activeCharKey, target.charKey, cryo_dmg_disp))
 )
-// Beta passive2: Enlightened party members also gain Elemental DMG Bonus.
+// Beta passive2: "队伍中所有启玄角色获得20%元素伤害加成" is its own
+// clause with its own scope (all Enlightened); it does NOT inherit the
+// "领域内" (in the Burst AoE) limit of the preceding Cryo clause, and
+// states no duration/distance, so no field/AoE gate is added.
 // Modeled per element (physical excluded); cryo stacks with the 20% above.
 // Fresh node per element (infoMut mutates node.info in place; sharing or
 // shallow-spreading one node across elements corrupts display paths).
@@ -136,7 +139,7 @@ const makeBetaEleDmg_ = () =>
   betaGate(
     conds,
     enlightenedTarget(
-      greaterEq(input.asc, 4, equal('on', condA4, percent(dmBeta.eleDmg_)))
+      greaterEq(input.asc, 4, percent(dmBeta.eleDmg_))
     )
   )
 const c4BetaDelta = [0, 0.1, 0.2, 0.3, 0.25]
@@ -399,9 +402,12 @@ const sheet: TalentSheet = {
           value: `${dm.skill.cd}s`,
         },
         {
-          canShow: (data) => data.get(input.constellation).value >= 2,
+          // Official 1 charge, C2 +1, Accord +1 (beta) -> up to 3.
           text: st('charges'),
-          value: 2,
+          value: (data) =>
+            1 +
+            (data.get(input.constellation).value >= 2 ? 1 : 0) +
+            (data.get(conds.accordOn).value >= 1 ? 1 : 0),
         },
       ],
     },

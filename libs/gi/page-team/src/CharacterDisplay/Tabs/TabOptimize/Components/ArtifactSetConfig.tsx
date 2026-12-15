@@ -39,6 +39,7 @@ import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import type { dataContextObj } from '@genshin-optimizer/gi/ui'
 import {
+  ArtifactSetAutocomplete,
   ArtifactSetName,
   DataContext,
   SetEffectDisplay,
@@ -55,6 +56,7 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import ShowChartIcon from '@mui/icons-material/ShowChart'
 import StarRoundedIcon from '@mui/icons-material/StarRounded'
 import {
+  Alert,
   Box,
   Button,
   CardContent,
@@ -80,7 +82,7 @@ export default function ArtifactSetConfig({
     teamChar: { key: charKey, conditional, optConfigId },
     teamCharId,
   } = useContext(TeamCharacterContext)
-  const { artSetExclusion } = useOptConfig(optConfigId)!
+  const { artSetExclusion, requiredArtSet } = useOptConfig(optConfigId)!
   const [open, setOpen] = useState(false)
   const onOpen = useCallback(() => setOpen(true), [setOpen])
   const onClose = useCallback(() => setOpen(false), [setOpen])
@@ -177,6 +179,27 @@ export default function ArtifactSetConfig({
     },
     [artKeysByRarity, artSetExclusion, database, optConfigId]
   )
+  const setRequiredArtSet = useCallback(
+    (setKey: ArtifactSetKey | '') => {
+      if (!setKey) {
+        database.optConfigs.set(optConfigId, {
+          requiredArtSet: undefined,
+        })
+        return
+      }
+      // Required 4pc overrides exclusion of the same set.
+      const artSetExclusion_ = deepClone(artSetExclusion)
+      delete artSetExclusion_[setKey as ArtSetExclusionKey]
+      database.optConfigs.set(optConfigId, {
+        requiredArtSet: setKey,
+        artSetExclusion: artSetExclusion_,
+      })
+    },
+    [artSetExclusion, database, optConfigId]
+  )
+  const requiredSlotCount = requiredArtSet
+    ? getNumSlots(artSlotCount[requiredArtSet] ?? {})
+    : 0
 
   return (
     <>
@@ -192,6 +215,18 @@ export default function ArtifactSetConfig({
               <SqBadge color={artifactCondCount ? 'success' : 'warning'}>
                 {artifactCondCount} {t('artSetConfig.enabled')}
               </SqBadge>
+            </Typography>
+            <Typography>
+              {t('artSetConfig.required.title')}{' '}
+              {requiredArtSet ? (
+                <SqBadge color={requiredSlotCount >= 4 ? 'success' : 'error'}>
+                  <ArtifactSetName setKey={requiredArtSet} /> (4)
+                </SqBadge>
+              ) : (
+                <SqBadge color="secondary">
+                  {t('artSetConfig.required.none')}
+                </SqBadge>
+              )}
             </Typography>
             <Typography>
               {t('sheet:2set')}{' '}
@@ -278,6 +313,49 @@ export default function ArtifactSetConfig({
                   </Button>
                 </Box>
                 <Typography>{t('artSetConfig.modal.setCond.text')}</Typography>
+              </CardContent>
+            </CardThemed>
+            <CardThemed bgt="light" sx={{ mb: 1 }}>
+              <CardContent
+                sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
+              >
+                <Typography>
+                  <strong>{t('artSetConfig.required.title')}</strong>
+                </Typography>
+                <Typography>{t('artSetConfig.required.desc')}</Typography>
+                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                  <ArtifactSetAutocomplete
+                    size="small"
+                    artSetKey={requiredArtSet ?? ''}
+                    setArtSetKey={setRequiredArtSet}
+                    label={t('artSetConfig.required.title')}
+                    sx={{ flexGrow: 1, minWidth: 260 }}
+                    getOptionDisabled={({ key }) =>
+                      !key || key.includes('Prayers')
+                    }
+                  />
+                  <Button
+                    size="small"
+                    color="error"
+                    disabled={!requiredArtSet}
+                    onClick={() => setRequiredArtSet('')}
+                    startIcon={<Replay />}
+                  >
+                    {t('artSetConfig.required.clear')}
+                  </Button>
+                </Box>
+                {requiredArtSet && requiredSlotCount < 4 && (
+                  <Alert severity="warning">
+                    {t('artSetConfig.required.warnSlots', {
+                      count: requiredSlotCount,
+                    })}
+                  </Alert>
+                )}
+                {requiredArtSet && (
+                  <Typography variant="body2">
+                    {t('artSetConfig.required.excludedNote')}
+                  </Typography>
+                )}
               </CardContent>
             </CardThemed>
             <CardThemed bgt="light" sx={{ mb: 1 }}>

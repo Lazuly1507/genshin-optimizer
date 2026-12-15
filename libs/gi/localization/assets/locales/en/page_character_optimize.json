@@ -135,6 +135,15 @@
         "2rain": "<0><0>Excluding<1></1> 3-Rainbow</0></0> would exclude 2-Set + 3-Rainbow builds: <2>AA<1>RRR</1></2> and <4>AAA<1>RR</1></4>.",
         "4rain": "<0><0>Excluding<1></1> 5-Rainbow</0></0> would exclude full 5-Rainbow builds: <2><0>RRRRR</0></2>."
       }
+    },
+    "required": {
+      "title": "Require 4-piece set",
+      "desc": "When optimizing, only consider builds with at least 4 pieces of the selected set (5th piece is free), so the 4-piece effect is always active.",
+      "none": "No requirement",
+      "clear": "Clear requirement",
+      "badge": "Required 4pc: {{setName}}",
+      "warnSlots": "Your inventory only has pieces of this set in {{count}}/5 slots. At least 4 different slots are needed for the 4-piece effect, optimization will return no builds.",
+      "excludedNote": "The required set takes priority over excluding its own 4-piece effect."
     }
   },
   "bonusStats": {

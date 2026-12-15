@@ -24,10 +24,11 @@ export function SetInclusionButton({
   const {
     teamChar: { optConfigId },
   } = useContext(TeamCharacterContext)
-  const { artSetExclusion } = useOptConfig(optConfigId)!
+  const { artSetExclusion, requiredArtSet } = useOptConfig(optConfigId)!
   const setExclusionSet = artSetExclusion?.[setKey] ?? []
   const exclude2 = setExclusionSet.includes(2)
-  const exclude4 = setExclusionSet.includes(4)
+  const isRequired = requiredArtSet === setKey
+  const exclude4 = !isRequired && setExclusionSet.includes(4)
   const database = useDatabase()
 
   return (
@@ -45,6 +46,7 @@ export function SetInclusionButton({
         {t('2set')}
       </Button>
       <Button
+        disabled={isRequired}
         startIcon={exclude4 ? <CheckBoxOutlineBlank /> : <CheckBox />}
         onClick={() =>
           database.optConfigs.set(optConfigId, {

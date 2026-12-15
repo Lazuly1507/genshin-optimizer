@@ -191,18 +191,44 @@ const critRateTeam_2 = unequal(key, target.charKey, critRateTeam_2Disp, {
 })
 
 const [condC6Path, condC6] = cond(key, 'ButterflysEmbrace')
-const critRate_ = greaterEq(
+const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+const critRateOfficial_ = greaterEq(
   input.constellation,
   6,
   equal('on', condC6, percent(dm.constellation6.critRateInc))
 )
+// Accord C6 enhances the official effect (triggers at <=50% HP, 30s ICD):
+// turning on the beta toggle alone must also grant its +100% CRIT Rate
+// and resistances, otherwise the conversion has nothing to convert.
+// max() prevents double-counting when both toggles are on.
+const critRateBetaC6_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(
+    conds,
+    equal('on', condC6Beta, percent(dm.constellation6.critRateInc)),
+    'accord'
+  )
+)
+const critRate_ = max(critRateOfficial_, critRateBetaC6_)
 const ele_res_s = Object.fromEntries(
   allElementWithPhyKeys.map((ele) => [
     ele,
-    greaterEq(
-      input.constellation,
-      6,
-      equal('on', condC6, percent(dm.constellation6.elePhysResInc))
+    max(
+      greaterEq(
+        input.constellation,
+        6,
+        equal('on', condC6, percent(dm.constellation6.elePhysResInc))
+      ),
+      greaterEq(
+        input.constellation,
+        6,
+        betaGate(
+          conds,
+          equal('on', condC6Beta, percent(dm.constellation6.elePhysResInc)),
+          'accord'
+        )
+      )
     ),
   ])
 )
@@ -315,7 +341,31 @@ const c4Beta_burst_dmgInc = greaterEq(
   4,
   betaGate(conds, prod(input.total.atk, dmBeta.c4BurstDmgInc))
 )
-const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+// Accord Burst single-target healing = 200% of original (display nodes).
+const burstRegenSingle = prod(
+  betaGate(conds, 1, 'accord'),
+  customHealNode(
+    prod(
+      2,
+      prod(
+        input.total.hp,
+        subscript(input.total.burstIndex, dm.burst.regen, { unit: '%' })
+      )
+    )
+  )
+)
+const burstLowHpRegenSingle = prod(
+  betaGate(conds, 1, 'accord'),
+  customHealNode(
+    prod(
+      2,
+      prod(
+        input.total.hp,
+        subscript(input.total.burstIndex, dm.burst.lowHpRegen, { unit: '%' })
+      )
+    )
+  )
+)
 const c6Beta_critDMG_ = greaterEq(
   input.constellation,
   6,
@@ -332,7 +382,11 @@ const c6Beta_critDMG_ = greaterEq(
     'accord'
   )
 )
-// Beta passive1: Enlightened teammates gain critRate during Paramita too.
+// Beta passive1: ZH "队伍中所有启玄角色也会获得上述效果" = ALL
+// Enlightened party members gain the effect during Paramita, including
+// Hu Tao herself (unlike the official sentence "队伍中其他角色", which
+// excludes her). So no self-exclusion here; enlightenedTarget only
+// filters out non-Enlightened recipients.
 const critRateTeamBetaDisp = greaterEq(
   input.asc,
   1,
@@ -344,14 +398,7 @@ const critRateTeamBetaDisp = greaterEq(
     })
   )
 )
-const critRateTeamBeta = unequal(
-  key,
-  target.charKey,
-  enlightenedTarget(critRateTeamBetaDisp),
-  {
-  path: 'critRate_',
-  isTeamBuff: true,
-})
+const critRateTeamBeta = enlightenedTarget(critRateTeamBetaDisp)
 
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
@@ -375,8 +422,9 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   },
   teamBuff: {
     premod: {
-      // Passive1 official (after Paramita) and beta (during Paramita, for
-      // Enlightened teammates) are the same 12% buff: take max, not sum.
+      // Passive1 official (after Paramita, other party members) and beta
+      // (during Paramita, all Enlightened incl. Hu Tao) are the same 12%
+      // buff: take max, not sum.
       critRate_: sum(max(critRateTeam_1, critRateTeamBeta), critRateTeam_2),
     },
   },
@@ -567,7 +615,9 @@ const sheet: TalentSheet = {
     ct.condTem('passive2', {
       value: condA4,
       path: condA4Path,
-      name: st('lessEqPercentHP', { percent: dm.passive2.minHp * 100 }),
+      // ZH beta: 44% branch is HP <50%; exactly 50% falls in the
+      // <=75% (+33%) branch. Official label was <=50%.
+      name: ct.ch('betaUi.p2LowCond'),
       states: {
         on: {
           fields: [
@@ -596,11 +646,27 @@ const sheet: TalentSheet = {
         {
           text: ct.ch('betaUi.accordMultiText'),
         },
+        {
+          node: infoMut(burstRegenSingle, {
+            name: ct.ch('betaUi.burstRegenSingle'),
+          }),
+        },
+        {
+          node: infoMut(burstLowHpRegenSingle, {
+            name: ct.ch('betaUi.burstLowHpRegenSingle'),
+          }),
+        },
       ],
       grandAccordFields: [{ node: infoMut(grand_critDMG_, { path: 'critDMG_' }) }],
       betaFields: [
         {
           text: ct.ch('betaUi.p1NoteText'),
+        },
+        {
+          node: infoMut(critRateTeamBetaDisp, {
+            path: 'critRate_',
+            isTeamBuff: true,
+          }),
         },
         {
           text: ct.ch('betaUi.burstHealNoteText'),
@@ -609,6 +675,13 @@ const sheet: TalentSheet = {
     })
   ),
   constellation1: ct.talentTem('constellation1', [
+    {
+      canShow: conds.accordOn,
+      fields: [
+        { node: c1Beta_normal_dmg_ },
+        { node: infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' }) },
+      ],
+    },
     ct.condTem('constellation1', {
       value: condC1BetaStacks,
       path: condC1BetaStacksPath,

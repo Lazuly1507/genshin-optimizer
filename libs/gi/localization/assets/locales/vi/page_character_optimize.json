@@ -53,6 +53,15 @@
         "2rain": "<0><0>Loại trừ<1></1> Hỗn hợp 3</0></0> sẽ loại trừ các build dùng bộ 2 + 3 hỗn hợp: <2>AA<1>RRR</1></2> và <4>AAA<1>RR</1></4>.",
         "4rain": "<0><0>Loại trừ<1></1> Hỗn hợp 5</0></0> sẽ loại trừ các build dùng cả 5 hỗn hợp: <2><0>RRRRR</0></2>."
       }
+    },
+    "required": {
+      "title": "Bắt buộc kích bộ 4",
+      "desc": "Khi tối ưu, chỉ xét các bộ trang bị có ít nhất 4 món thuộc bộ đã chọn (món thứ 5 tự do), để hiệu ứng bộ 4 luôn được kích hoạt.",
+      "none": "Không bắt buộc",
+      "clear": "Bỏ bắt buộc",
+      "badge": "Bắt buộc bộ 4: {{setName}}",
+      "warnSlots": "Kho hiện chỉ có món của bộ này ở {{count}}/5 vị trí. Cần ít nhất 4 vị trí khác nhau mới kích được bộ 4, tối ưu sẽ không ra kết quả.",
+      "excludedNote": "Bộ bắt buộc được ưu tiên hơn loại trừ bộ 4 của chính bộ đó."
     }
   },
   "buildDropdownDesc": "Giảm số lượng build muốn tạo sẽ giảm thời gian tinh toán cho số lượng lớn build.",

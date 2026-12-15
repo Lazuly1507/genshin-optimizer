@@ -96,6 +96,12 @@ const mainStatKeysSchema = z
 
 const optConfigSchema = z.object({
   artSetExclusion: artSetExclusionSchema.catch({}),
+  // Force the optimizer to only consider builds with at least 4 pieces of
+  // this set (4pc effect active). Undefined = no requirement (old saves).
+  requiredArtSet: z
+    .enum(allArtifactSetKeys as unknown as [ArtifactSetKey, ...ArtifactSetKey[]])
+    .optional()
+    .catch(undefined),
   statFilters: statFiltersSchema,
   mainStatKeys: mainStatKeysSchema,
   excludedLocations: zodFilteredArray(allLocationCharacterKeys, []),

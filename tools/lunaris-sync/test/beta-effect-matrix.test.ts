@@ -98,7 +98,9 @@ describe('beta effect matrix: ticks and data nodes exist', () => {
     const zhongli = charSheet('Zhongli')
     // Empyrean resonance + RES shred gated by Accord, not beta alone
     expect(zhongli).toContain("'accord'\n      ),\n      sum(")
-    expect(zhongli).toContain('input.activeCharKey,\n      target.charKey')
+    expect(zhongli).toContain('const grandShield_ = equal(input.activeCharKey, target.charKey')
+    const c2seg = zhongli.slice(zhongli.indexOf('c2Beta_all_dmg_'), zhongli.indexOf('c4Beta_burst_dmg_'))
+    expect(c2seg).not.toContain('activeCharKey')
     const ganyu = charSheet('Ganyu')
     expect(ganyu).toContain("dmBeta.bloomDuoMulti),\n      'accord'")
     expect(ganyu).toContain("dmBeta.bloomSoloMulti),\n      'accord'")

@@ -1,0 +1,169 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+const root = join(__dirname, '..', '..', '..')
+const read = (p: string) => readFileSync(join(root, p), 'utf8')
+const json = (p: string) => JSON.parse(read(p))
+
+describe('Hu Tao passive1 beta recipient scope', () => {
+  const sheet = read('libs/gi/sheets/src/Characters/HuTao/index.tsx')
+
+  it('beta crit rate includes Hu Tao herself (所有启玄角色)', () => {
+    // No self-exclusion wrapper around the beta node.
+    expect(sheet).toContain(
+      'const critRateTeamBeta = enlightenedTarget(critRateTeamBetaDisp)'
+    )
+    expect(sheet).not.toMatch(
+      /critRateTeamBeta = unequal\(\s*key,\s*target\.charKey/
+    )
+  })
+
+  it('official after-Paramita buff still excludes Hu Tao (其他角色)', () => {
+    expect(sheet).toContain(
+      'const critRateTeam_1 = unequal(key, target.charKey, critRateTeam_1Disp'
+    )
+  })
+
+  it('beta node is gated by beta toggle and Paramita toggle', () => {
+    const disp = sheet.slice(sheet.indexOf('critRateTeamBetaDisp'))
+    expect(disp).toContain('betaGate(')
+    expect(disp).toContain("equal('on', condAfterlife")
+  })
+
+  it('official and beta do not stack (max)', () => {
+    expect(sheet).toContain('max(critRateTeam_1, critRateTeamBeta)')
+  })
+
+  it('vi description and note clarify Hu Tao is included', () => {
+    const gen = json(
+      'libs/gi/dm-localization/assets/locales/vi/char_HuTao_gen.json'
+    )
+    expect(gen.passive1.betaDescription['1']).toContain('bao gồm Hu Tao')
+    const ui = json('libs/gi/localization/assets/locales/vi/char_HuTao.json')
+    expect(ui.betaUi.p1NoteText).toContain('bao gồm Hu Tao')
+  })
+
+  it('chs source text keeps the decisive wording', () => {
+    const gen = json(
+      'libs/gi/dm-localization/assets/locales/chs/char_HuTao_gen.json'
+    )
+    expect(gen.passive1.betaDescription['0']).toContain('其他角色')
+    expect(gen.passive1.betaDescription['1']).toContain('所有启玄角色')
+  })
+})
+
+describe('artifact feature locale keys', () => {
+  it('required 4pc keys exist in vi/en/chs', () => {
+    for (const lang of ['vi', 'en', 'chs']) {
+      const d = json(
+        `libs/gi/localization/assets/locales/${lang}/page_character_optimize.json`
+      )
+      for (const key of [
+        'title',
+        'desc',
+        'none',
+        'clear',
+        'badge',
+        'warnSlots',
+        'excludedNote',
+      ])
+        expect(d.artSetConfig.required[key], `${lang}.${key}`).toBeTruthy()
+    }
+  })
+
+  it('quick create keys exist in vi/en/chs', () => {
+    for (const lang of ['vi', 'en', 'chs']) {
+      const d = json(
+        `libs/gi/localization/assets/locales/${lang}/artifact.json`
+      )
+      for (const key of [
+        'button',
+        'title',
+        'desc',
+        'set',
+        'rarity',
+        'level',
+        'mainStat',
+        'substat',
+        'emptySubstat',
+        'value',
+        'save',
+        'saveEquip',
+        'cancel',
+        'saved',
+      ])
+        expect(d.quickCreate[key], `${lang}.${key}`).toBeTruthy()
+      for (const key of [
+        'duplicateSubstat',
+        'substatEqualsMain',
+        'valueRange',
+        'valueMissing',
+        'tooFewSubstats',
+        'levelRange',
+        'setSlot',
+      ])
+        expect(d.quickCreate.error[key], `${lang}.error.${key}`).toBeTruthy()
+    }
+  })
+})
+
+describe('beta audit 2026-12-16 recipient/field-scope regressions', () => {
+  const sheet = (name: string) =>
+    read(`libs/gi/sheets/src/Characters/${name}/index.tsx`)
+
+  it('Ganyu ele DMG clause does not inherit Burst AoE limit', () => {
+    const s = sheet('Ganyu')
+    const seg = s.slice(s.indexOf('makeBetaEleDmg_'), s.indexOf('c4BetaDelta'))
+    expect(seg).not.toContain('condA4')
+    expect(seg).toContain('enlightenedTarget')
+  })
+
+  it('Zhongli C2 Accord has no invented active-field gate', () => {
+    const s = sheet('Zhongli')
+    const seg = s.slice(s.indexOf('c2Beta_all_dmg_'), s.indexOf('c4Beta_burst_dmg_'))
+    expect(seg).not.toContain('activeCharKey')
+    expect(seg).toContain('condC2BetaShield')
+  })
+
+  it('Shenhe C6 Accord critDMG covers plunge/skill/burst triggers', () => {
+    const s = sheet('Shenhe')
+    for (const k of ['plunging_critDMG_', 'skill_critDMG_', 'burst_critDMG_'])
+      expect(s).toContain(k)
+  })
+
+  it('Pingmo normal-type Cleansing requires holder active, skill/burst off-field', () => {
+    const s = sheet('Pingmo')
+    expect(s).toMatch(/normal_dmgInc = equal\(\s*input\.activeCharKey,\s*key/)
+    expect(s).toMatch(/team_normal_dmgInc = equal\(\s*input\.activeCharKey,\s*target\.charKey/)
+    expect(s).toMatch(/skill_dmgInc = unequal\(\s*input\.activeCharKey,\s*key/)
+  })
+
+  it('Chongyun Spirit Blade requires skill field active', () => {
+    const s = sheet('Chongyun')
+    const seg = s.slice(s.indexOf('spiritBlade:'), s.indexOf('spiritBlade:') + 500)
+    expect(seg).toContain("equal(condInField, 'on'")
+  })
+
+  it('Keqing C1 beta requires Accord or C2 (Stormscar source)', () => {
+    const s = sheet('Keqing')
+    const seg = s.slice(s.indexOf('c1Beta_electro_dmg_'), s.indexOf('condC4Beta'))
+    expect(seg).toContain('max(conds.accordOn')
+  })
+
+  it('Hu Tao C6 beta toggle also grants crit rate/res, max not sum', () => {
+    const s = sheet('HuTao')
+    expect(s).toContain('max(critRateOfficial_, critRateBetaC6_)')
+    expect(s).toContain('burstRegenSingle')
+  })
+
+  it('Grand Accord labels state 8s trigger / 30s / 18s ICD in vi/en/chs', () => {
+    for (const lang of ['vi', 'en', 'chs']) {
+      const d = json(
+        `libs/gi/localization/assets/locales/${lang}/char_HuTao.json`
+      )
+      expect(d.beta.grandAccordName).toContain('8')
+      expect(d.beta.grandAccordName).toContain('18')
+    }
+  })
+})

@@ -104,5 +104,30 @@
     "general": "Tổng Quan",
     "inventory": "Túi",
     "rollvalue": "Roll Value"
+  },
+  "quickCreate": {
+    "button": "Tạo nhanh bộ 5 món",
+    "title": "Tạo nhanh bộ 5 thánh di vật",
+    "desc": "Cả 5 món của bộ hiện cùng lúc. Chỉnh dòng chính và từng dòng phụ ngay trên từng thẻ, lưu một lần tạo cả 5 món vào kho.",
+    "set": "Bộ thánh di vật",
+    "rarity": "Độ hiếm",
+    "level": "Cấp độ",
+    "mainStat": "Dòng chính",
+    "substat": "Dòng phụ {{index}}",
+    "emptySubstat": "Trống (3 dòng)",
+    "value": "Giá trị",
+    "save": "Lưu cả 5 món",
+    "saveEquip": "Lưu và trang bị ngay",
+    "cancel": "Hủy",
+    "saved": "Đã tạo 5 món vào kho thánh di vật.",
+    "error": {
+      "duplicateSubstat": "Dòng phụ bị trùng nhau.",
+      "substatEqualsMain": "Dòng phụ không được trùng dòng chính.",
+      "valueRange": "Giá trị dòng phụ phải trong khoảng {{low}}–{{high}}.",
+      "valueMissing": "Hãy nhập giá trị cho dòng phụ đã chọn.",
+      "tooFewSubstats": "Mỗi món cần ít nhất 3 dòng phụ.",
+      "levelRange": "Cấp độ phải trong khoảng 0–{{max}}.",
+      "setSlot": "Bộ này không có món ở vị trí này."
+    }
   }
 }

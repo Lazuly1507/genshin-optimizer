@@ -51,11 +51,14 @@ const dm = {
     dmg: skillParam_gen.skill[0],
     invigorate: skillParam_gen.skill[1], // Capture (提子/Bắt Quân) DMG
     blackstoneInc: skillParam_gen.skill[2], // flat DMG increase, % ATK
+    dropIntervalActive: skillParam_gen.skill[3],
+    dropIntervalOffField: skillParam_gen.skill[4],
     duration: skillParam_gen.skill[5][0],
     cd: skillParam_gen.skill[6][0],
   },
   burst: {
     dmg: skillParam_gen.burst[0],
+    stonesDropped: skillParam_gen.burst[1],
     cd: skillParam_gen.burst[2][0],
     enerCost: skillParam_gen.burst[3][0],
   },
@@ -292,6 +295,22 @@ const sheet: TalentSheet = {
           }),
         },
         {
+          node: infoMut(
+            subscript(input.total.skillIndex, dm.skill.dropIntervalActive, {
+              unit: "s",
+            }),
+            { name: ct.chg("skill.skillParams.3") },
+          ),
+        },
+        {
+          node: infoMut(
+            subscript(input.total.skillIndex, dm.skill.dropIntervalOffField, {
+              unit: "s",
+            }),
+            { name: ct.chg("skill.skillParams.4") },
+          ),
+        },
+        {
           text: ct.chg("skill.skillParams.5"),
           value: dm.skill.duration,
           unit: "s",
@@ -320,6 +339,12 @@ const sheet: TalentSheet = {
           node: infoMut(dmgFormulas.burst.dmg, {
             name: ct.chg("burst.skillParams.0"),
           }),
+        },
+        {
+          node: infoMut(
+            subscript(input.total.burstIndex, dm.burst.stonesDropped),
+            { name: ct.chg("burst.skillParams.1") },
+          ),
         },
         { text: stg("cd"), value: dm.burst.cd, unit: "s" },
         { text: stg("energyCost"), value: dm.burst.enerCost },

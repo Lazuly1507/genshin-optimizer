@@ -92,5 +92,30 @@
   "artInInv": "背包中的圣遗物",
   "locationsTooltip": "关闭\"所有装备的圣遗物\"以使用单个角色的过滤器",
   "showDup": "显示重复项",
-  "noDupAlert": "背包中没有重复的圣遗物。"
+  "noDupAlert": "背包中没有重复的圣遗物。",
+  "quickCreate": {
+    "button": "快速创建5件套",
+    "title": "快速创建5件圣遗物",
+    "desc": "同时显示该套装的全部5件。直接在每张卡片上编辑主词条与每条副词条，保存后一次性将5件加入仓库。",
+    "set": "圣遗物套装",
+    "rarity": "稀有度",
+    "level": "等级",
+    "mainStat": "主词条",
+    "substat": "副词条 {{index}}",
+    "emptySubstat": "空（3条）",
+    "value": "数值",
+    "save": "保存全部5件",
+    "saveEquip": "保存并立即装备",
+    "cancel": "取消",
+    "saved": "已将5件圣遗物加入仓库。",
+    "error": {
+      "duplicateSubstat": "副词条不能重复。",
+      "substatEqualsMain": "副词条不能与主词条相同。",
+      "valueRange": "副词条数值须在 {{low}}–{{high}} 之间。",
+      "valueMissing": "请为已选副词条输入数值。",
+      "tooFewSubstats": "每件至少需要3条副词条。",
+      "levelRange": "等级须在 0–{{max}} 之间。",
+      "setSlot": "该套装没有此部位。"
+    }
+  }
 }

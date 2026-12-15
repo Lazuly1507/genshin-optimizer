@@ -49,14 +49,15 @@ async function handleEvent(e: MessageEvent<WorkerCommand>): Promise<void> {
       break
     }
     case 'count': {
-      const { exclusion, maxIterateSize } = data,
+      const { exclusion, requiredSet, maxIterateSize } = data,
         arts = computeWorker.arts
       const perms = filterFeasiblePerm(
         artSetPerm(
           exclusion,
           new Set(
             Object.values(arts.values).flatMap((x) => x.map((x) => x.set!))
-          )
+          ),
+          requiredSet
         ),
         arts
       )

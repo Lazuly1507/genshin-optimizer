@@ -15,7 +15,7 @@
     "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
     "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
     "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
-    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordName": "Đại Hợp Nghi (kích hoạt trong 8s, duy trì 30s, hồi 18s)",
     "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
   },
   "betaUi": {

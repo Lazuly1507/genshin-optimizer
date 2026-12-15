@@ -228,10 +228,22 @@ const afterBurstEleMas = greaterEq(
   betaGate(conds, equal('afterBurst', condAfterBurst, dmBeta.p2EleMas))
 )
 const [condC1BetaPath, condC1Beta] = cond(key, 'c1Beta')
+// C1 beta triggers after applying Stormscar (雷痕), which only exists via
+// Accord or C2; gate like Starslash so it cannot activate at C1 alone.
 const c1Beta_electro_dmg_ = greaterEq(
   input.constellation,
   1,
-  betaGate(conds, equal(condC1Beta, 'on', dmBeta.c1ElectroDmg_))
+  prod(
+    greaterEq(
+      prod(
+        conds.betaOn,
+        max(conds.accordOn, greaterEq(input.constellation, 2, 1))
+      ),
+      1,
+      equal(condC1Beta, 'on', dmBeta.c1ElectroDmg_)
+    ),
+    1
+  )
 )
 const [condC4BetaPath, condC4Beta] = cond(key, 'c4Beta')
 const c4Beta_normal_dmg_ = greaterEq(

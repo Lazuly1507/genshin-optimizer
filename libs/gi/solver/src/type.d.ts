@@ -1,3 +1,4 @@
+import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import type { ArtSetExclusion } from '@genshin-optimizer/gi/db'
 import type { OptNode } from '@genshin-optimizer/gi/wr'
 import type {
@@ -12,6 +13,8 @@ export type OptProblemInput = {
   optimizationTarget: OptNode
   constraints: { value: OptNode; min: number }[]
   exclusion: ArtSetExclusion
+  /** Only consider builds with at least 4 pieces of this set. */
+  requiredSet?: ArtifactSetKey
 
   topN: number
   plotBase?: OptNode
@@ -55,6 +58,7 @@ export interface Finalize {
 export interface Count {
   command: 'count'
   exclusion: ArtSetExclusion
+  requiredSet?: ArtifactSetKey
   maxIterateSize: number
 }
 export interface Done {

@@ -413,7 +413,9 @@ const sheet: TalentSheet = {
         a1BurstStackArr.map((i) => [
           i,
           {
-            name: st('seconds', { count: i * 3 }),
+            // Beta stacks also come from plunge/skill hits (+5% each,
+            // 0.1s ICD), not only Burst duration; label as stacks.
+            name: st('stack', { count: i }),
             fields: [{ node: all_dmg_ }],
           },
         ])
@@ -515,7 +517,7 @@ const sheet: TalentSheet = {
   ]),
   constellation6: ct.talentTem('constellation6', [
     {
-      canShow: conds.betaOn,
+      canShow: conds.accordOn,
       fields: [
         {
           node: infoMut(dmgFormulas.constellation6.featheredFight, {

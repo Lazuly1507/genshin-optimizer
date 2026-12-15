@@ -8,6 +8,7 @@ import {
   infoMut,
   input,
   lookup,
+  max,
   percent,
   prod,
   subscript,
@@ -105,6 +106,7 @@ const [condSkillPath, condSkill] = cond(key, 'skill')
 const [condC6Path, condC6] = cond(key, 'c6')
 
 const skillDmg = dmgNode('atk', dm.skill.dmg, 'skill')
+const [condInFieldPath, condInField] = cond(key, 'inField')
 
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -125,10 +127,15 @@ const dmgFormulas = {
     dmg: greaterEq(input.asc, 4, skillDmg),
   },
   lockedPassive: {
+    // ZH: "领域持续期间" -- Spirit Blade only while the skill field lasts.
     spiritBlade: greaterEq(
       input.asc,
       4,
-      betaGate(conds, prod(skillDmg, dmBeta.spiritBladeRatio), 'accord')
+      betaGate(
+        conds,
+        equal(condInField, 'on', prod(skillDmg, dmBeta.spiritBladeRatio)),
+        'accord'
+      )
     ),
   },
 
@@ -173,7 +180,6 @@ const nodeC6 = greaterEq(
   equal(condC6, 'on', dm.constellation6.burst_dmg_)
 )
 
-const [condInFieldPath, condInField] = cond(key, 'inField')
 const grand_skill_dmg_ = betaGate(
   conds,
   equal(condInField, 'on', dmBeta.grandSkillDmg_),
@@ -394,7 +400,7 @@ const sheet: TalentSheet = {
       ct.condTem('lockedPassive', {
         value: condInField,
         path: condInFieldPath,
-        canShow: conds.grandAccordOn,
+        canShow: max(conds.accordOn, conds.grandAccordOn),
         name: ct.ch('betaUi.inFieldCond'),
         states: { on: { fields: [] } },
       }),

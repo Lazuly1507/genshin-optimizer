@@ -310,6 +310,7 @@ export default function TabBuild() {
   const generateBuilds = useCallback(async () => {
     const {
       artSetExclusion,
+      requiredArtSet,
       plotBase,
       statFilters,
       optimizationTarget,
@@ -381,6 +382,7 @@ export default function TabBuild() {
       arts: split,
       optimizationTarget: optimizationTargetNode,
       exclusion: artSetExclusion,
+      requiredSet: requiredArtSet,
       constraints: nodes.map((value, i) => ({ value, min: minimum[i] })),
 
       topN: maxBuildsToShow,

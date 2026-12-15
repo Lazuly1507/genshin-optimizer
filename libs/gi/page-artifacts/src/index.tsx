@@ -20,6 +20,7 @@ import {
   ArtifactCard,
   ArtifactEditor,
   InfoComponent,
+  QuickCreateArtifactSet,
 } from '@genshin-optimizer/gi/ui'
 import {
   artifactFilterConfigs,
@@ -47,6 +48,7 @@ export default function PageArtifact() {
   const [artifactIdToEdit, setArtifactIdToEdit] = useState<string | undefined>()
 
   const [showDup, onShowDup, onHideDup] = useBoolState(false)
+  const [showQuickCreate, setShowQuickCreate] = useState(false)
 
   const brPt = useMediaQueryUp()
 
@@ -139,6 +141,10 @@ export default function PageArtifact() {
           setArtifactIdToEdit={setArtifactIdToEdit}
         />
       </Suspense>
+      <QuickCreateArtifactSet
+        open={showQuickCreate}
+        onClose={() => setShowQuickCreate(false)}
+      />
       <InfoComponent
         pageKey="artifactPage"
         modalTitle={t('info.title')}
@@ -182,6 +188,16 @@ export default function PageArtifact() {
             startIcon={<AddIcon />}
           >
             {t('addNew')}
+          </Button>
+        </Grid>
+        <Grid size={1}>
+          <Button
+            fullWidth
+            onClick={() => setShowQuickCreate(true)}
+            color="success"
+            startIcon={<AddIcon />}
+          >
+            {t('quickCreate.button')}
           </Button>
         </Grid>
         <Grid size={1}>

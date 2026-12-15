@@ -126,5 +126,30 @@
   },
   "builds_one": "{{count}} Build",
   "builds_other": "{{count}} Builds",
-  "artifactUsage": "Artifact is used in the following character builds: "
+  "artifactUsage": "Artifact is used in the following character builds: ",
+  "quickCreate": {
+    "button": "Quick-create 5-piece set",
+    "title": "Quick-create 5 artifacts",
+    "desc": "All 5 pieces of the set are shown at once. Edit the main stat and each substat line on each card, then save to create all 5 pieces in your inventory.",
+    "set": "Artifact set",
+    "rarity": "Rarity",
+    "level": "Level",
+    "mainStat": "Main stat",
+    "substat": "Substat {{index}}",
+    "emptySubstat": "Empty (3 lines)",
+    "value": "Value",
+    "save": "Save all 5 pieces",
+    "saveEquip": "Save and equip now",
+    "cancel": "Cancel",
+    "saved": "Created 5 pieces in your artifact inventory.",
+    "error": {
+      "duplicateSubstat": "Substats must not repeat.",
+      "substatEqualsMain": "A substat must not match the main stat.",
+      "valueRange": "Substat value must be between {{low}} and {{high}}.",
+      "valueMissing": "Enter a value for the selected substat.",
+      "tooFewSubstats": "Each piece needs at least 3 substats.",
+      "levelRange": "Level must be between 0 and {{max}}.",
+      "setSlot": "This set has no piece for this slot."
+    }
+  }
 }
