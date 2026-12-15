@@ -447,6 +447,10 @@ const sheet: TalentSheet = {
         },
       ],
     }),
+    {
+      canShow: conds.betaOn,
+      fields: [{ text: ct.ch('betaUi.c1EnergyText') }],
+    },
   ]),
   constellation2: ct.talentTem('constellation2', [
     ct.condTem('constellation2', {
@@ -480,6 +484,10 @@ const sheet: TalentSheet = {
     { fields: [{ node: nodeC3 }] },
   ]),
   constellation4: ct.talentTem('constellation4', [
+    {
+      canShow: conds.betaOn,
+      fields: [{ text: ct.ch('betaUi.c4ReductionText') }],
+    },
     ct.condTem('constellation4', {
       path: condC4BelowHPPath,
       value: condC4BelowHP,

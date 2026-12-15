@@ -17,7 +17,12 @@ import {
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedTarget,
+} from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -150,12 +155,15 @@ const dmgFormulas = {
     final: prod(dmgNode('atk', dm.burst.final, 'burst'), grandSkillFactor),
   },
   lockedPassive: {
-    starslash: betaGate(
-      conds,
-      customDmgNode(prod(input.total.atk, dmBeta.starslashDmg), 'skill', {
-        hit: { ele: constant(elementKey) },
-      }),
-      'accord'
+    starslash: prod(
+      betaGate(
+        conds,
+        customDmgNode(prod(input.total.atk, dmBeta.starslashDmg), 'skill', {
+          hit: { ele: constant(elementKey) },
+        }),
+        'accord'
+      ),
+      grandSkillFactor
     ),
   },
   constellation1: {
@@ -229,7 +237,11 @@ const c4Beta_charged_dmg_ = { ...c4Beta_normal_dmg_ }
 const c4BetaTeam_skill_dmg_ = greaterEq(
   input.constellation,
   4,
-  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_), 'accord')
+  betaGate(
+    conds,
+    enlightenedTarget(equal(condC4Beta, 'on', dmBeta.c4Dmg_)),
+    'accord'
+  )
 )
 const c4BetaTeam_burst_dmg_ = { ...c4BetaTeam_skill_dmg_ }
 const c6Beta_critDMG_ = greaterEq(
@@ -452,6 +464,9 @@ const sheet: TalentSheet = {
             },
             {
               node: afterBurstEnerRech_,
+            },
+            {
+              node: infoMut(afterBurstEleMas, { path: 'eleMas' }),
             },
           ],
         },

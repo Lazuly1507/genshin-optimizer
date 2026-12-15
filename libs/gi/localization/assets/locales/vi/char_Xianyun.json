@@ -18,6 +18,7 @@
     "grandResText": "Trúc Tinh đánh trúng: giảm 40% kháng nguyên tố tương ứng với nguyên tố của nhân vật ra trận (chọn ở dưới).",
     "p2NoteText": "Beta, thiên phú đột phá 2: đòn Nguyên Tố Phong thêm — dữ liệu Lunaris không có hệ số, chưa model.",
     "grandResCond": "Beta, Đại Hợp Nghi: nguyên tố của nhân vật ra trận (giảm kháng 40%)",
-    "c6Cond": "Beta, Tiểu Hợp Nghi: Sóng Xung Kích Mây Trôi đánh trúng (Phòng Ngự kẻ địch -30%, 16s)"
+    "c6Cond": "Beta, Tiểu Hợp Nghi: Sóng Xung Kích Mây Trôi đánh trúng (Phòng Ngự kẻ địch -30%, 16s)",
+    "grandResField": "Giảm kháng Nguyên Tố của địch"
   }
 }

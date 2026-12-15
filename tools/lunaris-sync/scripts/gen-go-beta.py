@@ -388,7 +388,8 @@ for cid, key, *_ in CHARS:
     folder.mkdir(parents=True, exist_ok=True)
     icons = {
         "icon": f"UI_AvatarIcon_{key}",
-        "iconSide": f"UI_AvatarIcon_Side_{key}",
+        # Lunaris has no avatarside asset for beta chars (404); reuse avatar icon.
+        "iconSide": f"UI_AvatarIcon_{key}",
         "banner": f"UI_Gacha_AvatarImg_{key}",
         "bar": f"UI_NameCardPic_{key}_Alpha",
         "skill": detail["skills"]["elementalskill"]["icon"],

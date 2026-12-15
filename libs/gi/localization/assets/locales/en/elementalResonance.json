@@ -1,10 +1,18 @@
 {
-  "SprawlingGreenery": {
-    "cond2ele": "After triggering <pyro>Burning</pyro>, <spread>Quicken</spread>, <bloom>Bloom</bloom>, or <lunarbloom>Lunar-Bloom</lunarbloom> reactions",
-    "cond3ele": "After triggering <aggravate>Aggravate</aggravate>, <spread>Spread</spread>, <hyperbloom>Hyperbloom</hyperbloom>, or <burgeon>Burgeon</burgeon> reactions"
-  },
   "EnduringRock": {
     "baseCond": "Character protected by a shield or when Moondrifts formed by <lunarcrystallize>Lunar-Crystallize</lunarcrystallize> are nearby",
     "hitCond": "After dealing DMG to enemies while protected by a shield or when Moondrifts from <lunarcrystallize>Lunar-Crystallize</lunarcrystallize> are nearby"
+  },
+  "Enlightenment": {
+    "accordCond": "Accord — whole team (≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Team Accord is on: applies to every beta character in the team (characters set to Official do not receive it). Each character's own Accord toggle still works; enabling both does not stack twice.",
+    "desc": "Enlightenment resonance (beta 7.3.50): Accord applies when the party has at least 1 Radiant Yang and 1 Profound Yin character; Grand Accord is the 30s window after a Radiant Yang and a Profound Yin character use Skill/Burst. Turning these on here applies to every beta character in the team; each character's own Accord/Grand Accord toggle still works, and enabling both does not stack the effect twice. Only applies while a character's beta is on.",
+    "grandAccordCond": "Grand Accord — whole team (30s window)",
+    "grandAccordOnText": "Team Grand Accord is on: applies to every beta character in the team (characters set to Official do not receive it). Each character's own Grand Accord toggle still works; enabling both does not stack twice.",
+    "name": "Enlightenment"
+  },
+  "SprawlingGreenery": {
+    "cond2ele": "After triggering <pyro>Burning</pyro>, <spread>Quicken</spread>, <bloom>Bloom</bloom>, or <lunarbloom>Lunar-Bloom</lunarbloom> reactions",
+    "cond3ele": "After triggering <aggravate>Aggravate</aggravate>, <spread>Spread</spread>, <hyperbloom>Hyperbloom</hyperbloom>, or <burgeon>Burgeon</burgeon> reactions"
   }
 }

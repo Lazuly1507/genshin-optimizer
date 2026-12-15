@@ -9,6 +9,7 @@ import type { TeamCharacterContextObj } from '@genshin-optimizer/gi/db-ui'
 import { TeamCharacterContext, useTeam } from '@genshin-optimizer/gi/db-ui'
 import type { IResonance } from '@genshin-optimizer/gi/sheets'
 import {
+  enlightenmentSheet,
   getMoonsignSheet,
   hexereiSheet,
   reactionConditionals,
@@ -78,6 +79,14 @@ export function ResonanceDisplay({
             }}
           >
             <Hexerei />
+          </Grid>
+          <Grid
+            size={1}
+            sx={{
+              display: 'flex',
+            }}
+          >
+            <Enlightenment />
           </Grid>
           <Grid
             size={1}
@@ -200,6 +209,28 @@ function Hexerei() {
       <Divider />
       <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
         <TeamResonanceDisplay resonances={[hexereiSheet]} />
+      </CardContent>
+    </CardThemed>
+  )
+}
+
+// Enlightenment (beta): team-level Accord/Grand Accord toggles. Always
+// shown (no Yang/Yin tally in the engine yet) so the toggles are findable.
+function Enlightenment() {
+  const { t } = useTranslation('elementalResonance')
+
+  return (
+    <CardThemed bgt="light" sx={{ width: '100%' }}>
+      <CardHeader
+        title={<span>{t('Enlightenment.name')}</span>}
+        slotProps={{
+          title: { variant: 'h6' },
+        }}
+      />
+
+      <Divider />
+      <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <TeamResonanceDisplay resonances={[enlightenmentSheet]} />
       </CardContent>
     </CardThemed>
   )

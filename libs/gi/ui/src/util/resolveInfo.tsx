@@ -7,6 +7,68 @@ import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import type { Info, InfoExtra } from '@genshin-optimizer/gi/wr'
 import { infoManager } from '@genshin-optimizer/gi/wr'
 
+// Stat paths with a localized name in statKey_gen (vi/en/chs/...).
+// KeyMap only has English names, so prefer statKey_gen for these paths;
+// other paths keep the KeyMap fallback.
+const localizedStatPaths = new Set([
+  'hp',
+  'hp_',
+  'atk',
+  'atk_',
+  'def',
+  'def_',
+  'eleMas',
+  'enerRech_',
+  'critRate_',
+  'critDMG_',
+  'heal_',
+  'physical_dmg_',
+  'anemo_dmg_',
+  'geo_dmg_',
+  'electro_dmg_',
+  'hydro_dmg_',
+  'pyro_dmg_',
+  'cryo_dmg_',
+  'dendro_dmg_',
+  'all_dmg_',
+  'enemyDefRed_',
+  'enemyDefIgn_',
+  'shield_',
+  'dmg_',
+  'pyro_res_',
+  'pyro_enemyRes_',
+  'pyro_critRate_',
+  'pyro_critDMG_',
+  'hydro_res_',
+  'hydro_enemyRes_',
+  'hydro_critRate_',
+  'hydro_critDMG_',
+  'electro_res_',
+  'electro_enemyRes_',
+  'electro_critRate_',
+  'electro_critDMG_',
+  'cryo_res_',
+  'cryo_enemyRes_',
+  'cryo_critRate_',
+  'cryo_critDMG_',
+  'anemo_res_',
+  'anemo_enemyRes_',
+  'anemo_critRate_',
+  'anemo_critDMG_',
+  'geo_res_',
+  'geo_enemyRes_',
+  'geo_critRate_',
+  'geo_critDMG_',
+  'dendro_res_',
+  'dendro_enemyRes_',
+  'dendro_critRate_',
+  'dendro_critDMG_',
+  'physical_res_',
+  'physical_enemyRes_',
+  'physical_critRate_',
+  'physical_critDMG_',
+])
+
 export function resolveInfo(info: Info): Info & InfoExtra {
   // Make sure not to override any `Info` (those should be calculated
   // in `UIData`) so we only write to `extra` and combine later
@@ -17,7 +79,11 @@ export function resolveInfo(info: Info): Info & InfoExtra {
       extra.name = <Translate ns="artifactNames_gen" key18={path} />
 
     if (KeyMap.getStr(path)) {
-      extra.name = KeyMap.get(path)
+      extra.name = localizedStatPaths.has(path) ? (
+        <Translate ns="statKey_gen" key18={path} />
+      ) : (
+        KeyMap.get(path)
+      )
       extra.icon = (
         <StatIcon
           statKey={path}

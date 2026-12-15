@@ -1,6 +1,8 @@
 // Beta assets served from Lunaris CDN (no binary files in repo).
 const icon = 'https://api.lunaris.moe/data/assets/avataricon/UI_AvatarIcon_Pingmo.webp'
-const iconSide = 'https://api.lunaris.moe/data/assets/avatarside/UI_AvatarIcon_Side_Pingmo.webp'
+// Lunaris has no side icon for this beta character yet (avatarside 404);
+// reuse the avatar icon so the team tab does not show a broken image.
+const iconSide = icon
 const banner = 'https://api.lunaris.moe/data/assets/gachaimg/UI_Gacha_AvatarImg_Pingmo.webp'
 const bar = 'https://api.lunaris.moe/data/assets/namecardalpha/UI_NameCardPic_Pingmo_Alpha.webp'
 const skill = 'https://api.lunaris.moe/data/assets/skills/Skill_S_Pingmo_01.webp'

@@ -139,18 +139,22 @@ const a4Dmg_Disp = greaterEq(
 )
 const [condC2BetaHitsPath, condC2BetaHits] = cond(key, 'c2BetaHits')
 const c2BetaA4Bonus = greaterEq(
-  input.constellation,
-  2,
-  betaGate(
+  input.asc,
+  4,
+  greaterEq(
+    input.constellation,
+    2,
+    betaGate(
     conds,
     lookup(
       condC2BetaHits,
       Object.fromEntries(
         range(1, 10).map((i) => [i, prod(i, dmBeta.c2A4PerHit)])
       ),
-      naught
-    ),
-    'accord'
+        naught
+      ),
+      'accord'
+    )
   )
 )
 const a4DmgTotal = sum(a4Dmg_Disp, c2BetaA4Bonus)
@@ -271,7 +275,13 @@ const dmgFormulas = {
           input.total.hp
         ),
         'charged',
-        hitEle
+        {
+          ...hitEle,
+          premod: {
+            charged_dmg_: grandBarb_charged_dmg_,
+            charged_critDMG_: c6Barb_charged_critDMG_,
+          },
+        }
       )
     ),
   },

@@ -44,6 +44,47 @@ Nx monorepo, Yarn 3.4.1 workspaces, Node 24 (`.nvmrc`).
 - `libs/gi/consts` — shared keys/types (elements, moves, stat keys).
 - `libs/gi/good` — GOOD import format for scanner data.
 
+## Windows quick start (no admin, no corepack)
+
+Only Node.js 24 LTS is required. Yarn 3.4.1 already ships inside the repo
+(`.yarn/releases/yarn-3.4.1.cjs`, referenced by `yarnPath` in `.yarnrc.yml`),
+so `corepack enable` is **not** needed — on Windows it fails with
+`EPERM ... C:\Program Files\nodejs\pnpx.CMD` unless PowerShell runs as
+administrator, and that step can simply be skipped.
+
+Do **not** tick "Automatically install the necessary tools…" in the Node
+installer: it adds Chocolatey + Python + Visual Studio Build Tools/Windows
+SDK (several GB) that this repo does not need; native dependencies ship
+prebuilt for Windows.
+
+Double-click one of the launchers in the repo root; each installs
+dependencies on first run, then serves the **production preview** build
+(not the Vite dev server — `nx serve` was observed hanging indefinitely at
+"bundling dependencies…" on Windows, leaving a blank page):
+
+- `run-easy.bat` — easy UI at http://localhost:4301
+- `run-full.bat` — full upstream frontend at http://localhost:4300
+
+First run builds once (slow); later runs reuse `dist/apps/<app>` and start
+immediately. The launchers record the built commit in
+`dist/apps/<app>/.built-commit` and rebuild automatically when it no longer
+matches `git rev-parse HEAD`, so after `git pull` they never serve a stale
+build and there is no need to delete `dist` by hand. If Nx asks
+"Install Nx Console?", answer `n` — it asks only once and remembers the
+answer.
+
+Or run the same steps manually from PowerShell in the repo folder:
+
+```powershell
+node .yarn\releases\yarn-3.4.1.cjs install
+node .yarn\releases\yarn-3.4.1.cjs nx preview frontend   # or: nx preview easy-frontend
+```
+
+Disk note: a full clone plus `node_modules` is roughly 5 GB. The intended
+low-disk route is deploying this branch to GitHub Pages (full UI at the
+site root, easy UI under `/easy/`) and deleting the local clone; user data
+stays in the browser's localStorage either way.
+
 ## Build / test (verified 2026-12-15)
 
 Standard upstream flow:

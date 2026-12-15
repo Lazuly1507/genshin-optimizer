@@ -18,6 +18,7 @@
     "grandResText": "Starwicker hits: RES -40% matching active character element (select below).",
     "p2NoteText": "Beta passive2 extra Anemo instance: no coefficient in Lunaris data — not modeled.",
     "grandResCond": "Beta Grand Accord: active element (RES -40%)",
-    "c6Cond": "Beta Accord: Driftcloud Wave hit (enemy DEF -30%, 16s)"
+    "c6Cond": "Beta Accord: Driftcloud Wave hit (enemy DEF -30%, 16s)",
+    "grandResField": "Enemy Elemental RES"
   }
 }

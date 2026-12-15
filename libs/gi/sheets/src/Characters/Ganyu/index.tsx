@@ -17,7 +17,12 @@ import {
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedTarget,
+} from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -125,10 +130,15 @@ const cryo_dmg_ = sum(
 )
 // Beta passive2: Enlightened party members also gain Elemental DMG Bonus.
 // Modeled per element (physical excluded); cryo stacks with the 20% above.
-const betaEleDmg_ = betaGate(
-  conds,
-  greaterEq(input.asc, 4, equal('on', condA4, percent(dmBeta.eleDmg_)))
-)
+// Fresh node per element (infoMut mutates node.info in place; sharing or
+// shallow-spreading one node across elements corrupts display paths).
+const makeBetaEleDmg_ = () =>
+  betaGate(
+    conds,
+    enlightenedTarget(
+      greaterEq(input.asc, 4, equal('on', condA4, percent(dmBeta.eleDmg_)))
+    )
+  )
 const c4BetaDelta = [0, 0.1, 0.2, 0.3, 0.25]
 const all_dmg_ = greaterEq(
   input.constellation,
@@ -216,7 +226,8 @@ const dmgFormulas = {
     // Additional bloom instance at 200% of original DMG (>=2 Cryo)
     bloomDuoExtra: betaGate(
       conds,
-      prod(frostflakeBloomNode, dmBeta.bloomDuoMulti)
+      prod(frostflakeBloomNode, dmBeta.bloomDuoMulti),
+      'accord'
     ),
     // Solo-Cryo giant ice shard (ZH multiplier table; EN table omits it)
     giantShard: betaGate(
@@ -233,7 +244,8 @@ const dmgFormulas = {
     // Bloom itself at 300% of original DMG (solo Cryo, consumes Ice Lotus)
     bloomSolo: betaGate(
       conds,
-      prod(frostflakeBloomNode, dmBeta.bloomSoloMulti)
+      prod(frostflakeBloomNode, dmBeta.bloomSoloMulti),
+      'accord'
     ),
   },
 }
@@ -249,13 +261,13 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   },
   teamBuff: {
     premod: {
-      cryo_dmg_: sum(cryo_dmg_, { ...betaEleDmg_ }),
-      pyro_dmg_: { ...betaEleDmg_ },
-      hydro_dmg_: { ...betaEleDmg_ },
-      electro_dmg_: { ...betaEleDmg_ },
-      anemo_dmg_: { ...betaEleDmg_ },
-      geo_dmg_: { ...betaEleDmg_ },
-      dendro_dmg_: { ...betaEleDmg_ },
+      cryo_dmg_: sum(cryo_dmg_, makeBetaEleDmg_()),
+      pyro_dmg_: makeBetaEleDmg_(),
+      hydro_dmg_: makeBetaEleDmg_(),
+      electro_dmg_: makeBetaEleDmg_(),
+      anemo_dmg_: makeBetaEleDmg_(),
+      geo_dmg_: makeBetaEleDmg_(),
+      dendro_dmg_: makeBetaEleDmg_(),
       all_dmg_,
       cryo_enemyRes_,
     },
@@ -460,7 +472,7 @@ const sheet: TalentSheet = {
     betaSections(ct, conds, {
       teamBuff: true,
       grandAccordFields: [{ node: grand_critDMG_ }],
-      betaFields: [
+      accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.bloomDuoExtra, {
             name: ct.ch('betaUi.bloomExtraField'),
@@ -471,6 +483,8 @@ const sheet: TalentSheet = {
             name: ct.ch('betaUi.bloomSoloField'),
           }),
         },
+      ],
+      betaFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.giantShard, {
             name: ct.ch('betaUi.giantShardField'),

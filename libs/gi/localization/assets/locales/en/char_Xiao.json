@@ -22,6 +22,8 @@
     "grandEnergyText": "Restore 50 Energy on gaining Grand Accord (once per combat).",
     "skillMultiText": "Beta: Elemental Skill deals 150% of original DMG (independent x1.5).",
     "c2Cond": "Beta: on-field, took DMG (CRIT DMG stacks)",
-    "c6Field": "Beta: Feathered Fight per stack (180% ATK)"
+    "c6Field": "Beta: Feathered Fight per stack (180% ATK)",
+    "c1EnergyText": "Beta: consuming a Feathered Fight restores 30 Energy (utility, not modeled as DMG)",
+    "c4ReductionText": "Beta: 50% DMG reduction during Burst, +20% below 50% HP (utility, not modeled as DMG)"
   }
 }

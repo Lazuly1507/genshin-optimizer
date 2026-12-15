@@ -13,10 +13,17 @@ import {
   percent,
   prod,
   subscript,
+  target,
   threshold,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
-import { cond, inactiveCharBuff, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import { cond, st, stg } from '../../SheetUtil'
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedTarget,
+} from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -275,9 +282,16 @@ const c2BetaTeamAtkNode = greaterEq(
   2,
   betaGate(conds, equal(condC2AfterSkill, 'on', dmBeta.c2TeamAtk_), 'accord')
 )
-const [c2BetaTeamAtkDisp, c2BetaTeamAtk_] = inactiveCharBuff(
-  c2BetaTeamAtkNode,
-  { path: 'atk_' }
+// C2 Accord: other Enlightened characters ATK +50% -- including the active
+// character (inactiveCharBuff wrongly excluded exactly that recipient).
+const c2BetaTeamAtk_ = unequal(
+  key,
+  target.charKey,
+  enlightenedTarget(c2BetaTeamAtkNode)
+)
+const c2BetaTeamAtkDisp = infoMut(
+  unequal(key, target.charKey, enlightenedTarget(c2BetaTeamAtkNode)),
+  { path: 'atk_', isTeamBuff: true }
 )
 const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
 const c6Beta_enemyDefRed_ = greaterEq(
@@ -550,7 +564,21 @@ const sheet: TalentSheet = {
         name: ct.ch('betaUi.grandResCond'),
         states: Object.fromEntries(
           ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'].map(
-            (ele) => [ele, { name: stg(`element.${ele}`), fields: [{ node: grandResNode(ele) }] }]
+            (ele) => [
+              ele,
+              {
+                name: stg(`element.${ele}`),
+                fields: [
+                  {
+                    node: infoMut(grandResNode(ele), {
+                      name: ct.ch('betaUi.grandResField'),
+                      unit: '%',
+                      isTeamBuff: true,
+                    }),
+                  },
+                ],
+              },
+            ]
           )
         ),
       }),

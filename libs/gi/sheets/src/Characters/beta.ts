@@ -15,20 +15,52 @@
 // within an unspecified interval (Lunaris glossary still shows "Xs").
 // Both are manual conditionals, default off, because the engine does not
 // track Enlightened team composition yet.
+//
+// Accord/Grand Accord can be toggled per character (personal conditional)
+// or once for the whole team in Team Settings (team conditional under
+// ['resonance', ...], see enlightenmentSheet in Resonance.tsx). The two
+// are combined with a boolean OR (max of 0/1 nodes), so enabling both the
+// team toggle and a character's own toggle never stacks the effect twice.
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { equal, greaterEq, unequal } from '@genshin-optimizer/gi/wr'
-import { cond } from '../SheetUtil'
+import {
+  constant,
+  equal,
+  greaterEq,
+  lookup,
+  max,
+  prod,
+  target,
+  unequal,
+} from '@genshin-optimizer/gi/wr'
+import { cond, condReadNode } from '../SheetUtil'
 import type { IFieldDisplay } from '../fieldDisplay'
 import type { DocumentSection } from '../sheet'
 import type { ICharacterTemplate } from './charTemplates'
+
+/** Team-level Accord toggle path (Team Settings > Enlightenment card). */
+export const teamBetaAccordPath = ['resonance', 'BetaAccord']
+/** Team-level Grand Accord toggle path (Team Settings > Enlightenment card). */
+export const teamBetaGrandAccordPath = ['resonance', 'BetaGrandAccord']
+
+const condTeamAccord = condReadNode(teamBetaAccordPath)
+const condTeamGrandAccord = condReadNode(teamBetaGrandAccordPath)
 
 export function betaConds(key: CharacterKey) {
   const [condBetaPath, condBeta] = cond(key, 'beta')
   const [condAccordPath, condAccord] = cond(key, 'accord')
   const [condGrandAccordPath, condGrandAccord] = cond(key, 'grandAccord')
   const betaOn = unequal(condBeta, 'official', 1)
-  const accordOn = greaterEq(betaOn, 1, equal(condAccord, 'on', 1))
-  const grandAccordOn = greaterEq(betaOn, 1, equal(condGrandAccord, 'on', 1))
+  // OR of personal and team toggles: max() keeps this a 0/1 gate.
+  const accordOn = greaterEq(
+    betaOn,
+    1,
+    max(equal(condAccord, 'on', 1), equal(condTeamAccord, 'on', 1))
+  )
+  const grandAccordOn = greaterEq(
+    betaOn,
+    1,
+    max(equal(condGrandAccord, 'on', 1), equal(condTeamGrandAccord, 'on', 1))
+  )
   return {
     condBetaPath,
     condBeta,
@@ -43,6 +75,40 @@ export function betaConds(key: CharacterKey) {
 }
 
 export type BetaConds = ReturnType<typeof betaConds>
+
+/** Enlightened (启玄) characters in beta 7.3.50: 10 existing + Pingmo/Qingping. */
+export const enlightenedCharKeys = [
+  'Xiao',
+  'Zhongli',
+  'Chongyun',
+  'Ganyu',
+  'Keqing',
+  'HuTao',
+  'Yanfei',
+  'Yelan',
+  'Shenhe',
+  'Xianyun',
+  'Pingmo',
+  'Qingping',
+] as const
+
+/**
+ * Restrict a teamBuff node to Enlightened recipients only, so buffs whose
+ * description says "Enlightened party members" do not leak to the whole
+ * team. Returns 0 for non-Enlightened targets.
+ */
+export function enlightenedTarget<T extends Parameters<typeof prod>[0]>(
+  node: T
+) {
+  return prod(
+    node,
+    lookup(
+      target.charKey,
+      Object.fromEntries(enlightenedCharKeys.map((k) => [k, constant(1)])),
+      0
+    )
+  )
+}
 
 /** Gate a beta-only node behind betaOn (and optionally Accord/Grand Accord). */
 export function betaGate(

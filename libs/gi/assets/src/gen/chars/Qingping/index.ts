@@ -1,6 +1,8 @@
 // Beta assets served from Lunaris CDN (no binary files in repo).
 const icon = 'https://api.lunaris.moe/data/assets/avataricon/UI_AvatarIcon_Qingping.webp'
-const iconSide = 'https://api.lunaris.moe/data/assets/avatarside/UI_AvatarIcon_Side_Qingping.webp'
+// Lunaris has no side icon for this beta character yet (avatarside 404);
+// reuse the avatar icon so the team tab does not show a broken image.
+const iconSide = icon
 const banner = 'https://api.lunaris.moe/data/assets/gachaimg/UI_Gacha_AvatarImg_Qingping.webp'
 const bar = 'https://api.lunaris.moe/data/assets/namecardalpha/UI_NameCardPic_Qingping_Alpha.webp'
 const skill = 'https://api.lunaris.moe/data/assets/skills/Skill_S_Qingping_01.webp'

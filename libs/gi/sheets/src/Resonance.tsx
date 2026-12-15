@@ -32,6 +32,10 @@ import {
 import { Box } from '@mui/material'
 import type { ReactNode } from 'react'
 import type { CharacterSheet } from './Characters/CharacterSheet'
+import {
+  teamBetaAccordPath,
+  teamBetaGrandAccordPath,
+} from './Characters/beta'
 import ElementCycle from './ElementCycle'
 import { activeCharBuff, cond, condReadNode, st, stg } from './SheetUtil'
 import type { DocumentSection, IDocumentConditionalExclusive } from './sheet'
@@ -602,6 +606,64 @@ export const hexereiSheet: IResonance = {
           text: tr('Hexerei.desc'),
         },
       ],
+    },
+  ],
+}
+
+// Enlightenment (启玄, beta 7.3.50): team-level Accord/Grand Accord toggles.
+// The engine does not tally Radiant Yang/Profound Yin composition yet, so
+// canShow is always true and the card always appears in Team Settings.
+// These team conditionals are OR-ed with each character's personal
+// accord/grandAccord toggle in betaConds (Characters/beta.ts), so enabling
+// both never stacks the effect twice.
+const condBetaAccord = condReadNode(teamBetaAccordPath)
+const condBetaGrandAccord = condReadNode(teamBetaGrandAccordPath)
+const enlightenmentIcon = (
+  <span style={{ fontSize: '1.5em', lineHeight: 1 }}>☯</span>
+)
+export const enlightenmentSheet: IResonance = {
+  name: trm('Enlightenment.name'),
+  desc: trm('Enlightenment.desc'),
+  icon: enlightenmentIcon,
+  canShow: () => true,
+  sections: [
+    {
+      teamBuff: true,
+      path: teamBetaAccordPath,
+      value: condBetaAccord,
+      header: {
+        title: trm('Enlightenment.name'),
+        icon: enlightenmentIcon,
+      },
+      name: trm('Enlightenment.accordCond'),
+      states: {
+        on: {
+          fields: [
+            {
+              text: trm('Enlightenment.accordOnText'),
+            },
+          ],
+        },
+      },
+    },
+    {
+      teamBuff: true,
+      path: teamBetaGrandAccordPath,
+      value: condBetaGrandAccord,
+      header: {
+        title: trm('Enlightenment.name'),
+        icon: enlightenmentIcon,
+      },
+      name: trm('Enlightenment.grandAccordCond'),
+      states: {
+        on: {
+          fields: [
+            {
+              text: trm('Enlightenment.grandAccordOnText'),
+            },
+          ],
+        },
+      },
     },
   ],
 }

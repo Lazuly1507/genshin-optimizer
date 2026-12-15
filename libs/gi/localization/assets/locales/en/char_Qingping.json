@@ -1,0 +1,28 @@
+{
+  "beta": {
+    "condName": "Beta 7.3.50 (beta character, on by default)",
+    "officialName": "Official — Enlightenment off",
+    "officialText": "Unreleased character: turning beta off only disables Accord/Grand Accord; the beta kit stays.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "blackstoneCond": "Blackstone: Capture flat DMG increase",
+    "blackstoneNote": "Modeled as flat/base DMG (skill_dmgInc) by % of Qingping's ATK; Blackstone mechanics are not fully described, so the bucket is not 100% certain. Engine applies it to all Skill hits, in-game only the Capture hit.",
+    "triDmgCond": "Subtle Foresight: DMG dealt +4% stacks (max 4, Accord 6)",
+    "triCritCond": "Subtle Foresight: CRIT Rate +4% stacks (max 4, Accord 6)",
+    "triEnerCond": "Subtle Foresight: Energy Recharge +4% stacks (max 4, Accord 6)",
+    "p2Cond": "After Burst: next Capture flat DMG +444% ATK",
+    "accordTriText": "Accord: each Subtle Foresight buff caps at 6 stacks (stacks 5-6 only count while Accord is on).",
+    "grandDmg": "Grand Accord share: DMG dealt (75% of Subtle Foresight)",
+    "grandCrit": "Grand Accord share: CRIT Rate (75% of Subtle Foresight)",
+    "grandEner": "Grand Accord share: Energy Recharge (75% of Subtle Foresight)",
+    "grandTriText": "In-game only other Enlightened characters gain 75% of Subtle Foresight; engine cannot filter yet, applies to all teammates.",
+    "c1Text": "Game Board duration +6s, drops 1 extra White Stone every 3s (utility, not modeled as DMG).",
+    "c2Cond": "Capture: DMG dealt +25% stacks",
+    "c4Text": "Dropping a White Stone restores 5 Energy, once per 6s (utility, not modeled as DMG).",
+    "c6Text": "Subtle Foresight becomes 150% of original (already included in the stacks under Ascension Talent 1)."
+  }
+}

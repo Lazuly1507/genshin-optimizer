@@ -22,6 +22,10 @@
     "empyreanResCond": "Beta: Empyrean Resonance RES shred active",
     "c2Cond": "Beta Accord: protected by Jade Shield",
     "c4Cond": "Beta: after Burst (Max HP +50%, 15s)",
-    "c6Field": "Beta Accord: stone spear (59% Max HP)"
+    "c6Field": "Beta Accord: stone spear (59% Max HP)",
+    "skillResShred": "Enemy Elemental & Physical RES",
+    "empyreanResShred": "Enemy Elemental & Physical RES",
+    "c1TwoStelesCond": "Accord: at least 2 steles and Accordance",
+    "dongTamCond": "Grand Accord: Accordance active"
   }
 }

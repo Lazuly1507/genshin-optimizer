@@ -20,7 +20,12 @@ import {
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedTarget,
+} from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -270,6 +275,7 @@ const c1Beta_charged_dmgInc = greaterEq(
   betaGate(
     conds,
     prod(
+      paramitaAccord,
       input.total.atk,
       lookup(
         condC1BetaStacks,
@@ -338,7 +344,11 @@ const critRateTeamBetaDisp = greaterEq(
     })
   )
 )
-const critRateTeamBeta = unequal(key, target.charKey, critRateTeamBetaDisp, {
+const critRateTeamBeta = unequal(
+  key,
+  target.charKey,
+  enlightenedTarget(critRateTeamBetaDisp),
+  {
   path: 'critRate_',
   isTeamBuff: true,
 })

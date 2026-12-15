@@ -8,6 +8,7 @@ import {
   infoMut,
   input,
   lookup,
+  min,
   percent,
   prod,
   sum,
@@ -15,7 +16,12 @@ import {
   target,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedTarget,
+} from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -179,7 +185,11 @@ const c4Inc = greaterEq(
     0
   )
 )
-const hydro_dmgInc = betaGate(conds, { ...nodeSkill }, 'accord')
+const hydro_dmgInc = betaGate(
+  conds,
+  enlightenedTarget({ ...nodeSkill }),
+  'accord'
+)
 const grand_atk_ = betaGate(conds, dmBeta.grandAtk_, 'grandAccord')
 const pressOrHold = sum(
   equal(condAsc4, 'press', 1),
@@ -190,9 +200,15 @@ const c2BetaDelta = greaterEq(
   2,
   betaGate(
     conds,
-    greaterEq(input.asc, 4, prod(pressOrHold, dmBeta.c2DeltaDmg_)),
+    greaterEq(input.asc, 4, prod(min(pressOrHold, 1), dmBeta.c2DeltaDmg_)),
     'accord'
   )
+)
+// Beta A4: press and hold each grant +15% to all move types; enabling both
+// ticks must not double it.
+const betaAsc4All_dmg_ = betaGate(
+  conds,
+  greaterEq(input.asc, 4, prod(min(pressOrHold, 1), dm.passive2.press_dmg_))
 )
 const c4Beta_skill_critRate_ = greaterEq(
   input.constellation,
@@ -253,27 +269,27 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       cryo_dmg_: nodeAsc1,
       skill_dmg_: sum(
         nodeAsc4Press_skill_dmg_,
-        betaGate(conds, { ...nodeAsc4Hold }),
+        { ...betaAsc4All_dmg_ },
         { ...c2BetaDelta }
       ),
       burst_dmg_: sum(
         nodeAsc4Press_burst_dmg_,
-        betaGate(conds, { ...nodeAsc4Hold }),
+        { ...betaAsc4All_dmg_ },
         { ...c2BetaDelta }
       ),
       normal_dmg_: sum(
         nodeAsc4Hold_normal_dmg_,
-        betaGate(conds, { ...nodeAsc4 }),
+        { ...betaAsc4All_dmg_ },
         { ...c2BetaDelta }
       ),
       charged_dmg_: sum(
         nodeAsc4Hold_charged_dmg_,
-        betaGate(conds, { ...nodeAsc4 }),
+        { ...betaAsc4All_dmg_ },
         { ...c2BetaDelta }
       ),
       plunging_dmg_: sum(
         nodeAsc4Hold_plunging_dmg_,
-        betaGate(conds, { ...nodeAsc4 }),
+        { ...betaAsc4All_dmg_ },
         { ...c2BetaDelta }
       ),
       normal_critDMG_: c6Beta_normal_critDMG_,
@@ -451,7 +467,14 @@ const sheet: TalentSheet = {
         range(1, 50).map((i) => i),
         (i) => ({
           name: st('stack', { count: i }),
-          fields: [{ node: c4Inc }],
+          fields: [
+            { node: c4Inc },
+            {
+              node: infoMut(c4Beta_skill_critRate_, {
+                path: 'skill_critRate_',
+              }),
+            },
+          ],
         })
       ),
     }),

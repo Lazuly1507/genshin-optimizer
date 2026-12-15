@@ -1,0 +1,28 @@
+{
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật beta, mặc định bật)",
+    "officialName": "Official — tắt Khải Huyền",
+    "officialText": "Nhân vật chưa ra mắt chính thức: tắt beta chỉ tắt Tiểu Hợp Nghi/Đại Hợp Nghi, bộ kỹ năng beta vẫn giữ nguyên.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "blackstoneCond": "Quân Đen: Bắt Quân tăng sát thương phẳng",
+    "blackstoneNote": "Model thành sát thương phẳng (skill_dmgInc) theo % Tấn Công của Qingping; cơ chế Quân Đen chưa rõ chi tiết nên bucket chưa chắc 100%. Engine áp cho mọi đòn Kỹ Năng Nguyên Tố, trong game chỉ đòn Bắt Quân.",
+    "triDmgCond": "Tri Cơ: tầng sát thương gây ra +4% (trần 4, Tiểu Hợp Nghi 6)",
+    "triCritCond": "Tri Cơ: tầng Tỷ Lệ Bạo Kích +4% (trần 4, Tiểu Hợp Nghi 6)",
+    "triEnerCond": "Tri Cơ: tầng Hiệu Quả Nạp +4% (trần 4, Tiểu Hợp Nghi 6)",
+    "p2Cond": "Sau Kỹ Năng Nộ: Bắt Quân tiếp theo tăng phẳng 444% Tấn Công",
+    "accordTriText": "Tiểu Hợp Nghi: trần mỗi loại hiệu quả Tri Cơ tăng lên 6 tầng (tầng 5-6 chỉ tính khi Tiểu Hợp Nghi bật).",
+    "grandDmg": "Đại Hợp Nghi chia: sát thương gây ra (75% Tri Cơ)",
+    "grandCrit": "Đại Hợp Nghi chia: Tỷ Lệ Bạo Kích (75% Tri Cơ)",
+    "grandEner": "Đại Hợp Nghi chia: Hiệu Quả Nạp (75% Tri Cơ)",
+    "grandTriText": "Trong game chỉ nhân vật Khải Huyền khác nhận 75% hiệu quả Tri Cơ; engine chưa lọc được nên áp cho mọi đồng đội.",
+    "c1Text": "Bàn Cờ kéo dài thêm 6s, cứ mỗi 3s đặt thêm 1 Quân Trắng (tiện ích, không model số sát thương).",
+    "c2Cond": "Bắt Quân: tầng sát thương gây ra +25%",
+    "c4Text": "Đặt Quân Trắng hồi 5 Năng Lượng Nguyên Tố, mỗi 6s tối đa 1 lần (tiện ích, không model số sát thương).",
+    "c6Text": "Tri Cơ thành 150% hiệu quả gốc (đã tính vào các tầng Tri Cơ ở thiên phú đột phá 1)."
+  }
+}

@@ -22,6 +22,10 @@
     "empyreanResCond": "Beta：天极共鸣减抗生效中",
     "c2Cond": "Beta 小合仪：受到玉璋护盾保护",
     "c4Cond": "Beta：施放元素爆发后（生命值上限 +50%，15秒）",
-    "c6Field": "Beta 小合仪：石枪（59% 生命值上限）"
+    "c6Field": "Beta 小合仪：石枪（59% 生命值上限）",
+    "skillResShred": "敌人元素与物理抗性",
+    "empyreanResShred": "敌人元素与物理抗性",
+    "c1TwoStelesCond": "小合仪：至少2根岩脊且同心",
+    "dongTamCond": "大合仪：同心生效中"
   }
 }

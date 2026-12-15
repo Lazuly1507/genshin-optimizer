@@ -16,6 +16,7 @@
   },
   "betaUi": {
     "spiritBladeHit": "Spirit Blade (40% of Skill explosion DMG, Beta)",
-    "c6Cond": "Beta Accord: after Skill/Burst (CRIT DMG +60%, 12s)"
+    "c6Cond": "Beta Accord: after Skill/Burst (CRIT DMG +60%, 12s)",
+    "inFieldCond": "Grand Accord: within Skill field"
   }
 }

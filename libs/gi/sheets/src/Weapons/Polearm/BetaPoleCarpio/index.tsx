@@ -36,14 +36,19 @@ const melodyAtk_ = equal(
   'on',
   subscript(input.weapon.refinement, melodyArr)
 )
-const cadenceDmg_ = equal(
-  condCadence,
-  'on',
-  subscript(input.weapon.refinement, cadenceArr)
-)
+// Fresh node per element: infoMut mutates node.info in place, so sharing
+// one node (or shallow-spreading it) across elements makes every display
+// field inherit the last element's path (the "7x Dendro DMG Bonus" bug).
+const makeCadenceDmg_ = () =>
+  equal(condCadence, 'on', subscript(input.weapon.refinement, cadenceArr))
 const cadenceEleNodes = Object.fromEntries(
-  allElementKeys.map((ele) => [`${ele}_dmg_`, { ...cadenceDmg_ }])
+  allElementKeys.map((ele) => [`${ele}_dmg_`, makeCadenceDmg_()])
 )
+// Single display row for the whole Elemental DMG Bonus, localized label.
+const cadenceDmgDisp = infoMut(makeCadenceDmg_(), {
+  name: trm('betaUi.cadenceEleDmg'),
+  unit: '%',
+})
 
 // Team share: only when the wielder is Liyue, and not to the wielder again.
 const teamMelodyAtk_ = greaterEq(
@@ -51,14 +56,20 @@ const teamMelodyAtk_ = greaterEq(
   1,
   unequal(input.charKey, target.charKey, melodyAtk_)
 )
-const teamCadenceDmg_ = greaterEq(
-  wielderIsLiyue,
-  1,
-  unequal(input.charKey, target.charKey, cadenceDmg_)
-)
+const makeTeamCadenceDmg_ = () =>
+  greaterEq(
+    wielderIsLiyue,
+    1,
+    unequal(input.charKey, target.charKey, makeCadenceDmg_())
+  )
 const teamCadenceEleNodes = Object.fromEntries(
-  allElementKeys.map((ele) => [`${ele}_dmg_`, { ...teamCadenceDmg_ }])
+  allElementKeys.map((ele) => [`${ele}_dmg_`, makeTeamCadenceDmg_()])
 )
+const teamCadenceDmgDisp = infoMut(makeTeamCadenceDmg_(), {
+  name: trm('betaUi.cadenceEleDmg'),
+  unit: '%',
+  isTeamBuff: true,
+})
 
 const data = dataObjForWeaponSheet(key, {
   premod: {
@@ -106,15 +117,8 @@ const sheet: IWeaponSheet = {
       states: {
         on: {
           fields: [
-            ...allElementKeys.map((ele) => ({
-              node: infoMut(cadenceDmg_, { path: `${ele}_dmg_` }),
-            })),
-            {
-              node: infoMut(teamCadenceDmg_, {
-                path: 'all_dmg_',
-                isTeamBuff: true,
-              }),
-            },
+            { node: cadenceDmgDisp },
+            { node: teamCadenceDmgDisp },
             { text: trm('betaUi.energyRegen'), value: 2 },
             { text: stg('duration'), value: 4, unit: 's' },
             { text: trm('betaUi.liyueTeamNote') },

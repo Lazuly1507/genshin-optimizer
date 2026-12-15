@@ -14,6 +14,7 @@ import {
   percent,
   prod,
   sum,
+  target,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
 import { betaConds, betaGate, betaSections } from '../beta'
@@ -112,10 +113,20 @@ const dmBeta = {
   c6SpearDmg: 0.59,
 } as const
 const [condSkillPath, condSkill] = cond(key, 'skill')
+// Fresh node per element; display uses one localized row (see below).
+// The data nodes sit inside sum(...) with the beta RES shred, so they never
+// receive display info from inferInfoMut -- listing them directly showed
+// 8 blank-label rows.
+const makeSkillRes_ = () => equal('on', condSkill, percent(dm.skill.enemyRes_))
 const nodesSkill = objKeyValMap(allElementWithPhyKeys, (k) => [
   `${k}_enemyRes_`,
-  equal('on', condSkill, percent(dm.skill.enemyRes_)),
+  makeSkillRes_(),
 ])
+const skillResDisp = infoMut(makeSkillRes_(), {
+  name: ct.ch('betaUi.skillResShred'),
+  unit: '%',
+  isTeamBuff: true,
+})
 
 const [condP1Path, condP1] = cond(key, 'p1')
 const nodeP1 = greaterEq(
@@ -154,27 +165,49 @@ const nodeC6 = greaterEq(
 )
 
 const [condEmpyreanResPath, condEmpyreanRes] = cond(key, 'empyreanRes')
-const empyreanResValue = betaGate(
-  conds,
-  equal(
-    condEmpyreanRes,
-    'on',
-    prod(
-      -1,
-      min(prod(input.total.hp, dmBeta.resPer1000Hp / 1000), dmBeta.resCap)
-    )
+const makeEmpyreanRes_ = () =>
+  betaGate(
+    conds,
+    equal(
+      condEmpyreanRes,
+      'on',
+      prod(
+        -1,
+        min(prod(input.total.hp, dmBeta.resPer1000Hp / 1000), dmBeta.resCap)
+      )
+    ),
+    'accord'
   )
-)
 const nodesEmpyreanRes = objKeyValMap(allElementWithPhyKeys, (k) => [
   `${k}_enemyRes_`,
-  { ...empyreanResValue },
+  makeEmpyreanRes_(),
 ])
-const grandShield_ = betaGate(conds, dmBeta.grandShield_, 'grandAccord')
+const empyreanResDisp = infoMut(makeEmpyreanRes_(), {
+  name: ct.ch('betaUi.empyreanResShred'),
+  unit: '%',
+  isTeamBuff: true,
+})
+const [condDongTamPath, condDongTam] = cond(key, 'dongTam')
+const grandShield_ = betaGate(
+  conds,
+  equal(condDongTam, 'on', dmBeta.grandShield_),
+  'grandAccord'
+)
+const [condC1TwoStelesPath, condC1TwoSteles] = cond(key, 'c1TwoSteles')
 const [condC2BetaShieldPath, condC2BetaShield] = cond(key, 'c2BetaShield')
 const c2Beta_all_dmg_ = greaterEq(
   input.constellation,
   2,
-  betaGate(conds, equal(condC2BetaShield, 'on', dmBeta.c2Dmg_), 'accord')
+  betaGate(
+    conds,
+    // Jade Shield protects the active character only.
+    equal(
+      input.activeCharKey,
+      target.charKey,
+      equal(condC2BetaShield, 'on', dmBeta.c2Dmg_)
+    ),
+    'accord'
+  )
 )
 const c4Beta_burst_dmg_ = greaterEq(
   input.constellation,
@@ -221,14 +254,19 @@ const dmgFormulas = {
         conds,
         customDmgNode(prod(input.total.hp, dmBeta.empyreanDmg), 'elemental', {
           hit: { ele: constant('geo') },
-        })
+        }),
+        'accord'
       ),
       sum(
         1,
         greaterEq(
           input.constellation,
           1,
-          betaGate(conds, dmBeta.c1ResonanceMulti - 1, 'accord')
+          betaGate(
+            conds,
+            equal(condC1TwoSteles, 'on', dmBeta.c1ResonanceMulti - 1),
+            'accord'
+          )
         )
       )
     ),
@@ -381,7 +419,7 @@ const sheet: TalentSheet = {
       name: ct.ch('skill.nearShield'),
       states: {
         on: {
-          fields: Object.values(nodesSkill).map((node) => ({ node })),
+          fields: [{ node: skillResDisp }],
         },
       },
     }),
@@ -467,29 +505,52 @@ const sheet: TalentSheet = {
         },
       ],
       grandAccordFields: [{ node: grandShield_ }],
-      betaFields: [
-        {
-          node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
-            name: ct.ch('betaUi.empyreanHit'),
-          }),
-        },
-      ],
     }).concat([
+      ct.condTem('lockedPassive', {
+        path: condDongTamPath,
+        value: condDongTam,
+        teamBuff: true,
+        canShow: conds.grandAccordOn,
+        name: ct.ch('betaUi.dongTamCond'),
+        states: {
+          on: {
+            fields: [{ node: grandShield_ }],
+          },
+        },
+      }),
       ct.condTem('lockedPassive', {
         path: condEmpyreanResPath,
         value: condEmpyreanRes,
         teamBuff: true,
-        canShow: conds.betaOn,
+        canShow: conds.accordOn,
         name: ct.ch('betaUi.empyreanResCond'),
         states: {
           on: {
-            fields: Object.values(nodesEmpyreanRes).map((node) => ({ node })),
+            fields: [{ node: empyreanResDisp }],
           },
         },
       }),
     ])
   ),
-  constellation1: ct.talentTem('constellation1'),
+  constellation1: ct.talentTem('constellation1', [
+    ct.condTem('constellation1', {
+      path: condC1TwoStelesPath,
+      value: condC1TwoSteles,
+      canShow: conds.accordOn,
+      name: ct.ch('betaUi.c1TwoStelesCond'),
+      states: {
+        on: {
+          fields: [
+            {
+              node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
+                name: ct.ch('betaUi.empyreanHit'),
+              }),
+            },
+          ],
+        },
+      },
+    }),
+  ]),
   constellation2: ct.talentTem('constellation2', [
     ct.condTem('constellation2', {
       path: condC2BetaShieldPath,

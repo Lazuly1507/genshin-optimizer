@@ -173,7 +173,12 @@ const nodeC6 = greaterEq(
   equal(condC6, 'on', dm.constellation6.burst_dmg_)
 )
 
-const grand_skill_dmg_ = betaGate(conds, dmBeta.grandSkillDmg_, 'grandAccord')
+const [condInFieldPath, condInField] = cond(key, 'inField')
+const grand_skill_dmg_ = betaGate(
+  conds,
+  equal(condInField, 'on', dmBeta.grandSkillDmg_),
+  'grandAccord'
+)
 const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
 const c6Beta_critDMG_ = greaterEq(
   input.constellation,
@@ -385,7 +390,15 @@ const sheet: TalentSheet = {
         },
       ],
       grandAccordFields: [{ node: grand_skill_dmg_ }],
-    })
+    }).concat([
+      ct.condTem('lockedPassive', {
+        value: condInField,
+        path: condInFieldPath,
+        canShow: conds.grandAccordOn,
+        name: ct.ch('betaUi.inFieldCond'),
+        states: { on: { fields: [{ node: grand_skill_dmg_ }] } },
+      }),
+    ])
   ),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {

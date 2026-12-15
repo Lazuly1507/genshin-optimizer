@@ -220,7 +220,9 @@ const skillC3 = greaterEq(input.constellation, 3, 3)
 const burstC5 = greaterEq(input.constellation, 5, 3)
 
 const [condVerdictPath, condVerdict] = cond(key, 'sealedVerdict')
-const verdict_pyro_dmg_ = betaGate(
+// Sealed Verdict boosts the next Charged Attack only: charged_dmg_ bucket,
+// not pyro_dmg_ (which would leak to skill/burst/normal).
+const verdict_charged_dmg_ = betaGate(
   conds,
   equal(condVerdict, 'on', dmBeta.verdictPyroDmg_),
   'accord'
@@ -247,9 +249,9 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC3,
     burstBoost: burstC5,
-    charged_dmg_: afterBurst_charged_dmg_,
+    charged_dmg_: sum(afterBurst_charged_dmg_, verdict_charged_dmg_),
     charged_critRate_: sum(c2EnemyHp_critRate_, c6Beta_charged_critRate_),
-    pyro_dmg_: sum(p1_pyro_dmg_, verdict_pyro_dmg_, grand_pyro_dmg_),
+    pyro_dmg_: sum(p1_pyro_dmg_, grand_pyro_dmg_),
   },
 })
 
@@ -451,7 +453,7 @@ const sheet: TalentSheet = {
         path: condVerdictPath,
         canShow: conds.accordOn,
         name: ct.ch('betaUi.verdictCond'),
-        states: { on: { fields: [{ node: verdict_pyro_dmg_ }] } },
+        states: { on: { fields: [{ node: verdict_charged_dmg_ }] } },
       }),
     ])
   ),

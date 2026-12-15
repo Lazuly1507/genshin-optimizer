@@ -22,6 +22,10 @@
     "empyreanResCond": "Beta: giảm kháng của Cộng Hưởng Thiên Cực đang có hiệu lực",
     "c2Cond": "Beta, Tiểu Hợp Nghi: được Khiên Ngọc bảo vệ",
     "c4Cond": "Beta: sau khi dùng Kỹ Năng Nộ (HP tối đa +50%, 15s)",
-    "c6Field": "Beta, Tiểu Hợp Nghi: thương đá (59% HP tối đa)"
+    "c6Field": "Beta, Tiểu Hợp Nghi: thương đá (59% HP tối đa)",
+    "skillResShred": "Giảm kháng Nguyên Tố & Vật Lý của địch",
+    "empyreanResShred": "Giảm kháng Nguyên Tố & Vật Lý của địch",
+    "c1TwoStelesCond": "Tiểu Hợp Nghi: có ≥2 Vách Đá và Đồng Tâm",
+    "dongTamCond": "Đại Hợp Nghi: đang có Đồng Tâm"
   }
 }

@@ -22,6 +22,8 @@
     "grandEnergyText": "Khi nhận Đại Hợp Nghi, hồi 50 Năng Lượng Nguyên Tố (mỗi trận 1 lần).",
     "skillMultiText": "Beta: Kỹ Năng Nguyên Tố gây sát thương bằng 150% sát thương ban đầu (nhân độc lập ×1.5).",
     "c2Cond": "Beta: đang ra trận, đã chịu sát thương (tầng ST Bạo Kích)",
-    "c6Field": "Beta: đòn Phấn Vũ mỗi tầng (180% Tấn Công)"
+    "c6Field": "Beta: đòn Phấn Vũ mỗi tầng (180% Tấn Công)",
+    "c1EnergyText": "Beta: tiêu Phấn Vũ hồi 30 Năng Lượng (utility, không tính sát thương)",
+    "c4ReductionText": "Beta: trong burst giảm 50% sát thương nhận, HP dưới 50% giảm thêm 20% (utility, không tính sát thương)"
   }
 }

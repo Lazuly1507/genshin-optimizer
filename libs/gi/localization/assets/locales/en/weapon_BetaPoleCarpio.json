@@ -3,6 +3,7 @@
     "melodyCond": "Adeptal Melody: after using Elemental Skill/Burst",
     "cadenceCond": "Adeptal Cadence: party member Normal/Charged/Plunging hit",
     "energyRegen": "Energy Regenerated",
-    "liyueTeamNote": "Liyue wielder: nearby party members receive 100% of the effect (automatic by character)"
+    "liyueTeamNote": "Liyue wielder: nearby party members receive 100% of the effect (automatic by character)",
+    "cadenceEleDmg": "Elemental DMG Bonus"
   }
 }
