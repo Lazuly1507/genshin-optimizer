@@ -125,6 +125,8 @@ export type WeaponClaymoreKey = (typeof allWeaponClaymoreKeys)[number]
 export const allWeaponPolearmKeys = [
   'BalladOfTheFjords',
   'BeginnersProtector',
+  'BetaPoleCarpio',
+  'BetaPoleJiegui',
   'BlackcliffPole',
   'BlackTassel',
   'BloodsoakedRuins',

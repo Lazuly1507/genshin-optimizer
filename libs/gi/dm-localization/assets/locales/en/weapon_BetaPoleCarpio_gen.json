@@ -1,0 +1,24 @@
+{
+  "name": "Adeptal Melody (BETA)",
+  "description": {
+    "0": "No official name or description yet — beta 7.3.50 polearm (Lunaris Unreleased); temporary name taken from its passive effect."
+  },
+  "passiveName": "Adeptal Melody",
+  "passiveDescription": {
+    "0": {
+      "0": "The equipping character gains <strong>\"Adeptal Melody\"</strong> when using an Elemental Skill or Elemental Burst, increasing their ATK by <cryo>20%</cryo> for <cryo>20s</cryo>. They also regenerate <cryo>2</cryo> Energy and gain <strong>\"Adeptal Cadence\"</strong> when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every <cryo>2s</cryo>. Adeptal Cadence grants the equipping character a <cryo>20%</cryo> Elemental DMG Bonus for <cryo>4s</cryo>. Nearby party members also receive <cryo>100%</cryo> of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue."
+    },
+    "1": {
+      "0": "The equipping character gains <strong>\"Adeptal Melody\"</strong> when using an Elemental Skill or Elemental Burst, increasing their ATK by <cryo>25%</cryo> for <cryo>20s</cryo>. They also regenerate <cryo>2</cryo> Energy and gain <strong>\"Adeptal Cadence\"</strong> when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every <cryo>2s</cryo>. Adeptal Cadence grants the equipping character a <cryo>27%</cryo> Elemental DMG Bonus for <cryo>4s</cryo>. Nearby party members also receive <cryo>100%</cryo> of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue."
+    },
+    "2": {
+      "0": "The equipping character gains <strong>\"Adeptal Melody\"</strong> when using an Elemental Skill or Elemental Burst, increasing their ATK by <cryo>30%</cryo> for <cryo>20s</cryo>. They also regenerate <cryo>2</cryo> Energy and gain <strong>\"Adeptal Cadence\"</strong> when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every <cryo>2s</cryo>. Adeptal Cadence grants the equipping character a <cryo>34%</cryo> Elemental DMG Bonus for <cryo>4s</cryo>. Nearby party members also receive <cryo>100%</cryo> of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue."
+    },
+    "3": {
+      "0": "The equipping character gains <strong>\"Adeptal Melody\"</strong> when using an Elemental Skill or Elemental Burst, increasing their ATK by <cryo>35%</cryo> for <cryo>20s</cryo>. They also regenerate <cryo>2</cryo> Energy and gain <strong>\"Adeptal Cadence\"</strong> when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every <cryo>2s</cryo>. Adeptal Cadence grants the equipping character a <cryo>41%</cryo> Elemental DMG Bonus for <cryo>4s</cryo>. Nearby party members also receive <cryo>100%</cryo> of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue."
+    },
+    "4": {
+      "0": "The equipping character gains <strong>\"Adeptal Melody\"</strong> when using an Elemental Skill or Elemental Burst, increasing their ATK by <cryo>40%</cryo> for <cryo>20s</cryo>. They also regenerate <cryo>2</cryo> Energy and gain <strong>\"Adeptal Cadence\"</strong> when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every <cryo>2s</cryo>. Adeptal Cadence grants the equipping character a <cryo>48%</cryo> Elemental DMG Bonus for <cryo>4s</cryo>. Nearby party members also receive <cryo>100%</cryo> of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue."
+    }
+  }
+}

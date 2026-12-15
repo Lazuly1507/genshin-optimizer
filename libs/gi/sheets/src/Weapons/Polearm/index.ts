@@ -2,6 +2,8 @@ import type { WeaponPoleArmKey } from '@genshin-optimizer/gi/consts'
 import type { WeaponSheet } from '../WeaponSheet'
 import BalladOfTheFjords from './BalladOfTheFjords'
 import BeginnersProtector from './BeginnersProtector'
+import BetaPoleCarpio from './BetaPoleCarpio'
+import BetaPoleJiegui from './BetaPoleJiegui'
 import BlackcliffPole from './BlackcliffPole'
 import BlackTassel from './BlackTassel'
 import BloodsoakedRuins from './BloodsoakedRuins'
@@ -47,6 +49,8 @@ import WhiteTassel from './WhiteTassel'
 const polearm: Record<WeaponPoleArmKey, WeaponSheet> = {
   BalladOfTheFjords,
   BeginnersProtector,
+  BetaPoleCarpio,
+  BetaPoleJiegui,
   BlackcliffPole,
   BlackTassel,
   BloodsoakedRuins,

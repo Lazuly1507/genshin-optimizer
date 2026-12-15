@@ -22,6 +22,8 @@ import BeginnersProtector from './BeginnersProtector'
 import BeyondTheChrysalis from './BeyondTheChrysalis'
 import BlackcliffAgate from './BlackcliffAgate'
 import BlackcliffLongsword from './BlackcliffLongsword'
+import BetaPoleCarpio from './BetaPoleCarpio'
+import BetaPoleJiegui from './BetaPoleJiegui'
 import BlackcliffPole from './BlackcliffPole'
 import BlackcliffSlasher from './BlackcliffSlasher'
 import BlackcliffWarbow from './BlackcliffWarbow'
@@ -279,6 +281,8 @@ const data = {
   BlackTassel,
   BlackcliffAgate,
   BlackcliffLongsword,
+  BetaPoleCarpio,
+  BetaPoleJiegui,
   BlackcliffPole,
   BlackcliffSlasher,
   BlackcliffWarbow,

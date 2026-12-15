@@ -1,0 +1,24 @@
+{
+  "name": "Geo Contract (BETA)",
+  "description": {
+    "0": "No official name or description yet — beta 7.3.50 polearm (Lunaris Unreleased); temporary name taken from its passive effect."
+  },
+  "passiveName": "Geo Contract",
+  "passiveDescription": {
+    "0": {
+      "0": "HP is increased by <cryo>16%</cryo>. The equipping character gains <strong>\"Geo Contract\"</strong> for <cryo>20s</cryo> after creating a Shield: For every <cryo>1,000</cryo> Max HP the equipping character has, they and your active character deal <cryo>0.7%</cryo> increased DMG, up to <cryo>28%</cryo>. This bonus is increased by <cryo>50%</cryo> if the equipping character is from Liyue."
+    },
+    "1": {
+      "0": "HP is increased by <cryo>20%</cryo>. The equipping character gains <strong>\"Geo Contract\"</strong> for <cryo>20s</cryo> after creating a Shield: For every <cryo>1,000</cryo> Max HP the equipping character has, they and your active character deal <cryo>0.875%</cryo> increased DMG, up to <cryo>35%</cryo>. This bonus is increased by <cryo>50%</cryo> if the equipping character is from Liyue."
+    },
+    "2": {
+      "0": "HP is increased by <cryo>24%</cryo>. The equipping character gains <strong>\"Geo Contract\"</strong> for <cryo>20s</cryo> after creating a Shield: For every <cryo>1,000</cryo> Max HP the equipping character has, they and your active character deal <cryo>1.05%</cryo> increased DMG, up to <cryo>42%</cryo>. This bonus is increased by <cryo>50%</cryo> if the equipping character is from Liyue."
+    },
+    "3": {
+      "0": "HP is increased by <cryo>28%</cryo>. The equipping character gains <strong>\"Geo Contract\"</strong> for <cryo>20s</cryo> after creating a Shield: For every <cryo>1,000</cryo> Max HP the equipping character has, they and your active character deal <cryo>1.225%</cryo> increased DMG, up to <cryo>49%</cryo>. This bonus is increased by <cryo>50%</cryo> if the equipping character is from Liyue."
+    },
+    "4": {
+      "0": "HP is increased by <cryo>32%</cryo>. The equipping character gains <strong>\"Geo Contract\"</strong> for <cryo>20s</cryo> after creating a Shield: For every <cryo>1,000</cryo> Max HP the equipping character has, they and your active character deal <cryo>1.4%</cryo> increased DMG, up to <cryo>56%</cryo>. This bonus is increased by <cryo>50%</cryo> if the equipping character is from Liyue."
+    }
+  }
+}

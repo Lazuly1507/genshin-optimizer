@@ -48,16 +48,25 @@ for key, c in stats["char"]["data"].items():
         }
     )
 
+# Beta weapons already integrated into the full frontend (allStat + sheets).
+# They keep Beta status and temporary display names until official names land;
+# their Lunaris overlay entries are skipped below to avoid duplicates.
+INTEGRATED_BETA_WEAPONS = {
+    13518: ("BetaPoleCarpio", "Tiên Âm (BETA)"),
+    13519: ("BetaPoleJiegui", "Nham Khế (BETA)"),
+}
+BETA_WEAPON_NAMES = {v[0]: v[1] for v in INTEGRATED_BETA_WEAPONS.values()}
+
 weapons = []
 for key, w in stats["weapon"]["data"].items():
     base = lvl90(w["lvlCurves"], stats["weapon"]["expCurve"], w.get("ascensionBonus"))
     weapons.append(
         {
             "key": key,
-            "name": key,
+            "name": BETA_WEAPON_NAMES.get(key, key),
             "weaponType": w.get("weaponType"),
             "rarity": w.get("rarity"),
-            "status": "released",
+            "status": "beta" if key in BETA_WEAPON_NAMES else "released",
             "baseAtk": base.get("atk"),
             "subStat": {k: v for k, v in base.items() if k != "atk"},
         }
@@ -107,7 +116,11 @@ for e in overlay["entities"]:
                     "talents": talents,
                 }
             )
-    elif e["kind"] == "weapon" and e["status"] == "beta":
+    elif (
+        e["kind"] == "weapon"
+        and e["status"] == "beta"
+        and e["id"] not in INTEGRATED_BETA_WEAPONS
+    ):
         weapons.append(
             {
                 "key": f"beta-{e['id']}",

@@ -1,0 +1,24 @@
+{
+  "name": "Tiên Âm (BETA)",
+  "description": {
+    "0": "Chưa có tên và mô tả chính thức — thương beta 7.3.50 (Lunaris Unreleased), tên tạm đặt theo hiệu quả passive."
+  },
+  "passiveName": "Tiên Âm",
+  "passiveDescription": {
+    "0": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu quả <strong>\"Tiên Âm\"</strong>, Tấn Công tăng <cryo>20%</cryo>, duy trì <cryo>20s</cryo>; khi nhân vật trong đội dùng Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp đánh trúng kẻ địch, người trang bị hồi <cryo>2</cryo> điểm Năng Lượng Nguyên Tố và nhận hiệu quả <strong>\"Tiên Luật\"</strong>, nhận <cryo>20%</cryo> buff sát thương Nguyên Tố, duy trì <cryo>4s</cryo>, hiệu quả này mỗi <cryo>2s</cryo> tối đa kích hoạt một lần. Ngoài ra, nếu người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật còn khiến nhân vật ở gần trong đội nhận <cryo>100%</cryo> hiệu quả."
+    },
+    "1": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu quả <strong>\"Tiên Âm\"</strong>, Tấn Công tăng <cryo>25%</cryo>, duy trì <cryo>20s</cryo>; khi nhân vật trong đội dùng Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp đánh trúng kẻ địch, người trang bị hồi <cryo>2</cryo> điểm Năng Lượng Nguyên Tố và nhận hiệu quả <strong>\"Tiên Luật\"</strong>, nhận <cryo>27%</cryo> buff sát thương Nguyên Tố, duy trì <cryo>4s</cryo>, hiệu quả này mỗi <cryo>2s</cryo> tối đa kích hoạt một lần. Ngoài ra, nếu người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật còn khiến nhân vật ở gần trong đội nhận <cryo>100%</cryo> hiệu quả."
+    },
+    "2": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu quả <strong>\"Tiên Âm\"</strong>, Tấn Công tăng <cryo>30%</cryo>, duy trì <cryo>20s</cryo>; khi nhân vật trong đội dùng Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp đánh trúng kẻ địch, người trang bị hồi <cryo>2</cryo> điểm Năng Lượng Nguyên Tố và nhận hiệu quả <strong>\"Tiên Luật\"</strong>, nhận <cryo>34%</cryo> buff sát thương Nguyên Tố, duy trì <cryo>4s</cryo>, hiệu quả này mỗi <cryo>2s</cryo> tối đa kích hoạt một lần. Ngoài ra, nếu người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật còn khiến nhân vật ở gần trong đội nhận <cryo>100%</cryo> hiệu quả."
+    },
+    "3": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu quả <strong>\"Tiên Âm\"</strong>, Tấn Công tăng <cryo>35%</cryo>, duy trì <cryo>20s</cryo>; khi nhân vật trong đội dùng Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp đánh trúng kẻ địch, người trang bị hồi <cryo>2</cryo> điểm Năng Lượng Nguyên Tố và nhận hiệu quả <strong>\"Tiên Luật\"</strong>, nhận <cryo>41%</cryo> buff sát thương Nguyên Tố, duy trì <cryo>4s</cryo>, hiệu quả này mỗi <cryo>2s</cryo> tối đa kích hoạt một lần. Ngoài ra, nếu người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật còn khiến nhân vật ở gần trong đội nhận <cryo>100%</cryo> hiệu quả."
+    },
+    "4": {
+      "0": "Khi thi triển Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ, người trang bị nhận hiệu quả <strong>\"Tiên Âm\"</strong>, Tấn Công tăng <cryo>40%</cryo>, duy trì <cryo>20s</cryo>; khi nhân vật trong đội dùng Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp đánh trúng kẻ địch, người trang bị hồi <cryo>2</cryo> điểm Năng Lượng Nguyên Tố và nhận hiệu quả <strong>\"Tiên Luật\"</strong>, nhận <cryo>48%</cryo> buff sát thương Nguyên Tố, duy trì <cryo>4s</cryo>, hiệu quả này mỗi <cryo>2s</cryo> tối đa kích hoạt một lần. Ngoài ra, nếu người trang bị là nhân vật Liyue, Tiên Âm và Tiên Luật còn khiến nhân vật ở gần trong đội nhận <cryo>100%</cryo> hiệu quả."
+    }
+  }
+}

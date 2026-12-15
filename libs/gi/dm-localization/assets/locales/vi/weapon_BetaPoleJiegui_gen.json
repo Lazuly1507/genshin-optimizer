@@ -1,0 +1,24 @@
+{
+  "name": "Nham Khế (BETA)",
+  "description": {
+    "0": "Chưa có tên và mô tả chính thức — thương beta 7.3.50 (Lunaris Unreleased), tên tạm đặt theo hiệu quả passive."
+  },
+  "passiveName": "Nham Khế",
+  "passiveDescription": {
+    "0": {
+      "0": "HP tăng <cryo>16%</cryo>. Sau khi người trang bị tạo khiên sẽ nhận hiệu quả <strong>【Nham Khế】</strong>, duy trì <cryo>20s</cryo>: dựa trên giới hạn HP của người trang bị, mỗi <cryo>1000</cryo> điểm giới hạn HP sẽ khiến người trang bị và nhân vật đang ra trận của bản thân trong đội gây sát thương tăng <cryo>0.7%</cryo>, tối đa tăng <cryo>28%</cryo>. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên tăng thêm <cryo>50%</cryo>."
+    },
+    "1": {
+      "0": "HP tăng <cryo>20%</cryo>. Sau khi người trang bị tạo khiên sẽ nhận hiệu quả <strong>【Nham Khế】</strong>, duy trì <cryo>20s</cryo>: dựa trên giới hạn HP của người trang bị, mỗi <cryo>1000</cryo> điểm giới hạn HP sẽ khiến người trang bị và nhân vật đang ra trận của bản thân trong đội gây sát thương tăng <cryo>0.875%</cryo>, tối đa tăng <cryo>35%</cryo>. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên tăng thêm <cryo>50%</cryo>."
+    },
+    "2": {
+      "0": "HP tăng <cryo>24%</cryo>. Sau khi người trang bị tạo khiên sẽ nhận hiệu quả <strong>【Nham Khế】</strong>, duy trì <cryo>20s</cryo>: dựa trên giới hạn HP của người trang bị, mỗi <cryo>1000</cryo> điểm giới hạn HP sẽ khiến người trang bị và nhân vật đang ra trận của bản thân trong đội gây sát thương tăng <cryo>1.05%</cryo>, tối đa tăng <cryo>42%</cryo>. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên tăng thêm <cryo>50%</cryo>."
+    },
+    "3": {
+      "0": "HP tăng <cryo>28%</cryo>. Sau khi người trang bị tạo khiên sẽ nhận hiệu quả <strong>【Nham Khế】</strong>, duy trì <cryo>20s</cryo>: dựa trên giới hạn HP của người trang bị, mỗi <cryo>1000</cryo> điểm giới hạn HP sẽ khiến người trang bị và nhân vật đang ra trận của bản thân trong đội gây sát thương tăng <cryo>1.225%</cryo>, tối đa tăng <cryo>49%</cryo>. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên tăng thêm <cryo>50%</cryo>."
+    },
+    "4": {
+      "0": "HP tăng <cryo>32%</cryo>. Sau khi người trang bị tạo khiên sẽ nhận hiệu quả <strong>【Nham Khế】</strong>, duy trì <cryo>20s</cryo>: dựa trên giới hạn HP của người trang bị, mỗi <cryo>1000</cryo> điểm giới hạn HP sẽ khiến người trang bị và nhân vật đang ra trận của bản thân trong đội gây sát thương tăng <cryo>1.4%</cryo>, tối đa tăng <cryo>56%</cryo>. Nếu người trang bị là nhân vật Liyue, hiệu quả tăng sát thương nêu trên tăng thêm <cryo>50%</cryo>."
+    }
+  }
+}
