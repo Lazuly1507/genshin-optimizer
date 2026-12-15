@@ -1,0 +1,1 @@
+{"$schema":"../../node_modules/nx/schemas/project-schema.json","name":"easy-frontend","projectType":"application","sourceRoot":"apps/easy-frontend/src","tags":[],"targets":{"build":{"cache":false},"test":{"executor":"@nx/vitest:test","options":{"reportsDirectory":"{projectRoot}/../../coverage/apps/easy-frontend"},"outputs":["{options.reportsDirectory}"]}}}

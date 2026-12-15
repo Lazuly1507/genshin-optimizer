@@ -1,0 +1,12 @@
+{
+  "_huong_dan": "Tương tự new-character.json nhưng kind=weapon; baseStats gồm atk và chỉ số phụ, coefficients lấy từ passive R1-R5 (đối chiếu Trung-Anh).",
+  "id": 15999,
+  "kind": "weapon",
+  "name": "TenVuKhi",
+  "nameZh": "中文名",
+  "status": "beta",
+  "dataVersion": "7.x.50",
+  "liveVersion": "7.x.0",
+  "baseStats": { "atk": 674, "CRIT DMG%": 44.1 },
+  "coefficients": []
+}

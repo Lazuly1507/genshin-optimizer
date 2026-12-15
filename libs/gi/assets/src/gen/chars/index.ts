@@ -131,6 +131,8 @@ import YumemizukiMizuki from './YumemizukiMizuki'
 import YunJin from './YunJin'
 import Zhongli from './Zhongli'
 import Zibai from './Zibai'
+import Qingping from './Qingping'
+import Pingmo from './Pingmo'
 
 const data = {
   Aino,
@@ -265,5 +267,7 @@ const data = {
   YunJin,
   Zhongli,
   Zibai,
+  Qingping,
+  Pingmo,
 } as const
 export default data

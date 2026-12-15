@@ -1,0 +1,16 @@
+{
+  "_huong_dan": "Copy file này, điền số liệu (đối chiếu mô tả tiếng Trung + Anh), rồi thêm entity vào tools/lunaris-sync/data/beta-overlay.json mục entities và chạy lại gen-data.py. type hệ số: talent-scaling | flat-dmg-inc | dmg-bonus | independent-multi | crit-rate | crit-dmg | res-shred | def-shred | def-ignore | reaction-bonus | stat-bonus | utility | unknown (chưa chắc thì để unknown, đừng đoán).",
+  "id": 10000199,
+  "kind": "character",
+  "name": "TenNhanVat",
+  "nameZh": "中文名",
+  "status": "beta",
+  "dataVersion": "7.x.50",
+  "liveVersion": "7.x.0",
+  "baseStats": { "hp": 12000, "atk": 340, "def": 700 },
+  "coefficients": [
+    { "type": "talent-scaling", "value": 250.0, "isPercent": true, "scalingStat": "atk",
+      "textZh": "[elementalskill] 技能伤害：250%", "textEn": "[elementalskill] Skill DMG: 250%",
+      "matchedTemplate": "manual", "confidence": "high" }
+  ]
+}

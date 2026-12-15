@@ -143,6 +143,8 @@ import YumemizukiMizuki from './YumemizukiMizuki'
 import YunJin from './YunJin'
 import Zhongli from './Zhongli'
 import Zibai from './Zibai'
+import Qingping from './Qingping'
+import Pingmo from './Pingmo'
 
 const characters: Record<CharacterSheetKey, CharacterSheet> = {
   Aino,
@@ -282,6 +284,8 @@ const characters: Record<CharacterSheetKey, CharacterSheet> = {
   YunJin,
   Zhongli,
   Zibai,
+  Pingmo,
+  Qingping,
 } as const
 export function getCharSheet(charKey: CharacterKey, gender: GenderKey) {
   return characters[charKeyToCharSheetKey(charKey, gender)]

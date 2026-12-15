@@ -212,6 +212,8 @@ export const nonTravelerCharacterKeys = [
   'YunJin',
   'Zhongli',
   'Zibai',
+  'Qingping',
+  'Pingmo',
 ] as const
 export type NonTravelerCharacterKey = (typeof nonTravelerCharacterKeys)[number]
 
