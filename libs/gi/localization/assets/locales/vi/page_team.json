@@ -1,10 +1,80 @@
 {
+  "searchLabel": {
+    "char": "Nhân Vật",
+    "team": "Tên Đội"
+  },
+  "addTeamBtn": "Thêm Đội",
+  "importTeamBtn": "Nhập Đội",
+  "importForm": {
+    "title": "Nhập Đội",
+    "desc": "Nhập một đội dạng JSON bên dưới.",
+    "label": "Dữ Liệu JSON",
+    "placeholder": "Dán JSON Đội của bạn vào đây",
+    "importBtn": "Nhập",
+    "error": {
+      "verifi": "Xác thực dữ liệu thất bại.",
+      "import": "Nhập dữ liệu thất bại.",
+      "multiOpt": "Dữ liệu bạn nhập là Multi-Opt, không phải Đội. Vui lòng chuyển đến Đội + Nhân Vật mong muốn để nhập Multi-Opt"
+    }
+  },
+  "teamDelModal": {
+    "teamName": "Xóa Đội:",
+    "alert": "Xóa đội sẽ xóa: buff cộng hưởng và cấu hình kẻ địch lưu trong đội. Các Bộ Trang Bị chỉ có trong đội này cũng được chọn xóa theo mặc định.",
+    "delBtn": "Xóa",
+    "onlyCrrTeam": "Chỉ trong đội hiện tại",
+    "usingMltTeams": "Trong {{count}} đội"
+  },
+  "teamSettings": {
+    "tab": {
+      "team": "Thiết Lập Đội",
+      "char": "Nhân Vật {{count}}"
+    },
+    "alert": {
+      "desc": "<strong>Đội</strong> là nơi chứa 4 bộ trang bị nhân vật. Đội cho phép nhân vật áp dụng buff đội và cấu hình chỉ số kẻ địch. Bộ Trang Bị có thể dùng chung giữa các đội.",
+      "first": "Nhân vật đầu tiên trong đội nhận mọi buff dành cho \"nhân vật đang ra trận\" và không được để trống."
+    },
+    "title": "Thành Viên Đội",
+    "exportBtn": "Xuất Đội",
+    "dupBtn": "Nhân Bản Đội",
+    "deleteBtn": "Xóa Đội",
+    "addCharBtn": "Thêm Nhân Vật",
+    "toFieldBtn": "Ra Trận",
+    "onFieldBtn": "Nhân Vật Đang Ra Trận"
+  },
+  "exportModal": {
+    "msg": "Đã sao chép dữ liệu đội vào bộ nhớ tạm.",
+    "title": "Xuất Đội",
+    "alert": "Xuất dữ liệu đội để người dùng khác nhập. Toàn bộ dữ liệu đội và bộ trang bị (chỉ số cộng thêm, cấu hình kẻ địch, cấu hình tối ưu) đều được xuất. Mọi build không phải TC được xuất sẽ chuyển thành build TC.",
+    "selAll": "Chọn Tất Cả",
+    "unselAll": "Bỏ Chọn Tất Cả",
+    "export": "Xuất",
+    "target": "Mục Tiêu Tối Ưu:",
+    "mTargets": "Đa Mục Tiêu Để Xuất",
+    "builds": "Build Để Xuất",
+    "equipped": "Build Đang Trang Bị",
+    "tcBadge": "Build TC"
+  },
+  "enemyEditor": {
+    "enemyLevel": "Kẻ Địch ",
+    "defIgn": "Bỏ Qua Phòng Ngự {{value}}%",
+    "defRed": "Giảm Phòng Ngự {{value}}%",
+    "announceBtn": "Để xem giá trị kháng cụ thể của kẻ địch, vui lòng truy cập wiki.",
+    "note": "Lưu ý: Genshin Impact giảm một nửa giá trị giảm kháng khi kháng xuống dưới 0%. Khi tính toán, hãy nhập giá trị GỐC và GO sẽ xử lý phần còn lại. (vd: 10% - 20% = -10%)",
+    "immunity": "Miễn Nhiễm"
+  },
+  "teamComponents": {
+    "teamBuffs": "Buff Đội Nhận Được",
+    "tcBadge": "Build TC"
+  },
   "buildInfo": {
+    "editorTitle": "Quản Lý Build",
+    "equipped": "Đây là build đang trang bị cho nhân vật của bạn, đại diện cho trang bị trong game và tồn tại độc lập ngoài Bộ Trang Bị.",
     "build": "Một <strong>Build</strong> bao gồm một vũ khí và 5 thánh di vật.",
-    "tcbuild": "Một <strong>>Build Theorycraft</strong> cho phép định rõ build bằng chỉ số thuần túy."
+    "tcbuild": "Một <strong>Build Theorycraft</strong> cho phép định rõ build bằng chỉ số thuần túy."
   },
   "buildTcCharOverride": {
-    "btn": "Ghi đè dữ liệu nhân vật cho build TC này"
+    "tip": "Đặt cấp, cung mệnh, đột phá hoặc cấp thiên phú riêng cho build TC này, khác với nhân vật gốc",
+    "btn": "Ghi Đè Dữ Liệu Nhân Vật Cho Build TC Này"
   },
   "team": {
     "editNameDesc": "Sửa Tên Đội & Mô Tả",
@@ -12,6 +82,7 @@
     "desc": "Mô Tả Đội"
   },
   "loadout": {
+    "edit": "Sửa Bộ Trang Bị",
     "name": "Tên Bộ Trang Bị",
     "desc": "Mô Tả Bộ Trang Bị"
   }

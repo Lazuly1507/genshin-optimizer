@@ -1,0 +1,71 @@
+{
+  "loadoutSettings": {
+    "alert": "<strong>Bộ Trang Bị</strong> chứa dữ liệu ngữ cảnh của nhân vật, gồm chỉ số cộng thêm, điều kiện kích hoạt, đa mục tiêu và cấu hình tối ưu. Một <strong>Bộ Trang Bị</strong> có thể dùng cho nhiều đội.",
+    "builds": "Các Build",
+    "newBuildBtn": "Build Mới",
+    "tcBuilds": "Build TC",
+    "newTcBuildBtn": "Build TC Mới"
+  },
+  "mTargetEditor": {
+    "title": "Chỉnh Sửa Mục Tiêu",
+    "rankMobile": "#",
+    "rank": "Hạng #",
+    "desc": "Mô Tả Mục Tiêu",
+    "noReaction": "Không Phản Ứng"
+  },
+  "mTargetImport": {
+    "invalid": "Cấu Hình Đa Tối Ưu Không Hợp Lệ",
+    "failed": "Nhập dữ liệu thất bại.",
+    "team": "Bạn đang cố nhập một đội. Bạn có muốn chuyển đến trang nhập đội không?",
+    "button": "Nhập Multi-Opt",
+    "title": "Nhập Multi-Opt",
+    "desc": "Nhập Multi-Opt dạng JSON bên dưới.",
+    "label": "Dữ Liệu JSON",
+    "placeholder": "Dán JSON Đội của bạn vào đây",
+    "import": "Nhập"
+  },
+  "showFormulas": {
+    "title": "Công Thức & Tính Toán"
+  },
+  "loDropdown": {
+    "createModal": {
+      "title": "Tạo Bộ Trang Bị mới cho <2/>",
+      "label": "Tên Bộ Trang Bị Mới",
+      "placeholder": "Tên Bộ Trang Bị Mới",
+      "desc": "Mô Tả Bộ Trang Bị Mới",
+      "cancel": "Hủy",
+      "confirm": "Xác Nhận"
+    },
+    "label": "Bộ Trang Bị: ",
+    "create": "Tạo Bộ Trang Bị mới",
+    "multi": "{{count}} Multi-Opt"
+  },
+  "loadoutHeader": {
+    "mltTargets": "Đa mục tiêu tùy chỉnh: ",
+    "optTarget": "Mục Tiêu Tối Ưu:"
+  },
+  "loadoutEditor": {
+    "label": "Tên Bộ Trang Bị",
+    "placeholder": "Tên Bộ Trang Bị",
+    "desc": "Mô Tả Bộ Trang Bị",
+    "dupBtn": "Nhân Bản Bộ Trang Bị",
+    "delBtn": "Xóa Bộ Trang Bị",
+    "optTarget": "Mục Tiêu Tối Ưu",
+    "conditionals": "Điều Kiện Kích Hoạt: ",
+    "teams": "Các Đội",
+    "addNewTeam": "Thêm Đội Mới",
+    "bonusStats": "Chỉ Số Cộng Thêm",
+    "mltTargets": "Đa mục tiêu tùy chỉnh"
+  },
+  "loadoutDelModal": {
+    "title": "Xóa Bộ Trang Bị: <1>{{name}}</１>?",
+    "desc": "Xóa Bộ Trang Bị cũng sẽ xóa các dữ liệu sau:",
+    "mTargets": "Tất cả Đa Mục Tiêu Tùy Chỉnh: ",
+    "bonus": "Chỉ số cộng thêm: ",
+    "condi": "Điều kiện kích hoạt: ",
+    "optConfig": "Cấu Hình Tối Ưu",
+    "affected": "Mọi đội dùng bộ trang bị này sẽ bị gỡ bộ trang bị khỏi đội. Các đội sẽ không bị xóa. Đội bị ảnh hưởng: ",
+    "cancel": "Hủy",
+    "delete": "Xóa"
+  }
+}

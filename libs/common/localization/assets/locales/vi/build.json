@@ -1,0 +1,88 @@
+{
+  "buildDropdown": {
+    "tcBadge": "TC",
+    "equipped": "Build Đang Trang Bị"
+  },
+  "buildCard": {
+    "source": "Nguồn: {{name}}"
+  },
+  "buildCardTip": {
+    "edit": "Sửa Thiết Lập Build",
+    "copyTc": "Sao Chép Sang Build TC",
+    "duplicate": "Nhân Bản Build",
+    "equip": "Trang Bị Build",
+    "delete": "Xóa Build"
+  },
+  "buildEqCard": {
+    "name": "Build Đang Trang Bị",
+    "copy": {
+      "nameReal": "Bản Sao Của Build Đang Trang Bị",
+      "nameTc": "Build Đang Trang Bị - Đã Sao Chép",
+      "desc": "Sao chép từ Build Đang Trang Bị"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "Bản Sao Của {{name}}",
+      "nameTc": "{{name}} - Đã Sao Chép",
+      "equipped": "Đang Trang Bị"
+    },
+    "edit": {
+      "title": "Thiết Lập Build",
+      "label": "Tên Build",
+      "placeholder": "Tên Build",
+      "desc": "Mô Tả Build"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "Bản Sao Của {{name}}"
+    },
+    "edit": {
+      "title": "Thiết Lập Build",
+      "label": "Tên Build",
+      "placeholder": "Tên Build",
+      "desc": "Mô Tả Build"
+    }
+  },
+  "equipBuildModal": {
+    "title": "Xác Nhận Thay Đổi Trang Bị cho <2>{{currentName}}</2>",
+    "desc": "Bạn có muốn thực hiện các thay đổi bên dưới không?",
+    "overwrite": "Sao chép trang bị hiện tại trong <2>{{currentName}}</2> sang một build mới. Nếu không, chúng sẽ bị ghi đè.",
+    "label": "Tên Build",
+    "newName": "Bản Sao Của {{currentName}}",
+    "cancel": "Hủy",
+    "equip": "Trang Bị"
+  },
+  "compareBtn": {
+    "compare": "So Sánh",
+    "equipped": "Đang Trang Bị ",
+    "crrBadge": "Hiện Tại",
+    "tcBadge": "TC"
+  },
+  "createBuildTc": {
+    "button": "Build TC Mới",
+    "title": "Build Theorycraft Mới",
+    "desc": "Sao chép build này sang một Build TC mới",
+    "label": "Tên Build TC",
+    "cancel": "Hủy",
+    "create": "Tạo"
+  },
+  "createBuildReal": {
+    "button": "Build Mới",
+    "title": "Build Mới",
+    "desc": "Sao chép build này sang một build mới",
+    "label": "Tên Build",
+    "cancel": "Hủy",
+    "create": "Tạo"
+  },
+  "buildDisplay": {
+    "equippedBadge": "(Đang Trang Bị)",
+    "currentBadge": "(build hiện tại)",
+    "equipped": "Đang Trang Bị",
+    "equipToCrr": "Trang Bị Cho Build Hiện Tại",
+    "oldWeapon": "Vũ Khí Cũ",
+    "tcWeapon": "Vũ Khí TC",
+    "newWeapon": "Vũ Khí Mới"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "searchLabel": {
+    "char": "角色",
+    "team": "队伍名称"
+  },
+  "addTeamBtn": "添加队伍",
+  "importTeamBtn": "导入队伍",
+  "importForm": {
+    "title": "导入队伍",
+    "desc": "在下方以 JSON 形式导入队伍。",
+    "label": "JSON 数据",
+    "placeholder": "在此粘贴您的队伍 JSON",
+    "importBtn": "导入",
+    "error": {
+      "verifi": "数据验证失败。",
+      "import": "数据导入失败。",
+      "multiOpt": "您导入的数据是 Multi-Opt，而不是队伍。请前往所需的队伍 + 角色导入 Multi-Opt"
+    }
+  },
+  "teamDelModal": {
+    "teamName": "删除队伍：",
+    "alert": "移除队伍将删除：队伍中存储的共鸣增益与敌人配置。仅存在于此队伍中的配装默认也会被选中删除。",
+    "delBtn": "删除",
+    "onlyCrrTeam": "仅在当前队伍中",
+    "usingMltTeams": "在 {{count}} 支队伍中"
+  },
+  "teamSettings": {
+    "tab": {
+      "team": "队伍设置",
+      "char": "角色 {{count}}"
+    },
+    "alert": {
+      "desc": "<strong>队伍</strong>是 4 个角色配装的容器。它让角色能够施加队伍增益，并配置敌人属性。配装可在队伍之间共用。",
+      "first": "队伍中的第一个角色会获得所有「当前场上角色」增益，且不能为空。"
+    },
+    "title": "队伍成员",
+    "exportBtn": "导出队伍",
+    "dupBtn": "复制队伍",
+    "deleteBtn": "删除队伍",
+    "addCharBtn": "添加角色",
+    "toFieldBtn": "上场",
+    "onFieldBtn": "场上角色"
+  },
+  "exportModal": {
+    "msg": "队伍数据已复制到剪贴板。",
+    "title": "队伍导出",
+    "alert": "导出队伍数据以供其他用户导入。所有队伍与配装数据（额外属性、敌人配置、优化配置）都会被导出。所有导出的非 TC 方案都会转换为 TC 方案。",
+    "selAll": "全选",
+    "unselAll": "取消全选",
+    "export": "导出",
+    "target": "优化目标：",
+    "mTargets": "要导出的多目标",
+    "builds": "要导出的方案",
+    "equipped": "已装备方案",
+    "tcBadge": "TC 方案"
+  },
+  "enemyEditor": {
+    "enemyLevel": "敌人 ",
+    "defIgn": "无视防御 {{value}}%",
+    "defRed": "防御降低 {{value}}%",
+    "announceBtn": "如需查看敌人的具体抗性数值，请访问 wiki。",
+    "note": "注意：原神会将 0% 以下的减抗数值减半。计算时请输入原始数值，GO 会处理其余部分。（例如 10% - 20% = -10%）",
+    "immunity": "免疫"
+  },
+  "teamComponents": {
+    "teamBuffs": "已获得的队伍增益",
+    "tcBadge": "TC 方案"
+  },
+  "buildInfo": {
+    "editorTitle": "方案管理",
+    "equipped": "这是当前为您的角色装备的方案，代表游戏内装备，并独立于配装持续存在。",
+    "build": "一个<strong>方案</strong>由一把武器和 5 件圣遗物组成。",
+    "tcbuild": "<strong>理论配装方案</strong>允许通过原始属性定义方案。"
+  },
+  "buildTcCharOverride": {
+    "tip": "为此 TC 方案设置与基础角色不同的等级、命之座、突破或天赋等级",
+    "btn": "为此 TC 方案覆盖角色数据"
+  },
+  "team": {
+    "editNameDesc": "编辑队伍名称与描述",
+    "name": "队伍名称",
+    "desc": "队伍描述"
+  },
+  "loadout": {
+    "edit": "编辑配装",
+    "name": "配装名称",
+    "desc": "配装描述"
+  }
+}

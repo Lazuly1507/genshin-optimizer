@@ -1,0 +1,51 @@
+{
+  "social": {
+    "paypal": "PayPal",
+    "patreon": "Patreon",
+    "discord": "Discord"
+  },
+  "link": {
+    "download": "下载链接",
+    "discord": "Discord 邀请链接"
+  },
+  "unselect": "取消选择",
+  "inventory": "背包",
+  "ascending": "升序",
+  "descending": "降序",
+  "sortBy": "排序方式：",
+  "loading": "加载中...",
+  "edit": "编辑",
+  "error": "错误",
+  "reset": "重置",
+  "info": "信息",
+  "close": "关闭",
+  "delete": "删除",
+  "clear": "清除",
+  "randomize": "随机",
+  "locked": "已锁定",
+  "unlocked": "未锁定",
+  "excluded": "已排除",
+  "included": "已包含",
+  "selectlevel": "选择等级",
+  "gender": {
+    "F": "女性",
+    "M": "男性"
+  },
+  "storage": {
+    "title": "存储用量",
+    "info": "本地存储总上限为 5 MB，由 Genshin Optimizer 与 Zenless Optimizer 共用。每个已存储的数据库都会占用一部分空间，当前活动的数据库还会占用额外空间。\n\n如果接近存储上限，数据可能无法保存，或在无警告的情况下被清除。",
+    "warning": "您已接近本地存储上限，数据可能无法保存，或在无警告的情况下被清除。",
+    "category": "类别",
+    "size": "已用空间",
+    "activeGo": "当前 GO 数据库",
+    "goDb1": "GO 数据库 1",
+    "goDb2": "GO 数据库 2",
+    "goDb3": "GO 数据库 3",
+    "goDb4": "GO 数据库 4",
+    "activeZo": "当前 ZO 数据库",
+    "zoDb1": "ZO 数据库 1",
+    "zoDb2": "ZO 数据库 2",
+    "zoDb3": "ZO 数据库 3",
+    "zoDb4": "ZO 数据库 4"
+  }
+}

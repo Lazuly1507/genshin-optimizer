@@ -27,5 +27,25 @@
   "gender": {
     "F": "Nữ",
     "M": "Nam"
+  },
+  "edit": "Sửa",
+  "clear": "Xóa sạch",
+  "randomize": "Ngẫu nhiên",
+  "storage": {
+    "title": "Dung Lượng Lưu Trữ",
+    "info": "Bộ nhớ cục bộ giới hạn tổng cộng 5 MB, dùng chung cho Genshin Optimizer và Zenless Optimizer. Mỗi cơ sở dữ liệu được lưu sẽ chiếm một phần dung lượng, và cơ sở dữ liệu đang hoạt động sẽ chiếm thêm.\n\nNếu gần đạt giới hạn lưu trữ, dữ liệu có thể không lưu được hoặc bị xóa mà không cảnh báo.",
+    "warning": "Bạn sắp đạt giới hạn bộ nhớ cục bộ, dữ liệu có thể không lưu được hoặc bị xóa mà không cảnh báo.",
+    "category": "Danh Mục",
+    "size": "Dung Lượng Đã Dùng",
+    "activeGo": "Cơ Sở Dữ Liệu GO Đang Hoạt Động",
+    "goDb1": "Cơ Sở Dữ Liệu GO 1",
+    "goDb2": "Cơ Sở Dữ Liệu GO 2",
+    "goDb3": "Cơ Sở Dữ Liệu GO 3",
+    "goDb4": "Cơ Sở Dữ Liệu GO 4",
+    "activeZo": "Cơ Sở Dữ Liệu ZO Đang Hoạt Động",
+    "zoDb1": "Cơ Sở Dữ Liệu ZO 1",
+    "zoDb2": "Cơ Sở Dữ Liệu ZO 2",
+    "zoDb3": "Cơ Sở Dữ Liệu ZO 3",
+    "zoDb4": "Cơ Sở Dữ Liệu ZO 4"
   }
 }

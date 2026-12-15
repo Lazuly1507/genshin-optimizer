@@ -1,0 +1,88 @@
+{
+  "buildDropdown": {
+    "tcBadge": "TC",
+    "equipped": "已装备方案"
+  },
+  "buildCard": {
+    "source": "来源：{{name}}"
+  },
+  "buildCardTip": {
+    "edit": "编辑方案设置",
+    "copyTc": "复制到 TC 方案",
+    "duplicate": "复制方案",
+    "equip": "装备方案",
+    "delete": "删除方案"
+  },
+  "buildEqCard": {
+    "name": "已装备方案",
+    "copy": {
+      "nameReal": "已装备方案的副本",
+      "nameTc": "已装备方案 - 已复制",
+      "desc": "复制自已装备方案"
+    }
+  },
+  "buildRealCard": {
+    "copy": {
+      "nameReal": "{{name}} 的副本",
+      "nameTc": "{{name}} - 已复制",
+      "equipped": "已装备"
+    },
+    "edit": {
+      "title": "方案设置",
+      "label": "方案名称",
+      "placeholder": "方案名称",
+      "desc": "方案描述"
+    }
+  },
+  "buildTcCard": {
+    "copy": {
+      "nameTc": "{{name}} 的副本"
+    },
+    "edit": {
+      "title": "方案设置",
+      "label": "方案名称",
+      "placeholder": "方案名称",
+      "desc": "方案描述"
+    }
+  },
+  "equipBuildModal": {
+    "title": "确认 <2>{{currentName}}</2> 的装备变更",
+    "desc": "是否进行下方所示的变更？",
+    "overwrite": "将 <2>{{currentName}}</2> 中的当前装备复制到新方案。否则它们将被覆盖。",
+    "label": "方案名称",
+    "newName": "{{currentName}} 的副本",
+    "cancel": "取消",
+    "equip": "装备"
+  },
+  "compareBtn": {
+    "compare": "比较",
+    "equipped": "已装备 ",
+    "crrBadge": "当前",
+    "tcBadge": "TC"
+  },
+  "createBuildTc": {
+    "button": "新建 TC 方案",
+    "title": "新建理论配装方案",
+    "desc": "将此方案复制为新的 TC 方案",
+    "label": "TC 方案名称",
+    "cancel": "取消",
+    "create": "创建"
+  },
+  "createBuildReal": {
+    "button": "新建方案",
+    "title": "新建方案",
+    "desc": "将此方案复制为新方案",
+    "label": "方案名称",
+    "cancel": "取消",
+    "create": "创建"
+  },
+  "buildDisplay": {
+    "equippedBadge": "（已装备）",
+    "currentBadge": "（当前方案）",
+    "equipped": "已装备",
+    "equipToCrr": "装备到当前方案",
+    "oldWeapon": "旧武器",
+    "tcWeapon": "TC 武器",
+    "newWeapon": "新武器"
+  }
+}
