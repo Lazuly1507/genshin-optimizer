@@ -6,5 +6,22 @@
     "nearShield": "Enemy is near the <strong>Jade Shield</strong>"
   },
   "p1cond": "After the <strong>Jade Shield</strong> has taken DMG",
-  "c6heal": "Maximum Health Regen"
+  "c6heal": "Maximum Health Regen",
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "empyreanHit": "Empyrean Resonance (25.9% Max HP, Beta)",
+    "c1AccordText": "C1 Accord (≥2 steles): resonance 130% of original DMG (x1.3).",
+    "empyreanResCond": "Beta: Empyrean Resonance RES shred active",
+    "c2Cond": "Beta Accord: protected by Jade Shield",
+    "c4Cond": "Beta: after Burst (Max HP +50%, 15s)",
+    "c6Field": "Beta Accord: stone spear (59% Max HP)"
+  }
 }

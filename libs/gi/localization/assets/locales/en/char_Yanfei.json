@@ -24,5 +24,20 @@
   },
   "c6": {
     "maxSealInc": "Max number of Scarlet Seals increase"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "accordChargedText": "Charged Attack: 240% of original DMG (independent x2.4).",
+    "verdictCond": "Beta Accord: Sealed Verdict (next Charged Pyro DMG Bonus +20%)",
+    "c6Cond": "Beta: Scarlet Seals consumed (Charged CRIT Rate +5% each)",
+    "sealCount": "{{count}} seal(s)"
   }
 }

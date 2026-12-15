@@ -3,5 +3,21 @@
   "c4Heal": "Mystery Millet Gourmet Healing",
   "wave_critDMG_": "Driftcloud Wave CRIT DMG",
   "a1Cond": "Storm Pinion",
-  "c6Cond": "Skyladder uses"
+  "c6Cond": "Skyladder uses",
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "accordText": "Burst duration +4s. C2: other Enlightened ATK +50% during C2 window.",
+    "grandResText": "Starwicker hits: RES -40% matching active character element (select below).",
+    "p2NoteText": "Beta passive2 extra Anemo instance: no coefficient in Lunaris data — not modeled.",
+    "grandResCond": "Beta Grand Accord: active element (RES -40%)",
+    "c6Cond": "Beta Accord: Driftcloud Wave hit (enemy DEF -30%, 16s)"
+  }
 }

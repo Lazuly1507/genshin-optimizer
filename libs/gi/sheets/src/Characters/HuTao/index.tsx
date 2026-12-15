@@ -565,7 +565,7 @@ const sheet: TalentSheet = {
           ],
         },
         mid: {
-          name: 'Beta: HP ≤75% (Pyro DMG Bonus +33%)',
+          name: ct.ch('betaUi.p2Cond'),
           fields: [
             {
               node: pyro_dmg_,
@@ -582,16 +582,16 @@ const sheet: TalentSheet = {
       teamBuff: true,
       accordFields: [
         {
-          text: 'In Paramita: Normal 175% / Charged 110% of original DMG (independent).',
+          text: ct.ch('betaUi.accordMultiText'),
         },
       ],
       grandAccordFields: [{ node: grand_critDMG_ }],
       betaFields: [
         {
-          text: 'Beta passive1: Enlightened teammates gain CRIT Rate during Paramita (do not stack with the after-Paramita toggle).',
+          text: ct.ch('betaUi.p1NoteText'),
         },
         {
-          text: 'Beta Accord single-target Burst healing 200% of original: healing only, not modeled as DMG.',
+          text: ct.ch('betaUi.burstHealNoteText'),
         },
       ],
     })
@@ -601,12 +601,12 @@ const sheet: TalentSheet = {
       value: condC1BetaStacks,
       path: condC1BetaStacksPath,
       canShow: conds.accordOn,
-      name: 'Beta Accord: Umbra Papilionis stacks consumed',
+      name: ct.ch('betaUi.c1Cond'),
       states: Object.fromEntries(
         [1, 2, 3, 4].map((i) => [
           i,
           {
-            name: `${i} stack(s)`,
+            name: st('stack', { count: i }),
             fields: [
               { node: c1Beta_normal_dmg_ },
               { node: c1Beta_charged_dmg_ },
@@ -622,7 +622,7 @@ const sheet: TalentSheet = {
       value: condC2Beta,
       path: condC2BetaPath,
       canShow: conds.accordOn,
-      name: 'Beta Accord: hitting Blood Blossom opponent (flat DMG by Max HP, ZH values)',
+      name: ct.ch('betaUi.c2Cond'),
       states: {
         on: {
           fields: [
@@ -698,7 +698,7 @@ const sheet: TalentSheet = {
       value: condC6Beta,
       path: condC6BetaPath,
       canShow: conds.accordOn,
-      name: 'Beta Accord: CRIT Rate over 100% converts to CRIT DMG',
+      name: ct.ch('betaUi.c6Cond'),
       states: { on: { fields: [{ node: c6Beta_critDMG_ }] } },
     }),
   ]),

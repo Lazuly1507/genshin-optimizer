@@ -7,5 +7,22 @@
   },
   "c6": {
     "dmg": "Sát thương Mũi Tên Phá Trận"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "barbHit": "Mũi Tên Phá Trận Tinh Tế (8% HP tối đa, sát thương Kỹ Năng Nộ, Beta)",
+    "p2OffFieldText": "Tăng sát thương của thiên phú đột phá 2 cũng áp dụng cho nhân vật hậu phương với 60% hiệu quả.",
+    "grandBarbText": "Tăng sát thương Mũi Tên Phá Trận/Mũi Tên Phá Trận Tinh Tế +60% (chỉ áp dụng cho mũi tên).",
+    "c1Cond": "Beta: sau khi Kỹ Năng Nguyên Tố trúng kẻ địch (Tinh Thông Nguyên Tố cả đội +80, 15s)",
+    "c2Cond": "Beta, Tiểu Hợp Nghi: số lần mũi tên trúng (tăng sát thương/giới hạn của thiên phú đột phá 2 +4%/lần)",
+    "hitCount": "{{count}} lần trúng"
   }
 }

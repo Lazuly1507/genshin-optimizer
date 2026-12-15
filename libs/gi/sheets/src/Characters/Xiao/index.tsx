@@ -421,19 +421,19 @@ const sheet: TalentSheet = {
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.featheredFight, {
-            name: 'Feathered Fight (450% ATK, Beta)',
+            name: ct.ch('betaUi.featheredFightHit'),
           }),
         },
-        { text: 'Plunging impact: 120% of original DMG (independent x1.2).' },
+        { text: ct.ch('betaUi.plungeImpactText') },
       ],
       grandAccordFields: [
         {
-          text: 'Restore 50 Energy on gaining Grand Accord (once per combat).',
+          text: ct.ch('betaUi.grandEnergyText'),
         },
       ],
       betaFields: [
         {
-          text: 'Beta: Elemental Skill deals 150% of original DMG (independent x1.5).',
+          text: ct.ch('betaUi.skillMultiText'),
         },
       ],
     })
@@ -467,11 +467,11 @@ const sheet: TalentSheet = {
       value: condC2BetaStack,
       path: condC2BetaStackPath,
       canShow: conds.betaOn,
-      name: 'Beta: on-field, took DMG (CRIT DMG stacks)',
+      name: ct.ch('betaUi.c2Cond'),
       states: Object.fromEntries(
         c2BetaStackArr.map((i) => [
           i,
-          { name: `${i} stack(s)`, fields: [{ node: c2Beta_critDMG_ }] },
+          { name: st('stack', { count: i }), fields: [{ node: c2Beta_critDMG_ }] },
         ])
       ),
     }),
@@ -502,7 +502,7 @@ const sheet: TalentSheet = {
       fields: [
         {
           node: infoMut(dmgFormulas.constellation6.featheredFight, {
-            name: 'Beta: Feathered Fight per stack (180% ATK)',
+            name: ct.ch('betaUi.c6Field'),
           }),
         },
       ],

@@ -4,5 +4,18 @@
   "asc4Cond": "敌人被追冰剑诀的灵刃命中",
   "constellation1": "冰之刃的伤害",
   "constellation6": "生命值百分比低于重云的敌人",
-  "blades": "召唤灵刃数"
+  "blades": "召唤灵刃数",
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "spiritBladeHit": "灵刃（元素战技冰爆伤害的40%，Beta）",
+    "c6Cond": "Beta 小合仪：施放元素战技/元素爆发后（暴击伤害 +60%，12秒）"
+  }
 }

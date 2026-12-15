@@ -6,5 +6,22 @@
     "inBurst": "处于<strong>夜叉傩面</strong>状态下",
     "stack": "<strong>夜叉傩面</strong>持续时间"
   },
-  "skillStack": "<strong>风轮两立</strong>可使用次数"
+  "skillStack": "<strong>风轮两立</strong>可使用次数",
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "featheredFightHit": "奋羽一击（450% 攻击力，Beta）",
+    "plungeImpactText": "下落攻击坠地冲击：造成原本120%的伤害（独立乘区 ×1.2）。",
+    "grandEnergyText": "获得大合仪时恢复50点元素能量（每场战斗一次）。",
+    "skillMultiText": "Beta：元素战技造成原本150%的伤害（独立乘区 ×1.5）。",
+    "c2Cond": "Beta：在场上并受到伤害（暴击伤害层数）",
+    "c6Field": "Beta：每层奋羽一击（180% 攻击力）"
+  }
 }

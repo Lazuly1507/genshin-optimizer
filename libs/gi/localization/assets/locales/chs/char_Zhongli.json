@@ -6,5 +6,22 @@
     "nearShield": "敌人处于<strong>玉璋护盾</strong>附近"
   },
   "p1cond": "<strong>玉璋护盾</strong>受到伤害时",
-  "c6heal": "最大单次生命值回复量"
+  "c6heal": "最大单次生命值回复量",
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "empyreanHit": "天极共鸣（25.9% 生命值上限，Beta）",
+    "c1AccordText": "1命小合仪（≥2 根岩脊）：共鸣造成原本130%的伤害（×1.3）。",
+    "empyreanResCond": "Beta：天极共鸣减抗生效中",
+    "c2Cond": "Beta 小合仪：受到玉璋护盾保护",
+    "c4Cond": "Beta：施放元素爆发后（生命值上限 +50%，15秒）",
+    "c6Field": "Beta 小合仪：石枪（59% 生命值上限）"
+  }
 }

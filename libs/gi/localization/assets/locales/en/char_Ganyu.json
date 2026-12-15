@@ -8,5 +8,23 @@
   },
   "c4": {
     "lingerDuration": "Effect Linger Duration"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "bloomExtraField": "Beta ≥2 Cryo: additional bloom (200% of original)",
+    "bloomSoloField": "Beta solo Cryo: bloom (300% of original)",
+    "giantShardField": "Beta solo Cryo: giant ice shard DMG (ZH table)",
+    "shardNoteText": "Beta ≥2 Cryo shard increment (1-15% by talent Lv, ZH table): tick/cap/bucket unclear — not modeled. Giant shard rate reduction also unquantified.",
+    "c1Cond": "Beta: Frostflake bloom vs opponent in Celestial Shower",
+    "c2Cond": "Beta Accord: Discernment after Skill (ATK +50%, 10s)",
+    "c6Cond": "Beta Accord: first no-charge Frostflake (CRIT DMG +60%)"
   }
 }

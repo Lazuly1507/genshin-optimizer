@@ -11,5 +11,23 @@
   },
   "constellation6": {
     "condName": "Sau khi HP giảm xuống dưới 25% hoặc chịu đòn chí tử"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "p2Cond": "Beta: HP ≤75% (tăng sát thương Nguyên Tố Hỏa +33%)",
+    "accordMultiText": "Trong Bỉ Ngạn Điệp Vũ: Tấn Công Thường bằng 175% / Trọng Kích bằng 110% sát thương ban đầu (nhân độc lập).",
+    "p1NoteText": "Beta, thiên phú đột phá 1: đồng đội Khải Huyền nhận Tỷ Lệ Bạo Kích trong lúc Bỉ Ngạn Điệp Vũ duy trì (không cộng dồn với nút bật sau khi Bỉ Ngạn Điệp Vũ kết thúc).",
+    "burstHealNoteText": "Beta, Tiểu Hợp Nghi: Kỹ Năng Nộ chỉ trúng một kẻ địch thì lượng trị liệu bằng 200% lượng gốc: chỉ là hồi máu, không model thành sát thương.",
+    "c1Cond": "Tiểu Hợp Nghi: số tầng Điệp Ảnh tiêu hao",
+    "c2Cond": "Beta, Tiểu Hợp Nghi: đánh trúng kẻ địch mang Huyết Mai Hương (sát thương tăng phẳng theo HP tối đa, số liệu tiếng Trung)",
+    "c6Cond": "Beta, Tiểu Hợp Nghi: Tỷ Lệ Bạo Kích vượt 100% chuyển thành ST Bạo Kích"
   }
 }

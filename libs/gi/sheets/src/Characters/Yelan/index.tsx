@@ -539,16 +539,16 @@ const sheet: TalentSheet = {
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.exquisiteBarb, {
-            name: 'Exquisite Breakthrough Barb (8% Max HP, Burst DMG, Beta)',
+            name: ct.ch('betaUi.barbHit'),
           }),
         },
         {
-          text: 'Passive2 DMG Bonus also applies off-field at 60% effectiveness.',
+          text: ct.ch('betaUi.p2OffFieldText'),
         },
       ],
       grandAccordFields: [
         {
-          text: 'Breakthrough/Exquisite Barb DMG Bonus +60% (barb hits only).',
+          text: ct.ch('betaUi.grandBarbText'),
         },
       ],
     })
@@ -567,7 +567,7 @@ const sheet: TalentSheet = {
       value: condC1Beta,
       teamBuff: true,
       canShow: conds.betaOn,
-      name: 'Beta: after Skill hits (team EM +80, 15s)',
+      name: ct.ch('betaUi.c1Cond'),
       states: { on: { fields: [{ node: c1Beta_eleMas }] } },
     }),
   ]),
@@ -577,11 +577,11 @@ const sheet: TalentSheet = {
       value: condC2BetaHits,
       teamBuff: true,
       canShow: conds.accordOn,
-      name: 'Beta Accord: barb hits (passive2 bonus/cap +4% each)',
+      name: ct.ch('betaUi.c2Cond'),
       states: Object.fromEntries(
         range(1, 10).map((i) => [
           i,
-          { name: `${i} hit(s)`, fields: [{ node: c2BetaA4Bonus }] },
+          { name: ct.ch('betaUi.hitCount', { count: i }), fields: [{ node: c2BetaA4Bonus }] },
         ])
       ),
     }),

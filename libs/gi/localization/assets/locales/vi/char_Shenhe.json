@@ -4,5 +4,20 @@
   "pressQuota": "Giới hạn kích hoạt khi nhấn",
   "holdQuota": "Giới hạn kích hoạt khi nhấn giữ",
   "pressDuration": "Thời gian tồn tại khi nhấn",
-  "holdDuration": "Thời gian tồn tại khi nhấn giữ"
+  "holdDuration": "Thời gian tồn tại khi nhấn giữ",
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "quillHydroText": "Sát thương Nguyên Tố Thủy của nhân vật Khải Huyền cũng kích hoạt Băng Linh.",
+    "p2NoteText": "Beta, thiên phú đột phá 2: nhấn và nhấn giữ đều tăng 15% sát thương Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp/Kỹ Năng Nguyên Tố/Kỹ Năng Nộ.",
+    "c2NoteText": "Beta, cung mệnh 2, Tiểu Hợp Nghi: model tổng tăng sát thương của thiên phú đột phá 2 là 60% (không phải 75%) — đã gắn cờ, EN/ZH chưa rõ.",
+    "c6Cond": "Beta, Tiểu Hợp Nghi: Tấn Công Thường/Trọng Kích kích hoạt Băng Linh (ST Bạo Kích +70%, phạm vi theo bản tiếng Trung)"
+  }
 }

@@ -6,5 +6,22 @@
     "inBurst": "Under the effects of <strong>Bane of All Evil</strong>",
     "stack": "Time spent in <strong>Bane of All Evil</strong>"
   },
-  "skillStack": "Past <strong>Lemniscatic Wind Cycling</strong> uses"
+  "skillStack": "Past <strong>Lemniscatic Wind Cycling</strong> uses",
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "featheredFightHit": "Feathered Fight (450% ATK, Beta)",
+    "plungeImpactText": "Plunging impact: 120% of original DMG (independent x1.2).",
+    "grandEnergyText": "Restore 50 Energy on gaining Grand Accord (once per combat).",
+    "skillMultiText": "Beta: Elemental Skill deals 150% of original DMG (independent x1.5).",
+    "c2Cond": "Beta: on-field, took DMG (CRIT DMG stacks)",
+    "c6Field": "Beta: Feathered Fight per stack (180% ATK)"
+  }
 }

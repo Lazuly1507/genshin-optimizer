@@ -11,5 +11,23 @@
   },
   "constellation6": {
     "condName": "生命值降至25%以下，或承受致命伤害时"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "p2Cond": "Beta：生命值 ≤75%（火元素伤害加成 +33%）",
+    "accordMultiText": "彼岸蝶舞状态下：普通攻击造成原本175% / 重击造成原本110%的伤害（独立乘区）。",
+    "p1NoteText": "Beta，突破天赋1：彼岸蝶舞持续期间，启玄队友获得暴击率（不与彼岸蝶舞结束后的开关叠加）。",
+    "burstHealNoteText": "Beta 小合仪：元素爆发仅命中一名敌人时治疗量为原本200%：仅为治疗，不建模为伤害。",
+    "c1Cond": "小合仪：消耗的蝶影层数",
+    "c2Cond": "Beta 小合仪：命中受血梅香影响的敌人（按生命值上限的固定伤害提升，中文数值）",
+    "c6Cond": "Beta 小合仪：暴击率超过100%的部分转化为暴击伤害"
   }
 }

@@ -6,5 +6,22 @@
     "inBurst": "<strong>Vũ Điệu Trừ Yêu</strong> có hiệu lực",
     "stack": "Thời gian trong trạng thái <strong>Vũ Điệu Trừ Yêu</strong>"
   },
-  "skillStack": "Số lần đã thi triển <strong>Đôi Bánh Xe Gió</strong>"
+  "skillStack": "Số lần đã thi triển <strong>Đôi Bánh Xe Gió</strong>",
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "featheredFightHit": "Đòn Phấn Vũ (450% Tấn Công, Beta)",
+    "plungeImpactText": "Sát thương chạm đất khi đáp: bằng 120% sát thương ban đầu (nhân độc lập ×1.2).",
+    "grandEnergyText": "Khi nhận Đại Hợp Nghi, hồi 50 Năng Lượng Nguyên Tố (mỗi trận 1 lần).",
+    "skillMultiText": "Beta: Kỹ Năng Nguyên Tố gây sát thương bằng 150% sát thương ban đầu (nhân độc lập ×1.5).",
+    "c2Cond": "Beta: đang ra trận, đã chịu sát thương (tầng ST Bạo Kích)",
+    "c6Field": "Beta: đòn Phấn Vũ mỗi tầng (180% Tấn Công)"
+  }
 }

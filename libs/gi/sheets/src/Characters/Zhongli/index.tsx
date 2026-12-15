@@ -459,18 +459,18 @@ const sheet: TalentSheet = {
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
-            name: 'Empyrean Resonance (25.9% Max HP, Beta)',
+            name: ct.ch('betaUi.empyreanHit'),
           }),
         },
         {
-          text: 'C1 Accord (≥2 steles): resonance 130% of original DMG (x1.3).',
+          text: ct.ch('betaUi.c1AccordText'),
         },
       ],
       grandAccordFields: [{ node: grandShield_ }],
       betaFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
-            name: 'Empyrean Resonance (25.9% Max HP, Beta)',
+            name: ct.ch('betaUi.empyreanHit'),
           }),
         },
       ],
@@ -480,7 +480,7 @@ const sheet: TalentSheet = {
         value: condEmpyreanRes,
         teamBuff: true,
         canShow: conds.betaOn,
-        name: 'Beta: Empyrean Resonance RES shred active',
+        name: ct.ch('betaUi.empyreanResCond'),
         states: {
           on: {
             fields: Object.values(nodesEmpyreanRes).map((node) => ({ node })),
@@ -496,7 +496,7 @@ const sheet: TalentSheet = {
       value: condC2BetaShield,
       teamBuff: true,
       canShow: conds.accordOn,
-      name: 'Beta Accord: protected by Jade Shield',
+      name: ct.ch('betaUi.c2Cond'),
       states: { on: { fields: [{ node: c2Beta_all_dmg_ }] } },
     }),
   ]),
@@ -512,7 +512,7 @@ const sheet: TalentSheet = {
       path: condC4BetaHpPath,
       value: condC4BetaHp,
       canShow: conds.betaOn,
-      name: 'Beta: after Burst (Max HP +50%, 15s)',
+      name: ct.ch('betaUi.c4Cond'),
       states: { on: { fields: [{ node: c4Beta_hp_ }] } },
     }),
   ]),
@@ -529,7 +529,7 @@ const sheet: TalentSheet = {
         },
         {
           node: infoMut(dmgFormulas.constellation6.spear, {
-            name: 'Beta Accord: stone spear (59% Max HP)',
+            name: ct.ch('betaUi.c6Field'),
           }),
         },
       ],

@@ -442,7 +442,7 @@ const sheet: TalentSheet = {
     'lockedPassive',
     betaSections(ct, conds, {
       accordFields: [
-        { text: 'Charged Attack: 240% of original DMG (independent x2.4).' },
+        { text: ct.ch('betaUi.accordChargedText') },
       ],
       grandAccordFields: [{ node: grand_pyro_dmg_ }],
     }).concat([
@@ -450,7 +450,7 @@ const sheet: TalentSheet = {
         value: condVerdict,
         path: condVerdictPath,
         canShow: conds.accordOn,
-        name: 'Beta Accord: Sealed Verdict (next Charged Pyro DMG Bonus +20%)',
+        name: ct.ch('betaUi.verdictCond'),
         states: { on: { fields: [{ node: verdict_pyro_dmg_ }] } },
       }),
     ])
@@ -518,12 +518,12 @@ const sheet: TalentSheet = {
       value: condC6BetaSeals,
       path: condC6BetaSealsPath,
       canShow: conds.betaOn,
-      name: 'Beta: Scarlet Seals consumed (Charged CRIT Rate +5% each)',
+      name: ct.ch('betaUi.c6Cond'),
       states: Object.fromEntries(
         range(1, 4).map((i) => [
           i,
           {
-            name: `${i} seal(s)`,
+            name: ct.ch('betaUi.sealCount', { count: i }),
             fields: [{ node: c6Beta_charged_critRate_ }],
           },
         ])

@@ -4,5 +4,18 @@
   "asc4Cond": "Địch đã chịu đòn của Truy Băng Kiếm Quyết",
   "constellation1": "Sát thương của Đao Băng",
   "constellation6": "Địch có phần trăm HP hiện tại thấp hơn Chongyun",
-  "blades": "Số linh kiếm triệu hồi"
+  "blades": "Số linh kiếm triệu hồi",
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "spiritBladeHit": "Linh Đao (40% sát thương nổ của Kỹ Năng Nguyên Tố, Beta)",
+    "c6Cond": "Beta, Tiểu Hợp Nghi: sau Kỹ Năng Nguyên Tố/Kỹ Năng Nộ (ST Bạo Kích +60%, 12s)"
+  }
 }

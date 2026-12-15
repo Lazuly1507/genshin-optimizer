@@ -468,13 +468,13 @@ const sheet: TalentSheet = {
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.starslash, {
-            name: 'Sublime Starslash (280% ATK, Skill DMG, Beta)',
+            name: ct.ch('betaUi.starslashHit'),
           }),
         },
       ],
       grandAccordFields: [
         {
-          text: 'Normal/Charged: 115% of original DMG; Skill/Burst: 125% of original DMG (independent).',
+          text: ct.ch('betaUi.grandMultiText'),
         },
       ],
     })
@@ -484,7 +484,7 @@ const sheet: TalentSheet = {
       value: condC1Beta,
       path: condC1BetaPath,
       canShow: conds.betaOn,
-      name: 'Beta: after applying Thunderbrand (Electro DMG Bonus +15%, 10s)',
+      name: ct.ch('betaUi.c1Cond'),
       states: { on: { fields: [{ node: c1Beta_electro_dmg_ }] } },
     }),
   ]),
@@ -512,7 +512,7 @@ const sheet: TalentSheet = {
       path: condC4BetaPath,
       teamBuff: true,
       canShow: conds.betaOn,
-      name: 'Beta: off-field hit on Thunderbrand (Normal/Charged DMG +20%; Accord team Skill/Burst DMG +20%)',
+      name: ct.ch('betaUi.c4Cond'),
       states: {
         on: {
           fields: [

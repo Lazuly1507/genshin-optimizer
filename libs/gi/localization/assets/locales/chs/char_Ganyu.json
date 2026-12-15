@@ -8,5 +8,23 @@
   },
   "c4": {
     "lingerDuration": "离开领域后效果持续时间"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "bloomExtraField": "Beta，≥2 名冰元素角色：额外霜华绽放（原本200%）",
+    "bloomSoloField": "Beta，仅1名冰元素角色：霜华绽放（原本300%）",
+    "giantShardField": "Beta，仅1名冰元素角色：巨型冰棱伤害（中文表）",
+    "shardNoteText": "Beta，≥2 名冰元素角色时冰棱增量（随天赋等级1–15%，中文表）：触发频率/上限/乘区不明确——未建模。巨型冰棱频率降低亦无数值。",
+    "c1Cond": "Beta：霜华绽放命中天华下凡领域内的敌人",
+    "c2Cond": "Beta 小合仪：施放元素战技后获得策命（攻击力 +50%，10秒）",
+    "c6Cond": "Beta 小合仪：首次免蓄力霜华矢（暴击伤害 +60%）"
   }
 }

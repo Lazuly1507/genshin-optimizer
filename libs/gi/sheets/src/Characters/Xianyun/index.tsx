@@ -527,18 +527,18 @@ const sheet: TalentSheet = {
       teamBuff: true,
       accordFields: [
         {
-          text: 'Burst duration +4s. C2: other Enlightened ATK +50% during C2 window.',
+          text: ct.ch('betaUi.accordText'),
         },
         { node: c2BetaTeamAtkDisp },
       ],
       grandAccordFields: [
         {
-          text: 'Starwicker hits: RES -40% matching active character element (select below).',
+          text: ct.ch('betaUi.grandResText'),
         },
       ],
       betaFields: [
         {
-          text: 'Beta passive2 extra Anemo instance: no coefficient in Lunaris data — not modeled.',
+          text: ct.ch('betaUi.p2NoteText'),
         },
       ],
     }).concat([
@@ -547,10 +547,10 @@ const sheet: TalentSheet = {
         path: condGrandResPath,
         teamBuff: true,
         canShow: conds.grandAccordOn,
-        name: 'Beta Grand Accord: active element (RES -40%)',
+        name: ct.ch('betaUi.grandResCond'),
         states: Object.fromEntries(
           ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'].map(
-            (ele) => [ele, { name: ele, fields: [{ node: grandResNode(ele) }] }]
+            (ele) => [ele, { name: stg(`element.${ele}`), fields: [{ node: grandResNode(ele) }] }]
           )
         ),
       }),
@@ -594,7 +594,7 @@ const sheet: TalentSheet = {
       path: condC6BetaPath,
       teamBuff: true,
       canShow: conds.accordOn,
-      name: 'Beta Accord: Driftcloud Wave hit (enemy DEF -30%, 16s)',
+      name: ct.ch('betaUi.c6Cond'),
       states: { on: { fields: [{ node: c6Beta_enemyDefRed_ }] } },
     }),
   ]),

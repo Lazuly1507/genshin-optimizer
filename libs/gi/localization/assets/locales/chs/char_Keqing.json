@@ -1,4 +1,19 @@
 {
   "c1DMG": "雷厉（一命）伤害",
-  "recast": "再次施放<strong>星斗归位</strong>后"
+  "recast": "再次施放<strong>星斗归位</strong>后",
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "starslashHit": "玄恩星斩（280% 攻击力，元素战技伤害，Beta）",
+    "grandMultiText": "普通攻击/重击：造成原本115%的伤害；元素战技/元素爆发：造成原本125%的伤害（独立乘区）。",
+    "c1Cond": "Beta：施加雷痕后（雷元素伤害加成 +15%，10秒）",
+    "c4Cond": "Beta：后台角色命中受雷痕影响的敌人（普通攻击/重击伤害 +20%；小合仪：全队元素战技/元素爆发伤害 +20%）"
+  }
 }

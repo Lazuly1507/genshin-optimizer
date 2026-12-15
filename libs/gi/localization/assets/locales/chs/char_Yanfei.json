@@ -1,11 +1,5 @@
 {
-  "seals": [
-    "无丹火印",
-    "一枚丹火印",
-    "两枚丹火印",
-    "三枚丹火印",
-    "四枚丹火印"
-  ],
+  "seals": ["无丹火印", "一枚丹火印", "两枚丹火印", "三枚丹火印", "四枚丹火印"],
   "perSeal": "每枚丹火印",
   "maxSeals": "最大数量的丹火印",
   "charged": {
@@ -29,5 +23,20 @@
   },
   "c6": {
     "maxSealInc": "丹火印最大数量增加"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "accordChargedText": "重击：造成原本240%的伤害（独立乘区 ×2.4）。",
+    "verdictCond": "Beta 小合仪：盖印论定（下一次重击火元素伤害加成 +20%）",
+    "c6Cond": "Beta：消耗的丹火印数量（重击暴击率 +5%/枚）",
+    "sealCount": "{{count}} 枚丹火印"
   }
 }

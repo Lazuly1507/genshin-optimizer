@@ -380,7 +380,7 @@ const sheet: TalentSheet = {
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.spiritBlade, {
-            name: 'Spirit Blade (40% of Skill explosion DMG, Beta)',
+            name: ct.ch('betaUi.spiritBladeHit'),
           }),
         },
       ],
@@ -425,7 +425,7 @@ const sheet: TalentSheet = {
       value: condC6Beta,
       path: condC6BetaPath,
       canShow: conds.accordOn,
-      name: 'Beta Accord: after Skill/Burst (CRIT DMG +60%, 12s)',
+      name: ct.ch('betaUi.c6Cond'),
       states: { on: { fields: [{ node: c6Beta_critDMG_ }] } },
     }),
   ]),

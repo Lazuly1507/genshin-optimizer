@@ -6,5 +6,22 @@
     "nearShield": "Địch đang đứng gần <strong>Khiên Ngọc</strong>"
   },
   "p1cond": "Sau khi <strong>Khiên Ngọc</strong> chịu sát thương",
-  "c6heal": "Lượng hồi phục tối đa"
+  "c6heal": "Lượng hồi phục tối đa",
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "empyreanHit": "Cộng Hưởng Thiên Cực (25.9% HP tối đa, Beta)",
+    "c1AccordText": "Cung mệnh 1, Tiểu Hợp Nghi (≥2 Vách Đá): Cộng Hưởng gây sát thương bằng 130% sát thương ban đầu (×1.3).",
+    "empyreanResCond": "Beta: giảm kháng của Cộng Hưởng Thiên Cực đang có hiệu lực",
+    "c2Cond": "Beta, Tiểu Hợp Nghi: được Khiên Ngọc bảo vệ",
+    "c4Cond": "Beta: sau khi dùng Kỹ Năng Nộ (HP tối đa +50%, 15s)",
+    "c6Field": "Beta, Tiểu Hợp Nghi: thương đá (59% HP tối đa)"
+  }
 }

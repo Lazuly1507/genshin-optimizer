@@ -557,16 +557,16 @@ const sheet: TalentSheet = {
       accordFields: [
         { node: hydro_dmgInc },
         {
-          text: 'Hydro DMG from Enlightened characters also triggers Icy Quill.',
+          text: ct.ch('betaUi.quillHydroText'),
         },
       ],
       grandAccordFields: [{ node: grand_atk_ }],
       betaFields: [
         {
-          text: 'Beta passive2: Press and Hold both grant 15% DMG Bonus to Normal/Charged/Plunging/Skill/Burst.',
+          text: ct.ch('betaUi.p2NoteText'),
         },
         {
-          text: 'Beta C2 Accord modeled as passive2 total 60% (not 75%) — flagged, EN/ZH ambiguous.',
+          text: ct.ch('betaUi.c2NoteText'),
         },
       ],
     })
@@ -595,7 +595,7 @@ const sheet: TalentSheet = {
       path: condC6BetaPath,
       teamBuff: true,
       canShow: conds.accordOn,
-      name: 'Beta Accord: quill-triggering Normal/Charged (CRIT DMG +70%, CHS scope)',
+      name: ct.ch('betaUi.c6Cond'),
       states: {
         on: {
           fields: [

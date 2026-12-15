@@ -1,4 +1,19 @@
 {
   "c1DMG": "Sát thương của Sấm Sét Trừng Phạt",
-  "recast": "Sau khi thi triển <strong>Tinh Đẩu Quy Vị</strong> lần nữa"
+  "recast": "Sau khi thi triển <strong>Tinh Đẩu Quy Vị</strong> lần nữa",
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "starslashHit": "Huyền Ân Tinh Trảm (280% Tấn Công, sát thương Kỹ Năng Nguyên Tố, Beta)",
+    "grandMultiText": "Tấn Công Thường/Trọng Kích: bằng 115% sát thương ban đầu; Kỹ Năng Nguyên Tố/Kỹ Năng Nộ: bằng 125% sát thương ban đầu (nhân độc lập).",
+    "c1Cond": "Beta: sau khi gắn Lôi Ngân (tăng sát thương Nguyên Tố Lôi +15%, 10s)",
+    "c4Cond": "Beta: nhân vật hậu phương đánh trúng kẻ địch mang Lôi Ngân (sát thương Tấn Công Thường/Trọng Kích +20%; Tiểu Hợp Nghi: sát thương Kỹ Năng Nguyên Tố/Kỹ Năng Nộ của cả đội +20%)"
+  }
 }

@@ -7,5 +7,22 @@
   },
   "c6": {
     "dmg": "运筹帷幄破局矢伤害"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "barbHit": "玲珑破局矢（8% 生命值上限，元素爆发伤害，Beta）",
+    "p2OffFieldText": "突破天赋2的伤害加成对后台角色也以60%效果生效。",
+    "grandBarbText": "破局矢/玲珑破局矢伤害加成 +60%（仅对箭矢生效）。",
+    "c1Cond": "Beta：元素战技命中敌人后（全队元素精通 +80，15秒）",
+    "c2Cond": "Beta 小合仪：箭矢命中次数（突破天赋2加成/上限 +4%/次）",
+    "hitCount": "{{count}} 次命中"
   }
 }

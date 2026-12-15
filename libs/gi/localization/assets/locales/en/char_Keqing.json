@@ -1,4 +1,19 @@
 {
   "c1DMG": "Thundering Might DMG",
-  "recast": "After recasting <strong>Stellar Restoration</strong>"
+  "recast": "After recasting <strong>Stellar Restoration</strong>",
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "starslashHit": "Sublime Starslash (280% ATK, Skill DMG, Beta)",
+    "grandMultiText": "Normal/Charged: 115% of original DMG; Skill/Burst: 125% of original DMG (independent).",
+    "c1Cond": "Beta: after applying Thunderbrand (Electro DMG Bonus +15%, 10s)",
+    "c4Cond": "Beta: off-field hit on Thunderbrand (Normal/Charged DMG +20%; Accord team Skill/Burst DMG +20%)"
+  }
 }

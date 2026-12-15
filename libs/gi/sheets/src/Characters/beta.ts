@@ -79,13 +79,13 @@ export function betaSections(
       path: conds.condBetaPath,
       value: conds.condBeta,
       teamBuff: opts.teamBuff,
-      name: 'Beta 7.3.50 (Beta-modified, mặc định bật)',
+      name: ct.ch('beta.condName'),
       states: {
         official: {
-          name: 'Official — tắt beta',
+          name: ct.ch('beta.officialName'),
           fields: [
             {
-              text: 'Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.',
+              text: ct.ch('beta.officialText'),
             },
           ],
         },
@@ -95,11 +95,11 @@ export function betaSections(
       path: conds.condAccordPath,
       value: conds.condAccord,
       teamBuff: opts.teamBuff,
-      name: 'Accord 小合仪 (đội có ≥1 Radiant Yang 显阳 + ≥1 Profound Yin 洞阴)',
+      name: ct.ch('beta.accordName'),
       states: {
         on: {
           fields: opts.accordFields ?? [
-            { text: 'Accord đang bật (chỉ có tác dụng khi beta bật).' },
+            { text: ct.ch('beta.accordOnText') },
           ],
         },
       },
@@ -108,11 +108,11 @@ export function betaSections(
       path: conds.condGrandAccordPath,
       value: conds.condGrandAccord,
       teamBuff: opts.teamBuff,
-      name: 'Grand Accord 大合仪 (cửa sổ 30s)',
+      name: ct.ch('beta.grandAccordName'),
       states: {
         on: {
           fields: opts.grandAccordFields ?? [
-            { text: 'Grand Accord đang bật (chỉ có tác dụng khi beta bật).' },
+            { text: ct.ch('beta.grandAccordOnText') },
           ],
         },
       },

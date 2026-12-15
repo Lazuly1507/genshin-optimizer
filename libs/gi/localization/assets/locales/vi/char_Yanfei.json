@@ -1,11 +1,5 @@
 {
-  "seals": [
-    "0 ấn",
-    "1 ấn",
-    "2 ấn",
-    "3 ấn",
-    "4 ấn"
-  ],
+  "seals": ["0 ấn", "1 ấn", "2 ấn", "3 ấn", "4 ấn"],
   "perSeal": "(với mỗi ấn)",
   "maxSeals": "Giới hạn Đan Ấn Hỏa tăng thêm",
   "charged": {
@@ -29,5 +23,20 @@
   },
   "c6": {
     "maxSealInc": "Số lượng Đan Hỏa Ấn tối đa"
+  },
+  "beta": {
+    "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
+    "officialName": "Official — tắt beta",
+    "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
+    "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
+    "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
+    "grandAccordName": "Đại Hợp Nghi (cửa sổ 30s)",
+    "grandAccordOnText": "Đại Hợp Nghi đang bật (chỉ có tác dụng khi beta bật)."
+  },
+  "betaUi": {
+    "accordChargedText": "Trọng Kích: gây sát thương bằng 240% sát thương ban đầu (nhân độc lập ×2.4).",
+    "verdictCond": "Beta, Tiểu Hợp Nghi: Cái Ấn Luận Định (Trọng Kích tiếp theo tăng sát thương Nguyên Tố Hỏa +20%)",
+    "c6Cond": "Beta: số Đan Hỏa Ấn tiêu hao (Tỷ Lệ Bạo Kích Trọng Kích +5%/ấn)",
+    "sealCount": "{{count}} Đan Hỏa Ấn"
   }
 }

@@ -463,21 +463,21 @@ const sheet: TalentSheet = {
       betaFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.bloomDuoExtra, {
-            name: 'Beta ≥2 Cryo: additional bloom (200% of original)',
+            name: ct.ch('betaUi.bloomExtraField'),
           }),
         },
         {
           node: infoMut(dmgFormulas.lockedPassive.bloomSolo, {
-            name: 'Beta solo Cryo: bloom (300% of original)',
+            name: ct.ch('betaUi.bloomSoloField'),
           }),
         },
         {
           node: infoMut(dmgFormulas.lockedPassive.giantShard, {
-            name: 'Beta solo Cryo: giant ice shard DMG (ZH table)',
+            name: ct.ch('betaUi.giantShardField'),
           }),
         },
         {
-          text: 'Beta ≥2 Cryo shard increment (1-15% by talent Lv, ZH table): tick/cap/bucket unclear — not modeled. Giant shard rate reduction also unquantified.',
+          text: ct.ch('betaUi.shardNoteText'),
         },
       ],
     })
@@ -487,7 +487,7 @@ const sheet: TalentSheet = {
       value: condC1Beta,
       path: condC1BetaPath,
       canShow: conds.betaOn,
-      name: 'Beta: Frostflake bloom vs opponent in Celestial Shower',
+      name: ct.ch('betaUi.c1Cond'),
       states: { on: { fields: [{ node: c1Beta_charged_dmg_ }] } },
     }),
   ]),
@@ -504,7 +504,7 @@ const sheet: TalentSheet = {
       value: condC2Beta,
       path: condC2BetaPath,
       canShow: conds.accordOn,
-      name: 'Beta Accord: Discernment after Skill (ATK +50%, 10s)',
+      name: ct.ch('betaUi.c2Cond'),
       states: { on: { fields: [{ node: c2Beta_atk_ }] } },
     }),
   ]),
@@ -520,7 +520,7 @@ const sheet: TalentSheet = {
       value: condC6Beta,
       path: condC6BetaPath,
       canShow: conds.accordOn,
-      name: 'Beta Accord: first no-charge Frostflake (CRIT DMG +60%)',
+      name: ct.ch('betaUi.c6Cond'),
       states: { on: { fields: [{ node: c6Beta_charged_critDMG_ }] } },
     }),
   ]),

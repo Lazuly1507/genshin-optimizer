@@ -4,5 +4,20 @@
   "pressQuota": "点按生效次数",
   "holdQuota": "长按生效次数",
   "pressDuration": "点按持续时间",
-  "holdDuration": "长按持续时间"
+  "holdDuration": "长按持续时间",
+  "beta": {
+    "condName": "Beta 7.3.50（Beta 修改，默认开启）",
+    "officialName": "Official — 关闭 Beta",
+    "officialText": "关闭全部 Beta 修改，恢复正式版 7.3.0 数值。",
+    "accordName": "小合仪（队伍中有 ≥1 名显阳 + ≥1 名洞阴）",
+    "accordOnText": "小合仪已开启（仅在 Beta 开启时生效）。",
+    "grandAccordName": "大合仪（30 秒窗口）",
+    "grandAccordOnText": "大合仪已开启（仅在 Beta 开启时生效）。"
+  },
+  "betaUi": {
+    "quillHydroText": "启玄角色造成的水元素伤害也会触发冰翎。",
+    "p2NoteText": "Beta，突破天赋2：点按与长按均使普通攻击/重击/下落攻击/元素战技/元素爆发伤害提高15%。",
+    "c2NoteText": "Beta，2命小合仪：突破天赋2总伤害加成按60%建模（非75%）——已标注，英文/中文表述不明确。",
+    "c6Cond": "Beta 小合仪：触发冰翎的普通攻击/重击（暴击伤害 +70%，中文范围）"
+  }
 }

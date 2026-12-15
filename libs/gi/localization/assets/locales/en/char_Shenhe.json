@@ -4,5 +4,20 @@
   "pressQuota": "Press Trigger Quota",
   "holdQuota": "Hold Trigger Quota",
   "pressDuration": "Press Duration",
-  "holdDuration": "Hold Duration"
+  "holdDuration": "Hold Duration",
+  "beta": {
+    "condName": "Beta 7.3.50 (Beta-modified, on by default)",
+    "officialName": "Official — beta off",
+    "officialText": "Turn off all beta changes and return to official 7.3.0 numbers.",
+    "accordName": "Accord (party has ≥1 Radiant Yang + ≥1 Profound Yin)",
+    "accordOnText": "Accord is on (only applies while beta is on).",
+    "grandAccordName": "Grand Accord (30s window)",
+    "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
+  },
+  "betaUi": {
+    "quillHydroText": "Hydro DMG from Enlightened characters also triggers Icy Quill.",
+    "p2NoteText": "Beta passive2: Press and Hold both grant 15% DMG Bonus to Normal/Charged/Plunging/Skill/Burst.",
+    "c2NoteText": "Beta C2 Accord modeled as passive2 total 60% (not 75%) — flagged, EN/ZH ambiguous.",
+    "c6Cond": "Beta Accord: quill-triggering Normal/Charged (CRIT DMG +70%, CHS scope)"
+  }
 }
