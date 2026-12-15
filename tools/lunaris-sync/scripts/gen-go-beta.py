@@ -104,10 +104,16 @@ for cid, key, element, weapon, rarity in CHARS:
         "burst": [parse_mult(v) for v in skills["elementalburst"]["multipliers"].values()],
         "passive1": [[0]],
         "passive2": [[0]],
-        "constellation1": [[0]],
-        "constellation2": [[0]],
-        "constellation4": [[0]],
-        "constellation6": [[0]],
+        "passive3": [],
+        "constellation1": [],
+        "constellation2": [],
+        "constellation3": [],
+        "constellation4": [],
+        "constellation5": [],
+        "constellation6": [],
+        # charTemplates.tsx calls .includes() on this; it must always exist.
+        # Beta characters have no upgraded-description condition modeled yet.
+        "upgradeableSkills": [],
     }
 stats_path.write_text(json.dumps(stats))
 

@@ -80,7 +80,7 @@ export const charTemplates = (
         chg,
         img(talentKey),
         docSections,
-        skillParam_gen.upgradeableSkills.includes(talentKey)
+        skillParam_gen.upgradeableSkills?.includes(talentKey)
           ? upgradedTextCondition
           : undefined
       ),
@@ -93,7 +93,7 @@ export const charTemplates = (
         chg,
         img(talentKey),
         partialSection,
-        skillParam_gen.upgradeableSkills.includes(talentKey)
+        skillParam_gen.upgradeableSkills?.includes(talentKey)
           ? upgradedTextCondition
           : undefined
       ),
@@ -110,7 +110,7 @@ export const charTemplates = (
         partialCond,
         chg,
         img(talentKey),
-        skillParam_gen.upgradeableSkills.includes(talentKey)
+        skillParam_gen.upgradeableSkills?.includes(talentKey)
           ? upgradedTextCondition
           : undefined
       ),
