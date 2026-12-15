@@ -4,9 +4,8 @@
 // 伤害提升 with "% ATK" encoding, scaled by Pingmo's ATK capped at 2500
 // (3000 at C1), x1.5 at C2. Modeled per stack; the stack cap is not stated
 // in the description, so the conditional offers 1-5 stacks (flagged).
-// Accord sharing and Grand Accord ATK should only affect Enlightened
-// characters; the engine cannot filter by Enlightenment yet, so the
-// teamBuff nodes apply to all teammates and are labeled as such.
+// Accord sharing and Grand Accord ATK only affect Enlightened characters
+// (all teammates at C2 for stack sharing), filtered via enlightenedGate.
 import type { CharacterKey } from "@genshin-optimizer/gi/consts";
 import { allElementKeys } from "@genshin-optimizer/gi/consts";
 import { allStats } from "@genshin-optimizer/gi/stats";
@@ -118,8 +117,18 @@ const makeCleansingInc = (arr: number[]) =>
 const normal_dmgInc = makeCleansingInc(dm.skill.normalInc);
 const charged_dmgInc = makeCleansingInc(dm.skill.normalInc);
 const plunging_dmgInc = makeCleansingInc(dm.skill.normalInc);
-const skill_dmgInc = makeCleansingInc(dm.skill.offFieldInc);
-const burst_dmgInc = makeCleansingInc(dm.skill.offFieldInc);
+// Skill/Burst portion only applies while the Cleansing holder is off-field
+// (后台元素战技或元素爆发伤害提升): gate on the holder not being active.
+const skill_dmgInc = unequal(
+  input.activeCharKey,
+  key,
+  makeCleansingInc(dm.skill.offFieldInc),
+);
+const burst_dmgInc = unequal(
+  input.activeCharKey,
+  key,
+  makeCleansingInc(dm.skill.offFieldInc),
+);
 // Accord: Enlightened teammates gain the same stacks; at C2 all teammates.
 const makeTeamCleansingInc = (arr: number[], path: string) =>
   unequal(
@@ -147,13 +156,15 @@ const team_plunging_dmgInc = makeTeamCleansingInc(
   dm.skill.normalInc,
   "plunging_dmgInc",
 );
-const team_skill_dmgInc = makeTeamCleansingInc(
-  dm.skill.offFieldInc,
-  "skill_dmgInc",
+const team_skill_dmgInc = unequal(
+  input.activeCharKey,
+  target.charKey,
+  makeTeamCleansingInc(dm.skill.offFieldInc, "skill_dmgInc"),
 );
-const team_burst_dmgInc = makeTeamCleansingInc(
-  dm.skill.offFieldInc,
-  "burst_dmgInc",
+const team_burst_dmgInc = unequal(
+  input.activeCharKey,
+  target.charKey,
+  makeTeamCleansingInc(dm.skill.offFieldInc, "burst_dmgInc"),
 );
 
 // --- Passive1: Liyue teammates reduce Enigma intervals (utility only) ---
@@ -228,13 +239,30 @@ const enemyDefRed_ = greaterEq(
 
 // --- C6: CRIT DMG after gaining Cleansing; post-Burst Normal flat DMG ---
 const [condC6CritPath, condC6Crit] = cond(key, "c6Crit");
+// C6 CRIT DMG goes to whoever gained Cleansing: Pingmo himself, plus
+// teammates only when Accord sharing gave them stacks (Enlightened, or
+// everyone at C2). It must not leak to the whole team unconditionally.
 const c6_critDMG_ = greaterEq(
   input.constellation,
   6,
-  equal(condC6Crit, "on", dmBeta.c6CritDMG_, {
-    path: "critDMG_",
-    isTeamBuff: true,
-  }),
+  equal(condC6Crit, "on", dmBeta.c6CritDMG_, { path: "critDMG_" }),
+);
+const team_c6_critDMG_ = unequal(
+  key,
+  target.charKey,
+  greaterEq(
+    input.constellation,
+    6,
+    betaGate(
+      conds,
+      prod(
+        equal(condC6Crit, "on", dmBeta.c6CritDMG_),
+        min(sum(enlightenedGate, greaterEq(input.constellation, 2, 1)), 1),
+      ),
+      "accord",
+    ),
+    { path: "critDMG_", isTeamBuff: true },
+  ),
 );
 const [condC6BurstPath, condC6Burst] = cond(key, "c6AfterBurst");
 const c6_normal_dmgInc = greaterEq(
@@ -251,41 +279,43 @@ const c6Infusion = greaterEqStr(
 );
 
 const dmgFormulas = {
-  normal0: dmgNode("atk", dm.auto[0], "normal"),
-  normal1: dmgNode("atk", dm.auto[1], "normal"),
-  normal2: dmgNode("atk", dm.auto[2], "normal"),
-  normal3: dmgNode("atk", dm.auto[3], "normal"),
-  normal4: dmgNode("atk", dm.auto[4], "normal"),
-  charged: dmgNode("atk", dm.auto[5], "charged"),
-  ...(() => {
-    const plunging = plungingDmgNodes("atk", {
-      dmg: dm.auto[7],
-      low: dm.auto[8],
-      high: dm.auto[9],
-    });
-    return {
-      plungingDmg: plunging.dmg,
-      plungingLow: plunging.low,
-      plungingHigh: plunging.high,
-    };
-  })(),
-  skill: dmgNode("atk", dm.skill.dmg, "skill"),
-  burst: dmgNode("atk", dm.burst.dmg, "burst"),
-  vista1: dmgNode("atk", dm.burst.vista1, "burst"),
-  vista2: dmgNode("atk", dm.burst.vista2, "burst"),
-  vista3: dmgNode("atk", dm.burst.vista3, "burst"),
+  normal: {
+    0: dmgNode("atk", dm.auto[0], "normal"),
+    1: dmgNode("atk", dm.auto[1], "normal"),
+    2: dmgNode("atk", dm.auto[2], "normal"),
+    3: dmgNode("atk", dm.auto[3], "normal"),
+    4: dmgNode("atk", dm.auto[4], "normal"),
+  },
+  charged: {
+    dmg: dmgNode("atk", dm.auto[5], "charged"),
+  },
+  plunging: plungingDmgNodes("atk", {
+    dmg: dm.auto[7],
+    low: dm.auto[8],
+    high: dm.auto[9],
+  }),
+  skill: {
+    dmg: dmgNode("atk", dm.skill.dmg, "skill"),
+  },
+  burst: {
+    dmg: dmgNode("atk", dm.burst.dmg, "burst"),
+    vista1: dmgNode("atk", dm.burst.vista1, "burst"),
+    vista2: dmgNode("atk", dm.burst.vista2, "burst"),
+    vista3: dmgNode("atk", dm.burst.vista3, "burst"),
+  },
 };
 const nodeC3 = greaterEq(input.constellation, 3, 3);
 const nodeC5 = greaterEq(input.constellation, 5, 3);
 
 export const data = dataObjForCharacterSheet(
   key,
-  { beta: dmgFormulas },
+  dmgFormulas,
   {
     premod: {
       skillBoost: nodeC3,
       burstBoost: nodeC5,
       atk_: sum(grand_atk_, c1_atk_, c1Panorama_atk_),
+      critDMG_: c6_critDMG_,
       normal_dmgInc: sum(normal_dmgInc, c6_normal_dmgInc),
       charged_dmgInc,
       plunging_dmgInc,
@@ -302,7 +332,7 @@ export const data = dataObjForCharacterSheet(
         skill_dmgInc: team_skill_dmgInc,
         burst_dmgInc: team_burst_dmgInc,
         enemyDefRed_,
-        critDMG_: c6_critDMG_,
+        critDMG_: team_c6_critDMG_,
       },
     },
     infusion: {
@@ -316,45 +346,45 @@ const sheet: TalentSheet = {
     {
       fields: [
         {
-          node: infoMut(dmgFormulas.normal0, {
+          node: infoMut(dmgFormulas.normal[0], {
             name: ct.chg("auto.skillParams.0"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.normal1, {
+          node: infoMut(dmgFormulas.normal[1], {
             name: ct.chg("auto.skillParams.1"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.normal2, {
+          node: infoMut(dmgFormulas.normal[2], {
             name: ct.chg("auto.skillParams.2"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.normal3, {
+          node: infoMut(dmgFormulas.normal[3], {
             name: ct.chg("auto.skillParams.3"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.normal4, {
+          node: infoMut(dmgFormulas.normal[4], {
             name: ct.chg("auto.skillParams.4"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.charged, {
+          node: infoMut(dmgFormulas.charged.dmg, {
             name: ct.chg("auto.skillParams.5"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.plungingDmg, {
+          node: infoMut(dmgFormulas.plunging.dmg, {
             name: ct.chg("auto.skillParams.7"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.plungingLow, { name: stg("plunging.low") }),
+          node: infoMut(dmgFormulas.plunging.low, { name: stg("plunging.low") }),
         },
         {
-          node: infoMut(dmgFormulas.plungingHigh, {
+          node: infoMut(dmgFormulas.plunging.high, {
             name: stg("plunging.high"),
           }),
         },
@@ -365,7 +395,7 @@ const sheet: TalentSheet = {
     {
       fields: [
         {
-          node: infoMut(dmgFormulas.skill, {
+          node: infoMut(dmgFormulas.skill.dmg, {
             name: ct.chg("skill.skillParams.0"),
           }),
         },
@@ -392,7 +422,7 @@ const sheet: TalentSheet = {
           {
             name: st("stack", { count: i }),
             fields: [
-              { node: normal_dmgInc },
+              { node: infoMut(normal_dmgInc, { path: "normal_dmgInc" }) },
               { node: charged_dmgInc },
               { node: plunging_dmgInc },
               { node: skill_dmgInc },
@@ -408,22 +438,22 @@ const sheet: TalentSheet = {
     {
       fields: [
         {
-          node: infoMut(dmgFormulas.burst, {
+          node: infoMut(dmgFormulas.burst.dmg, {
             name: ct.chg("burst.skillParams.0"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.vista1, {
+          node: infoMut(dmgFormulas.burst.vista1, {
             name: ct.chg("burst.skillParams.1"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.vista2, {
+          node: infoMut(dmgFormulas.burst.vista2, {
             name: ct.chg("burst.skillParams.2"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.vista3, {
+          node: infoMut(dmgFormulas.burst.vista3, {
             name: ct.chg("burst.skillParams.3"),
           }),
         },
@@ -478,7 +508,7 @@ const sheet: TalentSheet = {
       teamBuff: true,
       accordFields: [{ text: ct.ch("betaUi.accordShareText") }],
       grandAccordFields: [
-        { node: grand_atk_ },
+        { node: infoMut(grand_atk_, { path: "atk_" }) },
         { text: ct.ch("betaUi.grandAtkText") },
       ],
     }),
@@ -493,7 +523,7 @@ const sheet: TalentSheet = {
           i,
           {
             name: st("stack", { count: i }),
-            fields: [{ node: c1_atk_ }],
+            fields: [{ node: infoMut(c1_atk_, { path: "atk_" }) }],
           },
         ]),
       ),

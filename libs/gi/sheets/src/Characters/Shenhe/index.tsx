@@ -8,6 +8,7 @@ import {
   infoMut,
   input,
   lookup,
+  max,
   min,
   percent,
   prod,
@@ -195,21 +196,25 @@ const pressOrHold = sum(
   equal(condAsc4, 'press', 1),
   equal(condAsc4Hold, 'hold', 1)
 )
-const c2BetaDelta = greaterEq(
-  input.constellation,
-  2,
+const makeC2BetaDelta = () =>
+  greaterEq(
+    input.constellation,
+    2,
+    betaGate(
+      conds,
+      greaterEq(input.asc, 4, prod(min(pressOrHold, 1), dmBeta.c2DeltaDmg_)),
+      'accord'
+    )
+  )
+// Beta A4: press and hold each grant +15% to all move types. This REPLACES
+// the official press/hold split (it does not stack with it): per move type
+// the total is max(official split, beta all-moves) + C2 delta, so press +
+// beta = 15% on every move (60% with C2 Accord), never 30%/75%.
+const makeBetaAsc4All_dmg_ = () =>
   betaGate(
     conds,
-    greaterEq(input.asc, 4, prod(min(pressOrHold, 1), dmBeta.c2DeltaDmg_)),
-    'accord'
+    greaterEq(input.asc, 4, prod(min(pressOrHold, 1), dm.passive2.press_dmg_))
   )
-)
-// Beta A4: press and hold each grant +15% to all move types; enabling both
-// ticks must not double it.
-const betaAsc4All_dmg_ = betaGate(
-  conds,
-  greaterEq(input.asc, 4, prod(min(pressOrHold, 1), dm.passive2.press_dmg_))
-)
 const c4Beta_skill_critRate_ = greaterEq(
   input.constellation,
   4,
@@ -268,29 +273,24 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
       physical_enemyRes_: nodeBurstPhysical_enemyRes_,
       cryo_dmg_: nodeAsc1,
       skill_dmg_: sum(
-        nodeAsc4Press_skill_dmg_,
-        { ...betaAsc4All_dmg_ },
-        { ...c2BetaDelta }
+        max(nodeAsc4Press_skill_dmg_, makeBetaAsc4All_dmg_()),
+        makeC2BetaDelta()
       ),
       burst_dmg_: sum(
-        nodeAsc4Press_burst_dmg_,
-        { ...betaAsc4All_dmg_ },
-        { ...c2BetaDelta }
+        max(nodeAsc4Press_burst_dmg_, makeBetaAsc4All_dmg_()),
+        makeC2BetaDelta()
       ),
       normal_dmg_: sum(
-        nodeAsc4Hold_normal_dmg_,
-        { ...betaAsc4All_dmg_ },
-        { ...c2BetaDelta }
+        max(nodeAsc4Hold_normal_dmg_, makeBetaAsc4All_dmg_()),
+        makeC2BetaDelta()
       ),
       charged_dmg_: sum(
-        nodeAsc4Hold_charged_dmg_,
-        { ...betaAsc4All_dmg_ },
-        { ...c2BetaDelta }
+        max(nodeAsc4Hold_charged_dmg_, makeBetaAsc4All_dmg_()),
+        makeC2BetaDelta()
       ),
       plunging_dmg_: sum(
-        nodeAsc4Hold_plunging_dmg_,
-        { ...betaAsc4All_dmg_ },
-        { ...c2BetaDelta }
+        max(nodeAsc4Hold_plunging_dmg_, makeBetaAsc4All_dmg_()),
+        makeC2BetaDelta()
       ),
       normal_critDMG_: c6Beta_normal_critDMG_,
       charged_critDMG_: c6Beta_charged_critDMG_,

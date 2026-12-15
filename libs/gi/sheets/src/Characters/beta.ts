@@ -182,6 +182,34 @@ export function betaSections(
         },
       },
     }),
+    // When Accord/Grand Accord is enabled from Team Settings instead of
+    // this character's own toggle, the conditional state above stays off
+    // and its fields would not render even though the numbers apply.
+    // Show the same fields in a plain section in that case (personal
+    // toggle off + effective gate on), without duplicating them when the
+    // personal toggle is on.
+    ...(opts.accordFields
+      ? [
+          {
+            canShow: prod(
+              conds.accordOn,
+              unequal(conds.condAccord, 'on', 1)
+            ),
+            fields: opts.accordFields,
+          } as DocumentSection,
+        ]
+      : []),
+    ...(opts.grandAccordFields
+      ? [
+          {
+            canShow: prod(
+              conds.grandAccordOn,
+              unequal(conds.condGrandAccord, 'on', 1)
+            ),
+            fields: opts.grandAccordFields,
+          } as DocumentSection,
+        ]
+      : []),
     ...(opts.betaFields
       ? [
           {

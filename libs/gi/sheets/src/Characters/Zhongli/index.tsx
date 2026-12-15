@@ -188,11 +188,19 @@ const empyreanResDisp = infoMut(makeEmpyreanRes_(), {
   isTeamBuff: true,
 })
 const [condDongTamPath, condDongTam] = cond(key, 'dongTam')
-const grandShield_ = betaGate(
+const grandShieldDisp = betaGate(
   conds,
-  equal(condDongTam, 'on', dmBeta.grandShield_),
+  equal(condDongTam, 'on', dmBeta.grandShield_, {
+    path: 'shield_',
+    isTeamBuff: true,
+  }),
   'grandAccord'
 )
+// Only the Đồng Tâm holder (active character near a stele) gains shield_.
+const grandShield_ = equal(input.activeCharKey, target.charKey, grandShieldDisp, {
+  path: 'shield_',
+  isTeamBuff: true,
+})
 const [condC1TwoStelesPath, condC1TwoSteles] = cond(key, 'c1TwoSteles')
 const [condC2BetaShieldPath, condC2BetaShield] = cond(key, 'c2BetaShield')
 const c2Beta_all_dmg_ = greaterEq(
@@ -504,7 +512,9 @@ const sheet: TalentSheet = {
           text: ct.ch('betaUi.c1AccordText'),
         },
       ],
-      grandAccordFields: [{ node: grandShield_ }],
+      grandAccordFields: [
+        { node: infoMut(grandShieldDisp, { path: 'shield_', isTeamBuff: true }) },
+      ],
     }).concat([
       ct.condTem('lockedPassive', {
         path: condDongTamPath,
@@ -514,7 +524,7 @@ const sheet: TalentSheet = {
         name: ct.ch('betaUi.dongTamCond'),
         states: {
           on: {
-            fields: [{ node: grandShield_ }],
+            fields: [],
           },
         },
       }),

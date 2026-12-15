@@ -20,7 +20,7 @@
   },
   "betaUi": {
     "bloomExtraField": "Beta ≥2 Cryo: additional bloom (200% of original)",
-    "bloomSoloField": "Beta solo Cryo: bloom (300% of original)",
+    "bloomSoloField": "Beta solo Cryo: bloom replaces the original bloom (300% of original, do not add the original)",
     "giantShardField": "Beta solo Cryo: giant ice shard DMG (ZH table)",
     "shardNoteText": "Beta ≥2 Cryo shard increment (1-15% by talent Lv, ZH table): tick/cap/bucket unclear — not modeled. Giant shard rate reduction also unquantified.",
     "c1Cond": "Beta: Frostflake bloom vs opponent in Celestial Shower",

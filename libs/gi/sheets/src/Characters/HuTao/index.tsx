@@ -375,7 +375,9 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   },
   teamBuff: {
     premod: {
-      critRate_: sum(critRateTeam_1, critRateTeam_2, critRateTeamBeta),
+      // Passive1 official (after Paramita) and beta (during Paramita, for
+      // Enlightened teammates) are the same 12% buff: take max, not sum.
+      critRate_: sum(max(critRateTeam_1, critRateTeamBeta), critRateTeam_2),
     },
   },
   infusion: {
@@ -595,7 +597,7 @@ const sheet: TalentSheet = {
           text: ct.ch('betaUi.accordMultiText'),
         },
       ],
-      grandAccordFields: [{ node: grand_critDMG_ }],
+      grandAccordFields: [{ node: infoMut(grand_critDMG_, { path: 'critDMG_' }) }],
       betaFields: [
         {
           text: ct.ch('betaUi.p1NoteText'),
@@ -619,8 +621,8 @@ const sheet: TalentSheet = {
             name: st('stack', { count: i }),
             fields: [
               { node: c1Beta_normal_dmg_ },
-              { node: c1Beta_charged_dmg_ },
-              { node: c1Beta_charged_dmgInc },
+              { node: infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' }) },
+              { node: infoMut(c1Beta_charged_dmgInc, { path: 'charged_dmgInc' }) },
             ],
           },
         ])
@@ -636,8 +638,8 @@ const sheet: TalentSheet = {
       states: {
         on: {
           fields: [
-            { node: c2Beta_normal_dmgInc },
-            { node: c2Beta_charged_dmgInc },
+            { node: infoMut(c2Beta_normal_dmgInc, { path: 'normal_dmgInc' }) },
+            { node: infoMut(c2Beta_charged_dmgInc, { path: 'charged_dmgInc' }) },
           ],
         },
       },
@@ -709,7 +711,7 @@ const sheet: TalentSheet = {
       path: condC6BetaPath,
       canShow: conds.accordOn,
       name: ct.ch('betaUi.c6Cond'),
-      states: { on: { fields: [{ node: c6Beta_critDMG_ }] } },
+      states: { on: { fields: [{ node: infoMut(c6Beta_critDMG_, { path: 'critDMG_' }) }] } },
     }),
   ]),
 }

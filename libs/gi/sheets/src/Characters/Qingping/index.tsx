@@ -5,9 +5,8 @@
 // Blackstone trigger mechanic is not fully described, so its bucket is
 // flagged as not 100% certain. "DMG dealt increased" (造成的伤害提升,
 // Tri Cơ + C2) uses the all_dmg_ DMG Bonus bucket by precedent, flagged.
-// Grand Accord sharing should only affect Enlightened characters; the
-// engine cannot filter by Enlightenment yet, so teamBuff nodes apply to
-// all teammates and are labeled as such.
+// Grand Accord sharing only affects Enlightened characters, filtered via
+// enlightenedTarget.
 import type { CharacterKey } from "@genshin-optimizer/gi/consts";
 import { allStats } from "@genshin-optimizer/gi/stats";
 import {
@@ -17,6 +16,7 @@ import {
   infoMut,
   input,
   lookup,
+  min,
   naught,
   prod,
   subscript,
@@ -89,9 +89,10 @@ const triFactor = sum(
   1,
   greaterEq(input.constellation, 6, dmBeta.triC6Factor - 1),
 );
-// Stacks 5-6 only count while Accord is on (lockedPassive).
+// Stack cap is 4, raised to 6 under Accord (lockedPassive). Selecting 5-6
+// without Accord caps at 4 instead of dropping to 0.
 const triStacks = (condNode: typeof condTriDmg) =>
-  sum(
+  min(
     lookup(
       condNode,
       {
@@ -99,14 +100,12 @@ const triStacks = (condNode: typeof condTriDmg) =>
         2: constant(2),
         3: constant(3),
         4: constant(4),
+        5: constant(5),
+        6: constant(6),
       },
       naught,
     ),
-    betaGate(
-      conds,
-      lookup(condNode, { 5: constant(5), 6: constant(6) }, naught),
-      "accord",
-    ),
+    sum(4, prod(conds.accordOn, 2)),
   );
 // Fresh node per stat/path: never spread or infoMut one node into many paths.
 const makeTriValue = (condNode: typeof condTriDmg, path: string) =>
@@ -177,32 +176,39 @@ const c2_all_dmg_ = greaterEq(
 );
 
 const dmgFormulas = {
-  normal0: dmgNode("atk", dm.auto[0], "normal"),
-  normal1: dmgNode("atk", dm.auto[1], "normal"),
-  normal2: dmgNode("atk", dm.auto[2], "normal"),
-  charged: dmgNode("atk", dm.auto[3], "charged"),
-  ...(() => {
-    const plunging = plungingDmgNodes("atk", {
-      dmg: dm.auto[5],
-      low: dm.auto[6],
-      high: dm.auto[7],
-    });
-    return {
-      plungingDmg: plunging.dmg,
-      plungingLow: plunging.low,
-      plungingHigh: plunging.high,
-    };
-  })(),
-  skill: dmgNode("atk", dm.skill.dmg, "skill"),
-  invigorate: dmgNode("atk", dm.skill.invigorate, "skill"),
-  burst: dmgNode("atk", dm.burst.dmg, "burst"),
+  normal: {
+    0: dmgNode("atk", dm.auto[0], "normal"),
+    1: dmgNode("atk", dm.auto[1], "normal"),
+    2: dmgNode("atk", dm.auto[2], "normal"),
+  },
+  charged: {
+    dmg: dmgNode("atk", dm.auto[3], "charged"),
+  },
+  plunging: plungingDmgNodes("atk", {
+    dmg: dm.auto[5],
+    low: dm.auto[6],
+    high: dm.auto[7],
+  }),
+  skill: {
+    dmg: dmgNode("atk", dm.skill.dmg, "skill"),
+    // Blackstone + passive2 flat DMG apply only to the Capture hit, not to
+    // the initial board-carving Skill hit: attach them to this formula only.
+    invigorate: dmgNode("atk", dm.skill.invigorate, "skill", {
+      premod: {
+        skill_dmgInc: sum(blackstone_skill_dmgInc, p2_skill_dmgInc),
+      },
+    }),
+  },
+  burst: {
+    dmg: dmgNode("atk", dm.burst.dmg, "burst"),
+  },
 };
 const nodeC3 = greaterEq(input.constellation, 3, 3);
 const nodeC5 = greaterEq(input.constellation, 5, 3);
 
 export const data = dataObjForCharacterSheet(
   key,
-  { beta: dmgFormulas },
+  dmgFormulas,
   {
     premod: {
       skillBoost: nodeC3,
@@ -210,7 +216,6 @@ export const data = dataObjForCharacterSheet(
       all_dmg_: sum(tri_all_dmg_, c2_all_dmg_),
       critRate_: tri_critRate_,
       enerRech_: tri_enerRech_,
-      skill_dmgInc: sum(blackstone_skill_dmgInc, p2_skill_dmgInc),
     },
     teamBuff: {
       premod: {
@@ -238,35 +243,35 @@ const sheet: TalentSheet = {
     {
       fields: [
         {
-          node: infoMut(dmgFormulas.normal0, {
+          node: infoMut(dmgFormulas.normal[0], {
             name: ct.chg("auto.skillParams.0"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.normal1, {
+          node: infoMut(dmgFormulas.normal[1], {
             name: ct.chg("auto.skillParams.1"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.normal2, {
+          node: infoMut(dmgFormulas.normal[2], {
             name: ct.chg("auto.skillParams.2"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.charged, {
+          node: infoMut(dmgFormulas.charged.dmg, {
             name: ct.chg("auto.skillParams.3"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.plungingDmg, {
+          node: infoMut(dmgFormulas.plunging.dmg, {
             name: ct.chg("auto.skillParams.5"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.plungingLow, { name: stg("plunging.low") }),
+          node: infoMut(dmgFormulas.plunging.low, { name: stg("plunging.low") }),
         },
         {
-          node: infoMut(dmgFormulas.plungingHigh, {
+          node: infoMut(dmgFormulas.plunging.high, {
             name: stg("plunging.high"),
           }),
         },
@@ -277,12 +282,12 @@ const sheet: TalentSheet = {
     {
       fields: [
         {
-          node: infoMut(dmgFormulas.skill, {
+          node: infoMut(dmgFormulas.skill.dmg, {
             name: ct.chg("skill.skillParams.0"),
           }),
         },
         {
-          node: infoMut(dmgFormulas.invigorate, {
+          node: infoMut(dmgFormulas.skill.invigorate, {
             name: ct.chg("skill.skillParams.1"),
           }),
         },
@@ -312,7 +317,7 @@ const sheet: TalentSheet = {
     {
       fields: [
         {
-          node: infoMut(dmgFormulas.burst, {
+          node: infoMut(dmgFormulas.burst.dmg, {
             name: ct.chg("burst.skillParams.0"),
           }),
         },

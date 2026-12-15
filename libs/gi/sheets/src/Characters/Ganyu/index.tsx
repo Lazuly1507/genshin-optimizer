@@ -471,7 +471,7 @@ const sheet: TalentSheet = {
     'lockedPassive',
     betaSections(ct, conds, {
       teamBuff: true,
-      grandAccordFields: [{ node: grand_critDMG_ }],
+      grandAccordFields: [{ node: infoMut(grand_critDMG_, { path: 'critDMG_' }) }],
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.bloomDuoExtra, {
@@ -502,7 +502,7 @@ const sheet: TalentSheet = {
       path: condC1BetaPath,
       canShow: conds.betaOn,
       name: ct.ch('betaUi.c1Cond'),
-      states: { on: { fields: [{ node: c1Beta_charged_dmg_ }] } },
+      states: { on: { fields: [{ node: infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' }) }] } },
     }),
   ]),
   constellation2: ct.talentTem('constellation2', [
@@ -535,7 +535,7 @@ const sheet: TalentSheet = {
       path: condC6BetaPath,
       canShow: conds.accordOn,
       name: ct.ch('betaUi.c6Cond'),
-      states: { on: { fields: [{ node: c6Beta_charged_critDMG_ }] } },
+      states: { on: { fields: [{ node: infoMut(c6Beta_charged_critDMG_, { path: 'charged_critDMG_' }) }] } },
     }),
   ]),
 }

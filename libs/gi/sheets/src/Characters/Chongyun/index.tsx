@@ -389,14 +389,14 @@ const sheet: TalentSheet = {
           }),
         },
       ],
-      grandAccordFields: [{ node: grand_skill_dmg_ }],
+      grandAccordFields: [{ node: infoMut(grand_skill_dmg_, { path: 'skill_dmg_' }) }],
     }).concat([
       ct.condTem('lockedPassive', {
         value: condInField,
         path: condInFieldPath,
         canShow: conds.grandAccordOn,
         name: ct.ch('betaUi.inFieldCond'),
-        states: { on: { fields: [{ node: grand_skill_dmg_ }] } },
+        states: { on: { fields: [] } },
       }),
     ])
   ),

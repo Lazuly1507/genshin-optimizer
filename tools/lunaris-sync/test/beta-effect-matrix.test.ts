@@ -40,7 +40,7 @@ const matrix: Record<string, { conds: string[]; nodes: string[] }> = {
   },
   Shenhe: {
     conds: ['c6Beta'],
-    nodes: ['enlightenedTarget', 'betaAsc4All_dmg_', 'c4Beta_skill_critRate_'],
+    nodes: ['enlightenedTarget', 'makeBetaAsc4All_dmg_', 'c4Beta_skill_critRate_'],
   },
   Xianyun: {
     conds: ['c6Beta', 'grandResEle'],

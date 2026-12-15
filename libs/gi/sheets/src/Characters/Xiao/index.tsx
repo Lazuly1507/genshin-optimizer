@@ -14,6 +14,7 @@ import {
   prod,
   sum,
   subscript,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
 import { betaConds, betaGate, betaSections } from '../beta'
@@ -205,7 +206,11 @@ const [condC2OffFieldPath, condC2OffField] = cond(key, 'offField')
 const c2_enerRech_ = greaterEq(
   input.constellation,
   2,
-  equal(condC2OffField, 'on', dm.constellation2.enerRech_)
+  unequal(
+    input.activeCharKey,
+    key,
+    equal(condC2OffField, 'on', dm.constellation2.enerRech_)
+  )
 )
 
 const [condC4BelowHPPath, condC4BelowHP] = cond(key, 'c4BelowHP')
@@ -222,12 +227,16 @@ const c2Beta_critDMG_ = greaterEq(
   2,
   betaGate(
     conds,
-    lookup(
+    equal(
+      input.activeCharKey,
+      key,
+      lookup(
       condC2BetaStack,
       Object.fromEntries(
-        c2BetaStackArr.map((i) => [i, prod(dmBeta.c2CritDMG_, i)])
-      ),
-      naught
+          c2BetaStackArr.map((i) => [i, prod(dmBeta.c2CritDMG_, i)])
+        ),
+        naught
+      )
     )
   )
 )

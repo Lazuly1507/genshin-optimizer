@@ -11,6 +11,7 @@ import {
   infoMut,
   input,
   lookup,
+  max,
   percent,
   prod,
   sum,
@@ -155,13 +156,18 @@ const dmgFormulas = {
     final: prod(dmgNode('atk', dm.burst.final, 'burst'), grandSkillFactor),
   },
   lockedPassive: {
+    // Starslash triggers from C2 (first Burst hit on Thunderbrand) even
+    // without Accord, and from Accord (final Burst hit); either unlocks it.
     starslash: prod(
-      betaGate(
-        conds,
+      greaterEq(
+        prod(
+          conds.betaOn,
+          max(conds.accordOn, greaterEq(input.constellation, 2, 1))
+        ),
+        1,
         customDmgNode(prod(input.total.atk, dmBeta.starslashDmg), 'skill', {
           hit: { ele: constant(elementKey) },
-        }),
-        'accord'
+        })
       ),
       grandSkillFactor
     ),
@@ -500,7 +506,7 @@ const sheet: TalentSheet = {
       path: condC1BetaPath,
       canShow: conds.betaOn,
       name: ct.ch('betaUi.c1Cond'),
-      states: { on: { fields: [{ node: c1Beta_electro_dmg_ }] } },
+      states: { on: { fields: [{ node: infoMut(c1Beta_electro_dmg_, { path: 'electro_dmg_' }) }] } },
     }),
   ]),
   constellation2: ct.talentTem('constellation2'),

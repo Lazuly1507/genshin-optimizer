@@ -20,7 +20,7 @@
   },
   "betaUi": {
     "bloomExtraField": "Beta，≥2 名冰元素角色：额外霜华绽放（原本200%）",
-    "bloomSoloField": "Beta，仅1名冰元素角色：霜华绽放（原本300%）",
+    "bloomSoloField": "Beta，仅1名冰元素角色：霜华绽放替代原绽放（原本300%，不要再加原绽放）",
     "giantShardField": "Beta，仅1名冰元素角色：巨型冰棱伤害（中文表）",
     "shardNoteText": "Beta，≥2 名冰元素角色时冰棱增量（随天赋等级1–15%，中文表）：触发频率/上限/乘区不明确——未建模。巨型冰棱频率降低亦无数值。",
     "c1Cond": "Beta：霜华绽放命中天华下凡领域内的敌人",

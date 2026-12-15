@@ -20,9 +20,9 @@
   },
   "betaUi": {
     "bloomExtraField": "Beta, ≥2 nhân vật Băng: Sương Giá Tung Bay thêm (bằng 200% sát thương ban đầu)",
-    "bloomSoloField": "Beta, chỉ 1 nhân vật Băng: Sương Giá Tung Bay (bằng 300% sát thương ban đầu)",
+    "bloomSoloField": "Beta, chỉ 1 nhân vật Băng: Sương Giá Tung Bay thay thế bloom gốc (bằng 300% sát thương ban đầu, không cộng thêm bloom gốc)",
     "giantShardField": "Beta, chỉ 1 nhân vật Băng: sát thương Nhũ Băng lớn (bảng tiếng Trung)",
-    "shardNoteText": "Beta, ≥2 nhân vật Băng: lượng tăng của Nhũ Băng (1–15% theo cấp thiên phú, bảng tiếng Trung): nhịp kích hoạt/giới hạn/bucket chưa rõ — chưa model. Tần suất giáng Nhũ Băng lớn giảm cũng chưa có số.",
+    "shardNoteText": "Beta, ≥2 nhân vật Băng: lượng tăng của Nhũ Băng (1–15% theo cấp thiên phú, bảng tiếng Trung): nhịp kích hoạt/giới hạn/loại hệ số chưa rõ — chưa tính vào sát thương. Tần suất giáng Nhũ Băng lớn giảm cũng chưa có số.",
     "c1Cond": "Beta: Sương Giá Tung Bay trúng kẻ địch trong khu vực Thiên Hoa Hạ Phàm",
     "c2Cond": "Beta, Tiểu Hợp Nghi: Sách Minh sau Kỹ Năng Nguyên Tố (Tấn Công +50%, 10s)",
     "c6Cond": "Beta, Tiểu Hợp Nghi: Cung Sương Hoa đầu tiên không cần tụ lực (ST Bạo Kích +60%)"

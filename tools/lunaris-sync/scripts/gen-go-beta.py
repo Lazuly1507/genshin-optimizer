@@ -301,7 +301,7 @@ for cid, key, element, weapon, rarity in CHARS:
     detail = load(cid, "en")
     skills = detail["skills"]
     sections = []
-    formulas = []
+    formulas_by_move = {}
     for slot, move in [
         ("normalattack", "normal"),
         ("elementalskill", "skill"),
@@ -314,8 +314,8 @@ for cid, key, element, weapon, rarity in CHARS:
                 continue
             fname = f"{move}{i}"
             arr = parse_mult(values)
-            formulas.append(
-                f"  {fname}: dmgNode('atk', {json.dumps(arr)}, '{move}'),"
+            formulas_by_move.setdefault(move, []).append(
+                f"    {fname}: dmgNode('atk', {json.dumps(arr)}, '{move}'),"
             )
             tslot_name = {
                 "normalattack": "auto",
@@ -323,7 +323,7 @@ for cid, key, element, weapon, rarity in CHARS:
                 "elementalburst": "burst",
             }[slot]
             fields.append(
-                f"        {{ node: infoMut(dmgFormulas.{fname}, "
+                f"        {{ node: infoMut(dmgFormulas.{move}.{fname}, "
                 f"{{ name: ct.chg('{tslot_name}.skillParams.{i}') }}) }},"
             )
         sheet_slot = {"normalattack": "auto", "elementalskill": "skill", "elementalburst": "burst"}[slot]
@@ -350,10 +350,10 @@ const key: CharacterKey = '{key}'
 const ct = charTemplates(key)
 
 const dmgFormulas = {{
-{chr(10).join(formulas)}
+{chr(10).join(f"  {move}: {{\n" + chr(10).join(lines) + "\n  }}," for move, lines in formulas_by_move.items())}
 }}
 
-export const data = dataObjForCharacterSheet(key, {{ beta: dmgFormulas }}, {{}})
+export const data = dataObjForCharacterSheet(key, dmgFormulas, {{}})
 
 const sheet: TalentSheet = {{
 {chr(10).join(sections)}

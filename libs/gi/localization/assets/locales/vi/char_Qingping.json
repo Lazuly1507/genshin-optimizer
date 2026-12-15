@@ -10,7 +10,7 @@
   },
   "betaUi": {
     "blackstoneCond": "Quân Đen: Bắt Quân tăng sát thương phẳng",
-    "blackstoneNote": "Model thành sát thương phẳng (skill_dmgInc) theo % Tấn Công của Qingping; cơ chế Quân Đen chưa rõ chi tiết nên bucket chưa chắc 100%. Engine áp cho mọi đòn Kỹ Năng Nguyên Tố, trong game chỉ đòn Bắt Quân.",
+    "blackstoneNote": "Tính thành sát thương cố định theo % Tấn Công của Qingping và chỉ áp cho đòn Bắt Quân; cơ chế Quân Đen chưa rõ chi tiết nên loại hệ số chưa chắc chắn 100%.",
     "triDmgCond": "Tri Cơ: tầng sát thương gây ra +4% (trần 4, Tiểu Hợp Nghi 6)",
     "triCritCond": "Tri Cơ: tầng Tỷ Lệ Bạo Kích +4% (trần 4, Tiểu Hợp Nghi 6)",
     "triEnerCond": "Tri Cơ: tầng Hiệu Quả Nạp +4% (trần 4, Tiểu Hợp Nghi 6)",

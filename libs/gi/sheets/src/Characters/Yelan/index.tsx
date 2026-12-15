@@ -194,18 +194,21 @@ const c4Hp_ = greaterEq(
   )
 )
 
-const grandBarb_charged_dmg_ = betaGate(
-  conds,
-  dmBeta.grandBarbDmg_,
-  'grandAccord'
-)
-const grandBarb_burst_dmg_ = { ...grandBarb_charged_dmg_ }
-const c6Barb_charged_critDMG_ = greaterEq(
-  input.constellation,
-  6,
-  betaGate(conds, dmBeta.c6BarbCritDMG_, 'accord')
-)
-const c6Barb_burst_critDMG_ = { ...c6Barb_charged_critDMG_ }
+const makeGrandBarb_dmg_ = () =>
+  betaGate(conds, dmBeta.grandBarbDmg_, 'grandAccord')
+const grandBarb_charged_dmg_ = makeGrandBarb_dmg_()
+const grandBarb_burst_dmg_ = makeGrandBarb_dmg_()
+// C2 arrow only counts as Exquisite Barb under Accord, so its Grand Accord
+// bonus additionally requires Accord.
+const grandBarbAccord_burst_dmg_ = prod(makeGrandBarb_dmg_(), conds.accordOn)
+const makeC6Barb_critDMG_ = () =>
+  greaterEq(
+    input.constellation,
+    6,
+    betaGate(conds, dmBeta.c6BarbCritDMG_, 'accord')
+  )
+const c6Barb_charged_critDMG_ = makeC6Barb_critDMG_()
+const c6Barb_burst_critDMG_ = makeC6Barb_critDMG_()
 const hitEle = { hit: { ele: constant(elementKey) } }
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -257,7 +260,7 @@ const dmgFormulas = {
         {
           ...hitEle,
           premod: {
-            burst_dmg_: grandBarb_burst_dmg_,
+            burst_dmg_: grandBarbAccord_burst_dmg_,
             burst_critDMG_: c6Barb_burst_critDMG_,
           },
         }
@@ -591,7 +594,7 @@ const sheet: TalentSheet = {
       states: Object.fromEntries(
         range(1, 10).map((i) => [
           i,
-          { name: ct.ch('betaUi.hitCount', { count: i }), fields: [{ node: c2BetaA4Bonus }] },
+          { name: ct.ch('betaUi.hitCount', { count: i }), fields: [{ node: infoMut(c2BetaA4Bonus, { path: 'all_dmg_' }) }] },
         ])
       ),
     }),
