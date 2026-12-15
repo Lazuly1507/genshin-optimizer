@@ -8,7 +8,10 @@ import {
   greaterEq,
   infoMut,
   input,
+  lookup,
+  max,
   min,
+  naught,
   percent,
   prod,
   subscript,
@@ -17,6 +20,7 @@ import {
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -99,6 +103,30 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: Accord in Paramita Normal 175% / Charged 110% of original
+// (independent x1.75/x1.10); Grand Accord critDMG +40%; passive2 HP<50%
+// Pyro DMG Bonus 44%, HP<=75% 33% (ZH boundary); C1 Accord Normal/Charged
+// DMG +33% (DMG Bonus) + Umbra stacks flat/base DMG 30% ATK each, 4 stacks
+// +380% ATK (dmgInc); C2 Accord flat/base DMG by Max HP -- EN/ZH conflict
+// on Normal/Charged assignment, ZH used: Normal 3%, Charged 3.33%;
+// C4 Burst flat/base +450% ATK (dmgInc); C6 Accord critRate over 100%
+// converts 1pt -> 1.5% critDMG, cap +150% (ZH; EN text is wrong).
+const dmBeta = {
+  normalMulti: 1.75,
+  chargedMulti: 1.1,
+  grandCritDMG_: 0.4,
+  p2LowPyroDmg_: 0.44,
+  p2MidPyroDmg_: 0.33,
+  c1Dmg_: 0.33,
+  c1StackDmg: 0.3,
+  c1FullDmg: 3.8,
+  c2NormalHpDmgInc: 0.03,
+  c2ChargedHpDmgInc: 0.0333,
+  c4BurstDmgInc: 4.5,
+  c6CritConvert: 1.5,
+  c6CritCap: 1.5,
+} as const
+const conds = betaConds(key)
 const [condAfterlifePath, condAfterlife] = cond(key, 'GuideToAfterlifeVoyage')
 const atk = equal(
   'on',
@@ -127,7 +155,17 @@ const [condA4Path, condA4] = cond(key, 'SanguineRouge')
 const pyro_dmg_ = greaterEq(
   input.asc,
   4,
-  equal('on', condA4, percent(dm.passive2.pyroDmgInc))
+  sum(
+    equal(
+      'on',
+      condA4,
+      sum(
+        percent(dm.passive2.pyroDmgInc),
+        betaGate(conds, dmBeta.p2LowPyroDmg_ - dm.passive2.pyroDmgInc)
+      )
+    ),
+    betaGate(conds, equal('mid', condA4, percent(dmBeta.p2MidPyroDmg_)))
+  )
 )
 
 const [condC4Path, condC4] = cond(key, 'GardenOfEternalRest')
@@ -161,12 +199,25 @@ const ele_res_s = Object.fromEntries(
   ])
 )
 
+const paramitaAccord = equal('on', condAfterlife, 1)
+const normalFactor = sum(
+  1,
+  prod(paramitaAccord, betaGate(conds, dmBeta.normalMulti - 1, 'accord'))
+)
+const chargedFactor = sum(
+  1,
+  prod(paramitaAccord, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
+)
+
 const dmgFormulas = {
   normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
+    dm.normal.hitArr.map((arr, i) => [
+      i,
+      prod(dmgNode('atk', arr, 'normal'), normalFactor),
+    ])
   ),
   charged: {
-    dmg: dmgNode('atk', dm.charged.dmg, 'charged'),
+    dmg: prod(dmgNode('atk', dm.charged.dmg, 'charged'), chargedFactor),
   },
   plunging: plungingDmgNodes('atk', dm.plunging),
   skill: {
@@ -202,6 +253,93 @@ const dmgFormulas = {
 const nodeC3 = greaterEq(input.constellation, 3, 3)
 const nodeC5 = greaterEq(input.constellation, 5, 3)
 
+const grand_critDMG_ = betaGate(conds, dmBeta.grandCritDMG_, 'grandAccord')
+const c1Beta_normal_dmg_ = greaterEq(
+  input.constellation,
+  1,
+  prod(paramitaAccord, betaGate(conds, dmBeta.c1Dmg_, 'accord'))
+)
+const c1Beta_charged_dmg_ = { ...c1Beta_normal_dmg_ }
+const [condC1BetaStacksPath, condC1BetaStacks] = cond(key, 'c1BetaStacks')
+const c1Beta_charged_dmgInc = greaterEq(
+  input.constellation,
+  1,
+  betaGate(
+    conds,
+    prod(
+      input.total.atk,
+      lookup(
+        condC1BetaStacks,
+        {
+          1: constant(dmBeta.c1StackDmg),
+          2: constant(dmBeta.c1StackDmg * 2),
+          3: constant(dmBeta.c1StackDmg * 3),
+          4: constant(dmBeta.c1StackDmg * 4 + dmBeta.c1FullDmg),
+        },
+        naught
+      )
+    ),
+    'accord'
+  )
+)
+const [condC2BetaPath, condC2Beta] = cond(key, 'c2Beta')
+const c2Beta_normal_dmgInc = greaterEq(
+  input.constellation,
+  2,
+  betaGate(
+    conds,
+    equal(condC2Beta, 'on', prod(input.total.hp, dmBeta.c2NormalHpDmgInc)),
+    'accord'
+  )
+)
+const c2Beta_charged_dmgInc = greaterEq(
+  input.constellation,
+  2,
+  betaGate(
+    conds,
+    equal(condC2Beta, 'on', prod(input.total.hp, dmBeta.c2ChargedHpDmgInc)),
+    'accord'
+  )
+)
+const c4Beta_burst_dmgInc = greaterEq(
+  input.constellation,
+  4,
+  betaGate(conds, prod(input.total.atk, dmBeta.c4BurstDmgInc))
+)
+const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+const c6Beta_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(
+    conds,
+    equal(
+      condC6Beta,
+      'on',
+      min(
+        prod(max(sum(input.total.critRate_, -1), 0), dmBeta.c6CritConvert),
+        dmBeta.c6CritCap
+      )
+    ),
+    'accord'
+  )
+)
+// Beta passive1: Enlightened teammates gain critRate during Paramita too.
+const critRateTeamBetaDisp = greaterEq(
+  input.asc,
+  1,
+  betaGate(
+    conds,
+    equal('on', condAfterlife, percent(dm.passive1.critRateInc), {
+      path: 'critRate_',
+      isTeamBuff: true,
+    })
+  )
+)
+const critRateTeamBeta = unequal(key, target.charKey, critRateTeamBetaDisp, {
+  path: 'critRate_',
+  isTeamBuff: true,
+})
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: nodeC3,
@@ -212,13 +350,19 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     ),
     critRate_,
     skill_dmgInc: dmgFormulas.constellation2.skill_dmgInc,
+    critDMG_: sum(grand_critDMG_, c6Beta_critDMG_),
+    normal_dmg_: c1Beta_normal_dmg_,
+    charged_dmg_: c1Beta_charged_dmg_,
+    charged_dmgInc: sum(c1Beta_charged_dmgInc, c2Beta_charged_dmgInc),
+    normal_dmgInc: c2Beta_normal_dmgInc,
+    burst_dmgInc: c4Beta_burst_dmgInc,
   },
   total: {
     atk,
   },
   teamBuff: {
     premod: {
-      critRate_: sum(critRateTeam_1, critRateTeam_2),
+      critRate_: sum(critRateTeam_1, critRateTeam_2, critRateTeamBeta),
     },
   },
   infusion: {
@@ -417,12 +561,75 @@ const sheet: TalentSheet = {
             },
           ],
         },
+        mid: {
+          name: 'Beta: HP ≤75% (Pyro DMG Bonus +33%)',
+          fields: [
+            {
+              node: pyro_dmg_,
+            },
+          ],
+        },
       },
     }),
   ]),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
-  constellation2: ct.talentTem('constellation2'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      teamBuff: true,
+      accordFields: [
+        {
+          text: 'In Paramita: Normal 175% / Charged 110% of original DMG (independent).',
+        },
+      ],
+      grandAccordFields: [{ node: grand_critDMG_ }],
+      betaFields: [
+        {
+          text: 'Beta passive1: Enlightened teammates gain CRIT Rate during Paramita (do not stack with the after-Paramita toggle).',
+        },
+        {
+          text: 'Beta Accord single-target Burst healing 200% of original: healing only, not modeled as DMG.',
+        },
+      ],
+    })
+  ),
+  constellation1: ct.talentTem('constellation1', [
+    ct.condTem('constellation1', {
+      value: condC1BetaStacks,
+      path: condC1BetaStacksPath,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: Umbra Papilionis stacks consumed',
+      states: Object.fromEntries(
+        [1, 2, 3, 4].map((i) => [
+          i,
+          {
+            name: `${i} stack(s)`,
+            fields: [
+              { node: c1Beta_normal_dmg_ },
+              { node: c1Beta_charged_dmg_ },
+              { node: c1Beta_charged_dmgInc },
+            ],
+          },
+        ])
+      ),
+    }),
+  ]),
+  constellation2: ct.talentTem('constellation2', [
+    ct.condTem('constellation2', {
+      value: condC2Beta,
+      path: condC2BetaPath,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: hitting Blood Blossom opponent (flat DMG by Max HP, ZH values)',
+      states: {
+        on: {
+          fields: [
+            { node: c2Beta_normal_dmgInc },
+            { node: c2Beta_charged_dmgInc },
+          ],
+        },
+      },
+    }),
+  ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
   ]),
@@ -447,6 +654,10 @@ const sheet: TalentSheet = {
         },
       },
     }),
+    {
+      canShow: conds.betaOn,
+      fields: [{ node: c4Beta_burst_dmgInc }],
+    },
   ]),
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
@@ -479,6 +690,13 @@ const sheet: TalentSheet = {
           ],
         },
       },
+    }),
+    ct.condTem('constellation6', {
+      value: condC6Beta,
+      path: condC6BetaPath,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: CRIT Rate over 100% converts to CRIT DMG',
+      states: { on: { fields: [{ node: c6Beta_critDMG_ }] } },
     }),
   ]),
 }

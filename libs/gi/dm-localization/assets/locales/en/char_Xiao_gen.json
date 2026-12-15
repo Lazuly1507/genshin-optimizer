@@ -202,6 +202,15 @@
       "1": "Not stackable with Passive Talents that provide the exact same effects."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Lazuli (BETA)",
+    "description": {
+      "0": "<strong>Seal of Accord</strong>: The ground impact of Xiao's Plunging Attacks deal 120% of their original DMG. After using his Elemental Skill <strong>Lemniscatic Wind Cycling</strong> or Elemental Burst <strong>Bane of All Evil</strong>, Xiao will obtain 1 <strong>Feathered Fight</strong> stack for 12s. Mas 3 stacks. When the ground impact of Xiao's <strong>Anemo DMG</strong>-dealing Plunging Attacks hits an opponent, 1 <strong>Feathered Fight</strong> stack will be consumed to additionally deal 450% ATK as <strong>AoE Anemo DMG</strong>. This DMG is considerd DMG dealt by a Plunging Attack.",
+      "1": "<br/>",
+      "2": "<strong>Grand Accord</strong>:",
+      "3": "Xiao will restore 50 Energy upon obtaining this effect. This can trigger once every time he enters a Combat state."
+    }
+  },
   "constellation1": {
     "name": "Dissolution Eon: Destroyer of Worlds",
     "description": {

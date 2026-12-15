@@ -137,6 +137,15 @@
       "0": "完美烹饪食物时，有18%概率额外获得一个「奇怪的」品质的同种料理。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·散花",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·观蝶」</strong>后，胡桃将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong>小合仪</strong>：元素战技<strong>蝶引来生</strong>施加的<strong>彼岸蝶舞</strong>状态持续期间，胡桃的普通攻击与重击会分别造成原本175%/110%的伤害。",
+      "3": "<strong>大合仪</strong>：胡桃的暴击伤害提升40%。"
+    }
+  },
   "constellation1": {
     "name": "赤团开时斜飞去",
     "description": {

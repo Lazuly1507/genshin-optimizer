@@ -132,6 +132,15 @@
       "0": "在小地图上显示周围的<strong>璃月区域特产</strong>的位置。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·誓火",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·启雾」</strong>后，烟绯将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong>小合仪</strong>：重击造成原本240%的伤害。此外，持有的丹火印达到上限时，烟绯将获得<strong>盖印论定</strong>效果：下一次重击造成的伤害获得20%<strong>火元素伤害加成</strong>。",
+      "3": "<strong>大合仪</strong>：获得30%<strong>火元素伤害加成</strong>。"
+    }
+  },
   "constellation1": {
     "name": "占理不饶人",
     "description": {

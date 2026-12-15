@@ -209,6 +209,13 @@
       "0": "Gains 25% more rewards when dispatched on a Liyue Expedition for 20 hours."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Jadecaster (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals <strong>AoE Hydro DMG</strong> equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
+      "1": "<strong>Grand Accord</strong>: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%."
+    }
+  },
   "constellation1": {
     "name": "Enter the Plotters",
     "description": {

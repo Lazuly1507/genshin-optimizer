@@ -3,6 +3,7 @@ import { range } from '@genshin-optimizer/common/util'
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
+  constant,
   equal,
   equalStr,
   greaterEq,
@@ -11,12 +12,15 @@ import {
   lookup,
   naught,
   prod,
+  sum,
   subscript,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
+  customDmgNode,
   dataObjForCharacterSheet,
   dmgNode,
   plungingDmgNodes,
@@ -84,6 +88,23 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50 (Lunaris, EN cross-checked CHS): passive2 skill deals 150% of
+// original DMG (independent multiplier x1.5, ZH 造成原本150%的伤害);
+// Accord plunging impact 120% of original (x1.2) + Feathered Fight
+// additional 450% ATK plunging DMG; C2 on-field critDMG stacks; C6 each
+// Feathered Fight stack 180% ATK. Passive1 stack gain is faster but the
+// 25% DMG Bonus cap is unchanged, so the existing stack conditional covers it.
+const dmBeta = {
+  skillMulti: 1.5,
+  plungeMulti: 1.2,
+  featheredDmg: 4.5,
+  c2CritDMG_: 0.25,
+  c6FeatheredDmg: 1.8,
+} as const
+const conds = betaConds(key)
+const plungingBase = plungingDmgNodes('atk', dm.plunging)
+const plungeFactor = sum(1, betaGate(conds, dmBeta.plungeMulti - 1, 'accord'))
+
 const dmgFormulas = {
   normal: Object.fromEntries(
     dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
@@ -91,9 +112,45 @@ const dmgFormulas = {
   charged: {
     dmg1: dmgNode('atk', dm.charged.dmg1, 'charged'),
   },
-  plunging: plungingDmgNodes('atk', dm.plunging),
+  plunging: {
+    dmg: plungingBase.dmg,
+    low: prod(plungingBase.low, plungeFactor),
+    high: prod(plungingBase.high, plungeFactor),
+  },
   skill: {
-    press: dmgNode('atk', dm.skill.press, 'skill'),
+    // Independent multiplier: multiply the finished hit, do not fold into dmg_
+    press: prod(
+      dmgNode('atk', dm.skill.press, 'skill'),
+      sum(1, greaterEq(input.asc, 4, betaGate(conds, dmBeta.skillMulti - 1)))
+    ),
+  },
+  lockedPassive: {
+    featheredFight: greaterEq(
+      conds.accordOn,
+      1,
+      customDmgNode(
+        prod(input.total.atk, dmBeta.featheredDmg),
+        'plunging_impact',
+        {
+          hit: { ele: constant('anemo') },
+        }
+      )
+    ),
+  },
+  constellation6: {
+    featheredFight: greaterEq(
+      input.constellation,
+      6,
+      greaterEq(
+        conds.accordOn,
+        1,
+        customDmgNode(
+          prod(input.total.atk, dmBeta.c6FeatheredDmg),
+          'plunging_impact',
+          { hit: { ele: constant('anemo') } }
+        )
+      )
+    ),
   },
 }
 
@@ -155,6 +212,23 @@ const c4BelowHP_def_ = greaterEq(
   equal('c4BelowHP', condC4BelowHP, dm.constellation4.def_)
 )
 
+const [condC2BetaStackPath, condC2BetaStack] = cond(key, 'c2BetaStack')
+const c2BetaStackArr = range(1, 3)
+const c2Beta_critDMG_ = greaterEq(
+  input.constellation,
+  2,
+  betaGate(
+    conds,
+    lookup(
+      condC2BetaStack,
+      Object.fromEntries(
+        c2BetaStackArr.map((i) => [i, prod(dmBeta.c2CritDMG_, i)])
+      ),
+      naught
+    )
+  )
+)
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: nodeC3,
@@ -166,6 +240,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     skill_dmg_,
     enerRech_: c2_enerRech_,
     def_: c4BelowHP_def_,
+    critDMG_: c2Beta_critDMG_,
   },
   infusion: {
     nonOverridableSelf: infusion,
@@ -337,6 +412,29 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      accordFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.featheredFight, {
+            name: 'Feathered Fight (450% ATK, Beta)',
+          }),
+        },
+        { text: 'Plunging impact: 120% of original DMG (independent x1.2).' },
+      ],
+      grandAccordFields: [
+        {
+          text: 'Restore 50 Energy on gaining Grand Accord (once per combat).',
+        },
+      ],
+      betaFields: [
+        {
+          text: 'Beta: Elemental Skill deals 150% of original DMG (independent x1.5).',
+        },
+      ],
+    })
+  ),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [
@@ -362,6 +460,18 @@ const sheet: TalentSheet = {
         },
       },
     }),
+    ct.condTem('constellation2', {
+      value: condC2BetaStack,
+      path: condC2BetaStackPath,
+      canShow: conds.betaOn,
+      name: 'Beta: on-field, took DMG (CRIT DMG stacks)',
+      states: Object.fromEntries(
+        c2BetaStackArr.map((i) => [
+          i,
+          { name: `${i} stack(s)`, fields: [{ node: c2Beta_critDMG_ }] },
+        ])
+      ),
+    }),
   ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
@@ -383,7 +493,18 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    {
+      canShow: conds.betaOn,
+      fields: [
+        {
+          node: infoMut(dmgFormulas.constellation6.featheredFight, {
+            name: 'Beta: Feathered Fight per stack (180% ATK)',
+          }),
+        },
+      ],
+    },
+  ]),
 }
 
 export default new CharacterSheet(sheet, data)

@@ -204,6 +204,13 @@
       "0": "Gains 25% more rewards when dispatched on a Liyue Expedition for 20 hours."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Sigilspeaker (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: Enlightened characters also trigger Icy Quills when their Normal Attack, Charged Attack, Elemental Skill, or Elemental Burst deals <strong>Hydro DMG</strong> to an opponent, increases the DMG dealt and counting towards the trigger quota.",
+      "1": "<strong>Grand Accord</strong>: Shenhe's ATK is increased by 30%."
+    }
+  },
   "constellation1": {
     "name": "Clarity of Heart",
     "description": {

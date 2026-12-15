@@ -2,6 +2,7 @@ import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
+  constant,
   equal,
   greaterEq,
   infoMut,
@@ -9,10 +10,12 @@ import {
   lookup,
   percent,
   prod,
+  sum,
   subscript,
   target,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -90,6 +93,20 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: passive2 15% DMG Bonus covers all 5 move types for both
+// Press/Hold; Accord Hydro DMG also triggers Icy Quill (flat/base dmgInc);
+// Grand Accord ATK +30%; C1 quill quota +2/+3 (utility); C2 Accord
+// passive2 enhanced to 60% -- modeled as total 60% (delta +45%), EN/ZH do
+// not say "instead", flagged; C4 skill CRIT Rate +100% if >=10 stacks
+// consumed; C6 Accord critDMG +70% on quill-triggering Normal/Charged
+// (CHS only, EN stale, scope flagged).
+const dmBeta = {
+  grandAtk_: 0.3,
+  c2DeltaDmg_: 0.45,
+  c4SkillCritRate_: 1.0,
+  c6CritDMG_: 0.7,
+} as const
+const conds = betaConds(key)
 const [condQuillPath, condQuill] = cond(key, 'quill')
 const nodeSkill = equal(
   'quill',
@@ -159,6 +176,41 @@ const c4Inc = greaterEq(
     0
   )
 )
+const hydro_dmgInc = betaGate(conds, { ...nodeSkill }, 'accord')
+const grand_atk_ = betaGate(conds, dmBeta.grandAtk_, 'grandAccord')
+const pressOrHold = sum(
+  equal(condAsc4, 'press', 1),
+  equal(condAsc4Hold, 'hold', 1)
+)
+const c2BetaDelta = greaterEq(
+  input.constellation,
+  2,
+  betaGate(
+    conds,
+    greaterEq(input.asc, 4, prod(pressOrHold, dmBeta.c2DeltaDmg_)),
+    'accord'
+  )
+)
+const c4Beta_skill_critRate_ = greaterEq(
+  input.constellation,
+  4,
+  betaGate(
+    conds,
+    lookup(
+      condC4,
+      objKeyMap(range(10, 50), () => constant(dmBeta.c4SkillCritRate_)),
+      0
+    )
+  )
+)
+const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+const c6Beta_normal_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6CritDMG_), 'accord')
+)
+const c6Beta_charged_critDMG_ = { ...c6Beta_normal_critDMG_ }
+
 const dmgFormulas = {
   normal: Object.fromEntries(
     dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
@@ -186,18 +238,43 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     skillBoost: nodeC3,
     burstBoost: nodeC5,
     skill_dmg_: c4Inc,
+    atk_: grand_atk_,
+    skill_critRate_: c4Beta_skill_critRate_,
   },
   teamBuff: {
     premod: {
       cryo_dmgInc: nodeSkill,
+      hydro_dmgInc,
       cryo_enemyRes_: nodeBurstCryo_enemyRes_,
       physical_enemyRes_: nodeBurstPhysical_enemyRes_,
       cryo_dmg_: nodeAsc1,
-      skill_dmg_: nodeAsc4Press_skill_dmg_,
-      burst_dmg_: nodeAsc4Press_burst_dmg_,
-      normal_dmg_: nodeAsc4Hold_normal_dmg_,
-      charged_dmg_: nodeAsc4Hold_charged_dmg_,
-      plunging_dmg_: nodeAsc4Hold_plunging_dmg_,
+      skill_dmg_: sum(
+        nodeAsc4Press_skill_dmg_,
+        betaGate(conds, { ...nodeAsc4Hold }),
+        { ...c2BetaDelta }
+      ),
+      burst_dmg_: sum(
+        nodeAsc4Press_burst_dmg_,
+        betaGate(conds, { ...nodeAsc4Hold }),
+        { ...c2BetaDelta }
+      ),
+      normal_dmg_: sum(
+        nodeAsc4Hold_normal_dmg_,
+        betaGate(conds, { ...nodeAsc4 }),
+        { ...c2BetaDelta }
+      ),
+      charged_dmg_: sum(
+        nodeAsc4Hold_charged_dmg_,
+        betaGate(conds, { ...nodeAsc4 }),
+        { ...c2BetaDelta }
+      ),
+      plunging_dmg_: sum(
+        nodeAsc4Hold_plunging_dmg_,
+        betaGate(conds, { ...nodeAsc4 }),
+        { ...c2BetaDelta }
+      ),
+      normal_critDMG_: c6Beta_normal_critDMG_,
+      charged_critDMG_: c6Beta_charged_critDMG_,
       cryo_critDMG_: nodeC2,
     },
   },
@@ -470,6 +547,27 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      teamBuff: true,
+      accordFields: [
+        { node: hydro_dmgInc },
+        {
+          text: 'Hydro DMG from Enlightened characters also triggers Icy Quill.',
+        },
+      ],
+      grandAccordFields: [{ node: grand_atk_ }],
+      betaFields: [
+        {
+          text: 'Beta passive2: Press and Hold both grant 15% DMG Bonus to Normal/Charged/Plunging/Skill/Burst.',
+        },
+        {
+          text: 'Beta C2 Accord modeled as passive2 total 60% (not 75%) — flagged, EN/ZH ambiguous.',
+        },
+      ],
+    })
+  ),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [
@@ -488,6 +586,22 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.condTem('constellation6', {
+      value: condC6Beta,
+      path: condC6BetaPath,
+      teamBuff: true,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: quill-triggering Normal/Charged (CRIT DMG +70%, CHS scope)',
+      states: {
+        on: {
+          fields: [
+            { node: c6Beta_normal_critDMG_ },
+            { node: c6Beta_charged_critDMG_ },
+          ],
+        },
+      },
+    }),
+  ]),
 }
 export default new CharacterSheet(sheet, data)

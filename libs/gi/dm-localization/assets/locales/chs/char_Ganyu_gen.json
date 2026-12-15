@@ -133,6 +133,15 @@
       "0": "锻造弓类武器时，返还15%消耗的矿石。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·晓角",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·接雨」</strong>后，甘雨将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong>小合仪</strong>：元素战技<strong>山泽麟迹</strong>的可使用次数增加1次。队伍中仅编入一名元素类型为<strong>冰元素</strong>的角色时，发射霜华矢时，如果附近存在元素战技<strong>山泽麟迹</strong>创造的冰莲，则会消耗一朵冰莲，使本次发射霜华矢触发的<strong>霜华绽放</strong>造成原本300%的伤害。队伍中编入至少2名元素类型为<strong>冰元素</strong>的角色时，每次施放元素战技<strong>山泽麟迹</strong>时，还会使甘雨获得一层<strong>玄霜章典</strong>，至多叠加2层。下一次发射霜华矢命中敌人时，会消耗一层<strong>玄霜章典</strong>，额外触发一次等同于<strong>霜华绽放</strong>的效果，造成原本200%的伤害。",
+      "3": "<strong>大合仪</strong>：甘雨的暴击伤害提升40%。"
+    }
+  },
   "constellation1": {
     "name": "饮露",
     "description": {

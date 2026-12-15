@@ -207,6 +207,12 @@
       "1": "Not stackable with Passive Talents that provide the exact same effects."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Nimbusrest (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: Extends the duration of <strong>Stars Gather at Dusk</strong> by 4s.<strong>Grand Accord</strong>: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type."
+    }
+  },
   "constellation1": {
     "name": "Purifying Wind",
     "description": {

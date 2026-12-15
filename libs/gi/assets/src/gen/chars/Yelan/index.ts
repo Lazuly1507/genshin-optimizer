@@ -15,6 +15,9 @@ import passive2 from './UI_Talent_S_Yelan_06.png'
 import constellation3 from './UI_Talent_U_Yelan_01.png'
 import constellation5 from './UI_Talent_U_Yelan_02.png'
 
+const lockedPassive =
+  'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Yelan_08.webp'
+
 const data = {
   banner,
   bar,
@@ -30,6 +33,7 @@ const data = {
   passive1,
   passive2,
   passive3,
+  lockedPassive,
   skill,
 } as const
 export default data

@@ -199,6 +199,13 @@
       "0": "When dispatched on an expedition in Liyue, time consumed is reduced by 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Jademorn (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: The Lightning Stiletto from Keqing's Elemental Skill <strong>Stellar Restoration</strong> also applies <strong>Thunderbrand</strong> for 10s to opponents it hits. When the final strike of her Elemental Burst <strong>Starward Sword</strong> hits an opponent affected by <strong>Thunderbrand</strong>, she unleashes a <strong>Sublime Starslash</strong> attack against them, dealing <strong>Electro DMG</strong> equal to 280% of her ATK. This DMG is considered Elemental Skill DMG. If the opponent is not affected by <strong>Thunderbrand</strong>, the final strike applies <strong>Thunderbrand</strong> to them instead.",
+      "1": "<strong>Greater Accord</strong>: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG."
+    }
+  },
   "constellation1": {
     "name": "Thundering Might",
     "description": {

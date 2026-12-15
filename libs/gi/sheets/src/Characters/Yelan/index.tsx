@@ -15,8 +15,10 @@ import {
   sum,
   tally,
   target,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -96,6 +98,21 @@ const dm = {
   },
 }
 
+// Beta 7.3.50: Accord passive2 off-field at 60% effectiveness; Accord
+// Exquisite Breakthrough Barb 8% Max HP as Burst DMG; Grand Accord barb
+// DMG +60% (ZH 造成的伤害提升60% = DMG Bonus, applied only to barb hits);
+// C1 team EM +80 after Skill hit; C2 Accord passive2 bonus/cap +4% per
+// barb hit (max +40%); C4 HP 15%/enemy max 60%; C6 Accord barb critDMG +100%.
+const dmBeta = {
+  a4OffFieldRatio: 0.6,
+  exquisiteBarbDmg: 0.08,
+  grandBarbDmg_: 0.6,
+  c1EleMas: 80,
+  c2A4PerHit: 0.04,
+  c4BonusHp_: 0.15,
+  c6BarbCritDMG_: 1.0,
+} as const
+const conds = betaConds(key)
 const a1_hp_ = greaterEq(input.asc, 1, subscript(tally.ele, dm.passive1.hp_Arr))
 
 const [condA4StacksPath, condA4Stacks] = cond(key, 'a4Stacks')
@@ -117,7 +134,35 @@ const a4Dmg_Disp = greaterEq(
     naught
   )
 )
-const a4Dmg = equal(target.charKey, input.activeCharKey, a4Dmg_Disp)
+const [condC2BetaHitsPath, condC2BetaHits] = cond(key, 'c2BetaHits')
+const c2BetaA4Bonus = greaterEq(
+  input.constellation,
+  2,
+  betaGate(
+    conds,
+    lookup(
+      condC2BetaHits,
+      Object.fromEntries(
+        range(1, 10).map((i) => [i, prod(i, dmBeta.c2A4PerHit)])
+      ),
+      naught
+    ),
+    'accord'
+  )
+)
+const a4DmgTotal = sum(a4Dmg_Disp, c2BetaA4Bonus)
+const a4Dmg = sum(
+  equal(target.charKey, input.activeCharKey, a4DmgTotal),
+  betaGate(
+    conds,
+    unequal(
+      target.charKey,
+      input.activeCharKey,
+      prod(a4DmgTotal, dmBeta.a4OffFieldRatio)
+    ),
+    'accord'
+  )
+)
 
 const [condC4StacksPath, condC4Stacks] = cond(key, 'c4Stacks')
 const c4Stacks = range(1, dm.constellation4.maxStacks)
@@ -129,13 +174,31 @@ const c4Hp_ = greaterEq(
     Object.fromEntries(
       c4Stacks.map((stacks) => [
         stacks,
-        prod(stacks, percent(dm.constellation4.bonusHp_)),
+        prod(
+          stacks,
+          sum(
+            percent(dm.constellation4.bonusHp_),
+            betaGate(conds, dmBeta.c4BonusHp_ - dm.constellation4.bonusHp_)
+          )
+        ),
       ])
     ),
     naught
   )
 )
 
+const grandBarb_charged_dmg_ = betaGate(
+  conds,
+  dmBeta.grandBarbDmg_,
+  'grandAccord'
+)
+const grandBarb_burst_dmg_ = { ...grandBarb_charged_dmg_ }
+const c6Barb_charged_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(conds, dmBeta.c6BarbCritDMG_, 'accord')
+)
+const c6Barb_burst_critDMG_ = { ...c6Barb_charged_critDMG_ }
 const hitEle = { hit: { ele: constant(elementKey) } }
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -144,7 +207,13 @@ const dmgFormulas = {
   charged: {
     aimed: dmgNode('atk', dm.charged.aimed, 'charged'),
     aimedCharged: dmgNode('atk', dm.charged.aimedCharged, 'charged', hitEle),
-    barb: dmgNode('hp', dm.charged.barb, 'charged', hitEle),
+    barb: dmgNode('hp', dm.charged.barb, 'charged', {
+      ...hitEle,
+      premod: {
+        charged_dmg_: grandBarb_charged_dmg_,
+        charged_critDMG_: c6Barb_charged_critDMG_,
+      },
+    }),
   },
   plunging: plungingDmgNodes('atk', dm.plunging),
   skill: {
@@ -154,6 +223,23 @@ const dmgFormulas = {
     pressDmg: dmgNode('hp', dm.burst.pressDmg, 'burst'),
     throwDmg: dmgNode('hp', dm.burst.throwDmg, 'burst'),
   },
+  lockedPassive: {
+    exquisiteBarb: betaGate(
+      conds,
+      customDmgNode(
+        prod(percent(dmBeta.exquisiteBarbDmg), input.total.hp),
+        'burst',
+        {
+          ...hitEle,
+          premod: {
+            burst_dmg_: grandBarb_burst_dmg_,
+            burst_critDMG_: c6Barb_burst_critDMG_,
+          },
+        }
+      ),
+      'accord'
+    ),
+  },
   constellation2: {
     arrowDmg: greaterEq(
       input.constellation,
@@ -161,7 +247,13 @@ const dmgFormulas = {
       customDmgNode(
         prod(percent(dm.constellation2.arrowDmg_), input.total.hp),
         'burst',
-        hitEle
+        {
+          ...hitEle,
+          premod: {
+            burst_dmg_: grandBarb_burst_dmg_,
+            burst_critDMG_: c6Barb_burst_critDMG_,
+          },
+        }
       )
     ),
   },
@@ -184,6 +276,13 @@ const dmgFormulas = {
 
 const burstC3 = greaterEq(input.constellation, 3, 3)
 const skillC5 = greaterEq(input.constellation, 5, 3)
+const [condC1BetaPath, condC1Beta] = cond(key, 'c1Beta')
+const c1Beta_eleMas = greaterEq(
+  input.constellation,
+  1,
+  betaGate(conds, equal(condC1Beta, 'on', dmBeta.c1EleMas))
+)
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC5,
@@ -194,6 +293,7 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     premod: {
       all_dmg_: a4Dmg,
       hp_: c4Hp_,
+      eleMas: c1Beta_eleMas,
     },
   },
 })
@@ -409,6 +509,27 @@ const sheet: TalentSheet = {
   ]),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      teamBuff: true,
+      accordFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.exquisiteBarb, {
+            name: 'Exquisite Breakthrough Barb (8% Max HP, Burst DMG, Beta)',
+          }),
+        },
+        {
+          text: 'Passive2 DMG Bonus also applies off-field at 60% effectiveness.',
+        },
+      ],
+      grandAccordFields: [
+        {
+          text: 'Breakthrough/Exquisite Barb DMG Bonus +60% (barb hits only).',
+        },
+      ],
+    })
+  ),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [
@@ -418,8 +539,30 @@ const sheet: TalentSheet = {
         },
       ],
     }),
+    ct.condTem('constellation1', {
+      path: condC1BetaPath,
+      value: condC1Beta,
+      teamBuff: true,
+      canShow: conds.betaOn,
+      name: 'Beta: after Skill hits (team EM +80, 15s)',
+      states: { on: { fields: [{ node: c1Beta_eleMas }] } },
+    }),
   ]),
-  constellation2: ct.talentTem('constellation2'),
+  constellation2: ct.talentTem('constellation2', [
+    ct.condTem('constellation2', {
+      path: condC2BetaHitsPath,
+      value: condC2BetaHits,
+      teamBuff: true,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: barb hits (passive2 bonus/cap +4% each)',
+      states: Object.fromEntries(
+        range(1, 10).map((i) => [
+          i,
+          { name: `${i} hit(s)`, fields: [{ node: c2BetaA4Bonus }] },
+        ])
+      ),
+    }),
+  ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: burstC3 }] },
   ]),

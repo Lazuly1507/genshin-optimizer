@@ -13,8 +13,10 @@ import {
   lookup,
   percent,
   prod,
+  sum,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -89,24 +91,68 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: Grand Accord Normal/Charged 115% of original, Skill/Burst
+// 125% of original (independent multipliers, ZH 原本115%/125%); Accord
+// Sublime Starslash 280% ATK as Skill DMG; passive2 also EM +80; C1
+// Electro DMG Bonus +15% after Thunderbrand; C4 Normal/Charged DMG +20%
+// and Accord team Skill/Burst DMG +20% (DMG Bonus template); C6 critDMG
+// +6%/stack. Charged stamina 25 -> 20 (display).
+const dmBeta = {
+  grandNormalMulti: 1.15,
+  grandSkillMulti: 1.25,
+  starslashDmg: 2.8,
+  p2EleMas: 80,
+  c1ElectroDmg_: 0.15,
+  c4Dmg_: 0.2,
+  c6CritDMG_: 0.06,
+  chargedStamina: 20,
+} as const
+const conds = betaConds(key)
+const grandNormalFactor = sum(
+  1,
+  betaGate(conds, dmBeta.grandNormalMulti - 1, 'grandAccord')
+)
+const grandSkillFactor = sum(
+  1,
+  betaGate(conds, dmBeta.grandSkillMulti - 1, 'grandAccord')
+)
+
 const dmgFormulas = {
   normal: Object.fromEntries(
-    dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
+    dm.normal.hitArr.map((arr, i) => [
+      i,
+      prod(dmgNode('atk', arr, 'normal'), grandNormalFactor),
+    ])
   ),
   charged: {
-    dmg1: dmgNode('atk', dm.charged.dmg1, 'charged'),
-    dmg2: dmgNode('atk', dm.charged.dmg2, 'charged'),
+    dmg1: prod(dmgNode('atk', dm.charged.dmg1, 'charged'), grandNormalFactor),
+    dmg2: prod(dmgNode('atk', dm.charged.dmg2, 'charged'), grandNormalFactor),
   },
   plunging: plungingDmgNodes('atk', dm.plunging),
   skill: {
-    stiletto: dmgNode('atk', dm.skill.stiletto, 'skill'),
-    slash: dmgNode('atk', dm.skill.slash, 'skill'),
-    thunderclap: dmgNode('atk', dm.skill.thunderclap, 'skill'),
+    stiletto: prod(
+      dmgNode('atk', dm.skill.stiletto, 'skill'),
+      grandSkillFactor
+    ),
+    slash: prod(dmgNode('atk', dm.skill.slash, 'skill'), grandSkillFactor),
+    thunderclap: prod(
+      dmgNode('atk', dm.skill.thunderclap, 'skill'),
+      grandSkillFactor
+    ),
   },
   burst: {
-    initial: dmgNode('atk', dm.burst.initial, 'burst'),
-    slash: dmgNode('atk', dm.burst.slash, 'burst'),
-    final: dmgNode('atk', dm.burst.final, 'burst'),
+    initial: prod(dmgNode('atk', dm.burst.initial, 'burst'), grandSkillFactor),
+    slash: prod(dmgNode('atk', dm.burst.slash, 'burst'), grandSkillFactor),
+    final: prod(dmgNode('atk', dm.burst.final, 'burst'), grandSkillFactor),
+  },
+  lockedPassive: {
+    starslash: betaGate(
+      conds,
+      customDmgNode(prod(input.total.atk, dmBeta.starslashDmg), 'skill', {
+        hit: { ele: constant(elementKey) },
+      }),
+      'accord'
+    ),
   },
   constellation1: {
     dmg: greaterEq(
@@ -158,6 +204,46 @@ const c6Electro_dmg_ = greaterEq(
   )
 )
 
+const afterBurstEleMas = greaterEq(
+  input.asc,
+  4,
+  betaGate(conds, equal('afterBurst', condAfterBurst, dmBeta.p2EleMas))
+)
+const [condC1BetaPath, condC1Beta] = cond(key, 'c1Beta')
+const c1Beta_electro_dmg_ = greaterEq(
+  input.constellation,
+  1,
+  betaGate(conds, equal(condC1Beta, 'on', dmBeta.c1ElectroDmg_))
+)
+const [condC4BetaPath, condC4Beta] = cond(key, 'c4Beta')
+const c4Beta_normal_dmg_ = greaterEq(
+  input.constellation,
+  4,
+  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_))
+)
+const c4Beta_charged_dmg_ = { ...c4Beta_normal_dmg_ }
+const c4BetaTeam_skill_dmg_ = greaterEq(
+  input.constellation,
+  4,
+  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_), 'accord')
+)
+const c4BetaTeam_burst_dmg_ = { ...c4BetaTeam_skill_dmg_ }
+const c6Beta_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(
+    conds,
+    prod(
+      lookup(
+        condC6Stack,
+        objKeyMap(range(1, 4), (i) => constant(i)),
+        constant(0)
+      ),
+      dmBeta.c6CritDMG_
+    )
+  )
+)
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   infusion: {
     overridableSelf: afterRecastInfusion,
@@ -168,7 +254,17 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     critRate_: afterBurstCritRate_,
     enerRech_: afterBurstEnerRech_,
     atk_: afterReactAtk_,
-    electro_dmg_: c6Electro_dmg_,
+    electro_dmg_: sum(c6Electro_dmg_, c1Beta_electro_dmg_),
+    eleMas: afterBurstEleMas,
+    normal_dmg_: c4Beta_normal_dmg_,
+    charged_dmg_: c4Beta_charged_dmg_,
+    critDMG_: c6Beta_critDMG_,
+  },
+  teamBuff: {
+    premod: {
+      skill_dmg_: c4BetaTeam_skill_dmg_,
+      burst_dmg_: c4BetaTeam_burst_dmg_,
+    },
   },
 })
 
@@ -204,7 +300,10 @@ const sheet: TalentSheet = {
         },
         {
           text: ct.chg('auto.skillParams.6'),
-          value: dm.charged.stamina,
+          value: (data) =>
+            data.get(conds.betaOn).value >= 1
+              ? dmBeta.chargedStamina
+              : dm.charged.stamina,
         },
       ],
     },
@@ -344,7 +443,32 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      accordFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.starslash, {
+            name: 'Sublime Starslash (280% ATK, Skill DMG, Beta)',
+          }),
+        },
+      ],
+      grandAccordFields: [
+        {
+          text: 'Normal/Charged: 115% of original DMG; Skill/Burst: 125% of original DMG (independent).',
+        },
+      ],
+    })
+  ),
+  constellation1: ct.talentTem('constellation1', [
+    ct.condTem('constellation1', {
+      value: condC1Beta,
+      path: condC1BetaPath,
+      canShow: conds.betaOn,
+      name: 'Beta: after applying Thunderbrand (Electro DMG Bonus +15%, 10s)',
+      states: { on: { fields: [{ node: c1Beta_electro_dmg_ }] } },
+    }),
+  ]),
   constellation2: ct.talentTem('constellation2'),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
@@ -364,6 +488,23 @@ const sheet: TalentSheet = {
         },
       },
     }),
+    ct.condTem('constellation4', {
+      value: condC4Beta,
+      path: condC4BetaPath,
+      teamBuff: true,
+      canShow: conds.betaOn,
+      name: 'Beta: off-field hit on Thunderbrand (Normal/Charged DMG +20%; Accord team Skill/Burst DMG +20%)',
+      states: {
+        on: {
+          fields: [
+            { node: c4Beta_normal_dmg_ },
+            { node: c4Beta_charged_dmg_ },
+            { node: c4BetaTeam_skill_dmg_ },
+            { node: c4BetaTeam_burst_dmg_ },
+          ],
+        },
+      },
+    }),
   ]),
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
@@ -378,6 +519,9 @@ const sheet: TalentSheet = {
         fields: [
           {
             node: c6Electro_dmg_,
+          },
+          {
+            node: c6Beta_critDMG_,
           },
         ],
       })),

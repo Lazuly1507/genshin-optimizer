@@ -14,6 +14,7 @@ import {
   target,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -87,6 +88,15 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: Accord Spirit Blade = 40% of Elemental Skill explosion DMG
+// (derived hit, every 3s, needs passive2); Grand Accord skill DMG +100%
+// (ZH 造成的元素战技伤害提升100% = DMG Bonus bucket); C6 Accord critDMG +60%.
+const dmBeta = {
+  spiritBladeRatio: 0.4,
+  grandSkillDmg_: 1.0,
+  c6CritDMG_: 0.6,
+} as const
+const conds = betaConds(key)
 const [condAsc4Path, condAsc4] = cond(key, 'asc4')
 const [condSkillPath, condSkill] = cond(key, 'skill')
 const [condC6Path, condC6] = cond(key, 'c6')
@@ -111,6 +121,14 @@ const dmgFormulas = {
   passive2: {
     dmg: greaterEq(input.asc, 4, skillDmg),
   },
+  lockedPassive: {
+    spiritBlade: greaterEq(
+      input.asc,
+      4,
+      betaGate(conds, prod(skillDmg, dmBeta.spiritBladeRatio), 'accord')
+    ),
+  },
+
   constellation1: {
     dmg: greaterEq(
       input.constellation,
@@ -152,6 +170,13 @@ const nodeC6 = greaterEq(
   equal(condC6, 'on', dm.constellation6.burst_dmg_)
 )
 
+const grand_skill_dmg_ = betaGate(conds, dmBeta.grandSkillDmg_, 'grandAccord')
+const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+const c6Beta_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6CritDMG_), 'accord')
+)
 const nodeC3 = greaterEq(input.constellation, 3, 3)
 const nodeC5 = greaterEq(input.constellation, 5, 3)
 
@@ -160,6 +185,8 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     skillBoost: nodeC5,
     burstBoost: nodeC3,
     burst_dmg_: nodeC6,
+    skill_dmg_: grand_skill_dmg_,
+    critDMG_: c6Beta_critDMG_,
   },
   teamBuff: {
     premod: {
@@ -344,6 +371,19 @@ const sheet: TalentSheet = {
     }),
   ]),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      accordFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.spiritBlade, {
+            name: 'Spirit Blade (40% of Skill explosion DMG, Beta)',
+          }),
+        },
+      ],
+      grandAccordFields: [{ node: grand_skill_dmg_ }],
+    })
+  ),
   constellation1: ct.talentTem('constellation1', [
     ct.fieldsTem('constellation1', {
       fields: [
@@ -377,6 +417,13 @@ const sheet: TalentSheet = {
           ],
         },
       },
+    }),
+    ct.condTem('constellation6', {
+      value: condC6Beta,
+      path: condC6BetaPath,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: after Skill/Burst (CRIT DMG +60%, 12s)',
+      states: { on: { fields: [{ node: c6Beta_critDMG_ }] } },
     }),
   ]),
 }

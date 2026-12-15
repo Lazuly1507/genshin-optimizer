@@ -203,6 +203,13 @@
       "0": "When Hu Tao cooks a dish perfectly, she has an 18% chance to receive an additional \"Suspicious\" dish of the same type."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Scatterbloom (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: While the <strong>Paramita Papilio</strong> applied by the Elemental Skill <strong>Guide to Afterlife</strong> is active, Hu Tao's Normal and Charged Attacks will deal 175%/110% of their original DMG respectively.",
+      "1": "<strong>Grand Accord</strong>: Hu Tao's CRIT DMG is increased by 40%."
+    }
+  },
   "constellation1": {
     "name": "Crimson Bouquet",
     "description": {

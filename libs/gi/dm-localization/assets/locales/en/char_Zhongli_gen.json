@@ -220,6 +220,20 @@
       "0": "Refunds 15% of the ore used when crafting Polearm-type weapons."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Empyrean (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>:",
+      "1": "All <strong>Stone Steles</strong> created by Zhongli are enhanced:",
+      "2": "· When a Stone Stele is destroyed by an opponent, a <strong>Stone Stele: Outcrop</strong> will be created at that location.",
+      "3": "A <strong>Stone Stele: Outcrop</strong> is not considered a <strong>Geo Construct</strong>, and additionally, it has the following specialties in common with Stone Steles:",
+      "4": "· Active characters near to a Stone Stele will gain the <strong>Lithic Unity</strong> effect.",
+      "5": "· When the Stone Stele resonates, characters affected by <strong>Lithic Unity</strong> will trigger a special <strong>Empyrean Resonance</strong> once, dealing 25.9% of Zhongli's Max HP to nearby opponents as <strong>AoE Geo DMG</strong>. This effect can trigger once every 1.8s. When <strong>Empyrean Resonance</strong>'s attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.25% for every 1,000 points of Zhongli's Max HP (Max 10%) for 6s.",
+      "6": "<br/>",
+      "7": "<strong>Grand Accord</strong>:",
+      "8": "Shield Strength of characters affected by <strong>Lithic Unity</strong> is increased by 25%."
+    }
+  },
   "constellation1": {
     "name": "Rock, the Backbone of Earth",
     "description": {

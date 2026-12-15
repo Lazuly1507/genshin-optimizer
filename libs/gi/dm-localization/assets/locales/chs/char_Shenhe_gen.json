@@ -138,6 +138,15 @@
       "0": "在璃月执行时长为20小时的探索派遣任务时，获得的奖励增加25%。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·符言",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·捻绳」</strong>后，申鹤将成为<strong>启玄·洞阴</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong>小合仪</strong>：启玄角色的普通攻击、重击、下落攻击、元素战技与元素爆发对敌人造成<strong>水元素伤害</strong>时，也会消耗「冰翎」的生效次数，提升造成的伤害。",
+      "3": "<strong>大合仪</strong>：申鹤的攻击力提升30%。"
+    }
+  },
   "constellation1": {
     "name": "心斋",
     "description": {

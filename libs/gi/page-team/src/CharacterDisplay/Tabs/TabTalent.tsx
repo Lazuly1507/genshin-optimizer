@@ -42,6 +42,10 @@ import { useCallback, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BuildTcContext } from '../../BuildTcContext'
 
+// Upstream defined this spacing but never applied it to the Grid items,
+// so cards sized by content (2 per row on James's screen). Applying it
+// gives 3 talent columns from md up; with the constellation column (lg:3)
+// that is 4 columns total from lg (1200px) up, like frzyc.github.io.
 const talentSpacing = {
   xs: 12,
   sm: 6,
@@ -157,12 +161,12 @@ export default function CharacterTalentPane() {
         >
           {/* auto, skill, burst */}
           {skillBurstList.map(([tKey, tText]) => (
-            <Grid key={tKey}>
+            <Grid key={tKey} size={talentSpacing}>
               <SkillDisplayCard talentKey={tKey} subtitle={tText} />
             </Grid>
           ))}
           {!!characterSheet.getTalentOfKey('sprint') && (
-            <Grid>
+            <Grid size={talentSpacing}>
               <SkillDisplayCard
                 talentKey="sprint"
                 subtitle={t('talents.altSprint')}
@@ -170,7 +174,7 @@ export default function CharacterTalentPane() {
             </Grid>
           )}
           {!!characterSheet.getTalentOfKey('passive') && (
-            <Grid>
+            <Grid size={talentSpacing}>
               <SkillDisplayCard talentKey="passive" subtitle="Passive" />
             </Grid>
           )}
@@ -179,7 +183,11 @@ export default function CharacterTalentPane() {
             const enabled = ascension >= asc
             if (!characterSheet.getTalentOfKey(tKey)) return null
             return (
-              <Grid key={tKey} style={{ opacity: enabled ? 1 : 0.5 }}>
+              <Grid
+                key={tKey}
+                size={talentSpacing}
+                style={{ opacity: enabled ? 1 : 0.5 }}
+              >
                 <SkillDisplayCard talentKey={tKey} subtitle={tText} />
               </Grid>
             )

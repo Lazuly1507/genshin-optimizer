@@ -189,6 +189,13 @@
       "0": "When dispatched on an expedition in Liyue, time consumed is reduced by 25%."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Overbalanced (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, his Normal and Charged Attacks will also summon <strong>Spirit Blades</strong> to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong>. This effect can trigger once every 3s. You must first unlock the Ascension Talent <strong>Rimechaser Blade</strong>.",
+      "1": "<strong>Grand Accord</strong>: While the condensed field created by Elemental Skill <strong>Spirit Blade: Chonghua's Layered Frost</strong> is active, Chongyun deals 100% increased Elemental Skill DMG."
+    }
+  },
   "constellation1": {
     "name": "Ice Unleashed",
     "description": {

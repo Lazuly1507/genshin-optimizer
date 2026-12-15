@@ -199,6 +199,13 @@
       "0": "Refunds 15% of the ore used when crafting Bow-type weapons."
     }
   },
+  "lockedPassive": {
+    "name": "Enlightenment: Dawnhorn (BETA)",
+    "description": {
+      "0": "<strong>Accord</strong>: The Elemental Skill <strong>Trail of the Qilin</strong> gains 1 usage. When the party has at least 2 <strong>Cryo</strong> characters in it, each use of <strong>Trail of the Qilin</strong> will also grant Ganyu 1 <strong>Sagefrost Codex</strong> stack. Max 2 stacks. The next time she fires a Frostflake Arrow and hits an opponet with it, she will consume 1 <strong>Sagefrost Codex</strong> stack an trigger another effect identical to her <strong>frost-flake burst</strong>, dealing 200% of its original DMG. When the party has only 1 <strong>Cryo</strong> character in it, if an Ice Lotus created by <strong>Trail of the Qilin</strong> is nearby when she fires a Frostflake Arrow, then the <strong>frost-flake burst</strong> of the Frostflake Arrow fired this time deals 300% of its original DMG.",
+      "1": "<strong>Grand Accord</strong>: Ganyu's CRIT DMG increases by 40%."
+    }
+  },
   "constellation1": {
     "name": "Dew-Drinker",
     "description": {

@@ -13,9 +13,11 @@ import {
   one,
   percent,
   prod,
+  sum,
   subscript,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -106,6 +108,18 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: Accord Charged Attack 240% of original DMG (independent
+// x2.4, ZH 重击造成原本240%的伤害); Sealed Verdict next Charged Pyro DMG
+// Bonus +20%; Grand Accord Pyro DMG Bonus +30%; C6 each seal consumed
+// Charged CRIT Rate +5%.
+const dmBeta = {
+  chargedMulti: 2.4,
+  verdictPyroDmg_: 0.2,
+  grandPyroDmg_: 0.3,
+  c6CritRatePerSeal: 0.05,
+} as const
+const conds = betaConds(key)
+const chargedFactor = sum(1, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
 const [condAfterBurstPath, condAfterBurst] = cond(key, 'afterBurst')
 const afterBurst_charged_dmg_ = equal(
   condAfterBurst,
@@ -152,8 +166,12 @@ const dmgFormulas = {
     dm.charged.dmgArr.map((arr, i) => [
       i,
       i < 4
-        ? dmgNode('atk', arr, 'charged')
-        : greaterEq(input.constellation, 6, dmgNode('atk', arr, 'charged')),
+        ? prod(dmgNode('atk', arr, 'charged'), chargedFactor)
+        : greaterEq(
+            input.constellation,
+            6,
+            prod(dmgNode('atk', arr, 'charged'), chargedFactor)
+          ),
     ])
   ),
   plunging: plungingDmgNodes('atk', dm.plunging),
@@ -198,13 +216,37 @@ const dmgFormulas = {
 const skillC3 = greaterEq(input.constellation, 3, 3)
 const burstC5 = greaterEq(input.constellation, 5, 3)
 
+const [condVerdictPath, condVerdict] = cond(key, 'sealedVerdict')
+const verdict_pyro_dmg_ = betaGate(
+  conds,
+  equal(condVerdict, 'on', dmBeta.verdictPyroDmg_),
+  'accord'
+)
+const grand_pyro_dmg_ = betaGate(conds, dmBeta.grandPyroDmg_, 'grandAccord')
+const [condC6BetaSealsPath, condC6BetaSeals] = cond(key, 'c6BetaSeals')
+const c6Beta_charged_critRate_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(
+    conds,
+    prod(
+      lookup(
+        condC6BetaSeals,
+        objKeyMap(range(1, 4), (i) => constant(i)),
+        naught
+      ),
+      dmBeta.c6CritRatePerSeal
+    )
+  )
+)
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC3,
     burstBoost: burstC5,
     charged_dmg_: afterBurst_charged_dmg_,
-    charged_critRate_: c2EnemyHp_critRate_,
-    pyro_dmg_: p1_pyro_dmg_,
+    charged_critRate_: sum(c2EnemyHp_critRate_, c6Beta_charged_critRate_),
+    pyro_dmg_: sum(p1_pyro_dmg_, verdict_pyro_dmg_, grand_pyro_dmg_),
   },
 })
 
@@ -393,6 +435,23 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      accordFields: [
+        { text: 'Charged Attack: 240% of original DMG (independent x2.4).' },
+      ],
+      grandAccordFields: [{ node: grand_pyro_dmg_ }],
+    }).concat([
+      ct.condTem('lockedPassive', {
+        value: condVerdict,
+        path: condVerdictPath,
+        canShow: conds.accordOn,
+        name: 'Beta Accord: Sealed Verdict (next Charged Pyro DMG Bonus +20%)',
+        states: { on: { fields: [{ node: verdict_pyro_dmg_ }] } },
+      }),
+    ])
+  ),
   constellation1: ct.talentTem('constellation1', [
     {
       fields: [
@@ -451,7 +510,23 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: burstC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.condTem('constellation6', {
+      value: condC6BetaSeals,
+      path: condC6BetaSealsPath,
+      canShow: conds.betaOn,
+      name: 'Beta: Scarlet Seals consumed (Charged CRIT Rate +5% each)',
+      states: Object.fromEntries(
+        range(1, 4).map((i) => [
+          i,
+          {
+            name: `${i} seal(s)`,
+            fields: [{ node: c6Beta_charged_critRate_ }],
+          },
+        ])
+      ),
+    }),
+  ]),
 }
 
 export default new CharacterSheet(sheet, data)

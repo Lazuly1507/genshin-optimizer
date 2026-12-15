@@ -136,6 +136,16 @@
       "1": "无法与效果完全相同的固有天赋叠加。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·青金",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·听风」</strong>后，魈将成为<strong>启玄·显阳</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong>小合仪</strong>：魈的下落攻击坠地冲击会造成原本120%的伤害。施放元素战技<strong>风轮两立</strong>或元素爆发<strong>靖妖傩舞</strong>后，魈会获得一层<strong>奋羽</strong>，持续12秒，至多叠加3层。魈元素类型为<strong>风元素</strong>的坠地冲击命中敌人时，将会消耗一层<strong>奋羽</strong>，额外造成一次攻击力450%的<strong>风元素范围伤害</strong>，该伤害视为下落攻击造成的伤害。",
+      "3": "<br/>",
+      "4": "<strong>大合仪</strong>：获得该效果时，还会为魈恢复50点元素能量；每次进入战斗状态后，该效果至多触发一次。"
+    }
+  },
   "constellation1": {
     "name": "坏劫·毁坏三界",
     "description": {

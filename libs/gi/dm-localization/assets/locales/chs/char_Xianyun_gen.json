@@ -141,6 +141,15 @@
       "1": "无法与效果完全相同的固有天赋叠加。"
     }
   },
+  "lockedPassive": {
+    "name": "启玄·栖云",
+    "description": {
+      "0": "完成<strong>「启玄存秘录·招云」</strong>后，闲云将成为<strong>启玄·洞阴</strong>角色。",
+      "1": "<br/>",
+      "2": "<strong>小合仪</strong>：<strong>暮集竹星</strong>的持续时间延长4秒。",
+      "3": "<strong>大合仪</strong>：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+    }
+  },
   "constellation1": {
     "name": "借风洗尘缘",
     "description": {

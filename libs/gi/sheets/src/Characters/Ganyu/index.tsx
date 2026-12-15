@@ -11,10 +11,13 @@ import {
   naught,
   percent,
   prod,
+  sum,
   subscript,
   target,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -81,6 +84,23 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: passive2 Cryo DMG Bonus applies to all party in AoE +
+// Enlightened gain 20% Elemental DMG Bonus; p4 Frostflake bloom: >=2 Cryo
+// additional burst 200% of original (extra hit x2), solo Cryo bloom 300%
+// of original (x3) -- independent multipliers; Grand Accord critDMG +40%;
+// C1 bloom DMG +60% in shower (DMG Bonus), C2 Accord ATK +50%, C4 taken
+// DMG 5% +15%/3s max 50%, C6 Accord Frostflake critDMG +60%. Burst giant shard uses ZH multiplier table (EN table omits it);
+// >=2 Cryo shard increment tick/cap/bucket unclear: not modeled.
+const dmBeta = {
+  eleDmg_: 0.2,
+  bloomDuoMulti: 2,
+  bloomSoloMulti: 3,
+  grandCritDMG_: 0.4,
+  c1BloomDmg_: 0.6,
+  c2Atk_: 0.5,
+  c6CritDMG_: 0.6,
+} as const
+const conds = betaConds(key)
 const [condA1Path, condA1] = cond(key, 'A1')
 const [condA4Path, condA4] = cond(key, 'A4')
 const [condC1Path, condC1] = cond(key, 'C1')
@@ -95,15 +115,69 @@ const cryo_dmg_disp = greaterEq(
   4,
   equal('on', condA4, percent(dm.passive2.cryoDmgBonus))
 )
-const cryo_dmg_ = equal(input.activeCharKey, target.charKey, cryo_dmg_disp)
+const cryo_dmg_ = sum(
+  equal(input.activeCharKey, target.charKey, cryo_dmg_disp),
+  // Beta: all party members in the AoE gain it, not only the active one.
+  betaGate(conds, unequal(input.activeCharKey, target.charKey, cryo_dmg_disp))
+)
+// Beta passive2: Enlightened party members also gain Elemental DMG Bonus.
+// Modeled per element (physical excluded); cryo stacks with the 20% above.
+const betaEleDmg_ = betaGate(
+  conds,
+  greaterEq(input.asc, 4, equal('on', condA4, percent(dmBeta.eleDmg_)))
+)
+const c4BetaDelta = [0, 0.1, 0.2, 0.3, 0.25]
 const all_dmg_ = greaterEq(
   input.constellation,
   4,
   lookup(
     condC4,
-    Object.fromEntries(range(1, 5).map((i) => [i, percent(0.05 * i)])),
+    Object.fromEntries(
+      range(1, 5).map((i) => [
+        i,
+        sum(percent(0.05 * i), betaGate(conds, c4BetaDelta[i - 1])),
+      ])
+    ),
     naught
   )
+)
+const [condC1BetaPath, condC1Beta] = cond(key, 'c1Beta')
+const c1Beta_charged_dmg_ = greaterEq(
+  input.constellation,
+  1,
+  betaGate(conds, equal(condC1Beta, 'on', dmBeta.c1BloomDmg_))
+)
+const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+const c6Beta_charged_critDMG_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6CritDMG_), 'accord')
+)
+const [condC2BetaPath, condC2Beta] = cond(key, 'c2Beta')
+const c2Beta_atk_ = greaterEq(
+  input.constellation,
+  2,
+  betaGate(conds, equal(condC2Beta, 'on', dmBeta.c2Atk_), 'accord')
+)
+const grand_critDMG_ = betaGate(conds, dmBeta.grandCritDMG_, 'grandAccord')
+
+const a1CritRate_ = greaterEq(
+  input.asc,
+  1,
+  equal(condA1, 'on', percent(dm.passive1.critRateInc))
+)
+const frostflakeBloomNode = dmgNode(
+  'atk',
+  dm.charged.frostflakeBloom,
+  'charged',
+  {
+    premod: {
+      critRate_: a1CritRate_,
+      charged_dmg_: c1Beta_charged_dmg_,
+      charged_critDMG_: c6Beta_charged_critDMG_,
+    },
+    hit: { ele: constant('cryo') },
+  }
 )
 
 const dmgFormulas = {
@@ -117,24 +191,12 @@ const dmgFormulas = {
     }),
     frostflake: dmgNode('atk', dm.charged.frostflake, 'charged', {
       premod: {
-        critRate_: greaterEq(
-          input.asc,
-          1,
-          equal(condA1, 'on', percent(dm.passive1.critRateInc))
-        ),
+        critRate_: a1CritRate_,
+        charged_critDMG_: c6Beta_charged_critDMG_,
       },
       hit: { ele: constant('cryo') },
     }),
-    frostflakeBloom: dmgNode('atk', dm.charged.frostflakeBloom, 'charged', {
-      premod: {
-        critRate_: greaterEq(
-          input.asc,
-          1,
-          equal(condA1, 'on', percent(dm.passive1.critRateInc))
-        ),
-      },
-      hit: { ele: constant('cryo') },
-    }),
+    frostflakeBloom: frostflakeBloomNode,
   },
   plunging: plungingDmgNodes('atk', dm.plunging),
   skill: {
@@ -147,6 +209,30 @@ const dmgFormulas = {
   burst: {
     dmg: dmgNode('atk', dm.burst.dmg, 'burst'),
   },
+  lockedPassive: {
+    // Additional bloom instance at 200% of original DMG (>=2 Cryo)
+    bloomDuoExtra: betaGate(
+      conds,
+      prod(frostflakeBloomNode, dmBeta.bloomDuoMulti)
+    ),
+    // Solo-Cryo giant ice shard (ZH multiplier table; EN table omits it)
+    giantShard: betaGate(
+      conds,
+      dmgNode(
+        'atk',
+        [
+          4.216, 4.5322, 4.8484, 5.27, 5.5862, 5.9024, 6.324, 6.7456, 7.1672,
+          7.5888, 8.0104, 8.432, 8.959, 9.486, 10.013,
+        ],
+        'burst'
+      )
+    ),
+    // Bloom itself at 300% of original DMG (solo Cryo, consumes Ice Lotus)
+    bloomSolo: betaGate(
+      conds,
+      prod(frostflakeBloomNode, dmBeta.bloomSoloMulti)
+    ),
+  },
 }
 const nodeC3 = greaterEq(input.constellation, 3, 3)
 const nodeC5 = greaterEq(input.constellation, 5, 3)
@@ -155,10 +241,18 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: nodeC5,
     burstBoost: nodeC3,
+    atk_: c2Beta_atk_,
+    critDMG_: grand_critDMG_,
   },
   teamBuff: {
     premod: {
-      cryo_dmg_,
+      cryo_dmg_: sum(cryo_dmg_, { ...betaEleDmg_ }),
+      pyro_dmg_: { ...betaEleDmg_ },
+      hydro_dmg_: { ...betaEleDmg_ },
+      electro_dmg_: { ...betaEleDmg_ },
+      anemo_dmg_: { ...betaEleDmg_ },
+      geo_dmg_: { ...betaEleDmg_ },
+      dendro_dmg_: { ...betaEleDmg_ },
       all_dmg_,
       cryo_enemyRes_,
     },
@@ -358,7 +452,42 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      teamBuff: true,
+      grandAccordFields: [{ node: grand_critDMG_ }],
+      betaFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.bloomDuoExtra, {
+            name: 'Beta ≥2 Cryo: additional bloom (200% of original)',
+          }),
+        },
+        {
+          node: infoMut(dmgFormulas.lockedPassive.bloomSolo, {
+            name: 'Beta solo Cryo: bloom (300% of original)',
+          }),
+        },
+        {
+          node: infoMut(dmgFormulas.lockedPassive.giantShard, {
+            name: 'Beta solo Cryo: giant ice shard DMG (ZH table)',
+          }),
+        },
+        {
+          text: 'Beta ≥2 Cryo shard increment (1-15% by talent Lv, ZH table): tick/cap/bucket unclear — not modeled. Giant shard rate reduction also unquantified.',
+        },
+      ],
+    })
+  ),
+  constellation1: ct.talentTem('constellation1', [
+    ct.condTem('constellation1', {
+      value: condC1Beta,
+      path: condC1BetaPath,
+      canShow: conds.betaOn,
+      name: 'Beta: Frostflake bloom vs opponent in Celestial Shower',
+      states: { on: { fields: [{ node: c1Beta_charged_dmg_ }] } },
+    }),
+  ]),
   constellation2: ct.talentTem('constellation2', [
     ct.fieldsTem('constellation2', {
       fields: [
@@ -368,6 +497,13 @@ const sheet: TalentSheet = {
         },
       ],
     }),
+    ct.condTem('constellation2', {
+      value: condC2Beta,
+      path: condC2BetaPath,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: Discernment after Skill (ATK +50%, 10s)',
+      states: { on: { fields: [{ node: c2Beta_atk_ }] } },
+    }),
   ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
@@ -376,7 +512,15 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.condTem('constellation6', {
+      value: condC6Beta,
+      path: condC6BetaPath,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: first no-charge Frostflake (CRIT DMG +60%)',
+      states: { on: { fields: [{ node: c6Beta_charged_critDMG_ }] } },
+    }),
+  ]),
 }
 
 export default new CharacterSheet(sheet, data)

@@ -3,19 +3,24 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
+  constant,
   equal,
   greaterEq,
   infoMut,
   input,
   lookup,
+  min,
   naught,
   percent,
   prod,
+  sum,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
+  customDmgNode,
   customHealNode,
   dataObjForCharacterSheet,
   dmgNode,
@@ -86,6 +91,23 @@ const dm = {
     hp_: skillParam_gen.constellation6[1],
   },
 } as const
+// Beta 7.3.50 (Lunaris EN/CHS): Empyrean Resonance 25.9% Max HP Geo hit +
+// RES shred 0.25%/1000 HP (max 10%); Grand Accord shield strength +25%;
+// C1 Accord resonance 130% of original (independent x1.3); C2 Accord
+// shielded DMG +50% and C4 burst DMG +200% use ZH 造成的伤害提升/提高
+// template = DMG Bonus bucket (dmg_), not independent multiplier.
+const dmBeta = {
+  empyreanDmg: 0.259,
+  resPer1000Hp: 0.0025,
+  resCap: 0.1,
+  grandShield_: 0.25,
+  c1ResonanceMulti: 1.3,
+  c2Dmg_: 0.5,
+  c4BurstDmg_: 2.0,
+  c4Hp_: 0.5,
+  c6SpearDmg: 0.59,
+} as const
+const conds = betaConds(key)
 const [condSkillPath, condSkill] = cond(key, 'skill')
 const nodesSkill = objKeyValMap(allElementWithPhyKeys, (k) => [
   `${k}_enemyRes_`,
@@ -128,6 +150,41 @@ const nodeC6 = greaterEq(
   customHealNode(prod(percent(dm.constellation6.hp_), input.total.hp))
 )
 
+const [condEmpyreanResPath, condEmpyreanRes] = cond(key, 'empyreanRes')
+const empyreanResValue = betaGate(
+  conds,
+  equal(
+    condEmpyreanRes,
+    'on',
+    prod(
+      -1,
+      min(prod(input.total.hp, dmBeta.resPer1000Hp / 1000), dmBeta.resCap)
+    )
+  )
+)
+const nodesEmpyreanRes = objKeyValMap(allElementWithPhyKeys, (k) => [
+  `${k}_enemyRes_`,
+  { ...empyreanResValue },
+])
+const grandShield_ = betaGate(conds, dmBeta.grandShield_, 'grandAccord')
+const [condC2BetaShieldPath, condC2BetaShield] = cond(key, 'c2BetaShield')
+const c2Beta_all_dmg_ = greaterEq(
+  input.constellation,
+  2,
+  betaGate(conds, equal(condC2BetaShield, 'on', dmBeta.c2Dmg_), 'accord')
+)
+const c4Beta_burst_dmg_ = greaterEq(
+  input.constellation,
+  4,
+  betaGate(conds, dmBeta.c4BurstDmg_)
+)
+const [condC4BetaHpPath, condC4BetaHp] = cond(key, 'c4BetaHp')
+const c4Beta_hp_ = greaterEq(
+  input.constellation,
+  4,
+  betaGate(conds, equal(condC4BetaHp, 'on', dmBeta.c4Hp_))
+)
+
 const dmgFormulas = {
   normal: Object.fromEntries(
     dm.normal.hitArr.map((arr, i) => [i, dmgNode('atk', arr, 'normal')])
@@ -155,8 +212,37 @@ const dmgFormulas = {
     p4SKillDmgInc,
     p4BurstDmgInc,
   },
+  lockedPassive: {
+    empyreanResonance: prod(
+      betaGate(
+        conds,
+        customDmgNode(prod(input.total.hp, dmBeta.empyreanDmg), 'elemental', {
+          hit: { ele: constant('geo') },
+        })
+      ),
+      sum(
+        1,
+        greaterEq(
+          input.constellation,
+          1,
+          betaGate(conds, dmBeta.c1ResonanceMulti - 1, 'accord')
+        )
+      )
+    ),
+  },
   constellation6: {
     heal: nodeC6,
+    spear: greaterEq(
+      input.constellation,
+      6,
+      betaGate(
+        conds,
+        customDmgNode(prod(input.total.hp, dmBeta.c6SpearDmg), 'elemental', {
+          hit: { ele: constant('geo') },
+        }),
+        'accord'
+      )
+    ),
   },
 }
 
@@ -173,11 +259,17 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     plunging_dmgInc: p4PlungingDmgInc,
     skill_dmgInc: p4SKillDmgInc,
     burst_dmgInc: p4BurstDmgInc,
+    burst_dmg_: c4Beta_burst_dmg_,
+    hp_: c4Beta_hp_,
   },
   teamBuff: {
     premod: {
-      shield_: nodeP1,
-      ...nodesSkill,
+      shield_: sum(nodeP1, grandShield_),
+      all_dmg_: c2Beta_all_dmg_,
+      ...objKeyValMap(allElementWithPhyKeys, (k) => [
+        `${k}_enemyRes_`,
+        sum(nodesSkill[`${k}_enemyRes_`], nodesEmpyreanRes[`${k}_enemyRes_`]),
+      ]),
     },
   },
 })
@@ -357,12 +449,70 @@ const sheet: TalentSheet = {
     }),
   ]),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      teamBuff: true,
+      accordFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
+            name: 'Empyrean Resonance (25.9% Max HP, Beta)',
+          }),
+        },
+        {
+          text: 'C1 Accord (≥2 steles): resonance 130% of original DMG (x1.3).',
+        },
+      ],
+      grandAccordFields: [{ node: grandShield_ }],
+      betaFields: [
+        {
+          node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
+            name: 'Empyrean Resonance (25.9% Max HP, Beta)',
+          }),
+        },
+      ],
+    }).concat([
+      ct.condTem('lockedPassive', {
+        path: condEmpyreanResPath,
+        value: condEmpyreanRes,
+        teamBuff: true,
+        canShow: conds.betaOn,
+        name: 'Beta: Empyrean Resonance RES shred active',
+        states: {
+          on: {
+            fields: Object.values(nodesEmpyreanRes).map((node) => ({ node })),
+          },
+        },
+      }),
+    ])
+  ),
   constellation1: ct.talentTem('constellation1'),
-  constellation2: ct.talentTem('constellation2'),
+  constellation2: ct.talentTem('constellation2', [
+    ct.condTem('constellation2', {
+      path: condC2BetaShieldPath,
+      value: condC2BetaShield,
+      teamBuff: true,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: protected by Jade Shield',
+      states: { on: { fields: [{ node: c2Beta_all_dmg_ }] } },
+    }),
+  ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },
   ]),
-  constellation4: ct.talentTem('constellation4'),
+  constellation4: ct.talentTem('constellation4', [
+    {
+      canShow: conds.betaOn,
+      fields: [{ node: c4Beta_burst_dmg_ }],
+    },
+    ct.condTem('constellation4', {
+      path: condC4BetaHpPath,
+      value: condC4BetaHp,
+      canShow: conds.betaOn,
+      name: 'Beta: after Burst (Max HP +50%, 15s)',
+      states: { on: { fields: [{ node: c4Beta_hp_ }] } },
+    }),
+  ]),
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: nodeC5 }] },
   ]),
@@ -372,6 +522,11 @@ const sheet: TalentSheet = {
         {
           node: infoMut(dmgFormulas.constellation6.heal, {
             name: ct.ch('c6heal'),
+          }),
+        },
+        {
+          node: infoMut(dmgFormulas.constellation6.spear, {
+            name: 'Beta Accord: stone spear (59% Max HP)',
           }),
         },
       ],

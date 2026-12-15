@@ -15,7 +15,8 @@ import {
   subscript,
   threshold,
 } from '@genshin-optimizer/gi/wr'
-import { cond, st, stg } from '../../SheetUtil'
+import { cond, inactiveCharBuff, st, stg } from '../../SheetUtil'
+import { betaConds, betaGate, betaSections } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -108,6 +109,18 @@ const dm = {
   },
 } as const
 
+// Beta 7.3.50: passive1 also plunging CRIT DMG 28/32/36/40% by stack;
+// passive2 extra Anemo instance has NO coefficient in Lunaris data (not
+// modeled, EN trigger limit stale vs CHS 2/0.4s); Accord Burst +4s;
+// Grand Accord Starwicker RES -40% matching active element (select);
+// C2 Accord other Enlightened ATK +50%; C6 Accord enemy DEF -30%.
+const dmBeta = {
+  p1CritDMG: [0.28, 0.32, 0.36, 0.4],
+  grandRes_: -0.4,
+  c2TeamAtk_: 0.5,
+  c6DefRed_: 0.3,
+} as const
+const conds = betaConds(key)
 const a1StacksArr = range(1, 4)
 const [condA1StacksPath, condA1Stacks] = cond(key, 'a1Stacks')
 const a1_plunging_critRate_ = greaterEq(
@@ -120,6 +133,18 @@ const a1_plunging_critRate_ = greaterEq(
   )
 )
 
+const a1Beta_plunging_critDMG_ = greaterEq(
+  input.asc,
+  1,
+  betaGate(
+    conds,
+    lookup(
+      condA1Stacks,
+      objKeyMap(a1StacksArr, (stack) => percent(dmBeta.p1CritDMG[stack - 1])),
+      naught
+    )
+  )
+)
 const [condA4HasStacksPath, condA4HasStacks] = cond(key, 'a4HasStacks')
 const a4HasStacks_plunging_dmg_inc = greaterEq(
   input.asc,
@@ -239,6 +264,25 @@ const dmgFormulas = {
 const burstC3 = greaterEq(input.constellation, 3, 3)
 const skillC5 = greaterEq(input.constellation, 5, 3)
 
+const [condGrandResPath, condGrandRes] = cond(key, 'grandResEle')
+const grandResNode = (ele: string) =>
+  betaGate(conds, equal(condGrandRes, ele, dmBeta.grandRes_), 'grandAccord')
+const c2BetaTeamAtkNode = greaterEq(
+  input.constellation,
+  2,
+  betaGate(conds, equal(condC2AfterSkill, 'on', dmBeta.c2TeamAtk_), 'accord')
+)
+const [c2BetaTeamAtkDisp, c2BetaTeamAtk_] = inactiveCharBuff(
+  c2BetaTeamAtkNode,
+  { path: 'atk_' }
+)
+const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+const c6Beta_enemyDefRed_ = greaterEq(
+  input.constellation,
+  6,
+  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6DefRed_), 'accord')
+)
+
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
   premod: {
     skillBoost: skillC5,
@@ -249,6 +293,16 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
     premod: {
       plunging_impact_dmgInc: a4HasStacks_plunging_dmg_inc,
       plunging_critRate_: a1_plunging_critRate_,
+      plunging_critDMG_: a1Beta_plunging_critDMG_,
+      atk_: c2BetaTeamAtk_,
+      enemyDefRed_: c6Beta_enemyDefRed_,
+      pyro_enemyRes_: grandResNode('pyro'),
+      hydro_enemyRes_: grandResNode('hydro'),
+      electro_enemyRes_: grandResNode('electro'),
+      cryo_enemyRes_: grandResNode('cryo'),
+      anemo_enemyRes_: grandResNode('anemo'),
+      geo_enemyRes_: grandResNode('geo'),
+      dendro_enemyRes_: grandResNode('dendro'),
     },
   },
 })
@@ -451,6 +505,9 @@ const sheet: TalentSheet = {
             node: a1_plunging_critRate_,
           },
           {
+            node: a1Beta_plunging_critDMG_,
+          },
+          {
             text: stg('duration'),
             value: dm.passive1.duration,
             unit: 's',
@@ -461,6 +518,41 @@ const sheet: TalentSheet = {
   ]),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  lockedPassive: ct.talentTem(
+    'lockedPassive',
+    betaSections(ct, conds, {
+      teamBuff: true,
+      accordFields: [
+        {
+          text: 'Burst duration +4s. C2: other Enlightened ATK +50% during C2 window.',
+        },
+        { node: c2BetaTeamAtkDisp },
+      ],
+      grandAccordFields: [
+        {
+          text: 'Starwicker hits: RES -40% matching active character element (select below).',
+        },
+      ],
+      betaFields: [
+        {
+          text: 'Beta passive2 extra Anemo instance: no coefficient in Lunaris data — not modeled.',
+        },
+      ],
+    }).concat([
+      ct.condTem('lockedPassive', {
+        value: condGrandRes,
+        path: condGrandResPath,
+        teamBuff: true,
+        canShow: conds.grandAccordOn,
+        name: 'Beta Grand Accord: active element (RES -40%)',
+        states: Object.fromEntries(
+          ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'].map(
+            (ele) => [ele, { name: ele, fields: [{ node: grandResNode(ele) }] }]
+          )
+        ),
+      }),
+    ])
+  ),
   constellation1: ct.talentTem('constellation1'),
   constellation2: ct.talentTem('constellation2'),
   constellation3: ct.talentTem('constellation3', [
@@ -493,6 +585,15 @@ const sheet: TalentSheet = {
   constellation5: ct.talentTem('constellation5', [
     { fields: [{ node: skillC5 }] },
   ]),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    ct.condTem('constellation6', {
+      value: condC6Beta,
+      path: condC6BetaPath,
+      teamBuff: true,
+      canShow: conds.accordOn,
+      name: 'Beta Accord: Driftcloud Wave hit (enemy DEF -30%, 16s)',
+      states: { on: { fields: [{ node: c6Beta_enemyDefRed_ }] } },
+    }),
+  ]),
 }
 export default new CharacterSheet(sheet, data)
