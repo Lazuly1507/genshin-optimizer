@@ -28,7 +28,13 @@ import {
   unequal,
 } from "@genshin-optimizer/gi/wr";
 import { cond, st, stg } from "../../SheetUtil";
-import { betaConds, betaGate, betaSections } from "../beta";
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedGate,
+  enlightenedTarget,
+} from "../beta";
 import { CharacterSheet } from "../CharacterSheet";
 import { charTemplates } from "../charTemplates";
 import {
@@ -114,13 +120,19 @@ const charged_dmgInc = makeCleansingInc(dm.skill.normalInc);
 const plunging_dmgInc = makeCleansingInc(dm.skill.normalInc);
 const skill_dmgInc = makeCleansingInc(dm.skill.offFieldInc);
 const burst_dmgInc = makeCleansingInc(dm.skill.offFieldInc);
-// Accord: teammates gain the same stacks (Enlightened only in-game, and at
-// C2 all teammates; engine cannot filter, flagged in the label).
+// Accord: Enlightened teammates gain the same stacks; at C2 all teammates.
 const makeTeamCleansingInc = (arr: number[], path: string) =>
   unequal(
     key,
     target.charKey,
-    betaGate(conds, makeCleansingInc(arr), "accord"),
+    betaGate(
+      conds,
+      prod(
+        makeCleansingInc(arr),
+        min(sum(enlightenedGate, greaterEq(input.constellation, 2, 1)), 1),
+      ),
+      "accord",
+    ),
     { path, isTeamBuff: true },
   );
 const team_normal_dmgInc = makeTeamCleansingInc(
@@ -174,7 +186,7 @@ const grand_atk_ = betaGate(conds, dmBeta.grandAtk_, "grandAccord");
 const team_grand_atk_ = unequal(
   key,
   target.charKey,
-  betaGate(conds, dmBeta.grandAtk_, "grandAccord"),
+  betaGate(conds, enlightenedTarget(dmBeta.grandAtk_), "grandAccord"),
   { path: "atk_", isTeamBuff: true },
 );
 

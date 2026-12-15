@@ -19,7 +19,7 @@
     "grandDmg": "Grand Accord share: DMG dealt (75% of Subtle Foresight)",
     "grandCrit": "Grand Accord share: CRIT Rate (75% of Subtle Foresight)",
     "grandEner": "Grand Accord share: Energy Recharge (75% of Subtle Foresight)",
-    "grandTriText": "In-game only other Enlightened characters gain 75% of Subtle Foresight; engine cannot filter yet, applies to all teammates.",
+    "grandTriText": "Only other Enlightened characters gain 75% of Subtle Foresight.",
     "c1Text": "Game Board duration +6s, drops 1 extra White Stone every 3s (utility, not modeled as DMG).",
     "c2Cond": "Capture: DMG dealt +25% stacks",
     "c4Text": "Dropping a White Stone restores 5 Energy, once per 6s (utility, not modeled as DMG).",

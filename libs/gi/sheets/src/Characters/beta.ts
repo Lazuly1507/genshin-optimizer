@@ -97,17 +97,16 @@ export const enlightenedCharKeys = [
  * description says "Enlightened party members" do not leak to the whole
  * team. Returns 0 for non-Enlightened targets.
  */
+export const enlightenedGate = lookup(
+  target.charKey,
+  Object.fromEntries(enlightenedCharKeys.map((k) => [k, constant(1)])),
+  0
+)
+
 export function enlightenedTarget<T extends Parameters<typeof prod>[0]>(
   node: T
 ) {
-  return prod(
-    node,
-    lookup(
-      target.charKey,
-      Object.fromEntries(enlightenedCharKeys.map((k) => [k, constant(1)])),
-      0
-    )
-  )
+  return prod(node, enlightenedGate)
 }
 
 /** Gate a beta-only node behind betaOn (and optionally Accord/Grand Accord). */

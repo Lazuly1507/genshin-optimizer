@@ -25,7 +25,12 @@ import {
   unequal,
 } from "@genshin-optimizer/gi/wr";
 import { cond, st, stg } from "../../SheetUtil";
-import { betaConds, betaGate, betaSections } from "../beta";
+import {
+  betaConds,
+  betaGate,
+  betaSections,
+  enlightenedTarget,
+} from "../beta";
 import { CharacterSheet } from "../CharacterSheet";
 import { charTemplates } from "../charTemplates";
 import {
@@ -122,7 +127,7 @@ const makeGrandTri = (condNode: typeof condTriDmg, path: string) =>
     target.charKey,
     betaGate(
       conds,
-      prod(dmBeta.grandShare, makeTriValue(condNode, path)),
+      enlightenedTarget(prod(dmBeta.grandShare, makeTriValue(condNode, path))),
       "grandAccord",
     ),
     { path, isTeamBuff: true },

@@ -19,7 +19,7 @@
     "grandDmg": "Đại Hợp Nghi chia: sát thương gây ra (75% Tri Cơ)",
     "grandCrit": "Đại Hợp Nghi chia: Tỷ Lệ Bạo Kích (75% Tri Cơ)",
     "grandEner": "Đại Hợp Nghi chia: Hiệu Quả Nạp (75% Tri Cơ)",
-    "grandTriText": "Trong game chỉ nhân vật Khải Huyền khác nhận 75% hiệu quả Tri Cơ; engine chưa lọc được nên áp cho mọi đồng đội.",
+    "grandTriText": "Chỉ nhân vật Khải Huyền khác nhận 75% hiệu quả Tri Cơ.",
     "c1Text": "Bàn Cờ kéo dài thêm 6s, cứ mỗi 3s đặt thêm 1 Quân Trắng (tiện ích, không model số sát thương).",
     "c2Cond": "Bắt Quân: tầng sát thương gây ra +25%",
     "c4Text": "Đặt Quân Trắng hồi 5 Năng Lượng Nguyên Tố, mỗi 6s tối đa 1 lần (tiện ích, không model số sát thương).",
