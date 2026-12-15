@@ -33,7 +33,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 const key: CharacterKey = 'Yanfei'
 const elementKey: ElementKey = 'pyro'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['constellation6'],
+})
 
 let a = 0,
   b = 0
@@ -118,7 +122,6 @@ const dmBeta = {
   grandPyroDmg_: 0.3,
   c6CritRatePerSeal: 0.05,
 } as const
-const conds = betaConds(key)
 const chargedFactor = sum(1, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
 const [condAfterBurstPath, condAfterBurst] = cond(key, 'afterBurst')
 const afterBurst_charged_dmg_ = equal(

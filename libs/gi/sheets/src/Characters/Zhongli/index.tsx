@@ -32,7 +32,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 
 const key: CharacterKey = 'Zhongli'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let a = 0,
   s = 0,
@@ -107,7 +111,6 @@ const dmBeta = {
   c4Hp_: 0.5,
   c6SpearDmg: 0.59,
 } as const
-const conds = betaConds(key)
 const [condSkillPath, condSkill] = cond(key, 'skill')
 const nodesSkill = objKeyValMap(allElementWithPhyKeys, (k) => [
   `${k}_enemyRes_`,

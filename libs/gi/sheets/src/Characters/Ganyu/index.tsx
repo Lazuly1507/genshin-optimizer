@@ -29,7 +29,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 
 const key: CharacterKey = 'Ganyu'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['burst', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let a = 0,
   s = 0,
@@ -100,7 +104,6 @@ const dmBeta = {
   c2Atk_: 0.5,
   c6CritDMG_: 0.6,
 } as const
-const conds = betaConds(key)
 const [condA1Path, condA1] = cond(key, 'A1')
 const [condA4Path, condA4] = cond(key, 'A4')
 const [condC1Path, condC1] = cond(key, 'C1')

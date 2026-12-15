@@ -34,7 +34,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 const key: CharacterKey = 'HuTao'
 const elementKey: ElementKey = 'pyro'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['burst', 'passive1', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let a = 0,
   s = 0,
@@ -126,7 +130,6 @@ const dmBeta = {
   c6CritConvert: 1.5,
   c6CritCap: 1.5,
 } as const
-const conds = betaConds(key)
 const [condAfterlifePath, condAfterlife] = cond(key, 'GuideToAfterlifeVoyage')
 const atk = equal(
   'on',

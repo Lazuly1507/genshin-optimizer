@@ -140,20 +140,20 @@ const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
     {
       fields: [
-        { node: infoMut(dmgFormulas.normal0, { name: '1-Hit DMG (BETA)' }) },
-        { node: infoMut(dmgFormulas.normal1, { name: '2-Hit DMG (BETA)' }) },
-        { node: infoMut(dmgFormulas.normal2, { name: '3-Hit DMG (BETA)' }) },
-        { node: infoMut(dmgFormulas.normal3, { name: '4-Hit DMG (BETA)' }) },
-        { node: infoMut(dmgFormulas.normal4, { name: '5-Hit DMG (BETA)' }) },
+        { node: infoMut(dmgFormulas.normal0, { name: ct.chg('auto.skillParams.0') }) },
+        { node: infoMut(dmgFormulas.normal1, { name: ct.chg('auto.skillParams.1') }) },
+        { node: infoMut(dmgFormulas.normal2, { name: ct.chg('auto.skillParams.2') }) },
+        { node: infoMut(dmgFormulas.normal3, { name: ct.chg('auto.skillParams.3') }) },
+        { node: infoMut(dmgFormulas.normal4, { name: ct.chg('auto.skillParams.4') }) },
         {
           node: infoMut(dmgFormulas.normal5, {
-            name: 'Charged Attack DMG (BETA)',
+            name: ct.chg('auto.skillParams.5'),
           }),
         },
-        { node: infoMut(dmgFormulas.normal7, { name: 'Plunge DMG (BETA)' }) },
+        { node: infoMut(dmgFormulas.normal7, { name: ct.chg('auto.skillParams.7') }) },
         {
           node: infoMut(dmgFormulas.normal8, {
-            name: 'Low/High Plunge DMG (BETA)',
+            name: ct.chg('auto.skillParams.8'),
           }),
         },
       ],
@@ -162,15 +162,15 @@ const sheet: TalentSheet = {
   skill: ct.talentTem('skill', [
     {
       fields: [
-        { node: infoMut(dmgFormulas.skill0, { name: 'Skill DMG (BETA)' }) },
+        { node: infoMut(dmgFormulas.skill0, { name: ct.chg('skill.skillParams.0') }) },
         {
           node: infoMut(dmgFormulas.skill2, {
-            name: 'Normal/Charged/Plunging Attack DMG Bonus (BETA)',
+            name: ct.chg('skill.skillParams.2'),
           }),
         },
         {
           node: infoMut(dmgFormulas.skill3, {
-            name: 'Off-Field Elemental Skill & Burst DMG Increase (BETA)',
+            name: ct.chg('skill.skillParams.3'),
           }),
         },
       ],
@@ -179,20 +179,20 @@ const sheet: TalentSheet = {
   burst: ct.talentTem('burst', [
     {
       fields: [
-        { node: infoMut(dmgFormulas.burst0, { name: 'Skill DMG (BETA)' }) },
+        { node: infoMut(dmgFormulas.burst0, { name: ct.chg('burst.skillParams.0') }) },
         {
           node: infoMut(dmgFormulas.burst1, {
-            name: 'Type 1 On-Field Vista Trigger DMG (BETA)',
+            name: ct.chg('burst.skillParams.1'),
           }),
         },
         {
           node: infoMut(dmgFormulas.burst2, {
-            name: 'Type 2 Off-Field Vista Trigger DMG (BETA)',
+            name: ct.chg('burst.skillParams.2'),
           }),
         },
         {
           node: infoMut(dmgFormulas.burst3, {
-            name: 'Type 3 Pingmo Vista Trigger DMG (BETA)',
+            name: ct.chg('burst.skillParams.3'),
           }),
         },
       ],
@@ -201,6 +201,7 @@ const sheet: TalentSheet = {
   passive1: ct.talentTem('passive1', []),
   passive2: ct.talentTem('passive2', []),
   passive3: ct.talentTem('passive3', []),
+  lockedPassive: ct.talentTem('lockedPassive', []),
   constellation1: ct.talentTem('constellation1', []),
   constellation2: ct.talentTem('constellation2', []),
   constellation3: ct.talentTem('constellation3', []),

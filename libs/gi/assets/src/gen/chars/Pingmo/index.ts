@@ -8,7 +8,7 @@ const burst = 'https://api.lunaris.moe/data/assets/skills/Skill_E_Pingmo_01.webp
 const passive1 = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_05.webp'
 const passive2 = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_06.webp'
 const passive3 = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_08.webp'
-const passive = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_07.webp'
+const lockedPassive = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_07.webp'
 const constellation1 = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_01.webp'
 const constellation2 = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_S_Pingmo_02.webp'
 const constellation3 = 'https://api.lunaris.moe/data/assets/skills/UI_Talent_U_Pingmo_01.webp'
@@ -26,7 +26,7 @@ const data = {
   passive1,
   passive2,
   passive3,
-  passive,
+  lockedPassive,
   constellation1,
   constellation2,
   constellation3,

@@ -28,7 +28,11 @@ import type { TalentSheet } from '../ICharacterSheet'
 const key: CharacterKey = 'Chongyun'
 const elementKey: ElementKey = 'cryo'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['constellation6'],
+})
 
 let s = 0,
   b = 0,
@@ -96,7 +100,6 @@ const dmBeta = {
   grandSkillDmg_: 1.0,
   c6CritDMG_: 0.6,
 } as const
-const conds = betaConds(key)
 const [condAsc4Path, condAsc4] = cond(key, 'asc4')
 const [condSkillPath, condSkill] = cond(key, 'skill')
 const [condC6Path, condC6] = cond(key, 'c6')

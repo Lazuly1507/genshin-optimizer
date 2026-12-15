@@ -54,9 +54,17 @@ export interface ICharacterTemplate {
     partialCond: DocumentConditionalBase
   ) => DocumentConditional
 }
+export interface BetaDescriptionOptions {
+  /** Node that is 1 while the Lunaris beta overlay is on. */
+  condition: NumNode
+  /** Talent slots that have a `betaDescription` localization entry. */
+  keys: TalentSheetElementKey[]
+}
+
 export const charTemplates = (
   cKey: CharacterSheetKey,
-  upgradedTextCondition?: NumNode
+  upgradedTextCondition?: NumNode,
+  betaDescription?: BetaDescriptionOptions
 ): ICharacterTemplate => {
   const [chg, ch] = trans('char', cKey)
   const characterKey = charSheetKeyToCharKey(cKey)
@@ -82,6 +90,9 @@ export const charTemplates = (
         docSections,
         skillParam_gen.upgradeableSkills?.includes(talentKey)
           ? upgradedTextCondition
+          : undefined,
+        betaDescription?.keys.includes(talentKey)
+          ? betaDescription.condition
           : undefined
       ),
     headerTem: (
@@ -95,6 +106,9 @@ export const charTemplates = (
         partialSection,
         skillParam_gen.upgradeableSkills?.includes(talentKey)
           ? upgradedTextCondition
+          : undefined,
+        betaDescription?.keys.includes(talentKey)
+          ? betaDescription.condition
           : undefined
       ),
     fieldsTem: (
@@ -112,6 +126,9 @@ export const charTemplates = (
         img(talentKey),
         skillParam_gen.upgradeableSkills?.includes(talentKey)
           ? upgradedTextCondition
+          : undefined,
+        betaDescription?.keys.includes(talentKey)
+          ? betaDescription.condition
           : undefined
       ),
   }
@@ -122,28 +139,40 @@ const talentTemplate = (
   tr: (i18key: string) => ReactNode,
   img: string,
   docSections?: DocumentSection[],
-  upgradedTextCondition?: NumNode
+  upgradedTextCondition?: NumNode,
+  betaDescriptionCondition?: NumNode
 ): TalentSheetElement => ({
   name: tr(`${talentKey}.name`),
   img,
   sections: [
     ...(talentKey !== 'auto'
-      ? [
-          {
-            canShow: upgradedTextCondition
-              ? unequal(upgradedTextCondition, 1, 1)
-              : upgradedTextCondition,
-            text: tr(`${talentKey}.description`),
-          },
-          ...(upgradedTextCondition
-            ? [
-                {
-                  canShow: upgradedTextCondition,
-                  text: tr(`${talentKey}.upgradedDescription`),
-                },
-              ]
-            : []),
-        ]
+      ? betaDescriptionCondition
+        ? [
+            {
+              canShow: unequal(betaDescriptionCondition, 1, 1),
+              text: tr(`${talentKey}.description`),
+            },
+            {
+              canShow: betaDescriptionCondition,
+              text: tr(`${talentKey}.betaDescription`),
+            },
+          ]
+        : [
+            {
+              canShow: upgradedTextCondition
+                ? unequal(upgradedTextCondition, 1, 1)
+                : upgradedTextCondition,
+              text: tr(`${talentKey}.description`),
+            },
+            ...(upgradedTextCondition
+              ? [
+                  {
+                    canShow: upgradedTextCondition,
+                    text: tr(`${talentKey}.upgradedDescription`),
+                  },
+                ]
+              : []),
+          ]
       : []),
     ...(docSections || []),
   ],
@@ -153,16 +182,19 @@ const talentHeader = (
   talentKey: TalentSheetElementKey,
   tr: (i18key: string) => ReactNode,
   img: string,
-  upgradedTextCondition?: NumNode
+  upgradedTextCondition?: NumNode,
+  betaDescriptionCondition?: NumNode
 ): IDocumentHeader => {
   return {
     title: tr(`${talentKey}.name`),
     icon: <ImgIcon size={2} src={img} />,
     action: <SqBadge color="success">{st(`talents.${talentKey}`)}</SqBadge>,
     description: (data) =>
-      upgradedTextCondition && data.get(upgradedTextCondition).value
-        ? tr(`${talentKey}.upgradedDescription`)
-        : tr(`${talentKey}.description`),
+      betaDescriptionCondition && data.get(betaDescriptionCondition).value
+        ? tr(`${talentKey}.betaDescription`)
+        : upgradedTextCondition && data.get(upgradedTextCondition).value
+          ? tr(`${talentKey}.upgradedDescription`)
+          : tr(`${talentKey}.description`),
   }
 }
 
@@ -180,10 +212,17 @@ const headerTemplate = (
   tr: (i18key: string) => ReactNode,
   img: string,
   partialSection: DocumentSection,
-  upgradedTextCondition?: NumNode
+  upgradedTextCondition?: NumNode,
+  betaDescriptionCondition?: NumNode
 ): DocumentSection => ({
   ...partialSection,
-  header: talentHeader(talentKey, tr, img, upgradedTextCondition),
+  header: talentHeader(
+    talentKey,
+    tr,
+    img,
+    upgradedTextCondition,
+    betaDescriptionCondition
+  ),
   canShow: canShowTemplate(talentKey, partialSection.canShow),
 })
 
@@ -200,11 +239,18 @@ const conditionalTemplate = (
   partialCond: DocumentConditionalBase,
   tr: (i18key: string) => ReactNode,
   img: string,
-  upgradedTextCondition?: NumNode
+  upgradedTextCondition?: NumNode,
+  betaDescriptionCondition?: NumNode
 ): DocumentConditional => ({
   ...partialCond,
   header: {
-    ...talentHeader(talentKey, tr, img, upgradedTextCondition),
+    ...talentHeader(
+      talentKey,
+      tr,
+      img,
+      upgradedTextCondition,
+      betaDescriptionCondition
+    ),
     ...partialCond.header,
   },
   canShow: canShowTemplate(talentKey, partialCond.canShow),

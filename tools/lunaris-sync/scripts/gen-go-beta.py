@@ -33,11 +33,190 @@ def load(cid, lang):
 
 
 def parse_mult(values):
-    """['42.64%', ...] -> [0.4264, ...]; '127.84%/159.68%' -> first part."""
+    """Multiplier table row -> skillParam array.
+
+    '42.64%' -> 0.4264; '127.84%/159.68%' -> first part (low plunge; the
+    high part is appended as an extra array, see skill_param_arrays);
+    '17.09%x3' -> 0.1709; '72.96% ATK' -> 0.7296; '20s' -> 20; '2500' -> 2500.
+    """
     out = []
     for v in values:
-        m = re.search(r"([\d.]+)%", str(v))
-        out.append(round(float(m.group(1)) / 100, 6) if m else 0)
+        s = str(v)
+        m = re.search(r"([\d.]+)%", s)
+        if m:
+            out.append(round(float(m.group(1)) / 100, 6))
+        else:
+            m = re.search(r"[\d.]+", s)
+            out.append(float(m.group(0)) if m else 0)
+    return out
+
+
+def skill_param_arrays(multipliers):
+    """skillParam arrays for one talent slot, in multiplier-table order.
+
+    A 'Low/High Plunge DMG' row ('127.84%/159.68%') contributes its low
+    value in place and its high value as one extra array appended at the
+    end, matching the official split low/high plunge params.
+    """
+    arrays = [parse_mult(v) for v in multipliers.values()]
+    for label, values in multipliers.items():
+        if re.match(r"^[\d.]+%/[\d.]+%$", str(values[0])):
+            arrays.append(
+                [round(float(str(v).split("/")[1].rstrip("%")) / 100, 6) for v in values]
+            )
+    return arrays
+
+
+COLOR_TAGS = {
+    "FFD780FF": "strong",
+    "80FFD7FF": "anemo",
+    "FFE699FF": "geo",
+    "99FFFFFF": "cryo",
+    "80C0FFFF": "hydro",
+    "FF9999FF": "pyro",
+    "FFACFFFF": "electro",
+    "99FF88FF": "dendro",
+    "00FFFFFF": "strong",
+    "FFE14BFF": "strong",
+}
+
+
+def convert_markup(text):
+    """Lunaris description markup -> repo localization markup.
+
+    <color=#FFD780FF>x</color> -> <strong>x</strong>, element colors ->
+    <pyro> etc. (same mapping as dm-localization tagColor), {LINK#...}
+    wrappers are dropped keeping the inner text, <i> is preserved.
+    """
+    if not text:
+        return ""
+    text = re.sub(r"\{/?LINK[^}]*\}", "", text)
+    stack = []
+
+    def repl(m):
+        if m.group(1):  # closing tag
+            return f"</{stack.pop()}>" if stack else ""
+        tag = COLOR_TAGS.get(m.group(2), "strong")
+        stack.append(tag)
+        return f"<{tag}>"
+
+    text = re.sub(r"<(/?)color(?:=#([0-9A-F]{8}))?>", repl, text)
+    while stack:
+        text += f"</{stack.pop()}>"
+    return text
+
+
+def segmented(text):
+    """Description string -> numbered-paragraph object like official files.
+
+    Literal \\n separates paragraphs; blank lines become '<br/>';
+    consecutive bullet lines starting with '·' group into an array.
+    """
+    lines = [convert_markup(s).strip() for s in str(text or "").split("\\n")]
+    out = []
+    bullets = None
+    for line in lines:
+        if line.startswith("·"):
+            if bullets is None:
+                bullets = []
+                out.append(bullets)
+            bullets.append(line[1:].strip())
+        else:
+            bullets = None
+            out.append(line if line else "<br/>")
+    while out and out[-1] == "<br/>":
+        out.pop()
+    return {str(i): v for i, v in enumerate(out)}
+
+
+def auto_fields(text):
+    """Normal-attack description -> {normal, charged, plunging} fields."""
+    parts = [s for s in str(text or "").split("\\n\\n") if s.strip()]
+    keys = ["normal", "charged", "plunging"]
+    fields = {}
+    for i, part in enumerate(parts[:3]):
+        fields[keys[i]] = segmented(part)
+    return fields
+
+
+def skill_params(multipliers):
+    """(labels, encoding) dicts for a talent slot's multiplier table."""
+    labels, encoding = {}, {}
+    extra_index = len(multipliers)
+    for i, (label, values) in enumerate(multipliers.items()):
+        labels[str(i)] = label
+        v = str(values[0])
+        if re.match(r"^[\d.]+%/[\d.]+%$", v):
+            encoding[str(i)] = (
+                f"{{{{{i}, percent(fixed: 2)}}}}%"
+                f"/{{{{{extra_index}, percent(fixed: 2)}}}}%"
+            )
+        elif m := re.match(r"^[\d.]+%x(\d+)$", v):
+            encoding[str(i)] = f"{{{{{i}, percent(fixed: 2)}}}}%x{m.group(1)}"
+        elif m := re.match(r"^[\d.]+%\s*(.*)$", v):
+            suffix = f" {m.group(1)}" if m.group(1) else ""
+            encoding[str(i)] = f"{{{{{i}, percent(fixed: 2)}}}}%{suffix}"
+        elif re.match(r"^[\d.]+s$", v):
+            encoding[str(i)] = f"{{{{{i}, fixed(fixed: 1)}}}}s"
+        elif re.match(r"^\d+$", v):
+            encoding[str(i)] = f"{{{{{i}}}}}"
+        else:
+            encoding[str(i)] = f"{{{{{i}, fixed(fixed: 1)}}}}"
+    # Official files pad skillParams/encoding to 20 entries.
+    for i in range(len(multipliers), 20):
+        labels[str(i)] = ""
+        encoding[str(i)] = ""
+    return labels, encoding
+
+
+def build_localization(detail, lang):
+    """Full char_{Key}_gen.json content from a Lunaris detail payload.
+
+    Descriptions come from the payload itself (never copied from another
+    character's template), converted to the segmented official format.
+    """
+    # Lunaris EN typo: "Pingo and all Enlightened..." in Pingmo p4.
+    detail = json.loads(json.dumps(detail).replace("Pingo and", "Pingmo and"))
+    info = detail["info"]
+    out = {
+        "name": info["name"] + (" (BETA)" if lang == "en" else ""),
+        "title": info.get("title", ""),
+        "description": info.get("description", ""),
+        "constellationName": info.get("constellation", ""),
+    }
+    for slot, tslot in [
+        ("normalattack", "auto"),
+        ("elementalskill", "skill"),
+        ("elementalburst", "burst"),
+    ]:
+        skill = detail["skills"][slot]
+        labels, encoding = skill_params(skill["multipliers"])
+        entry = {"name": skill["name"]}
+        if tslot == "auto":
+            entry["fields"] = auto_fields(skill["description"])
+        else:
+            entry["description"] = segmented(skill["description"])
+        entry["skillParams"] = labels
+        entry["skillParamsEncoding"] = encoding
+        out[tslot] = entry
+    for p, tslot in [
+        ("p1", "passive1"),
+        ("p2", "passive2"),
+        ("p3", "passive3"),
+        ("p4", "lockedPassive"),
+    ]:
+        passive = detail["passives"].get(p)
+        if isinstance(passive, dict) and passive.get("name"):
+            out[tslot] = {
+                "name": passive["name"],
+                "description": segmented(passive["description"]),
+            }
+    for c in range(1, 7):
+        const = detail["constellations"][f"const{c}"]
+        out[f"constellation{c}"] = {
+            "name": const["name"],
+            "description": segmented(const["description"]),
+        }
     return out
 
 
@@ -99,9 +278,9 @@ for cid, key, element, weapon, rarity in CHARS:
     }
     skills = detail["skills"]
     stats["char"]["skillParam"][key] = {
-        "auto": [parse_mult(v) for v in skills["normalattack"]["multipliers"].values()],
-        "skill": [parse_mult(v) for v in skills["elementalskill"]["multipliers"].values()],
-        "burst": [parse_mult(v) for v in skills["elementalburst"]["multipliers"].values()],
+        "auto": skill_param_arrays(skills["normalattack"]["multipliers"]),
+        "skill": skill_param_arrays(skills["elementalskill"]["multipliers"]),
+        "burst": skill_param_arrays(skills["elementalburst"]["multipliers"]),
         "passive1": [[0]],
         "passive2": [[0]],
         "passive3": [],
@@ -138,8 +317,14 @@ for cid, key, element, weapon, rarity in CHARS:
             formulas.append(
                 f"  {fname}: dmgNode('atk', {json.dumps(arr)}, '{move}'),"
             )
+            tslot_name = {
+                "normalattack": "auto",
+                "elementalskill": "skill",
+                "elementalburst": "burst",
+            }[slot]
             fields.append(
-                f"        {{ node: infoMut(dmgFormulas.{fname}, {{ name: {json.dumps(label + ' (BETA)')} }}) }},"
+                f"        {{ node: infoMut(dmgFormulas.{fname}, "
+                f"{{ name: ct.chg('{tslot_name}.skillParams.{i}') }}) }},"
             )
         sheet_slot = {"normalattack": "auto", "elementalskill": "skill", "elementalburst": "burst"}[slot]
         sections.append(
@@ -168,13 +353,14 @@ const dmgFormulas = {{
 {chr(10).join(formulas)}
 }}
 
-export const data = dataObjForCharacterSheet(key, dmgFormulas, {{}})
+export const data = dataObjForCharacterSheet(key, {{ beta: dmgFormulas }}, {{}})
 
 const sheet: TalentSheet = {{
 {chr(10).join(sections)}
   passive1: ct.talentTem('passive1', []),
   passive2: ct.talentTem('passive2', []),
   passive3: ct.talentTem('passive3', []),
+  lockedPassive: ct.talentTem('lockedPassive', []),
   constellation1: ct.talentTem('constellation1', []),
   constellation2: ct.talentTem('constellation2', []),
   constellation3: ct.talentTem('constellation3', []),
@@ -210,7 +396,7 @@ for cid, key, *_ in CHARS:
         "passive1": detail["passives"]["p1"]["icon"],
         "passive2": detail["passives"]["p2"]["icon"],
         "passive3": detail["passives"].get("p3", {}).get("icon", detail["passives"]["p1"]["icon"]),
-        "passive": detail["passives"].get("p4", {}).get("icon", detail["passives"]["p1"]["icon"]),
+        "lockedPassive": detail["passives"].get("p4", {}).get("icon", detail["passives"]["p1"]["icon"]),
         "constellation1": detail["constellations"]["const1"]["icon"],
         "constellation2": detail["constellations"]["const2"]["icon"],
         "constellation3": detail["constellations"]["const3"]["icon"],
@@ -283,6 +469,8 @@ for _, key, *_ in CHARS:
         cards_index.write_text(text)
 
 # --- localization ---
+# en/chs descriptions are generated from the Lunaris payload itself.
+# The vi files are hand-translated and intentionally not touched here.
 for lang in ["en", "chs"]:
     names_path = ROOT / f"libs/gi/dm-localization/assets/locales/{lang}/charNames_gen.json"
     names = json.loads(names_path.read_text())
@@ -290,29 +478,9 @@ for lang in ["en", "chs"]:
         names[key] = load(cid, lang)["info"]["name"] + (" (BETA)" if lang == "en" else "")
     names_path.write_text(json.dumps(names, ensure_ascii=False))
     for cid, key, *_ in CHARS:
-        detail = load(cid, lang)
-        template = json.loads(
-            (ROOT / f"libs/gi/dm-localization/assets/locales/{lang}/char_Alyosha_gen.json").read_text()
-        )
-        template["name"] = detail["info"]["name"] + (" (BETA)" if lang == "en" else "")
-        template["title"] = detail["info"].get("title", "Beta")
-        template["description"] = detail["info"].get("description", "")
-        for slot, tslot in [("normalattack", "auto"), ("elementalskill", "skill"), ("elementalburst", "burst")]:
-            if tslot in template:
-                template[tslot]["name"] = detail["skills"][slot]["name"]
-                template[tslot]["skillParams"] = {
-                    str(i): label
-                    for i, label in enumerate(detail["skills"][slot]["multipliers"].keys())
-                }
-        for p in ["p1", "p2", "p3"]:
-            tslot = {"p1": "passive1", "p2": "passive2", "p3": "passive3"}[p]
-            if tslot in template and p in detail["passives"]:
-                template[tslot]["name"] = detail["passives"][p]["name"]
-        for c in range(1, 7):
-            tslot = f"constellation{c}"
-            if tslot in template:
-                template[tslot]["name"] = detail["constellations"][f"const{c}"]["name"]
         out = ROOT / f"libs/gi/dm-localization/assets/locales/{lang}/char_{key}_gen.json"
-        out.write_text(json.dumps(template, ensure_ascii=False))
+        out.write_text(
+            json.dumps(build_localization(load(cid, lang), lang), ensure_ascii=False)
+        )
 
 print("beta characters integrated:", [k for _, k, *_ in CHARS])

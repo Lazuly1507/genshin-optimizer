@@ -27,7 +27,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 
 const key: CharacterKey = 'Shenhe'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let s = 0,
   b = 0,
@@ -106,7 +110,6 @@ const dmBeta = {
   c4SkillCritRate_: 1.0,
   c6CritDMG_: 0.7,
 } as const
-const conds = betaConds(key)
 const [condQuillPath, condQuill] = cond(key, 'quill')
 const nodeSkill = equal(
   'quill',

@@ -31,7 +31,11 @@ import type { TalentSheet } from '../ICharacterSheet'
 
 const key: CharacterKey = 'Xianyun'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['passive1', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let a = 0,
   s = 0,
@@ -120,7 +124,6 @@ const dmBeta = {
   c2TeamAtk_: 0.5,
   c6DefRed_: 0.3,
 } as const
-const conds = betaConds(key)
 const a1StacksArr = range(1, 4)
 const [condA1StacksPath, condA1Stacks] = cond(key, 'a1Stacks')
 const a1_plunging_critRate_ = greaterEq(

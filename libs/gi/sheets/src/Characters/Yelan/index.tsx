@@ -32,7 +32,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 const key: CharacterKey = 'Yelan'
 const elementKey: ElementKey = 'hydro'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let a = 0,
   s = 0,
@@ -112,7 +116,6 @@ const dmBeta = {
   c4BonusHp_: 0.15,
   c6BarbCritDMG_: 1.0,
 } as const
-const conds = betaConds(key)
 const a1_hp_ = greaterEq(input.asc, 1, subscript(tally.ele, dm.passive1.hp_Arr))
 
 const [condA4StacksPath, condA4Stacks] = cond(key, 'a4Stacks')
@@ -301,7 +304,12 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.normal'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.normal'),
     },
     {
       fields: dm.normal.hitArr.map((_, i) => ({
@@ -330,7 +338,12 @@ const sheet: TalentSheet = {
       ],
     }),
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.charged'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.charged'),
     },
     {
       fields: [
@@ -347,7 +360,12 @@ const sheet: TalentSheet = {
       ],
     },
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.breakthrough'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.breakthrough'),
     },
     {
       fields: [
@@ -359,7 +377,12 @@ const sheet: TalentSheet = {
       ],
     },
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.plunging'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.plunging'),
     },
     {
       fields: [

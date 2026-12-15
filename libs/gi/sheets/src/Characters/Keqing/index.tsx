@@ -14,6 +14,7 @@ import {
   percent,
   prod,
   sum,
+  unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
 import { betaConds, betaGate, betaSections } from '../beta'
@@ -30,7 +31,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 const key: CharacterKey = 'Keqing'
 const elementKey: ElementKey = 'electro'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let a = 0,
   s = 0,
@@ -107,7 +112,6 @@ const dmBeta = {
   c6CritDMG_: 0.06,
   chargedStamina: 20,
 } as const
-const conds = betaConds(key)
 const grandNormalFactor = sum(
   1,
   betaGate(conds, dmBeta.grandNormalMulti - 1, 'grandAccord')
@@ -271,7 +275,12 @@ export const data = dataObjForCharacterSheet(key, dmgFormulas, {
 const sheet: TalentSheet = {
   auto: ct.talentTem('auto', [
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.normal'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.normal'),
     },
     {
       fields: dm.normal.hitArr.map((_, i) => ({
@@ -282,7 +291,12 @@ const sheet: TalentSheet = {
       })),
     },
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.charged'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.charged'),
     },
     {
       fields: [
@@ -308,7 +322,12 @@ const sheet: TalentSheet = {
       ],
     },
     {
+      canShow: unequal(conds.betaOn, 1, 1),
       text: ct.chg('auto.fields.plunging'),
+    },
+    {
+      canShow: conds.betaOn,
+      text: ct.chg('auto.betaFields.plunging'),
     },
     {
       fields: [

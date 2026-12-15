@@ -30,7 +30,11 @@ import type { TalentSheet } from '../ICharacterSheet.d'
 const key: CharacterKey = 'Xiao'
 const elementKey: ElementKey = 'anemo'
 const skillParam_gen = allStats.char.skillParam[key]
-const ct = charTemplates(key)
+const conds = betaConds(key)
+const ct = charTemplates(key, undefined, {
+  condition: conds.betaOn,
+  keys: ['passive1', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+})
 
 let s = 0,
   b = 0
@@ -101,7 +105,6 @@ const dmBeta = {
   c2CritDMG_: 0.25,
   c6FeatheredDmg: 1.8,
 } as const
-const conds = betaConds(key)
 const plungingBase = plungingDmgNodes('atk', dm.plunging)
 const plungeFactor = sum(1, betaGate(conds, dmBeta.plungeMulti - 1, 'accord'))
 
