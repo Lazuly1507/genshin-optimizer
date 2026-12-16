@@ -9,18 +9,18 @@
     "grandAccordOnText": "Grand Accord is on (only applies while beta is on)."
   },
   "betaUi": {
-    "cleansingCond": "Cleansing stacks (flat DMG increase per stack)",
-    "cleansingNote": "Each stack adds flat/base DMG (dmgInc, not DMG Bonus%) based on Pingmo's ATK, ATK counted capped at 2500 (C1: 3000, C2: 150% effect). Stack cap is not stated in the description. With Accord on, teammates gain the same stacks (Enlightened only, C2 all characters).",
+    "cleansingCond": "Cleansing stacks held (1 consumed per hit)",
+    "cleansingNote": "Each qualifying hit consumes 1 Cleansing stack (max 5 held, 20s; multi-target hits consume per opponent), so the flat DMG increase per hit is one stack only and does not multiply by stacks held. Flat/base DMG (not DMG Bonus%) based on Pingmo ATK, ATK counted capped at 2500 (C1: 3000, C2: 150% effect). With Accord on, teammates gain the same stacks (Enlightened only, C2 all characters).",
     "p1Cond": "Other Liyue characters in party",
     "p1Interval": "Enigma creation interval & manifestation CD reduction",
     "p2Cond": "Preserved Panorama active (10s)",
     "p2EleDmg": "All Elemental DMG Bonus (party)",
     "p2Note": "1.6% per 100 ATK Pingmo has, up to 40%; does not apply to Physical DMG.",
-    "accordShareText": "Accord: when Pingmo gains Cleansing, other Enlightened characters gain the same stacks (C2: all characters). Pick stacks under Elemental Skill.",
+    "accordShareText": "Accord: when Pingmo gains Cleansing, other Enlightened party members gain the same stacks (C2: all characters). Each holder hit consumes 1 stack. Set stacks held under Elemental Skill.",
     "grandAtkText": "Grand Accord: Pingmo and other Enlightened characters gain 30% ATK.",
     "c1Cond": "Enigma manifestation: ATK +10% stacks",
     "c1PanoramaText": "While Preserved Panorama is active, Pingmo gains 20% ATK (toggle under Ascension Talent 2).",
-    "c2Text": "Cleansing DMG increase becomes 150% (already included in the Cleansing stacks under Elemental Skill). Accord shares stacks with all other characters.",
+    "c2Text": "Cleansing DMG increase becomes 150% (applied to the 1 stack consumed per hit under Elemental Skill). Accord shares stacks with all other characters.",
     "c4Cond": "Enigma manifestation: enemy DEF -30% (6s)",
     "c6CritCond": "Just gained Cleansing: CRIT DMG +100% (3s)",
     "c6BurstCond": "After Burst: Normal Attack flat DMG +360% ATK (8s, up to 7 hits)"

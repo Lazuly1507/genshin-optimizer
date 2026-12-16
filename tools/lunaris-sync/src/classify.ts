@@ -124,11 +124,12 @@ const templates: Template[] = [
   },
   {
     // Generic percent "DMG dealt increased by X%" with no 伤害加成 wording:
-    // in current kits this phrasing is the independent multiplier, but it is
-    // the easiest one to misread, so it stays medium confidence and any
+    // official precedent (Xiao A1, Beidou, Diluc) models this template as
+    // DMG Bonus% (dmg_ bucket), NOT an independent multiplier. Only
+    // 造成原本X%的伤害 / 最终伤害 wording is independent. Medium confidence:
     // ZH/EN disagreement downgrades it to unknown.
-    name: 'zh:independent-multi-造成的伤害提升%',
-    type: 'independent-multi',
+    name: 'zh:dmg-bonus-造成的伤害提升%',
+    type: 'dmg-bonus',
     confidence: 'medium',
     zh: /造成的[^。]{0,16}伤害(?:提升|提高)\s*[\d.]+%/,
     en: /DMG dealt (?:is )?increased by [\d.]+%/i,

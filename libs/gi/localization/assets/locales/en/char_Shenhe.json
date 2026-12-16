@@ -18,6 +18,6 @@
     "quillHydroText": "Hydro DMG from Enlightened characters also triggers Icy Quill.",
     "p2NoteText": "Beta passive2: Press and Hold both grant 15% DMG Bonus to Normal/Charged/Plunging/Skill/Burst.",
     "c2NoteText": "Beta C2 Accord modeled as passive2 total 60% (not 75%) — flagged, EN/ZH ambiguous.",
-    "c6Cond": "Beta Accord: quill-triggering Normal/Charged (CRIT DMG +70%, CHS scope)"
+    "c6Cond": "Beta Accord: quill-triggering hit (CRIT DMG +70%, all hit types per CHS)"
   }
 }

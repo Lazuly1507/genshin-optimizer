@@ -139,16 +139,36 @@ describe('beta audit 2026-12-16 recipient/field-scope regressions', () => {
     expect(s).toMatch(/skill_dmgInc = unequal\(\s*input\.activeCharKey,\s*key/)
   })
 
+  it('Pingmo Cleansing consumes 1 stack per hit, held stacks do not multiply', () => {
+    // Glossary 涤尘: max 5 stacks / 20s, each qualifying hit consumes 1
+    // stack (per opponent). Per-hit flat DMG is one stack only.
+    const s = sheet('Pingmo')
+    expect(s).toContain('cleansingActive')
+    expect(s).not.toMatch(/2: constant\(2\)/)
+    expect(s).not.toMatch(/5: constant\(5\)/)
+    for (const lang of ['vi', 'en', 'chs']) {
+      const ui = json(
+        `libs/gi/localization/assets/locales/${lang}/char_Pingmo.json`
+      )
+      expect(ui.betaUi.cleansingNote).toContain('5')
+      expect(ui.betaUi.cleansingNote).toContain('20')
+    }
+    const vi = json('libs/gi/localization/assets/locales/vi/char_Pingmo.json')
+    expect(vi.betaUi.cleansingCond).toContain('tiêu hao 1 tầng')
+    expect(vi.betaUi.cleansingNote).toContain('không nhân theo số tầng')
+  })
+
   it('Chongyun Spirit Blade requires skill field active', () => {
     const s = sheet('Chongyun')
     const seg = s.slice(s.indexOf('spiritBlade:'), s.indexOf('spiritBlade:') + 500)
     expect(seg).toContain("equal(condInField, 'on'")
   })
 
-  it('Keqing C1 beta requires Accord or C2 (Stormscar source)', () => {
+  it('Keqing C1 beta requires Accord (Stormscar only exists via Accord)', () => {
     const s = sheet('Keqing')
     const seg = s.slice(s.indexOf('c1Beta_electro_dmg_'), s.indexOf('condC4Beta'))
-    expect(seg).toContain('max(conds.accordOn')
+    expect(seg).toContain('conds.accordOn')
+    expect(seg).not.toContain('max(conds.accordOn')
   })
 
   it('Hu Tao C6 beta toggle also grants crit rate/res, max not sum', () => {

@@ -41,6 +41,14 @@ describe('coefficient classification (ZH primary, EN cross-check)', () => {
     expect(c.value).toBe(150)
   })
 
+  it('造成的伤害提升X% is DMG Bonus, never an invented independent multiplier', () => {
+    const c = classifyDescription(
+      '处于玉璋护盾庇护下的角色，对敌人造成的伤害提升50%。',
+      'Characters protected by the Jade Shield deal 50% increased DMG.'
+    )
+    expect(c.type).toBe('dmg-bonus')
+  })
+
   it('energy/duration/stack numbers are utility, not unknown', () => {
     expect(classifyDescription('恢复20%元素能量。', 'Restores 20% Energy.').type).toBe(
       'utility'

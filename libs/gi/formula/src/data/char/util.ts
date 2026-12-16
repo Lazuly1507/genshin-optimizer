@@ -171,7 +171,7 @@ const baseStats = new Set(['atk', 'def', 'hp'])
 /**
  * Enlightened (启玄) characters in beta 7.3.50. Same list as
  * libs/gi/sheets/src/Characters/beta.ts enlightenedCharKeys
- * (Pingmo/Qingping have no formula sheet yet).
+ * (Pingmo/Qingping included as recipients; no formula sheet yet).
  * Written as `own.common.enlightened`; read `target.common.enlightened`
  * to gate recipient-scoped buffs (e.g. Empyrean Sojourn beta 4pc).
  */
@@ -186,6 +186,8 @@ const enlightenedCharKeys = new Set<CharacterKey>([
   'Yelan',
   'Shenhe',
   'Xianyun',
+  'Pingmo',
+  'Qingping',
 ])
 
 /** WR `flags.isMoonsign`. Written as `own.common.moonsign`; read `team.common.moonsign`. */

@@ -129,8 +129,9 @@ const dmgFormulas = {
     ),
   },
   lockedPassive: {
+    // At C6 this is replaced (改为) by 180% per stack consumed.
     featheredFight: greaterEq(
-      conds.accordOn,
+      prod(conds.accordOn, greaterEq(input.constellation, 6, 0, 1)),
       1,
       customDmgNode(
         prod(input.total.atk, dmBeta.featheredDmg),

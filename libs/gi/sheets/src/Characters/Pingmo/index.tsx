@@ -2,8 +2,10 @@
 // Cleansing (涤尘/Địch Trần) is a flat/base DMG increase (dmgInc bucket),
 // NOT DMG Bonus%: ZH 普攻重击下落攻击伤害提升 / 后台元素战技或元素爆发
 // 伤害提升 with "% ATK" encoding, scaled by Pingmo's ATK capped at 2500
-// (3000 at C1), x1.5 at C2. Modeled per stack; the stack cap is not stated
-// in the description, so the conditional offers 1-5 stacks (flagged).
+// (3000 at C1), x1.5 at C2. Glossary (涤尘): max 5 stacks, 20s, and each
+// qualifying hit CONSUMES 1 stack (per opponent hit), so the DMG increase
+// per hit is ONE stack's worth no matter how many are held. The 1-5
+// conditional therefore only records stacks held; it must not multiply.
 // Accord sharing and Grand Accord ATK only affect Enlightened characters
 // (all teammates at C2 for stack sharing), filtered via enlightenedGate.
 import type { CharacterKey } from "@genshin-optimizer/gi/consts";
@@ -87,14 +89,15 @@ const dmBeta = {
 
 // --- Cleansing stacks (skill) ---
 const [condCleansingPath, condCleansing] = cond(key, "cleansingStacks");
-const cleansingStacks = lookup(
+// Any held stack count (1-5) enables exactly one consumed stack per hit.
+const cleansingActive = lookup(
   condCleansing,
   {
     1: constant(1),
-    2: constant(2),
-    3: constant(3),
-    4: constant(4),
-    5: constant(5),
+    2: constant(1),
+    3: constant(1),
+    4: constant(1),
+    5: constant(1),
   },
   naught,
 );
@@ -109,7 +112,7 @@ const cleansingFactor = sum(
 // Fresh node per stat/path: never spread or infoMut one node into many paths.
 const makeCleansingInc = (arr: number[]) =>
   prod(
-    cleansingStacks,
+    cleansingActive,
     cleansingFactor,
     min(input.total.atk, cleansingAtkCap),
     subscript(input.total.skillIndex, arr, { unit: "%" }),

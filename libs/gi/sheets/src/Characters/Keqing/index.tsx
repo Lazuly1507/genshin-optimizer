@@ -156,13 +156,13 @@ const dmgFormulas = {
     final: prod(dmgNode('atk', dm.burst.final, 'burst'), grandSkillFactor),
   },
   lockedPassive: {
-    // Starslash triggers from C2 (first Burst hit on Thunderbrand) even
-    // without Accord, and from Accord (final Burst hit); either unlocks it.
+    // Starslash needs Thunderbrand (雷痕), which only exists via Accord;
+    // C2 adds another trigger point but does not create Thunderbrand.
     starslash: prod(
       greaterEq(
         prod(
           conds.betaOn,
-          max(conds.accordOn, greaterEq(input.constellation, 2, 1))
+          conds.accordOn
         ),
         1,
         customDmgNode(prod(input.total.atk, dmBeta.starslashDmg), 'skill', {
@@ -229,7 +229,7 @@ const afterBurstEleMas = greaterEq(
 )
 const [condC1BetaPath, condC1Beta] = cond(key, 'c1Beta')
 // C1 beta triggers after applying Stormscar (雷痕), which only exists via
-// Accord or C2; gate like Starslash so it cannot activate at C1 alone.
+// Accord; gate on Accord so it cannot activate without Thunderbrand.
 const c1Beta_electro_dmg_ = greaterEq(
   input.constellation,
   1,
@@ -237,7 +237,7 @@ const c1Beta_electro_dmg_ = greaterEq(
     greaterEq(
       prod(
         conds.betaOn,
-        max(conds.accordOn, greaterEq(input.constellation, 2, 1))
+        conds.accordOn
       ),
       1,
       equal(condC1Beta, 'on', dmBeta.c1ElectroDmg_)
@@ -249,7 +249,7 @@ const [condC4BetaPath, condC4Beta] = cond(key, 'c4Beta')
 const c4Beta_normal_dmg_ = greaterEq(
   input.constellation,
   4,
-  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_))
+  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_), 'accord')
 )
 const c4Beta_charged_dmg_ = { ...c4Beta_normal_dmg_ }
 const c4BetaTeam_skill_dmg_ = greaterEq(

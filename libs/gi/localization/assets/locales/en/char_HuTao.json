@@ -25,7 +25,7 @@
     "p2Cond": "Beta: HP ≤75% (Pyro DMG Bonus +33%)",
     "accordMultiText": "In Paramita: Normal 175% / Charged 110% of original DMG (independent).",
     "p1NoteText": "Beta passive1: all Enlightened party members (including Hu Tao) gain CRIT Rate during Paramita (do not stack with the after-Paramita toggle).",
-    "burstHealNoteText": "Beta Accord single-target Burst healing 200% of original: healing only, not modeled as DMG.",
+    "burstHealNoteText": "Beta Accord single-target Burst healing 200% of original per EN text (CHS gives no number yet): healing only, not modeled as DMG.",
     "c1Cond": "Accord: Umbra Papilionis stacks consumed",
     "c2Cond": "Beta Accord: hitting Blood Blossom opponent (flat DMG by Max HP, ZH values)",
     "c6Cond": "Beta Accord: CRIT Rate over 100% converts to CRIT DMG",
