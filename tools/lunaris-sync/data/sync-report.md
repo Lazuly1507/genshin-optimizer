@@ -2,8 +2,8 @@
 
 - Data version (Unreleased ON): **7.3.50** (upcoming 7.4)
 - Live version: **7.3.0**
-- Fetched: 2026-12-15T13:56:28.923Z
-- Added (beta): 4 · Modified existing (beta-modified): 11 · Unchanged: 458
+- Fetched: 2026-12-16T03:30:09.209Z
+- Added (beta): 4 · Modified existing (beta-modified): 12 · Unchanged: 457
 
 ## Entities
 
@@ -22,6 +22,7 @@
 - [beta-modified] character 10000149 Anastasya (安娜丝塔夏) — 54 coefficients
 - [beta] weapon 13518 Weapon: Polearm (武器-长柄) — 25 coefficients
 - [beta] weapon 13519 Weapon: Polearm (武器-长柄) — 15 coefficients
+- [beta-modified] artifact 15050 Empyrean Sojourn (遥天奉翠华引) — 3 coefficients
 
 ## Warnings (unclassified / ZH-EN conflict — review before modeling)
 
@@ -104,6 +105,7 @@
 - weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] "[passive.R3] 若装备者为璃月角色，则上述增伤效果进一步提高50%。"
 - weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] "[passive.R4] 若装备者为璃月角色，则上述增伤效果进一步提高50%。"
 - weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] "[passive.R5] 若装备者为璃月角色，则上述增伤效果进一步提高50%。"
+- artifact 15050 Empyrean Sojourn (遥天奉翠华引): unclassified [zh:independent-multi-造成的伤害提升% != zh:talent-scaling-技能伤害] "[setBonus.4pc] 装备者的元素战技与元素爆发造成的伤害提升25%。"
 
 ## Errors
 

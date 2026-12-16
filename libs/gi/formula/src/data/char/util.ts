@@ -168,6 +168,26 @@ export function fixedShield(
 
 const baseStats = new Set(['atk', 'def', 'hp'])
 
+/**
+ * Enlightened (启玄) characters in beta 7.3.50. Same list as
+ * libs/gi/sheets/src/Characters/beta.ts enlightenedCharKeys
+ * (Pingmo/Qingping have no formula sheet yet).
+ * Written as `own.common.enlightened`; read `target.common.enlightened`
+ * to gate recipient-scoped buffs (e.g. Empyrean Sojourn beta 4pc).
+ */
+const enlightenedCharKeys = new Set<CharacterKey>([
+  'Xiao',
+  'Zhongli',
+  'Chongyun',
+  'Ganyu',
+  'Keqing',
+  'HuTao',
+  'Yanfei',
+  'Yelan',
+  'Shenhe',
+  'Xianyun',
+])
+
 /** WR `flags.isMoonsign`. Written as `own.common.moonsign`; read `team.common.moonsign`. */
 const moonsignCharKeys = new Set<CharacterKey>([
   'Aino',
@@ -222,6 +242,9 @@ export function entriesForChar(
     ownBuff.common.count[ele].add(1),
     ...(region !== '' ? [ownBuff.common.count[region].add(1)] : []),
     ...(moonsignCharKeys.has(key) ? [ownBuff.common.moonsign.add(1)] : []),
+    ...(enlightenedCharKeys.has(key)
+      ? [ownBuff.common.enlightened.add(1)]
+      : []),
 
     // Listing (formulas)
     ownBuff.listing.formulas.add(listingItem(own.final.hp)),

@@ -1,24 +1,87 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
+import { objKeyValMap } from '@genshin-optimizer/common/util'
+import {
+  type ArtifactSetKey,
+  allElementKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { Data } from '@genshin-optimizer/gi/wr'
-import { greaterEq, input } from '@genshin-optimizer/gi/wr'
+import {
+  equalStr,
+  greaterEq,
+  greaterEqStr,
+  input,
+  percent,
+} from '@genshin-optimizer/gi/wr'
+import { enlightenedTarget } from '../../Characters/beta'
+import { cond, nonStackBuff, stg, trans } from '../../SheetUtil'
 import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
 import { dataObjForArtifactSheet } from '../dataUtil'
 import type { SetEffectSheet } from '../IArtifactSheet'
 
 const key: ArtifactSetKey = 'EmpyreanSojourn'
 const setHeader = setHeaderTemplate(key)
+const [, trm] = trans('artifact', key)
 
 const set2_enerRech_ = greaterEq(input.artSet[key], 2, 0.2)
-// 4pc is unconditional in 7.3. The Xiao Lanterns line is a future blessing
-// teaser, not a current condition, so no tick and no extra effect modeled.
+// Official 7.3.0 4pc: unconditional Skill/Burst DMG +25% for the equipping
+// character. The Xiao Lanterns line in 7.3.0 is a teaser; beta 7.3.50
+// (Unreleased, upcoming 7.4) replaces it with the team effect below.
 const set4_skill_dmg_ = greaterEq(input.artSet[key], 4, 0.25)
 const set4_burst_dmg_ = greaterEq(input.artSet[key], 4, 0.25)
+
+// Beta 7.3.50 4pc (Lunaris EN+CHS, cross-checked 2026-12-16):
+// "Nearby Enlightened party members gain a 30% All Elemental DMG Bonus
+// for 10s when the equipping character's Elemental Skill or Elemental
+// Burst hits an opponent. This effect can trigger even when the equipping
+// character is off-field. DMG bonuses from Artifact Sets with the same
+// name do not stack."
+// CHS: "装备者的元素战技或元素爆发命中敌人时，队伍中附近的启玄角色
+// 所有元素伤害加成提高30%，持续10秒；装备者处于队伍后台时，依然能
+// 触发该效果。同名圣遗物套装产生的伤害加成效果无法叠加。"
+// Modeling per clause:
+// - Recipients: Enlightened (启玄) party members only, via
+//   enlightenedTarget; no "other/其他" in the text, so an Enlightened
+//   equipping character is included. Non-Enlightened get 0.
+// - Bucket: All Elemental DMG Bonus (所有元素伤害加成) = +30% in each
+//   element's dmg_ bucket; Physical is not elemental and is excluded.
+// - Trigger/duration: Skill/Burst hit, 10s, works off-field. Like every
+//   triggered buff in this repo (Noblesse Oblige, Accord, ...) this is a
+//   manual tick, default OFF, so official 7.3.0 builds are not silently
+//   inflated; the tick is always visible and labelled Beta 7.3.50
+//   (Unreleased ON), and the user turns it on when the trigger is up.
+// - No stacking with same-name sets: nonStackBuff tally 'empyrean4',
+//   same mechanism as Noblesse Oblige 'no4'.
+const [condSet4BetaPath, condSet4Beta] = cond(key, 'set4Beta')
+const set4BetaTallyWrite = greaterEqStr(
+  input.artSet[key],
+  4,
+  equalStr(condSet4Beta, 'on', input.charKey)
+)
+const set4BetaBuffObj = objKeyValMap(allElementKeys, (ele) => {
+  const [active, inactive] = nonStackBuff(
+    'empyrean4',
+    `${ele}_dmg_`,
+    percent(0.3)
+  )
+  return [
+    `${ele}_dmg_`,
+    [enlightenedTarget(active), enlightenedTarget(inactive)] as const,
+  ] as const
+})
 
 export const data: Data = dataObjForArtifactSheet(key, {
   premod: {
     enerRech_: set2_enerRech_,
     skill_dmg_: set4_skill_dmg_,
     burst_dmg_: set4_burst_dmg_,
+  },
+  teamBuff: {
+    premod: objKeyValMap(allElementKeys, (ele) => [
+      `${ele}_dmg_`,
+      set4BetaBuffObj[`${ele}_dmg_`][0],
+    ]),
+    nonStacking: {
+      empyrean4: set4BetaTallyWrite,
+    },
   },
 })
 
@@ -31,6 +94,27 @@ const sheet: SetEffectSheet = {
       {
         header: setHeader(4),
         fields: [{ node: set4_skill_dmg_ }, { node: set4_burst_dmg_ }],
+      },
+      {
+        header: setHeader(4),
+        teamBuff: true,
+        path: condSet4BetaPath,
+        value: condSet4Beta,
+        name: trm('condName'),
+        states: {
+          on: {
+            fields: [
+              ...Object.values(set4BetaBuffObj).flatMap(
+                ([active, inactive]) => [{ node: active }, { node: inactive }]
+              ),
+              {
+                text: stg('duration'),
+                value: 10,
+                unit: 's',
+              },
+            ],
+          },
+        },
       },
     ],
   },

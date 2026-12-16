@@ -71,6 +71,7 @@ export class Calculator extends Base<Tag, 'res'> {
           (q === 'count' ||
             q === 'moonsign' ||
             q === 'hexerei' ||
+            q === 'enlightened' ||
             q === 'activeEle')
         )
           return 'sum'

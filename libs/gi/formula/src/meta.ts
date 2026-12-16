@@ -2620,6 +2620,9 @@ export const conditionals = {
       type: 'bool',
     },
   },
+  EmpyreanSojourn: {
+    set4Beta: { sheet: 'EmpyreanSojourn', name: 'set4Beta', type: 'bool' },
+  },
   ScarletProof: { '4Ss': { sheet: 'ScarletProof', name: '4Ss', type: 'bool' } },
   ScionOfTheBlazingSun: {
     afterHit: { sheet: 'ScionOfTheBlazingSun', name: 'afterHit', type: 'bool' },

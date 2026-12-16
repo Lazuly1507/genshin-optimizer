@@ -144,8 +144,11 @@ async function main() {
     else unchanged++
   }
 
-  // --- Weapons & artifacts: list diff, detail for added/changed. ---
-  for (const kind of ['weapon', 'artifact'] as const) {
+  // --- Weapons: list diff, detail for added/changed. ---
+  // NOTE: a weapon whose list entry is unchanged but whose detail
+  // payload changed in beta would be missed here (262 weapons make a
+  // full detail diff expensive); artifacts below do the full diff.
+  for (const kind of ['weapon'] as const) {
     const [betaList, liveList] = await Promise.all([
       cachedJson(urls.list(betaVersion, kind)),
       cachedJson(urls.list(liveVersion, kind)),
@@ -173,6 +176,52 @@ async function main() {
       )
     })
     entities.push(...results)
+  }
+
+  // --- Artifacts: full detail diff. ---
+  // The artifact list can be identical between beta and live while a
+  // set's detail payload gains a beta effect (Empyrean Sojourn 15050 in
+  // 7.3.50: list unchanged, 4pc gained the Enlightened team buff), so
+  // list-diff alone silently misses beta-modified sets. 68 sets make
+  // the full EN detail diff cheap; CHS is fetched only for changed sets.
+  {
+    const [betaList, liveList] = await Promise.all([
+      cachedJson(urls.list(betaVersion, 'artifact')),
+      cachedJson(urls.list(liveVersion, 'artifact')),
+    ])
+    const results = await mapPool(Object.keys(betaList), 4, async (id) => {
+      const isNew = !(id in liveList)
+      const [betaEn, liveEn] = await Promise.all([
+        cachedJson(urls.detail(betaVersion, 'en', 'artifact', id)),
+        isNew
+          ? Promise.resolve(undefined)
+          : cachedJson(urls.detail(liveVersion, 'en', 'artifact', id)),
+      ])
+      if (
+        !isNew &&
+        JSON.stringify(betaEn) === JSON.stringify(liveEn) &&
+        JSON.stringify(betaList[id]) === JSON.stringify(liveList[id])
+      ) {
+        return undefined
+      }
+      const chs = await cachedJson(
+        urls.detail(betaVersion, 'chs', 'artifact', id)
+      )
+      return normalizeWeaponOrArtifact(
+        id,
+        'artifact',
+        betaList[id],
+        betaEn,
+        chs,
+        isNew ? 'beta' : 'beta-modified',
+        betaVersion,
+        liveVersion
+      )
+    })
+    for (const e of results) {
+      if (e) entities.push(e)
+      else unchanged++
+    }
   }
 
   for (const e of entities) {

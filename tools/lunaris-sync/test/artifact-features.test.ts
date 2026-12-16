@@ -182,12 +182,38 @@ describe('7.3 artifact sets Epochal Advent / Empyrean Sojourn', () => {
     expect(s).not.toContain('premod: {\n    critRate_')
     expect(s).toContain("cond(key, 'undyingRadiance')")
   })
-  it('Empyrean 4pc skill/burst 25% unconditional, ER 2pc', () => {
+  it('Empyrean official 4pc skill/burst 25% unconditional, ER 2pc', () => {
     const s = artSheet('EmpyreanSojourn')
     expect(s).toContain('enerRech_')
     expect(s).toContain('skill_dmg_')
     expect(s).toContain('burst_dmg_')
-    expect(s).not.toContain('cond(')
+  })
+  it('Empyrean beta 7.3.50 team buff: Enlightened-only, tick, non-stack', () => {
+    const s = artSheet('EmpyreanSojourn')
+    // Beta clause exists in 7.3.50 detail payload, not in 7.3.0; the
+    // artifact list is identical between versions, so list-diff sync
+    // missed it. Tick-gated teamBuff, Enlightened recipients only.
+    expect(s).toContain("cond(key, 'set4Beta')")
+    expect(s).toContain('enlightenedTarget')
+    expect(s).toContain('teamBuff: true')
+    expect(s).toContain("nonStackBuff(\n    'empyrean4'")
+    expect(s).toContain('percent(0.3)')
+    expect(s).not.toContain('physical_dmg_')
+    for (const lang of ['vi', 'en', 'chs']) {
+      const label = json(
+        `libs/gi/localization/assets/locales/${lang}/artifact_EmpyreanSojourn.json`
+      )
+      expect(label.condName).toContain('Beta 7.3.50')
+      const desc = json(
+        `libs/gi/dm-localization/assets/locales/${lang}/artifact_EmpyreanSojourn_gen.json`
+      )
+      expect(desc.setEffects['4']).toContain('Beta 7.3.50')
+    }
+    const vi = json(
+      'libs/gi/localization/assets/locales/vi/artifact_EmpyreanSojourn.json'
+    )
+    expect(vi.condName).toContain('Khải Huyền')
+    expect(vi.condName).toContain('hậu phương')
   })
   it('both sets registered in consts and stats with 4/5 rarities', () => {
     const consts = readFileSync(

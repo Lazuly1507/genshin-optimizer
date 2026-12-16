@@ -3,11 +3,11 @@
     "dataVersion": "7.3.50",
     "liveVersion": "7.3.0",
     "unreleased": true,
-    "fetchedAt": "2026-12-15T13:56:28.923Z",
+    "fetchedAt": "2026-12-16T03:30:09.209Z",
     "counts": {
       "added": 4,
-      "modified": 11,
-      "unchanged": 458
+      "modified": 12,
+      "unchanged": 457
     },
     "warnings": [
       "character 10000003: beta payload has stray constellation keys const7, const8, const9, const10, const11, const12 (ignored; likely upstream data contamination)",
@@ -88,7 +88,8 @@
       "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R2] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
       "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R3] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
       "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R4] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
-      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R5] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\""
+      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R5] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
+      "artifact 15050 Empyrean Sojourn (遥天奉翠华引): unclassified [zh:independent-multi-造成的伤害提升% != zh:talent-scaling-技能伤害] \"[setBonus.4pc] 装备者的元素战技与元素爆发造成的伤害提升25%。\""
     ],
     "errors": []
   },
@@ -6000,6 +6001,44 @@
           "textEn": "[passive.R5] This bonus is increased by 50% if the equipping character is from Liyue.",
           "matchedTemplate": "none",
           "confidence": "low"
+        }
+      ]
+    },
+    {
+      "id": 15050,
+      "kind": "artifact",
+      "name": "Empyrean Sojourn",
+      "nameZh": "遥天奉翠华引",
+      "status": "beta-modified",
+      "dataVersion": "7.3.50",
+      "liveVersion": "7.3.0",
+      "coefficients": [
+        {
+          "type": "stat-bonus",
+          "value": 20,
+          "isPercent": true,
+          "textZh": "[setBonus.2pc] 元素充能效率提高20%。",
+          "textEn": "[setBonus.2pc] Energy Recharge +20%.",
+          "matchedTemplate": "zh:stat-bonus-属性提升",
+          "confidence": "medium"
+        },
+        {
+          "type": "unknown",
+          "value": 25,
+          "isPercent": true,
+          "textZh": "[setBonus.4pc] 装备者的元素战技与元素爆发造成的伤害提升25%。",
+          "textEn": "[setBonus.4pc] Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%.",
+          "matchedTemplate": "zh:independent-multi-造成的伤害提升% != zh:talent-scaling-技能伤害",
+          "confidence": "low"
+        },
+        {
+          "type": "dmg-bonus",
+          "value": 30,
+          "isPercent": true,
+          "textZh": "[setBonus.4pc] 装备者的元素战技或元素爆发命中敌人时，队伍中附近的启玄角色所有元素伤害加成提高30%，持续10秒；",
+          "textEn": "[setBonus.4pc] Nearby Enlightened party members gain a 30% All Elemental DMG Bonus for 10s when the equipping character's Elemental Skill or Elemental Burst hits an opponent.",
+          "matchedTemplate": "zh:dmg-bonus-伤害加成",
+          "confidence": "high"
         }
       ]
     }
