@@ -61,3 +61,36 @@ export async function fetchJson(url: string): Promise<unknown> {
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
   return res.json()
 }
+
+export async function fetchRosterSnapshot(
+  version: string,
+  locale: 'en' | 'chs',
+  fetcher: (url: string) => Promise<unknown> = fetchJson
+): Promise<{
+  version: string
+  locale: 'en' | 'chs'
+  fetchedAt: string
+  charList: Record<string, unknown>
+  characters: Record<string, unknown>
+}> {
+  const charList = (await fetcher(urls.list(version, 'char'))) as Record<
+    string,
+    unknown
+  >
+  const characters: Record<string, unknown> = {}
+  for (const id of Object.keys(charList)) {
+    try {
+      characters[id] = await fetcher(urls.detail(version, locale, 'char', id))
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith('HTTP 404')) continue
+      throw err
+    }
+  }
+  return {
+    version,
+    locale,
+    fetchedAt: new Date().toISOString(),
+    charList,
+    characters,
+  }
+}

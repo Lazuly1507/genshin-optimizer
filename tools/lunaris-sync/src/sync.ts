@@ -16,7 +16,18 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { fetchJson, liveVersionOf, urls, type VersionInfo } from './lunaris'
+import {
+  fetchJson,
+  fetchRosterSnapshot,
+  liveVersionOf,
+  urls,
+  type VersionInfo,
+} from './lunaris'
+import {
+  buildRosterReport,
+  normalizeKit,
+  saveRosterSnapshot,
+} from './domain/ingest'
 import {
   normalizeCharacter,
   normalizeWeaponOrArtifact,
@@ -27,6 +38,8 @@ import type { GameEntity, SyncReport } from './types'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const cacheDir = join(root, '.cache')
 const refresh = process.argv.includes('--refresh')
+const withSnapshot = process.argv.includes('--snapshot')
+const withDomainReport = process.argv.includes('--domain-report')
 
 async function cachedJson(url: string): Promise<any> {
   const file = join(
@@ -285,6 +298,33 @@ async function main() {
       `unchanged=${unchanged} warnings=${warnings.length} errors=${errors.length}`
   )
   console.log('wrote data/beta-overlay.json and data/sync-report.md')
+
+  if (withSnapshot || withDomainReport) {
+    const enSnap = await fetchRosterSnapshot(betaVersion, 'en', cachedJson)
+    const chsSnap = await fetchRosterSnapshot(betaVersion, 'chs', cachedJson)
+    if (withSnapshot) {
+      const snapDir = join(root, 'data', 'snapshots')
+      await saveRosterSnapshot(enSnap, snapDir)
+      await saveRosterSnapshot(chsSnap, snapDir)
+      console.log(`wrote raw snapshots under data/snapshots/${betaVersion}/`)
+    }
+    if (withDomainReport) {
+      const drafts = Object.keys(enSnap.charList).map((id) =>
+        normalizeKit(id, enSnap, chsSnap)
+      )
+      const domainReport = buildRosterReport(drafts)
+      await writeFile(
+        join(root, 'data', 'domain-roster-report.json'),
+        JSON.stringify(domainReport, null, 2)
+      )
+      console.log(
+        `domain-report: chars=${domainReport.totalCharacters} ` +
+          `abilities=${domainReport.totalAbilities} hits=${domainReport.totalHits} ` +
+          `unresolved=${domainReport.totalUnresolvedDescriptions}`
+      )
+    }
+  }
+
   if (errors.length) process.exitCode = 1
 }
 

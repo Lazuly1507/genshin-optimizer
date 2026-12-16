@@ -31,3 +31,14 @@ weapon, artifact set, optimizer workflow, locale string, or source description
 has been audited. Expand the spec with a named numeric oracle for each
 additional behavior. Unknown/conflicting Lunaris descriptions remain manual
 review items; no screenshot is used as a substitute for that oracle.
+
+## Kit domain engine & versioned snapshots
+
+- **Source refresh & snapshots:** Run `bun tools/lunaris-sync/src/sync.ts --snapshot --domain-report` (add `--refresh` to bypass `.cache/`) to persist raw versioned EN/CHS payloads under `tools/lunaris-sync/data/snapshots/<version>/<locale>/` (git-ignored) and write `tools/lunaris-sync/data/domain-roster-report.json`.
+- **Domain tests & typecheck:**
+  ```powershell
+  node ./node_modules/vitest/vitest.mjs run --root tools/lunaris-sync
+  node ./node_modules/typescript/bin/tsc -p tools/lunaris-sync/tsconfig.json --noEmit
+  ```
+- **Trace & scenario linking:** `BattleContext.evaluateFormula()` emits `EvaluationTrace` (`memberId`, `timestampSec`, `resolved.activeStates`, `resolved.effectResults`, `formulaTrace`, `value`). Cypress `recordDelta` emits `scenarioId` in each `[agent-qa]` JSON line (`hutao.paramita.self_crit_cap`, `hutao.paramita_flutter_by.non_stacking`, `empyrean.4pc.eligible_buff`, `empyrean.4pc.recipient_filter_excluded`, `empyrean.4pc.restored_baseline`).
+- **Unresolved review workflow & coverage:** `normalizeKit()` maps stable upstream paths and preserves prose descriptions as `unresolvedDescriptions` (`reviewStatus: 'pending'`) without guessing runtime `Effect`s. Roster completeness (`domain-roster-report.json`) is reported separately from verified mechanics/oracle coverage (currently the 4-member Hu Tao / Yelan / Pingmo / Citlali + Empyrean 4pc vertical slice).

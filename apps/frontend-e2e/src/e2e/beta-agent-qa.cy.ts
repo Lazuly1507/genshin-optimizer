@@ -68,6 +68,7 @@ function openTeamSettings() {
 }
 
 function recordDelta(
+  scenarioId: string,
   name: string,
   recipient: string,
   metric: string,
@@ -77,6 +78,7 @@ function recordDelta(
   tolerance = 0.11
 ) {
   const record = {
+    scenarioId,
     test: name,
     recipient,
     metric,
@@ -184,6 +186,7 @@ describe('agent-driven beta QA (DOM only; no screenshots)', {
           const expectedSelfDelta =
             Math.min(100, hutaoBothOff + 12) - hutaoBothOff
           recordDelta(
+            'hutao.paramita.self_crit_cap',
             'Hu Tao receives Paramita CRIT Rate while active',
             'Hu Tao',
             'CRIT Rate',
@@ -194,6 +197,7 @@ describe('agent-driven beta QA (DOM only; no screenshots)', {
         })
         readBasicStat('Yelan', 'CRIT Rate').then((yelanBothOn) => {
           recordDelta(
+            'hutao.paramita_flutter_by.non_stacking',
             'Hu Tao Paramita + Flutter By anti-stacking',
             'Yelan',
             'CRIT Rate',
@@ -231,6 +235,7 @@ describe('agent-driven beta QA (DOM only; no screenshots)', {
       cy.wrap(affected).each(({ key, stat }) =>
         readBasicStat(key, stat).then((value) => {
           recordDelta(
+            'empyrean.4pc.eligible_buff',
             'Empyrean Sojourn beta 4pc',
             key,
             stat,
@@ -242,6 +247,7 @@ describe('agent-driven beta QA (DOM only; no screenshots)', {
       )
       readBasicStat('Citlali', 'Cryo DMG Bonus').then((value) => {
         recordDelta(
+          'empyrean.4pc.recipient_filter_excluded',
           'Empyrean recipient filter',
           'Citlali',
           'Cryo DMG Bonus',
@@ -254,6 +260,7 @@ describe('agent-driven beta QA (DOM only; no screenshots)', {
         cy.wrap(affected).each(({ key, stat }) =>
           readBasicStat(key, stat).then((restored) => {
             recordDelta(
+              'empyrean.4pc.restored_baseline',
               'Empyrean Sojourn beta 4pc restored to baseline',
               key,
               stat,
