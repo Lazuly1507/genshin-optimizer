@@ -1,0 +1,29 @@
+{
+  "setName": "Di Tích Khai Sử",
+  "setEffects": {
+    "2": "Tấn Công tăng 18%.",
+    "4": "Người trang bị thi triển Kỹ Năng Nguyên Tố, Kỹ Năng Nộ hoặc Đánh Thường sẽ nhận 1 Tia Lửa Sao, tối đa giữ 2. Khi còn ít nhất 1 Tia Lửa Sao, người trang bị nhận Hào Quang Bất Diệt: Tỷ Lệ Bạo Kích của sát thương Băng gây ra tăng 20%, nếu sát thương đó là sát thương phản ứng Tinh Thiểm thì Tỷ Lệ Bạo Kích tăng thêm 20%. Khi ở trên sân, mỗi 3s mất 1 Tia Lửa Sao; khi Tia Lửa Sao tắt hết, Hào Quang Bất Diệt kết thúc."
+  },
+  "pieces": {
+    "flower": {
+      "name": "Hoa Ân Điển",
+      "desc": "Di Tích Khai Sử"
+    },
+    "plume": {
+      "name": "Lông Vũ Thiên Mệnh",
+      "desc": "Di Tích Khai Sử"
+    },
+    "sands": {
+      "name": "Đồng Hồ Trung Thành",
+      "desc": "Di Tích Khai Sử"
+    },
+    "goblet": {
+      "name": "Chén Kiên Định",
+      "desc": "Di Tích Khai Sử"
+    },
+    "circlet": {
+      "name": "Vương Miện Chính Nghĩa",
+      "desc": "Di Tích Khai Sử"
+    }
+  }
+}

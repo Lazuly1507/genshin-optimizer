@@ -75,6 +75,7 @@ const bySet: Partial<Record<ArtifactSetKey, Record<string, CondSrc>>> = {
   },
   PaleFlame: { stacks: { sheet: 'hitOp.skill' } },
   RetracingBolide: { state: { sheet: 'protectedByShield' } },
+  EpochalAdvent: { undyingRadiance: { art: 'condName' } },
   ScarletProof: { '4Ss': { sheet: 'elementalReaction.stellarswirl' } },
   ShimenawasReminiscence: { usedEnergy: { art: 'afterUseEnergy' } },
   SilkenMoonsSerenade: { '4GleamingMoon': { sheet: 'hitOp.ele' } },

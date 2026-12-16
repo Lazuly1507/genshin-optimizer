@@ -1,0 +1,29 @@
+{
+  "setName": "Empyrean Sojourn",
+  "setEffects": {
+    "2": "Energy Recharge +20%.",
+    "4": "Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%. This may gain completely new blessings once the Xiao Lanterns rise high in the sky once more..."
+  },
+  "pieces": {
+    "flower": {
+      "name": "Blossom of the Ephemeral Dawn",
+      "desc": "Empyrean Sojourn"
+    },
+    "plume": {
+      "name": "Plume of the Crystal Rill",
+      "desc": "Empyrean Sojourn"
+    },
+    "sands": {
+      "name": "Sundial of the Lingering Hours",
+      "desc": "Empyrean Sojourn"
+    },
+    "goblet": {
+      "name": "Goblet of Vernal Splendor",
+      "desc": "Empyrean Sojourn"
+    },
+    "circlet": {
+      "name": "Circlet of the Sunlit Firmament",
+      "desc": "Empyrean Sojourn"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "setName": "Du Hành Thiên Cung",
+  "setEffects": {
+    "2": "Hiệu Quả Nạp Nguyên Tố tăng 20%.",
+    "4": "Sát thương Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của người trang bị tăng 25%. Khi đèn Tiêu lại bay cao trên bầu trời, có lẽ sẽ nhận được thêm phúc lành hoàn toàn mới..."
+  },
+  "pieces": {
+    "flower": {
+      "name": "Hoa Bình Minh Phù Du",
+      "desc": "Du Hành Thiên Cung"
+    },
+    "plume": {
+      "name": "Lông Suối Pha Lê",
+      "desc": "Du Hành Thiên Cung"
+    },
+    "sands": {
+      "name": "Đồng Hồ Giờ Lưu Luyến",
+      "desc": "Du Hành Thiên Cung"
+    },
+    "goblet": {
+      "name": "Ly Xuân Quang Rực Rỡ",
+      "desc": "Du Hành Thiên Cung"
+    },
+    "circlet": {
+      "name": "Nón Vòm Trời Nắng Ấm",
+      "desc": "Du Hành Thiên Cung"
+    }
+  }
+}

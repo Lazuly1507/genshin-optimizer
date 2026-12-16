@@ -2613,6 +2613,13 @@ export const conditionals = {
       list: ['hydro', 'pyro', 'cryo', 'electro'],
     },
   },
+  EpochalAdvent: {
+    undyingRadiance: {
+      sheet: 'EpochalAdvent',
+      name: 'undyingRadiance',
+      type: 'bool',
+    },
+  },
   ScarletProof: { '4Ss': { sheet: 'ScarletProof', name: '4Ss', type: 'bool' } },
   ScionOfTheBlazingSun: {
     afterHit: { sheet: 'ScionOfTheBlazingSun', name: 'afterHit', type: 'bool' },

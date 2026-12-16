@@ -167,3 +167,38 @@ describe('beta audit 2026-12-16 recipient/field-scope regressions', () => {
     }
   })
 })
+
+describe('7.3 artifact sets Epochal Advent / Empyrean Sojourn', () => {
+  const artSheet = (k: string) =>
+    readFileSync(
+      join(root, `libs/gi/sheets/src/Artifacts/${k}/index.tsx`),
+      'utf8'
+    )
+  it('Epochal crit is cryo-only plus Stellar Glimmer extra, tick-gated', () => {
+    const s = artSheet('EpochalAdvent')
+    expect(s).toContain('cryo_critRate_')
+    expect(s).toContain('stellarconduct_critRate_')
+    expect(s).toContain('stellarswirl_critRate_')
+    expect(s).not.toContain('premod: {\n    critRate_')
+    expect(s).toContain("cond(key, 'undyingRadiance')")
+  })
+  it('Empyrean 4pc skill/burst 25% unconditional, ER 2pc', () => {
+    const s = artSheet('EmpyreanSojourn')
+    expect(s).toContain('enerRech_')
+    expect(s).toContain('skill_dmg_')
+    expect(s).toContain('burst_dmg_')
+    expect(s).not.toContain('cond(')
+  })
+  it('both sets registered in consts and stats with 4/5 rarities', () => {
+    const consts = readFileSync(
+      join(root, 'libs/gi/consts/src/artifact.ts'),
+      'utf8'
+    )
+    const stats = json('libs/gi/stats/src/allStat_gen.json')
+    for (const k of ['EpochalAdvent', 'EmpyreanSojourn']) {
+      expect(consts).toContain(`'${k}'`)
+      expect(stats.art.data[k].rarities).toEqual([4, 5])
+      expect(stats.art.data[k].slots).toHaveLength(5)
+    }
+  })
+})
