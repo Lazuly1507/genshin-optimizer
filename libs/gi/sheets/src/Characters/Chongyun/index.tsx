@@ -343,7 +343,7 @@ const sheet: TalentSheet = {
       canShow: equal(condSkill, 'activeInArea', 1),
       fields: [
         {
-          node: infoMut(nodeAsc1Disp, { path: 'atkSPD_' }),
+          node: infoMut(nodeAsc1Disp, { path: 'atkSPD_', isTeamBuff: true }),
         },
       ],
     }),

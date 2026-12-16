@@ -140,15 +140,15 @@ const team_enerRech_ = makeGrandTri(condTriEner, "enerRech_");
 // One-line display nodes for the shared values (separate from team nodes).
 const grandDmgDisp = infoMut(
   prod(dmBeta.grandShare, makeTriValue(condTriDmg, "all_dmg_")),
-  { name: ct.ch("betaUi.grandDmg"), unit: "%" },
+  { name: ct.ch("betaUi.grandDmg"), unit: "%", isTeamBuff: true },
 );
 const grandCritDisp = infoMut(
   prod(dmBeta.grandShare, makeTriValue(condTriCrit, "critRate_")),
-  { name: ct.ch("betaUi.grandCrit"), unit: "%" },
+  { name: ct.ch("betaUi.grandCrit"), unit: "%", isTeamBuff: true },
 );
 const grandEnerDisp = infoMut(
   prod(dmBeta.grandShare, makeTriValue(condTriEner, "enerRech_")),
-  { name: ct.ch("betaUi.grandEner"), unit: "%" },
+  { name: ct.ch("betaUi.grandEner"), unit: "%", isTeamBuff: true },
 );
 
 // --- Passive2: next Capture after Burst gains flat 444% ATK ---
@@ -355,18 +355,33 @@ const sheet: TalentSheet = {
     ct.condTem("passive1", {
       value: condTriDmg,
       path: condTriDmgPath,
+      // Grand Accord shares 75% of Tri Cơ with Enlightened teammates, so
+      // the stack ticks must also show in Team Settings (same class as
+      // Hu Tao Paramita): otherwise the shared buff reads 0 there until
+      // stacks are set on Qingping's own page.
+      teamBuff: true,
       name: ct.ch("betaUi.triDmgCond"),
       states: triStates(tri_all_dmg_, "all_dmg_"),
     }),
     ct.condTem("passive1", {
       value: condTriCrit,
       path: condTriCritPath,
+      // Grand Accord shares 75% of Tri Cơ with Enlightened teammates, so
+      // the stack ticks must also show in Team Settings (same class as
+      // Hu Tao Paramita): otherwise the shared buff reads 0 there until
+      // stacks are set on Qingping's own page.
+      teamBuff: true,
       name: ct.ch("betaUi.triCritCond"),
       states: triStates(tri_critRate_, "critRate_"),
     }),
     ct.condTem("passive1", {
       value: condTriEner,
       path: condTriEnerPath,
+      // Grand Accord shares 75% of Tri Cơ with Enlightened teammates, so
+      // the stack ticks must also show in Team Settings (same class as
+      // Hu Tao Paramita): otherwise the shared buff reads 0 there until
+      // stacks are set on Qingping's own page.
+      teamBuff: true,
       name: ct.ch("betaUi.triEnerCond"),
       states: triStates(tri_enerRech_, "enerRech_"),
     }),

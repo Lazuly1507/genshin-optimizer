@@ -462,7 +462,7 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(cryo_dmg_disp, { path: 'cryo_dmg_' }),
+              node: infoMut(cryo_dmg_disp, { path: 'cryo_dmg_', isTeamBuff: true }),
             },
           ],
         },

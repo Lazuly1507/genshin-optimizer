@@ -564,7 +564,7 @@ const sheet: TalentSheet = {
         field: {
           fields: [
             {
-              node: infoMut(nodeAsc1Disp, { path: 'cryo_dmg_' }), // Jank
+              node: infoMut(nodeAsc1Disp, { path: 'cryo_dmg_', isTeamBuff: true }),
             },
           ],
         },
@@ -578,7 +578,7 @@ const sheet: TalentSheet = {
           unit: 's',
         },
         {
-          node: infoMut(nodeC2Disp, { path: 'cryo_critDMG_' }),
+          node: infoMut(nodeC2Disp, { path: 'cryo_critDMG_', isTeamBuff: true }),
         },
       ],
       teamBuff: true,

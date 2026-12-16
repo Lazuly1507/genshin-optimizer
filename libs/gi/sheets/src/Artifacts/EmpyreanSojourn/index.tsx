@@ -77,6 +77,7 @@ const set4BetaDisp = nonStackBuff("empyrean4", "all_dmg_", percent(0.3)).map(
     infoMut(enlightenedTarget(node), {
       name: trm("condName"),
       unit: "%",
+      isTeamBuff: true,
     }),
 );
 

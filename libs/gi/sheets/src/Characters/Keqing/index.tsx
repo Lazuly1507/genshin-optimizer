@@ -499,6 +499,9 @@ const sheet: TalentSheet = {
   lockedPassive: ct.talentTem(
     'lockedPassive',
     betaSections(ct, conds, {
+      // Accord gates the C4 team Skill/Burst DMG Bonus, so the
+      // beta/Accord/Grand Accord ticks must show in Team Settings.
+      teamBuff: true,
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.starslash, {

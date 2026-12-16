@@ -219,6 +219,7 @@ const p2EleDmg = Object.fromEntries(
 const p2EleDmgDisp = infoMut(makeP2EleDmg("hydro"), {
   name: ct.ch("betaUi.p2EleDmg"),
   unit: "%",
+  isTeamBuff: true,
 });
 
 // --- LockedPassive: Grand Accord ATK +30% (Pingmo + Enlightened) ---
@@ -618,6 +619,9 @@ const sheet: TalentSheet = {
     ct.condTem("constellation6", {
       value: condC6Burst,
       path: condC6BurstPath,
+      // Post-Burst state also turns Panorama (team Elemental DMG Bonus)
+      // on via panoramaOn, so this tick must show in Team Settings too.
+      teamBuff: true,
       name: ct.ch("betaUi.c6BurstCond"),
       states: {
         on: {
