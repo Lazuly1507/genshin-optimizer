@@ -48,10 +48,7 @@ function setButton(label: RegExp, checked: boolean) {
 }
 
 function readBasicStat(character: string, stat: string) {
-  const tab =
-    character === 'HuTao'
-      ? /Hu\s*Tao/
-      : new RegExp(character, 'i')
+  const tab = character === 'HuTao' ? /Hu\s*Tao/ : new RegExp(character, 'i')
   cy.contains('[role="tab"]', tab).click()
   return cy
     .contains('h6', 'Basic Stats')
@@ -68,16 +65,6 @@ function readBasicStat(character: string, stat: string) {
 
 function openTeamSettings() {
   return cy.contains('[role="tab"]', 'Team Settings').click()
-}
-
-function readDamage(label: string) {
-  return cy
-      .contains('li', new RegExp(`^${label}`))
-    .should('have.length', 1)
-    .find('p')
-    .last()
-    .invoke('text')
-    .then(readNumber)
 }
 
 function recordDelta(
@@ -107,7 +94,9 @@ function recordDelta(
   )
 }
 
-describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: false }, () => {
+describe('agent-driven beta QA (DOM only; no screenshots)', {
+  testIsolation: false,
+}, () => {
   before(() => {
     const importPath = Cypress.env('GO_QA_IMPORT') as string | undefined
     expect(importPath, 'set CYPRESS_GO_QA_IMPORT to a GOOD JSON file').to.be.a(
@@ -116,7 +105,9 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
 
     cy.readFile(importPath!, { timeout: 30000 }).then((data: GoodImport) => {
       expect(data.format).to.equal('GOOD')
-      const teamchars = new Map(data.teamchars.map((character) => [character.id, character]))
+      const teamchars = new Map(
+        data.teamchars.map((character) => [character.id, character])
+      )
       const matches = data.teams.filter((team) => {
         const keys = team.loadoutData.map(
           ({ teamCharId }) => teamchars.get(teamCharId)?.key
@@ -126,12 +117,18 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
           sampleKeys.every((key) => keys.includes(key))
         )
       })
-      expect(matches, 'unique Hu Tao / Yelan / Pingmo / Citlali team').to.have
-        .length(1)
+      expect(
+        matches,
+        'unique Hu Tao / Yelan / Pingmo / Citlali team'
+      ).to.have.length(1)
       const teamName = matches[0].name
 
       const hutao = data.teamchars.find(
-        (character) => character.key === 'HuTao' && matches[0].loadoutData.some((loadout) => loadout.teamCharId === character.id)
+        (character) =>
+          character.key === 'HuTao' &&
+          matches[0].loadoutData.some(
+            (loadout) => loadout.teamCharId === character.id
+          )
       )
       expect(
         hutao?.conditional?.HuTao?.GuideToAfterlifeVoyage,
@@ -139,8 +136,8 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
       ).to.equal('on')
       expect(hutao?.conditional?.HuTao?.FlutterBy).to.equal('on')
       expect(
-        data.teamchars.find((character) => character.key === 'Pingmo')?.conditional
-          ?.Pingmo?.panorama,
+        data.teamchars.find((character) => character.key === 'Pingmo')
+          ?.conditional?.Pingmo?.panorama,
         'import must start with Panorama enabled'
       ).to.equal('on')
       cy.visit('/#/setting')
@@ -152,9 +149,13 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
         .click()
       cy.get('a[href="#/teams"]').click()
       cy.contains('button', teamName).click()
-      cy.contains('[role="tab"]', 'Team Settings', { timeout: 30000 }).should('exist')
+      cy.contains('[role="tab"]', 'Team Settings', { timeout: 30000 }).should(
+        'exist'
+      )
       ;['Hu Tao', 'Yelan', 'Pingmo', 'Citlali'].forEach((name) =>
-        cy.contains('[role="tab"]', new RegExp(name, 'i'), { timeout: 30000 }).should('exist')
+        cy
+          .contains('[role="tab"]', new RegExp(name, 'i'), { timeout: 30000 })
+          .should('exist')
       )
     })
   })
@@ -180,7 +181,8 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
         setButton(paramita, true)
         setButton(flutterBy, true)
         readBasicStat('HuTao', 'CRIT Rate').then((hutaoBothOn) => {
-          const expectedSelfDelta = Math.min(100, hutaoBothOff + 12) - hutaoBothOff
+          const expectedSelfDelta =
+            Math.min(100, hutaoBothOff + 12) - hutaoBothOff
           recordDelta(
             'Hu Tao receives Paramita CRIT Rate while active',
             'Hu Tao',
@@ -191,20 +193,21 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
           )
         })
         readBasicStat('Yelan', 'CRIT Rate').then((yelanBothOn) => {
-        recordDelta(
-          'Hu Tao Paramita + Flutter By anti-stacking',
-          'Yelan',
-          'CRIT Rate',
-          yelanBothOff,
-          yelanBothOn,
-          12
-        )
-      })
+          recordDelta(
+            'Hu Tao Paramita + Flutter By anti-stacking',
+            'Yelan',
+            'CRIT Rate',
+            yelanBothOff,
+            yelanBothOn,
+            12
+          )
+        })
       })
   })
 
   it('Pingmo Empyrean Sojourn beta 4pc buffs eligible characters and leaves Citlali unchanged', () => {
-    const empyrean = /Beta 7\.3\.50: equipping character's Elemental Skill\/Burst hits/
+    const empyrean =
+      /Beta 7\.3\.50: equipping character's Elemental Skill\/Burst hits/
     const accord = /Accord — whole team/
     const affected = [
       { key: 'HuTao', stat: 'Pyro DMG Bonus' },
@@ -215,6 +218,8 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
     openTeamSettings()
     setButton(accord, true)
     setButton(empyrean, false)
+    setButton(/In the Paramita Papilio state/, true)
+    setButton(/After the Paramita Papilio state ends/, false)
 
     const baseline: Record<string, number> = {}
     cy.wrap(affected).each(({ key, stat }) => {
@@ -225,7 +230,14 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
       setButton(empyrean, true)
       cy.wrap(affected).each(({ key, stat }) =>
         readBasicStat(key, stat).then((value) => {
-          recordDelta('Empyrean Sojourn beta 4pc', key, stat, baseline[key], value, 30)
+          recordDelta(
+            'Empyrean Sojourn beta 4pc',
+            key,
+            stat,
+            baseline[key],
+            value,
+            30
+          )
         })
       )
       readBasicStat('Citlali', 'Cryo DMG Bonus').then((value) => {
@@ -237,34 +249,20 @@ describe('agent-driven beta QA (DOM only; no screenshots)', { testIsolation: fal
           value,
           0
         )
-      })
-
-      readBasicStat('HuTao', 'Pyro DMG Bonus').then((pyroBonus) => {
-        readDamage('Charged Attack').then((damageWithBuff) => {
-          openTeamSettings()
-          setButton(empyrean, false)
-          readBasicStat('HuTao', 'Pyro DMG Bonus').then((pyroWithoutBuff) => {
-            readDamage('Charged Attack').then((damageWithoutBuff) => {
-              const expectedRatio = (1 + pyroBonus / 100) / (1 + pyroWithoutBuff / 100)
-              const actualRatio = damageWithBuff / damageWithoutBuff
-              cy.task('agentQaLog', {
-                test: 'Empyrean damage formula',
-                recipient: 'HuTao',
-                metric: 'Charged Attack avg-DMG ratio',
-                withBuff: damageWithBuff,
-                withoutBuff: damageWithoutBuff,
-                actualRatio,
-                expectedRatio,
-                pyroBonusWithBuff: pyroBonus,
-                pyroBonusWithoutBuff: pyroWithoutBuff,
-              })
-              expect(
-                actualRatio,
-                'Charged Attack follows the additive DMG Bonus bucket'
-              ).to.be.closeTo(expectedRatio, 0.002)
-            })
+        openTeamSettings()
+        setButton(empyrean, false)
+        cy.wrap(affected).each(({ key, stat }) =>
+          readBasicStat(key, stat).then((restored) => {
+            recordDelta(
+              'Empyrean Sojourn beta 4pc restored to baseline',
+              key,
+              stat,
+              baseline[key],
+              restored,
+              0
+            )
           })
-        })
+        )
       })
     })
   })

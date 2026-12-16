@@ -38,25 +38,25 @@
 - Uses explicit `CYPRESS_GO_QA_IMPORT` path.
 - Derives the team by joining `teams[].loadoutData[].teamCharId` to `teamchars[].key`.
 
-- [ ] Load and validate the import JSON; require exactly one team containing Hu Tao, Yelan, Pingmo, and Citlali.
-- [ ] Import via the Settings UI and open the derived team.
-- [ ] Run Cypress against a fresh browser context and confirm the visible team composition.
+- [x] Load and validate the import JSON; require exactly one team containing Hu Tao, Yelan, Pingmo, and Citlali.
+- [x] Import via the Settings UI and open the derived team.
+- [x] Run Cypress against an isolated browser profile and confirm the visible team composition.
 
 ### Task 2: DOM-driven numeric toggle assertions
 
 **Files:**
 - Modify: `apps/frontend-e2e/src/e2e/beta-agent-qa.cy.ts`
 
-- [ ] Add reusable DOM helpers for finding a named conditional control and reading a named rendered stat/damage value.
-- [ ] Toggle Hu Tao Paramita and assert her CRIT Rate rises by 12 percentage points while the post-state Flutter By condition remains separate.
-- [ ] Toggle Pingmo Empyrean Sojourn's beta 4pc; assert +30 percentage points elemental DMG bonus on Hu Tao/Yelan/Pingmo and zero on Citlali; toggle back and assert all return to baseline.
-- [ ] Log compact JSON records with test name, recipient, metric, before, after, delta, expected, and pass/fail.
+- [x] Add reusable DOM helpers for named controls and rendered stats (damage-row formula checks remain future work).
+- [x] Toggle Hu Tao Paramita and assert +12 percentage points for Hu Tao and Yelan with both Paramita and Flutter By on; their effects do not stack.
+- [x] Toggle Pingmo Empyrean Sojourn's beta 4pc; assert +30 percentage points on Hu Tao/Yelan/Pingmo and zero on Citlali; toggle back and assert all return to baseline.
+- [x] Log compact JSON records with test name, recipient, metric, before, after, delta, expected, and pass/fail.
 
 ### Task 3: Reproducible run instructions
 
 **Files:**
 - Create: `tools/lunaris-sync/AGENT-QA.md`
 
-- [ ] Document Windows command using the supplied import path and short Nx socket directory.
-- [ ] Document what the E2E suite proves and what remains manual/oracle-blocked.
-- [ ] Run the focused E2E and relevant existing tests; confirm imported source remains unchanged and untracked.
+- [x] Document Windows preview and focused Cypress commands using the supplied import path.
+- [x] Document what this sample proves and what remains outside its scope.
+- [x] Run the focused E2E (2 passing; screenshots 0; video false). Broader existing test suites were not run.

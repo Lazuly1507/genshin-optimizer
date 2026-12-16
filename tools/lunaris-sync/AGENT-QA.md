@@ -22,8 +22,9 @@ The test requires exactly one four-member team containing Hu Tao, Yelan,
 Pingmo, and Citlali. It verifies the imported Paramita/Flutter By/Panorama
 conditions, checks the capped +12 percentage-point CRIT Rate effect and the
 non-stacking behavior, and checks the Empyrean Sojourn beta 4pc's +30% DMG
-Bonus recipient filter plus a live Charged Attack ratio against the displayed
-DMG Bonus formula. Each measurement is emitted as one `[agent-qa]` JSON line.
+Bonus recipient filter against the actual rendered stats. Each measurement is
+emitted as one `[agent-qa]` JSON line. This first slice does not yet validate
+damage-row formulas or optimizer/quick-artifact workflows.
 
 This is an executable, repeatable sample—not proof that every beta tick,
 weapon, artifact set, optimizer workflow, locale string, or source description

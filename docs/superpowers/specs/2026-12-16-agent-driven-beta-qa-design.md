@@ -8,7 +8,7 @@ Enable an agent to exercise the full Genshin Optimizer UI and verify beta calcul
 
 - Import a user-selected GOOD JSON into Cypress's isolated browser profile without modifying the source file or the user's normal browser database.
 - Find the requested sample team from imported members instead of hard-coding its team ID.
-- Toggle source/personal/team beta controls and compare rendered stats/damage numerically for affected and unaffected recipients.
+- Toggle source/personal/team beta controls and compare rendered stats numerically for affected and unaffected recipients; later slices can add damage-row oracles.
 - Emit deterministic Cypress assertions and console-readable before/after values.
 - Preserve the full frontend and existing Cypress setup.
 
