@@ -69,5 +69,11 @@
       "delCharNotInImport": "Assume the import is your full inventory of characters. Characters in the GO Inventory that don't exist in the import will be deleted.",
       "keepCharNotInImport": "Assume the import is a partial inventory of characters. Nothing will be deleted."
     }
+  },
+  "themeCard": {
+    "title": "Theme",
+    "desc": "Liquid Glass white-blue is the new default (rounded boxes, light frosted glass). Classic keeps the previous dark theme. Your choice is saved on this device.",
+    "glass": "Liquid Glass (new)",
+    "classic": "Classic (dark)"
   }
 }

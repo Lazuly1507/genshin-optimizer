@@ -100,7 +100,10 @@ export default function TeamCharacterSelector({
             backgroundColor: 'rgba(255,255,255,0.1)',
           },
           '& .Mui-selected': {
-            color: 'white !important',
+            color:
+              theme.palette.mode === 'light'
+                ? '#102a43 !important'
+                : 'white !important',
           },
           '& .MuiTabs-indicator': {
             height: '4px',

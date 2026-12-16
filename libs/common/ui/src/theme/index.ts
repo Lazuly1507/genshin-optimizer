@@ -411,3 +411,231 @@ export const theme = createTheme({
     },
   },
 })
+
+// ---------------------------------------------------------------------------
+// Liquid Glass (light white-blue) theme variant.
+// Design direction (James): glass is light/subtle -- the priority is every
+// content area living in a rounded box with a pale white-blue background and
+// a clear border, instead of borderless square areas. High background
+// opacity for readability, navy text, pill buttons/tabs, Chrome-158-style
+// grouped rounded menus and Chrome Settings-style separated group cards.
+// Classic dark theme above remains available via the theme setting.
+// ---------------------------------------------------------------------------
+const glassBase = createTheme({ palette: { mode: 'light', tonalOffset: 0.1 } })
+const aug = (main: string, contrastText = '#ffffff') =>
+  glassBase.palette.augmentColor({
+    color: { main, light: main, dark: main, contrastText },
+  })
+export const glassTheme = createTheme({
+  palette: {
+    mode: 'light',
+    primary: aug('#0b6bcb'),
+    secondary: aug('#4f7191'),
+    success: aug('#1e7d32'),
+    warning: aug('#9a5b00'),
+    error: aug('#c62828'),
+    info: aug('#0277bd'),
+    background: { default: '#e8f3fe', paper: 'rgba(255,255,255,0.88)' },
+    text: {
+      primary: '#102a43',
+      secondary: '#3d5a73',
+      disabled: 'rgba(16,42,67,0.45)',
+    },
+    divider: 'rgba(11,60,110,0.16)',
+    contentNormal: aug('rgba(255,255,255,0.82)', '#102a43'),
+    contentDark: aug('rgba(226,239,253,0.92)', '#102a43'),
+    contentLight: aug('rgba(247,251,255,0.94)', '#102a43'),
+    white: theme.palette.white,
+    red: theme.palette.red,
+    discord: theme.palette.discord,
+    patreon: theme.palette.patreon,
+    twitch: theme.palette.twitch,
+    twitter: theme.palette.twitter,
+    paypal: theme.palette.paypal,
+    keqing: aug('#7a6a96'),
+    brand500: aug('#0b6bcb'),
+    neutral100: aug('#0a2a4a'),
+    neutral200: aug('#274b6d'),
+    neutral300: aug('#4a6b8a'),
+    neutral400: aug('#7d9bb5'),
+    neutral500: aug('#b9d4ec'),
+    neutral600: aug('#d3e6f8'),
+    neutral700: aug('#cfe6fc', '#102a43'),
+    neutral800: aug('#dbeafe', '#102a43'),
+    neutral900: aug('rgba(255,255,255,0.88)', '#102a43'),
+    roll1: aug('#5f6b73'),
+    roll2: aug('#2e7d4f'),
+    roll3: aug('#1b8a3c'),
+    roll4: aug('#00897b'),
+    roll5: aug('#0277bd'),
+    roll6: aug('#8e24aa'),
+    rarity1: theme.palette.rarity1,
+    rarity2: theme.palette.rarity2,
+    rarity3: theme.palette.rarity3,
+    rarity4: theme.palette.rarity4,
+    rarity5: theme.palette.rarity5,
+  },
+  shape: { borderRadius: 16 },
+  typography: { button: { textTransform: 'none', fontWeight: 600 } },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          background:
+            'linear-gradient(160deg, #f4faff 0%, #e2f0fe 45%, #cfe7fd 100%)',
+          backgroundAttachment: 'fixed',
+          color: '#102a43',
+        },
+        a: { color: '#0b5cad' },
+        '*:focus-visible': {
+          outline: '3px solid rgba(11,107,203,0.55)',
+          outlineOffset: 2,
+        },
+        '@media (prefers-reduced-motion: reduce)': {
+          '*, *::before, *::after': {
+            animationDuration: '0.01ms !important',
+            transitionDuration: '0.01ms !important',
+          },
+        },
+      },
+    },
+    MuiPaper: {
+      defaultProps: { elevation: 0 },
+      styleOverrides: {
+        root: {
+          backgroundImage: 'none',
+          borderRadius: 20,
+          border: '1px solid rgba(11,60,110,0.14)',
+          boxShadow: '0 8px 28px rgba(31,90,160,0.10)',
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 24,
+          border: '1px solid rgba(11,60,110,0.14)',
+          boxShadow: '0 8px 28px rgba(31,90,160,0.10)',
+        },
+      },
+    },
+    MuiAppBar: {
+      styleOverrides: {
+        root: {
+          backdropFilter: 'blur(14px) saturate(1.2)',
+          borderBottom: '1px solid rgba(11,60,110,0.14)',
+          boxShadow: '0 6px 24px rgba(31,90,160,0.10)',
+          color: '#102a43',
+        },
+      },
+    },
+    MuiButton: {
+      defaultProps: { variant: 'contained' },
+      styleOverrides: {
+        root: { borderRadius: 999, minHeight: 40, paddingInline: 18 },
+      },
+    },
+    MuiButtonGroup: {
+      defaultProps: { variant: 'contained' },
+      styleOverrides: {
+        root: { borderRadius: 999, overflow: 'hidden' },
+        grouped: { minHeight: 40 },
+      },
+    },
+    MuiChip: { styleOverrides: { root: { borderRadius: 999 } } },
+    MuiTab: {
+      styleOverrides: {
+        root: { borderRadius: 999, margin: 4, minHeight: 44 },
+      },
+    },
+    MuiTabs: {
+      styleOverrides: { indicator: { display: 'none' } },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 16,
+          backgroundColor: 'rgba(255,255,255,0.85)',
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'rgba(11,60,110,0.28)',
+          },
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 28,
+          backgroundColor: 'rgba(250,253,255,0.96)',
+          border: '1px solid rgba(11,60,110,0.16)',
+          boxShadow: '0 24px 64px rgba(31,90,160,0.22)',
+          backdropFilter: 'blur(16px) saturate(1.2)',
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 24,
+          backgroundColor: 'rgba(250,253,255,0.97)',
+          border: '1px solid rgba(11,60,110,0.16)',
+          boxShadow: '0 18px 48px rgba(31,90,160,0.20)',
+          padding: 6,
+        },
+        list: { padding: 0 },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: { borderRadius: 14, minHeight: 44, marginBlock: 2 },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 24,
+          backgroundColor: 'rgba(250,253,255,0.97)',
+          border: '1px solid rgba(11,60,110,0.16)',
+          boxShadow: '0 18px 48px rgba(31,90,160,0.20)',
+        },
+      },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          backgroundColor: '#102a43',
+          color: '#ffffff',
+          borderRadius: 12,
+          fontSize: 13,
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: { borderBottomColor: 'rgba(11,60,110,0.14)' },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: { root: { borderColor: 'rgba(11,60,110,0.14)' } },
+    },
+    MuiSwitch: {
+      styleOverrides: {
+        switchBase: { '&.Mui-checked': { color: '#0b6bcb' } },
+        track: { borderRadius: 999 },
+      },
+    },
+    MuiList: {
+      styleOverrides: {
+        root: {
+          padding: 0,
+          marginTop: glassBase.spacing(1),
+          marginBottom: glassBase.spacing(1),
+        },
+      },
+    },
+    MuiCardContent: theme.components?.MuiCardContent,
+    MuiTypography: theme.components?.MuiTypography,
+    MuiPopper: theme.components?.MuiPopper,
+    MuiModal: theme.components?.MuiModal,
+  },
+})

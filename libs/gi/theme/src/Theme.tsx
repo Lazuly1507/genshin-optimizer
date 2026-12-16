@@ -1,4 +1,7 @@
-import { theme as commonTheme } from '@genshin-optimizer/common/ui'
+import {
+  glassTheme as commonGlassTheme,
+  theme as commonTheme,
+} from '@genshin-optimizer/common/ui'
 import { createTheme } from '@mui/material'
 
 declare module '@mui/material/styles' {
@@ -190,125 +193,167 @@ declare module '@mui/material/SvgIcon' {
   }
 }
 
-export const theme = createTheme({
-  ...commonTheme,
+const elementPalette = (base: typeof commonTheme) => ({
   palette: {
-    ...commonTheme.palette,
-    geo: commonTheme.palette.augmentColor({
+    ...base.palette,
+    geo: base.palette.augmentColor({
       color: { main: '#f8ba4e', contrastText: '#222' },
       name: 'geo',
     }),
-    dendro: commonTheme.palette.augmentColor({
+    dendro: base.palette.augmentColor({
       color: { main: '#a5c83b', contrastText: '#222' },
       name: 'dendro',
     }),
-    pyro: commonTheme.palette.augmentColor({
+    pyro: base.palette.augmentColor({
       color: { main: '#FF3C32' },
       name: 'pyro',
     }),
-    hydro: commonTheme.palette.augmentColor({
+    hydro: base.palette.augmentColor({
       color: { main: '#5680ff' },
       name: 'hydro',
     }),
-    cryo: commonTheme.palette.augmentColor({
+    cryo: base.palette.augmentColor({
       color: { main: '#77a2e6', contrastText: '#fff' },
       name: 'cryo',
     }),
-    electro: commonTheme.palette.augmentColor({
+    electro: base.palette.augmentColor({
       color: { main: '#b25dcd' },
       name: 'electro',
     }),
-    anemo: commonTheme.palette.augmentColor({
+    anemo: base.palette.augmentColor({
       color: { main: '#61dbbb', contrastText: '#fff' },
       name: 'anemo',
     }),
-    physical: commonTheme.palette.augmentColor({
+    physical: base.palette.augmentColor({
       color: { main: '#aaaaaa' },
       name: 'physical',
     }),
-    vaporize: commonTheme.palette.augmentColor({
+    vaporize: base.palette.augmentColor({
       color: { main: '#ffcb65' },
       name: 'vaporize',
     }),
-    melt: commonTheme.palette.augmentColor({
+    melt: base.palette.augmentColor({
       color: { main: '#ffcb65' },
       name: 'melt',
     }),
-    spread: commonTheme.palette.augmentColor({
+    spread: base.palette.augmentColor({
       color: { main: '#3bc8a7', contrastText: '#fff' },
       name: 'spread',
     }),
-    aggravate: commonTheme.palette.augmentColor({
+    aggravate: base.palette.augmentColor({
       color: { main: '#3ba0c8', contrastText: '#fff' },
       name: 'aggravate',
     }),
-    overloaded: commonTheme.palette.augmentColor({
+    overloaded: base.palette.augmentColor({
       color: { main: '#ff7e9a' },
       name: 'overloaded',
     }),
-    superconduct: commonTheme.palette.augmentColor({
+    superconduct: base.palette.augmentColor({
       color: { main: '#b7b1ff' },
       name: 'superconduct',
     }),
-    electrocharged: commonTheme.palette.augmentColor({
+    electrocharged: base.palette.augmentColor({
       color: { main: '#e299fd' },
       name: 'electrocharged',
     }),
-    lunarcharged: commonTheme.palette.augmentColor({
+    lunarcharged: base.palette.augmentColor({
       color: { main: '#ecb8ff' },
       name: 'lunarcharged',
     }),
-    shattered: commonTheme.palette.augmentColor({
+    shattered: base.palette.augmentColor({
       color: { main: '#98fffd' },
       name: 'shattered',
     }),
-    swirl: commonTheme.palette.augmentColor({
+    swirl: base.palette.augmentColor({
       color: { main: '#66ffcb' },
       name: 'swirl',
     }),
-    burning: commonTheme.palette.augmentColor({
+    burning: base.palette.augmentColor({
       color: { main: '#bf2818' },
       name: 'burning',
     }),
-    crystallize: commonTheme.palette.augmentColor({
+    crystallize: base.palette.augmentColor({
       color: { main: '#f8ba4e' },
       name: 'crystallize',
     }),
-    heal: commonTheme.palette.augmentColor({
+    heal: base.palette.augmentColor({
       color: { main: '#c0e86c' },
       name: 'heal',
     }),
-    bloom: commonTheme.palette.augmentColor({
+    bloom: base.palette.augmentColor({
       color: { main: '#47c83b', contrastText: '#222' },
       name: 'bloom',
     }),
-    burgeon: commonTheme.palette.augmentColor({
+    burgeon: base.palette.augmentColor({
       color: { main: '#c8b33b', contrastText: '#fff' },
       name: 'burgeon',
     }),
-    hyperbloom: commonTheme.palette.augmentColor({
+    hyperbloom: base.palette.augmentColor({
       color: { main: '#3b8dc8', contrastText: '#fff' },
       name: 'hyperbloom',
     }),
-    lunarbloom: commonTheme.palette.augmentColor({
+    lunarbloom: base.palette.augmentColor({
       color: { main: '#c8efc4', contrastText: '#222' },
       name: 'lunarbloom',
     }),
-    lunarcrystallize: commonTheme.palette.augmentColor({
+    lunarcrystallize: base.palette.augmentColor({
       color: { main: '#fff2baff', contrastText: '#222' },
       name: 'lunarcrystallize',
     }),
-    stellarconduct: commonTheme.palette.augmentColor({
+    stellarconduct: base.palette.augmentColor({
       color: { main: '#e4d1ff', contrastText: '#222' },
       name: 'stellarconduct',
     }),
-    stellarcryo: commonTheme.palette.augmentColor({
+    stellarcryo: base.palette.augmentColor({
       color: { main: '#abf7ff', contrastText: '#222' },
       name: 'stellarconduct_cryo',
     }),
-    stellarswirl: commonTheme.palette.augmentColor({
+    stellarswirl: base.palette.augmentColor({
       color: { main: '#a1facc', contrastText: '#222' },
       name: 'stellarswirl',
     }),
   },
 })
+
+export const theme = createTheme({
+  ...commonTheme,
+  ...elementPalette(commonTheme),
+})
+export const glassTheme = createTheme({
+  ...commonGlassTheme,
+  ...elementPalette(commonGlassTheme),
+})
+// Darker element/reaction text colors for contrast on light glass.
+const glassEle = (main: string) =>
+  commonGlassTheme.palette.augmentColor({
+    color: { main, light: main, dark: main, contrastText: '#ffffff' },
+  })
+Object.assign(glassTheme.palette, {
+  geo: glassEle('#8a5a00'),
+  dendro: glassEle('#4e7a1e'),
+  pyro: glassEle('#d32f2f'),
+  hydro: glassEle('#2456c8'),
+  cryo: glassEle('#1565c0'),
+  electro: glassEle('#7b1fa2'),
+  anemo: glassEle('#00796b'),
+  physical: glassEle('#455a64'),
+  vaporize: glassEle('#9a5b00'),
+  melt: glassEle('#9a5b00'),
+  shattered: glassEle('#00838f'),
+  swirl: glassEle('#00796b'),
+  heal: glassEle('#558b2f'),
+  superconduct: glassEle('#5e35b1'),
+  electrocharged: glassEle('#8e24aa'),
+  lunarcharged: glassEle('#8e24aa'),
+})
+export type ThemeMode = 'glass' | 'classic'
+export const themeModeStorageKey = 'go-theme-mode'
+export function getStoredThemeMode(): ThemeMode {
+  try {
+    return localStorage.getItem(themeModeStorageKey) === 'classic'
+      ? 'classic'
+      : 'glass'
+  } catch {
+    return 'glass'
+  }
+}

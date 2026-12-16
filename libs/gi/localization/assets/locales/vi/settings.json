@@ -66,5 +66,11 @@
       "disabled": "Silly Optimizer đang tắt"
     }
   },
-  "letsnow": "Tuyết rơi"
+  "letsnow": "Tuyết rơi",
+  "themeCard": {
+    "title": "Giao diện",
+    "desc": "Liquid Glass trắng xanh là giao diện mặc định mới (hộp bo tròn, kính mờ nhẹ). Giao diện cổ điển giữ nguyên theme tối cũ. Lựa chọn được lưu trên máy này.",
+    "glass": "Liquid Glass (mới)",
+    "classic": "Cổ điển (tối)"
+  }
 }

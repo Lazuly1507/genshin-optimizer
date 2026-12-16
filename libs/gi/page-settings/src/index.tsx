@@ -7,6 +7,7 @@ import { Trans, useTranslation } from 'react-i18next'
 import LanguageCard from './LanguageCard'
 import SillyCard from './SillyCard'
 import { SnowToggle } from './SnowToggle'
+import ThemeCard from './ThemeCard'
 
 export default function PageSettings() {
   const { t } = useTranslation(['settings'])
@@ -27,6 +28,9 @@ export default function PageSettings() {
           </Grid>
           <Grid size={6}>
             <SnowToggle />
+          </Grid>
+          <Grid size={12}>
+            <ThemeCard />
           </Grid>
         </Grid>
         <Grid container direction="row" spacing={1}>

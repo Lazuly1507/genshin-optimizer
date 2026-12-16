@@ -2,7 +2,12 @@ import { ScrollTop, useTitle } from '@genshin-optimizer/common/ui'
 import { ArtCharDatabase } from '@genshin-optimizer/gi/db'
 import { DatabaseContext } from '@genshin-optimizer/gi/db-ui'
 import '@genshin-optimizer/gi/i18n' // import to load translations
-import { theme } from '@genshin-optimizer/gi/theme'
+import {
+  getStoredThemeMode,
+  glassTheme,
+  theme,
+} from '@genshin-optimizer/gi/theme'
+import type { ThemeMode } from '@genshin-optimizer/gi/theme'
 import {
   SillyContext,
   SnowContext,
@@ -18,7 +23,7 @@ import {
   ThemeProvider,
 } from '@mui/material'
 import type { ComponentType } from 'react'
-import { lazy, Suspense, useCallback, useMemo } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { HashRouter, Route, Routes } from 'react-router-dom'
 import './App.scss'
 import { useDatabases } from '@genshin-optimizer/common/database-ui'
@@ -115,12 +120,22 @@ function App() {
     () => ({ databases, setDatabases, database, setDatabase }),
     [databases, setDatabases, database, setDatabase]
   )
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getStoredThemeMode)
+  useEffect(() => {
+    const onTheme = () => setThemeMode(getStoredThemeMode())
+    window.addEventListener('go-theme-mode-change', onTheme)
+    window.addEventListener('storage', onTheme)
+    return () => {
+      window.removeEventListener('go-theme-mode-change', onTheme)
+      window.removeEventListener('storage', onTheme)
+    }
+  }, [])
   const SillyContextObj = useSilly()
   const SnowContextObj = useSnow()
   return (
     <StyledEngineProvider injectFirst>
       {/* https://mui.com/guides/interoperability/#css-injection-order-2 */}
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={themeMode === 'glass' ? glassTheme : theme}>
         <CssBaseline enableColorScheme />
         <SillyContext.Provider value={SillyContextObj}>
           <SnowContext.Provider value={SnowContextObj}>
@@ -150,7 +165,10 @@ function Content() {
           position: 'relative',
         },
         (theme) => ({
-          background: `radial-gradient(ellipse at top, ${theme.palette.neutral700.main} 0%, ${theme.palette.neutral800.main} 100%)`,
+          background:
+            theme.palette.mode === 'light'
+              ? 'linear-gradient(160deg, #f4faff 0%, #e2f0fe 45%, #cfe7fd 100%)'
+              : `radial-gradient(ellipse at top, ${theme.palette.neutral700.main} 0%, ${theme.palette.neutral800.main} 100%)`,
         }),
       ]}
     >

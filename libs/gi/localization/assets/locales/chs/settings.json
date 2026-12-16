@@ -61,5 +61,11 @@
       "enabled": "Silly Optimizer已启用",
       "disabled": "Silly Optimizer已禁用"
     }
+  },
+  "themeCard": {
+    "title": "界面主题",
+    "desc": "Liquid Glass 白蓝为新的默认界面（圆角盒子、轻微磨砂玻璃）。经典主题保留原深色界面。选择会保存在本机。",
+    "glass": "Liquid Glass（新）",
+    "classic": "经典（深色）"
   }
 }
