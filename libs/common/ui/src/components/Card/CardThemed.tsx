@@ -30,7 +30,7 @@ export const CardThemed = styled(Card, {
     backgroundColor: paletteColor?.main,
     ...(glass
       ? {
-          borderRadius: 24,
+          borderRadius: 16,
           border: '1px solid rgba(11,60,110,0.14)',
           boxShadow: '0 8px 28px rgba(31,90,160,0.10)',
           color: theme.palette.text.primary,

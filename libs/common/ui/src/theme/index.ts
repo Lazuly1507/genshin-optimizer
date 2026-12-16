@@ -475,7 +475,7 @@ export const glassTheme = createTheme({
     rarity4: theme.palette.rarity4,
     rarity5: theme.palette.rarity5,
   },
-  shape: { borderRadius: 16 },
+  shape: { borderRadius: 12 },
   typography: { button: { textTransform: 'none', fontWeight: 600 } },
   components: {
     MuiCssBaseline: {
@@ -504,7 +504,7 @@ export const glassTheme = createTheme({
       styleOverrides: {
         root: {
           backgroundImage: 'none',
-          borderRadius: 20,
+          borderRadius: 14,
           border: '1px solid rgba(11,60,110,0.14)',
           boxShadow: '0 8px 28px rgba(31,90,160,0.10)',
         },
@@ -513,7 +513,7 @@ export const glassTheme = createTheme({
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 24,
+          borderRadius: 16,
           border: '1px solid rgba(11,60,110,0.14)',
           boxShadow: '0 8px 28px rgba(31,90,160,0.10)',
         },
@@ -554,7 +554,7 @@ export const glassTheme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
+          borderRadius: 12,
           backgroundColor: 'rgba(255,255,255,0.85)',
           '& .MuiOutlinedInput-notchedOutline': {
             borderColor: 'rgba(11,60,110,0.28)',
@@ -565,7 +565,7 @@ export const glassTheme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 28,
+          borderRadius: 16,
           backgroundColor: 'rgba(250,253,255,0.96)',
           border: '1px solid rgba(11,60,110,0.16)',
           boxShadow: '0 24px 64px rgba(31,90,160,0.22)',
@@ -576,7 +576,7 @@ export const glassTheme = createTheme({
     MuiMenu: {
       styleOverrides: {
         paper: {
-          borderRadius: 24,
+          borderRadius: 16,
           backgroundColor: 'rgba(250,253,255,0.97)',
           border: '1px solid rgba(11,60,110,0.16)',
           boxShadow: '0 18px 48px rgba(31,90,160,0.20)',
@@ -587,13 +587,13 @@ export const glassTheme = createTheme({
     },
     MuiMenuItem: {
       styleOverrides: {
-        root: { borderRadius: 14, minHeight: 44, marginBlock: 2 },
+        root: { borderRadius: 10, minHeight: 44, marginBlock: 2 },
       },
     },
     MuiPopover: {
       styleOverrides: {
         paper: {
-          borderRadius: 24,
+          borderRadius: 16,
           backgroundColor: 'rgba(250,253,255,0.97)',
           border: '1px solid rgba(11,60,110,0.16)',
           boxShadow: '0 18px 48px rgba(31,90,160,0.20)',
@@ -605,7 +605,7 @@ export const glassTheme = createTheme({
         tooltip: {
           backgroundColor: '#102a43',
           color: '#ffffff',
-          borderRadius: 12,
+          borderRadius: 8,
           fontSize: 13,
         },
       },
