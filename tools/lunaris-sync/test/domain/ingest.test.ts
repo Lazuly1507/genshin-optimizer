@@ -112,6 +112,26 @@ describe('Task 4: Versioned kit ingestion adapter and roster snapshot', () => {
     )
   })
 
+  it('omits unavailable detail payloads instead of storing undefined snapshot entries', async () => {
+    const fakeFetch = async (url: string): Promise<unknown> => {
+      if (url.endsWith('7.3.50/charlist.json')) {
+        return {
+          '10000046': { name: 'Hu Tao' },
+          '10000999': { name: 'Missing Detail' },
+        }
+      }
+      if (url.endsWith('7.3.50/en/char/10000046.json')) {
+        return makeSyntheticSnapshot().characters['10000046']
+      }
+      if (url.endsWith('7.3.50/en/char/10000999.json')) return undefined
+      throw new Error(`Unexpected URL: ${url}`)
+    }
+
+    const snapshot = await fetchRosterSnapshot('7.3.50', 'en', fakeFetch)
+    expect(Object.keys(snapshot.charList)).toHaveLength(2)
+    expect(Object.keys(snapshot.characters)).toEqual(['10000046'])
+  })
+
   it('normalizes by stable upstream path, preserves unresolved text, and handles missing locale', () => {
     const enSnap = makeSyntheticSnapshot('7.3.50', 'en')
     const chsSnap = makeSyntheticSnapshot('7.3.50', 'chs')

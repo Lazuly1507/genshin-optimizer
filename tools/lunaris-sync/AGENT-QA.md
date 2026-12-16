@@ -34,7 +34,7 @@ review items; no screenshot is used as a substitute for that oracle.
 
 ## Kit domain engine & versioned snapshots
 
-- **Source refresh & snapshots:** Run `bun tools/lunaris-sync/src/sync.ts --snapshot --domain-report` (add `--refresh` to bypass `.cache/`) to persist raw versioned EN/CHS payloads under `tools/lunaris-sync/data/snapshots/<version>/<locale>/` (git-ignored) and write `tools/lunaris-sync/data/domain-roster-report.json`.
+- **Source refresh & snapshots:** Run `bun tools/lunaris-sync/src/sync.ts --snapshot --domain-report` (add `--refresh` to bypass `.cache/`) to persist raw versioned EN/CHS payloads under `tools/lunaris-sync/data/snapshots/<version>/<locale>/` (git-ignored) and write `tools/lunaris-sync/data/domain-roster-report.json`. If Bun is unavailable, run the same entry point with `node ./node_modules/jiti/lib/jiti-cli.mjs tools/lunaris-sync/src/sync.ts --snapshot --domain-report` from the repository root.
 - **Domain tests & typecheck:**
   ```powershell
   node ./node_modules/vitest/vitest.mjs run --root tools/lunaris-sync

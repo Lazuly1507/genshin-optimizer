@@ -73,17 +73,34 @@ export async function fetchRosterSnapshot(
   charList: Record<string, unknown>
   characters: Record<string, unknown>
 }> {
-  const charList = (await fetcher(urls.list(version, 'char'))) as Record<
-    string,
-    unknown
-  >
+  const rawCharList = await fetcher(urls.list(version, 'char'))
+  if (
+    rawCharList === null ||
+    typeof rawCharList !== 'object' ||
+    Array.isArray(rawCharList)
+  ) {
+    throw new Error(`Invalid character list for Lunaris version ${version}`)
+  }
+  const charList = rawCharList as Record<string, unknown>
   const characters: Record<string, unknown> = {}
-  for (const id of Object.keys(charList)) {
-    try {
-      characters[id] = await fetcher(urls.detail(version, locale, 'char', id))
-    } catch (err) {
-      if (err instanceof Error && err.message.startsWith('HTTP 404')) continue
-      throw err
+  const ids = Object.keys(charList)
+  // Match the sync pipeline's existing four-request bound; don't flood the source.
+  for (let offset = 0; offset < ids.length; offset += 4) {
+    const batch = ids.slice(offset, offset + 4)
+    const results = await Promise.all(
+      batch.map(async (id) => {
+        try {
+          return [id, await fetcher(urls.detail(version, locale, 'char', id))] as const
+        } catch (err) {
+          if (err instanceof Error && err.message.startsWith('HTTP 404')) {
+            return [id, undefined] as const
+          }
+          throw err
+        }
+      })
+    )
+    for (const [id, payload] of results) {
+      if (payload !== undefined && payload !== null) characters[id] = payload
     }
   }
   return {

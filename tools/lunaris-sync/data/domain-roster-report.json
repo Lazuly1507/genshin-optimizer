@@ -1,0 +1,10 @@
+{
+  "totalCharacters": 143,
+  "totalAbilities": 564,
+  "totalHits": 2815,
+  "totalUnresolvedDescriptions": 2538,
+  "warnings": [
+    "Missing en payload for character 10000134 at version 7.3.50",
+    "Missing chs payload for character 10000134 at version 7.3.50"
+  ]
+}

@@ -46,9 +46,9 @@
 - `ArtifactSetDefinition` shares `TriggerDefinition[]`, `StateDefinition[]`, and `EffectDefinition[]` with `CharacterKit` so set bonuses stay separate from character kits.
 - `Ability` owns explicit `HitDefinition[]`; each hit has damage type, hit role, talent reference, and formula root ID.
 
-- [ ] Test uniqueness, locale-independent identity, source path retention, and kit/artifact composition for duplicate IDs and missing source evidence.
-- [ ] Implement immutable definitions and validation that reports duplicate IDs and broken formula/state/effect/trigger references.
-- [ ] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/kit.test.ts` and `yarn tsc -p tools/lunaris-sync/tsconfig.json --noEmit` and confirm pass.
+- [x] Test uniqueness, locale-independent identity, source path retention, and kit/artifact composition for duplicate IDs and missing source evidence.
+- [x] Implement immutable definitions and validation that reports duplicate IDs and broken formula/state/effect/trigger references.
+- [x] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/kit.test.ts` and `yarn tsc -p tools/lunaris-sync/tsconfig.json --noEmit` and confirm pass.
 
 ### Task 2: Formula expression objects and explainable evaluation
 
@@ -61,10 +61,10 @@
 - Expression classes: `Constant`, `ReadStat`, `Add`, `Multiply`, `ScaleFromStat`, `Cap`, and `Conditional`.
 - Evaluation errors identify the formula node and missing input; they never coerce missing values to zero.
 
-- [ ] Test `(base + flat) * (1 + summedBonus) * product(independentMultipliers)` with independent hand-calculated anchors, including `(1 + 300%) * (1 + 150%) = ×10`, not `1 + 300% + 150% = ×5.5`.
-- [ ] Test percent/flat unit mismatch, caps, conditional branches, and missing-stat diagnostics.
-- [ ] Implement expression nodes and deterministic trace output.
-- [ ] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/formula.test.ts` and confirm all intermediate values match the oracle.
+- [x] Test `(base + flat) * (1 + summedBonus) * product(independentMultipliers)` with independent hand-calculated anchors, including `(1 + 300%) * (1 + 150%) = ×10`, not `1 + 300% + 150% = ×5.5`.
+- [x] Test percent/flat unit mismatch, caps, conditional branches, and missing-stat diagnostics.
+- [x] Implement expression nodes and deterministic trace output.
+- [x] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/formula.test.ts` and confirm all intermediate values match the oracle.
 
 ### Task 3: Trigger, runtime state, and polymorphic effects
 
@@ -81,10 +81,10 @@
 - Stat resolution runs in explicit dependency order (base stats → `%`/flat stat modifiers → dependent conversions such as Max HP → capped Flat ATK) so dependent effects never read stale stats.
 - UI toggle commands and simulated game events invoke the same state transition API.
 
-- [ ] Test on/off/reset, expiration, stack cap/refresh, ICD, recipient filters, dependent stat-conversion order, and non-stacking duplicate activators.
-- [ ] Test that inactive effects contribute zero and turning off restores the exact baseline.
-- [ ] Implement an event queue with deterministic event ordering and effect result trace.
-- [ ] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/runtime.test.ts` and confirm deterministic repeatability.
+- [x] Test on/off/reset, expiration, stack cap/refresh, ICD, recipient filters, dependent stat-conversion order, and non-stacking duplicate activators.
+- [x] Test that inactive effects contribute zero and turning off restores the exact baseline.
+- [x] Implement an event queue with deterministic event ordering and effect result trace.
+- [x] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/runtime.test.ts` and confirm deterministic repeatability.
 
 ### Task 4: Versioned kit ingestion adapter and roster snapshot
 
@@ -100,10 +100,10 @@
 - `normalizeKit(snapshot): CharacterKitDraft` maps stable upstream paths and multiplier entries to domain IDs/evidence without interpreting uncertain prose as effects.
 - Existing `Coefficient[]` report can remain a derived audit view during the first milestone, not runtime source of truth.
 
-- [ ] Test stable mapping by upstream path, missing locale payload, unknown description preservation, and rejection of mixed-version payloads.
-- [ ] Implement cached snapshot acquisition under `data/snapshots/<version>/<locale>/` for the chosen version and all available character kits in EN/ZH; preserve raw files separate from normalized definitions.
-- [ ] Generate roster completeness and unresolved-classification reports without breaking existing `beta-overlay.json` / `sync-report.md` generation; do not auto-create effects from unclassified text.
-- [ ] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/ingest.test.ts` with checked-in synthetic fixtures; run a cache-backed real-source sync with `--snapshot --domain-report` and review counts/warnings.
+- [x] Test stable mapping by upstream path, missing locale payload, unknown description preservation, and rejection of mixed-version payloads.
+- [x] Implement cached snapshot acquisition under `data/snapshots/<version>/<locale>/` for the chosen version and all available character kits in EN/ZH; preserve raw files separate from normalized definitions.
+- [x] Generate roster completeness and unresolved-classification reports without breaking existing `beta-overlay.json` / `sync-report.md` generation; do not auto-create effects from unclassified text.
+- [x] Run `yarn vitest run --config tools/lunaris-sync/vitest.config.ts tools/lunaris-sync/test/domain/ingest.test.ts` with checked-in synthetic fixtures; run a cache-backed real-source sync with `--snapshot --domain-report` and review counts/warnings.
 
 ### Task 5: Vertical slice fixtures and integration oracle
 
@@ -121,10 +121,10 @@
 - Scenario fixtures explicitly encode the Paramita/Flutter By state relationship (including Hu Tao's 100% CRIT Rate cap: `Math.min(100, base + 12) - base`), recipient filters, and Empyrean 4pc effect.
 - `EvaluationTrace` links UI test observations to scenario IDs (`scenarioId` field added to `recordDelta` JSON output in `beta-agent-qa.cy.ts`) without deriving expected values from the production evaluator.
 
-- [ ] Hand-derive scenario oracles from reviewed source evidence for +12 CRIT Rate non-stacking (with 100% CRIT Rate cap on Hu Tao) and +30 DMG Bonus recipient filter (`HuTao`/`Yelan`/`Pingmo` affected, `Citlali` unaffected).
-- [ ] Test affected and unaffected recipients, before/after state, and restoration to baseline in the domain runtime.
-- [ ] Compare the same rendered stat changes through the existing screenshot-free Cypress UI path and include `scenarioId` in `[agent-qa]` JSON output.
-- [ ] Run all domain tests (`yarn vitest run --config tools/lunaris-sync/vitest.config.ts`) and the focused Cypress spec; confirm `screenshots=0`, `video=false`, and user source import unchanged.
+- [x] Hand-derive scenario oracles from reviewed source evidence for +12 CRIT Rate non-stacking (with 100% CRIT Rate cap on Hu Tao) and +30 DMG Bonus recipient filter (`HuTao`/`Yelan`/`Pingmo` affected, `Citlali` unaffected).
+- [x] Test affected and unaffected recipients, before/after state, and restoration to baseline in the domain runtime.
+- [x] Compare the same rendered stat changes through the existing screenshot-free Cypress UI path and include `scenarioId` in `[agent-qa]` JSON output.
+- [x] Run all domain tests (`yarn vitest run --config tools/lunaris-sync/vitest.config.ts`) and the focused Cypress spec; confirm `screenshots=0`, `video=false`, and user source import unchanged.
 
 ### Task 6: Documentation and completion gate
 
@@ -132,6 +132,6 @@
 - Modify: `tools/lunaris-sync/AGENT-QA.md`
 - Modify: `docs/superpowers/specs/2026-12-16-kit-domain-engine-design.md`
 
-- [ ] Document source refresh, snapshot/version selection, domain test commands, trace fields, and unresolved review workflow.
-- [ ] Report roster coverage separately from mechanics/oracle coverage; do not call the first slice a full audit.
-- [ ] Run `yarn tsc -p tools/lunaris-sync/tsconfig.json --noEmit`, `yarn vitest run --config tools/lunaris-sync/vitest.config.ts`, and focused Cypress UI tests; inspect diff and ensure user files and `data/snapshots/` are not staged.
+- [x] Document source refresh, snapshot/version selection, domain test commands, trace fields, and unresolved review workflow.
+- [x] Report roster coverage separately from mechanics/oracle coverage; do not call the first slice a full audit.
+- [x] Run `yarn tsc -p tools/lunaris-sync/tsconfig.json --noEmit`, `yarn vitest run --config tools/lunaris-sync/vitest.config.ts`, and focused Cypress UI tests; inspect diff and ensure user files and `data/snapshots/` are not staged.
