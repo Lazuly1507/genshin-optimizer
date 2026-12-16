@@ -11,5 +11,9 @@
   "js/ts.preferences.importModuleSpecifier": "project-relative",
   "editor.defaultFormatter": "biomejs.biome",
   "files.eol": "\n",
-  "js/ts.tsdk.path": "node_modules/typescript/lib"
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "python.terminal.useEnvFile": true,
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }
