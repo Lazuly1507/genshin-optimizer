@@ -14,6 +14,7 @@ import { keys, values } from './data'
 import type { Tag } from './data/util'
 
 export { Calculator } from './calculator'
+export * from './betaCalculationAudit'
 export * from './conditionalUtil'
 export * from './data/util'
 export * from './formulaCatalog'

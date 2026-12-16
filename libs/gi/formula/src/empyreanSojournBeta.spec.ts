@@ -1,5 +1,9 @@
 import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import { conditionalEntries, own, ownBuff } from './data/util'
+import {
+  evaluateBetaCalculationAudit,
+  formatBetaCalculationAuditMismatch,
+} from './betaCalculationAudit'
 import { genshinCalculatorWithEntries } from './index'
 import {
   artifactsData,
@@ -85,6 +89,20 @@ describe('Empyrean Sojourn beta 7.3.50 4pc team buff', () => {
   const on = calcWith(true)
 
   it('tick on: Enlightened recipient gains +30% elemental DMG', () => {
+    const audit = evaluateBetaCalculationAudit(on.withTag({ src: '1' }), {
+      id: 'empyrean-sojourn.beta-4pc.enlightened-dmg-bonus',
+      source: {
+        entityId: '15050',
+        version: '7.3.50',
+        locale: 'en',
+        path: 'setEffects.4',
+        text: "Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%. [Beta 7.3.50 — Unreleased, not in official 7.3.0] Nearby Enlightened party members gain a 30% All Elemental DMG Bonus for 10s when the equipping character's Elemental Skill or Elemental Burst hits an opponent. This effect can trigger even when the equipping character is off-field. DMG bonuses from Artifact Sets with the same name do not stack.",
+      },
+      formula: own.premod.dmg_.cryo,
+      expected: 0.3,
+      tolerance: 1e-12,
+    })
+    expect(audit.matches, formatBetaCalculationAuditMismatch(audit)).toBe(true)
     expect(dmg(on, '1', 'cryo') - dmg(off, '1', 'cryo')).toBeCloseTo(0.3)
     expect(dmg(on, '1', 'pyro') - dmg(off, '1', 'pyro')).toBeCloseTo(0.3)
   })
