@@ -38,9 +38,9 @@ describe('beta QA regressions: numeric scope', () => {
   })
 
   it('Pingmo skill/burst Cleansing portion is off-field only', () => {
-    const src = charSheet('Pingmo')
-    expect(src).toContain('input.activeCharKey,\n  key,\n  makeCleansingInc(dm.skill.offFieldInc)')
-    expect(src).toContain('input.activeCharKey,\n  target.charKey,\n  makeTeamCleansingInc(dm.skill.offFieldInc, "skill_dmgInc")')
+    const src = charSheet('Pingmo').replace(/\s+/g, ' ')
+    expect(src).toContain('const skill_dmgInc = unequal( input.activeCharKey, key, makeCleansingInc(dm.skill.offFieldInc)')
+    expect(src).toContain('const team_skill_dmgInc = unequal( input.activeCharKey, target.charKey, makeTeamCleansingInc(dm.skill.offFieldInc, "skill_dmgInc")')
   })
 
   it('Qingping Blackstone/passive2 flat DMG only on Capture hit', () => {
@@ -63,9 +63,9 @@ describe('beta QA regressions: numeric scope', () => {
   })
 
   it('Xiao C2 ER off-field and beta critDMG on-field are exclusive', () => {
-    const src = charSheet('Xiao')
-    expect(src).toContain('unequal(\n    input.activeCharKey,\n    key,\n    equal(condC2OffField')
-    expect(src).toContain('equal(\n      input.activeCharKey,\n      key,')
+    const src = charSheet('Xiao').replace(/\s+/g, ' ')
+    expect(src).toContain('unequal( input.activeCharKey, key, equal(condC2OffField')
+    expect(src).toContain('equal( input.activeCharKey, key, lookup( condC2BetaStack')
   })
 
   it('Zhongli Grand Accord shield only for active Đồng Tâm holder', () => {

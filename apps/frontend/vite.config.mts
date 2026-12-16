@@ -9,6 +9,37 @@ import { defineConfig, normalizePath } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import pkg from '../../package.json' with { type: 'json' }
 
+const publicEnvKeys = [
+  'NX_GA_TRACKINGID',
+  'NX_SHOW_DEV_COMPONENTS',
+  'NX_URL_DISCORD_GO',
+  'NX_URL_DISCORD_GDEV',
+  'NX_URL_GITHUB_API_GO_RELEASES',
+  'NX_URL_GITHUB_FRZYC',
+  'NX_URL_GITHUB_GO',
+  'NX_URL_GITHUB_GO_CURRENT_VERSION',
+  'NX_URL_GITHUB_LANTUA',
+  'NX_URL_GITHUB_VAN',
+  'NX_URL_KQM_MULTI_GUIDE',
+  'NX_URL_PATREON_FRZYC',
+  'NX_URL_PAYPAL_FRZYC',
+  'NX_URL_TWITCH_FRZYC',
+  'NX_URL_TWITTER_FRZYC',
+  'NX_URL_WEBSITE_KQM',
+  'NX_URL_YOUTUBE_TUTPL',
+  'NX_URLS_GUIDES',
+  'NODE_ENV',
+] as const
+
+const publicEnv = Object.fromEntries(
+  publicEnvKeys.flatMap((key) =>
+    process.env[key] === undefined ? [] : [[key, process.env[key]]]
+  )
+)
+publicEnv.NX_URL_GITHUB_GO ??= 'https://github.com/frzyc/genshin-optimizer'
+publicEnv.NX_URL_GITHUB_API_GO_RELEASES ??=
+  'https://api.github.com/repos/frzyc/genshin-optimizer/releases/tags/'
+
 export default defineConfig(() => ({
   base: '',
   root: __dirname,
@@ -68,7 +99,7 @@ export default defineConfig(() => ({
   ],
 
   define: {
-    'process.env': process.env,
+    'process.env': publicEnv,
     __VERSION__: `"${pkg.version}"`,
   },
 
