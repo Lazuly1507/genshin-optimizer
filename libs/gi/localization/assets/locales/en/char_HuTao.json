@@ -1,16 +1,16 @@
 {
   "paramita": {
-    "enter": "In the <strong>Paramita Papilio</strong> state",
-    "end": "After the <strong>Paramita Papilio</strong> state ends"
+    "enter": "In the <strong>Paramita Papilio</strong> state (Beta: Enlightened party members, including Hu Tao, gain +12% CRIT Rate)",
+    "end": "After the <strong>Paramita Papilio</strong> state ends (other party members only gain +12% CRIT Rate; Hu Tao does not)"
   },
   "constellation2": {
     "applyBloodBlossom": "Applies <strong>Blood Blossom</strong> effect"
   },
   "constellation4": {
-    "condName": "After defeating an enemy affected by a <strong>Blood Blossom</strong>"
+    "condName": "C4: After defeating an enemy affected by a <strong>Blood Blossom</strong> (other party members only gain +12% CRIT Rate; Hu Tao does not)"
   },
   "constellation6": {
-    "condName": "After HP drops below 25% or suffering a lethal strike"
+    "condName": "C6: After HP drops below 25% or suffering a lethal strike (Hu Tao gains +100% CRIT Rate and +200% All Elemental and Physical RES)"
   },
   "beta": {
     "condName": "Beta 7.3.50 (Beta-modified, on by default)",
@@ -24,13 +24,15 @@
   "betaUi": {
     "p2Cond": "Beta: HP ≤75% (Pyro DMG Bonus +33%)",
     "accordMultiText": "In Paramita: Normal 175% / Charged 110% of original DMG (independent).",
-    "p1NoteText": "Beta passive1: all Enlightened party members (including Hu Tao) gain CRIT Rate during Paramita (do not stack with the after-Paramita toggle).",
+    "p1NoteText": "Beta passive1 guide: enable the Paramita Papilio toggle for Enlightened party members (including Hu Tao) to gain +12% CRIT Rate while it lasts; the after-Paramita toggle grants +12% to other party members only (Hu Tao does not gain it). The two sources take the higher value (max) and do not stack.",
     "burstHealNoteText": "Beta Accord single-target Burst healing 200% of original per EN text (CHS gives no number yet): healing only, not modeled as DMG.",
     "c1Cond": "Accord: Umbra Papilionis stacks consumed",
     "c2Cond": "Beta Accord: hitting Blood Blossom opponent (flat DMG by Max HP, ZH values)",
-    "c6Cond": "Beta Accord: CRIT Rate over 100% converts to CRIT DMG",
+    "c6Cond": "Beta C6 + Accord: at HP ≤50%, Hu Tao grants herself +100% CRIT Rate and +200% All Elemental/Physical RES; CRIT Rate over 100% converts to CRIT DMG (1% over → 1.5%, up to +150%); does not stack with the original C6 toggle (takes the higher value)",
     "burstRegenSingle": "Burst healing, single target only (200% of original)",
     "burstLowHpRegenSingle": "Low-HP Burst healing, single target only (200% of original)",
-    "p2LowCond": "Beta: HP <50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)"
+    "p2LowCond": "Beta: HP <50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)",
+    "critOtherText": "+12% CRIT Rate for other party members (Hu Tao does not gain it)",
+    "critEnlightenedText": "+12% CRIT Rate for Enlightened party members (including Hu Tao)"
   }
 }

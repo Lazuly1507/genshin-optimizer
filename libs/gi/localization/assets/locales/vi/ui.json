@@ -71,5 +71,17 @@
     "misc": "Thuộc tính khác"
   },
   "sillyPageTitle": "Silly Optimizer",
-  "excluded": "Loại trừ"
+  "excluded": "Loại trừ",
+  "calcPrefix": {
+    "default": "mặc định",
+    "base": "cơ bản",
+    "total": "tổng",
+    "uncapped": "chưa giới hạn",
+    "custom": "tùy chỉnh",
+    "char": "nhân vật",
+    "art": "thánh di vật",
+    "weapon": "vũ khí",
+    "teamBuff": "đội"
+  },
+  "compareTo": "So với"
 }

@@ -19,10 +19,11 @@
   },
   "betaUi": {
     "barbHit": "Mũi Tên Phá Trận Tinh Tế (8% HP tối đa, sát thương Kỹ Năng Nộ, Beta)",
-    "p2OffFieldText": "Tăng sát thương của thiên phú đột phá 2 cũng áp dụng cho nhân vật hậu phương với 60% hiệu quả.",
-    "grandBarbText": "Tăng sát thương Mũi Tên Phá Trận/Mũi Tên Phá Trận Tinh Tế +60% (chỉ áp dụng cho mũi tên).",
+    "p2OffFieldText": "Tiểu Hợp Nghi, thiên phú đột phá 2: nhân vật ở hậu trường (không ra trận) cũng nhận hiệu quả tăng sát thương bằng 60% hiệu quả dành cho nhân vật ra trận.",
+    "grandBarbText": "Đại Hợp Nghi: Mũi Tên Phá Trận/Mũi Tên Phá Trận Tinh Tế nhận Bonus Sát Thương +60% (cộng vào Bonus Sát Thương, không phải nhân độc lập; chỉ áp dụng cho mũi tên).",
     "c1Cond": "Beta: sau khi Kỹ Năng Nguyên Tố trúng kẻ địch (Tinh Thông Nguyên Tố cả đội +80, 15s)",
     "c2Cond": "Beta, Tiểu Hợp Nghi: số lần mũi tên trúng (tăng sát thương/giới hạn của thiên phú đột phá 2 +4%/lần)",
-    "hitCount": "{{count}} lần trúng"
+    "hitCount": "{{count}} lần trúng",
+    "a4TimeCond": "Thời gian Xúc Xắc Tinh Tế đã tồn tại — Thích Nghi Dễ Dàng (1% + 3,5%/giây, tối đa 50% ở 14 giây; Xúc Xắc tồn tại 15 giây)"
   }
 }

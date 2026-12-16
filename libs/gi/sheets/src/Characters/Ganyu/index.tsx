@@ -11,8 +11,8 @@ import {
   naught,
   percent,
   prod,
-  sum,
   subscript,
+  sum,
   target,
   unequal,
 } from '@genshin-optimizer/gi/wr'
@@ -22,6 +22,7 @@ import {
   betaGate,
   betaSections,
   enlightenedTarget,
+  independentMulti,
 } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
@@ -37,7 +38,14 @@ const skillParam_gen = allStats.char.skillParam[key]
 const conds = betaConds(key)
 const ct = charTemplates(key, undefined, {
   condition: conds.betaOn,
-  keys: ['burst', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+  keys: [
+    'burst',
+    'passive2',
+    'constellation1',
+    'constellation2',
+    'constellation4',
+    'constellation6',
+  ],
 })
 
 let a = 0,
@@ -138,9 +146,7 @@ const cryo_dmg_ = sum(
 const makeBetaEleDmg_ = () =>
   betaGate(
     conds,
-    enlightenedTarget(
-      greaterEq(input.asc, 4, percent(dmBeta.eleDmg_))
-    )
+    enlightenedTarget(greaterEq(input.asc, 4, percent(dmBeta.eleDmg_)))
   )
 const c4BetaDelta = [0, 0.1, 0.2, 0.3, 0.25]
 const all_dmg_ = greaterEq(
@@ -229,7 +235,7 @@ const dmgFormulas = {
     // Additional bloom instance at 200% of original DMG (>=2 Cryo)
     bloomDuoExtra: betaGate(
       conds,
-      prod(frostflakeBloomNode, dmBeta.bloomDuoMulti),
+      prod(frostflakeBloomNode, independentMulti(dmBeta.bloomDuoMulti)),
       'accord'
     ),
     // Solo-Cryo giant ice shard (ZH multiplier table; EN table omits it)
@@ -247,7 +253,7 @@ const dmgFormulas = {
     // Bloom itself at 300% of original DMG (solo Cryo, consumes Ice Lotus)
     bloomSolo: betaGate(
       conds,
-      prod(frostflakeBloomNode, dmBeta.bloomSoloMulti),
+      prod(frostflakeBloomNode, independentMulti(dmBeta.bloomSoloMulti)),
       'accord'
     ),
   },
@@ -477,7 +483,9 @@ const sheet: TalentSheet = {
     'lockedPassive',
     betaSections(ct, conds, {
       teamBuff: true,
-      grandAccordFields: [{ node: infoMut(grand_critDMG_, { path: 'critDMG_' }) }],
+      grandAccordFields: [
+        { node: infoMut(grand_critDMG_, { path: 'critDMG_' }) },
+      ],
       accordFields: [
         {
           node: infoMut(dmgFormulas.lockedPassive.bloomDuoExtra, {
@@ -508,7 +516,13 @@ const sheet: TalentSheet = {
       path: condC1BetaPath,
       canShow: conds.betaOn,
       name: ct.ch('betaUi.c1Cond'),
-      states: { on: { fields: [{ node: infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' }) }] } },
+      states: {
+        on: {
+          fields: [
+            { node: infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' }) },
+          ],
+        },
+      },
     }),
   ]),
   constellation2: ct.talentTem('constellation2', [
@@ -541,7 +555,17 @@ const sheet: TalentSheet = {
       path: condC6BetaPath,
       canShow: conds.accordOn,
       name: ct.ch('betaUi.c6Cond'),
-      states: { on: { fields: [{ node: infoMut(c6Beta_charged_critDMG_, { path: 'charged_critDMG_' }) }] } },
+      states: {
+        on: {
+          fields: [
+            {
+              node: infoMut(c6Beta_charged_critDMG_, {
+                path: 'charged_critDMG_',
+              }),
+            },
+          ],
+        },
+      },
     }),
   ]),
 }

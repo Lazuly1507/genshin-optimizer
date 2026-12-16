@@ -71,6 +71,10 @@ const baseMap = {
   crystallize_dmg_: 'Crystallize Bonus',
   crystallize: 'Crystallize', // for displaying general crystallize
   base_amplifying_multi_: 'Base Amplifying Multiplier',
+  // Independent multiplier bucket ("deals X% of original DMG"), shown as a
+  // labeled factor instead of a bare (1 + 0.100). No trailing underscore:
+  // the value is a plain multiplier (1.100), not a percent stat.
+  independentMulti: 'Independent Multiplier',
   base_transformative_multi_: 'Base Transformative Multiplier',
   base_crystallize_multi_: 'Base Crystallize Multiplier',
 

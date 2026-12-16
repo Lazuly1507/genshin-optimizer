@@ -1,32 +1,33 @@
-import { objKeyValMap } from '@genshin-optimizer/common/util'
+import { objKeyValMap } from "@genshin-optimizer/common/util";
 import {
   type ArtifactSetKey,
   allElementKeys,
-} from '@genshin-optimizer/gi/consts'
-import type { Data } from '@genshin-optimizer/gi/wr'
+} from "@genshin-optimizer/gi/consts";
+import type { Data } from "@genshin-optimizer/gi/wr";
 import {
   equalStr,
   greaterEq,
   greaterEqStr,
+  infoMut,
   input,
   percent,
-} from '@genshin-optimizer/gi/wr'
-import { enlightenedTarget } from '../../Characters/beta'
-import { cond, nonStackBuff, stg, trans } from '../../SheetUtil'
-import { ArtifactSheet, setHeaderTemplate } from '../ArtifactSheet'
-import { dataObjForArtifactSheet } from '../dataUtil'
-import type { SetEffectSheet } from '../IArtifactSheet'
+} from "@genshin-optimizer/gi/wr";
+import { enlightenedTarget } from "../../Characters/beta";
+import { cond, nonStackBuff, stg, trans } from "../../SheetUtil";
+import { ArtifactSheet, setHeaderTemplate } from "../ArtifactSheet";
+import { dataObjForArtifactSheet } from "../dataUtil";
+import type { SetEffectSheet } from "../IArtifactSheet";
 
-const key: ArtifactSetKey = 'EmpyreanSojourn'
-const setHeader = setHeaderTemplate(key)
-const [, trm] = trans('artifact', key)
+const key: ArtifactSetKey = "EmpyreanSojourn";
+const setHeader = setHeaderTemplate(key);
+const [, trm] = trans("artifact", key);
 
-const set2_enerRech_ = greaterEq(input.artSet[key], 2, 0.2)
+const set2_enerRech_ = greaterEq(input.artSet[key], 2, 0.2);
 // Official 7.3.0 4pc: unconditional Skill/Burst DMG +25% for the equipping
 // character. The Xiao Lanterns line in 7.3.0 is a teaser; beta 7.3.50
 // (Unreleased, upcoming 7.4) replaces it with the team effect below.
-const set4_skill_dmg_ = greaterEq(input.artSet[key], 4, 0.25)
-const set4_burst_dmg_ = greaterEq(input.artSet[key], 4, 0.25)
+const set4_skill_dmg_ = greaterEq(input.artSet[key], 4, 0.25);
+const set4_burst_dmg_ = greaterEq(input.artSet[key], 4, 0.25);
 
 // Beta 7.3.50 4pc (Lunaris EN+CHS, cross-checked 2026-12-16):
 // "Nearby Enlightened party members gain a 30% All Elemental DMG Bonus
@@ -50,23 +51,34 @@ const set4_burst_dmg_ = greaterEq(input.artSet[key], 4, 0.25)
 //   (Unreleased ON), and the user turns it on when the trigger is up.
 // - No stacking with same-name sets: nonStackBuff tally 'empyrean4',
 //   same mechanism as Noblesse Oblige 'no4'.
-const [condSet4BetaPath, condSet4Beta] = cond(key, 'set4Beta')
+const [condSet4BetaPath, condSet4Beta] = cond(key, "set4Beta");
 const set4BetaTallyWrite = greaterEqStr(
   input.artSet[key],
   4,
-  equalStr(condSet4Beta, 'on', input.charKey)
-)
+  equalStr(condSet4Beta, "on", input.charKey),
+);
 const set4BetaBuffObj = objKeyValMap(allElementKeys, (ele) => {
   const [active, inactive] = nonStackBuff(
-    'empyrean4',
+    "empyrean4",
     `${ele}_dmg_`,
-    percent(0.3)
-  )
+    percent(0.3),
+  );
   return [
     `${ele}_dmg_`,
     [enlightenedTarget(active), enlightenedTarget(inactive)] as const,
-  ] as const
-})
+  ] as const;
+});
+
+// One-line display summary (all elements +30%) instead of 14 per-element
+// active/inactive rows. Display-only fresh pair with the same non-stack
+// tally + Enlightened filter; registered calculation nodes are untouched.
+const set4BetaDisp = nonStackBuff("empyrean4", "all_dmg_", percent(0.3)).map(
+  (node) =>
+    infoMut(enlightenedTarget(node), {
+      name: trm("condName"),
+      unit: "%",
+    }),
+);
 
 export const data: Data = dataObjForArtifactSheet(key, {
   premod: {
@@ -83,7 +95,7 @@ export const data: Data = dataObjForArtifactSheet(key, {
       empyrean4: set4BetaTallyWrite,
     },
   },
-})
+});
 
 const sheet: SetEffectSheet = {
   2: {
@@ -100,17 +112,15 @@ const sheet: SetEffectSheet = {
         teamBuff: true,
         path: condSet4BetaPath,
         value: condSet4Beta,
-        name: trm('condName'),
+        name: trm("condName"),
         states: {
           on: {
             fields: [
-              ...Object.values(set4BetaBuffObj).flatMap(
-                ([active, inactive]) => [{ node: active }, { node: inactive }]
-              ),
+              ...set4BetaDisp.map((node) => ({ node })),
               {
-                text: stg('duration'),
+                text: stg("duration"),
                 value: 10,
-                unit: 's',
+                unit: "s",
               },
             ],
           },
@@ -118,5 +128,5 @@ const sheet: SetEffectSheet = {
       },
     ],
   },
-}
-export default new ArtifactSheet(sheet, data)
+};
+export default new ArtifactSheet(sheet, data);

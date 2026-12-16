@@ -14,6 +14,7 @@ import { Translate } from '@genshin-optimizer/gi/i18n'
 import type { CalcResult } from '@genshin-optimizer/gi/uidata'
 import type { Info, InfoExtra, KeyMapPrefix } from '@genshin-optimizer/gi/wr'
 import { type ReactNode, useContext } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SillyContext } from '../context'
 import { resolveInfo } from './resolveInfo'
 
@@ -27,6 +28,8 @@ type CalcDisplay = {
   formulas: ReactNode[]
 }
 
+// English fallback for languages without a `calcPrefix` entry in ui.json;
+// vi/en/chs labels live in libs/gi/localization/assets/locales/<lng>/ui.json.
 const subKeyMap: Record<KeyMapPrefix, string> = {
   default: 'Default',
   base: 'Base',
@@ -37,6 +40,32 @@ const subKeyMap: Record<KeyMapPrefix, string> = {
   art: 'Art.',
   weapon: 'Weapon',
   teamBuff: 'Team',
+}
+
+function PrefixedName({
+  prefix,
+  name,
+}: {
+  prefix: KeyMapPrefix
+  name: ReactNode
+}) {
+  const { t, i18n } = useTranslation('ui')
+  const label = t(`calcPrefix.${prefix}`, {
+    defaultValue: subKeyMap[prefix],
+  })
+  // Vietnamese modifiers follow the noun: "Tấn Công (cơ bản)", not
+  // "cơ bản Tấn Công". Other languages keep the prefix in front.
+  if (i18n.language?.startsWith('vi'))
+    return (
+      <>
+        {name} ({label})
+      </>
+    )
+  return (
+    <>
+      {label} {name}
+    </>
+  )
 }
 
 const displayKey = Symbol()
@@ -101,15 +130,16 @@ function _getCalcDisplay(
   const { name, prefix, source, variant } = infoExtra
   const result = computeFormulaDisplay(node as CalcResult<number>, infoExtra)
   if (node.info.path) {
-    const prefixDisplay = prefix && !source ? <>{subKeyMap[prefix]} </> : null
     const sourceDisplay = <SourceDisplay source={source} />
     const nameVariant = variant && variant === 'invalid' ? undefined : variant
     result.name = (
       <>
         <ColorText color={nameVariant}>
-          {prefixDisplay}
-          {prefixDisplay && ' '}
-          {name}
+          {prefix && !source ? (
+            <PrefixedName prefix={prefix} name={name} />
+          ) : (
+            name
+          )}
         </ColorText>{' '}
         {sourceDisplay}
       </>

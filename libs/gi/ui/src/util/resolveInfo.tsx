@@ -98,6 +98,23 @@ const localizedStatPaths = new Set([
   'skillBoost',
   'burstBoost',
   'plunging_impact_dmgInc',
+  // Formula/tooltip paths that previously fell back to the English KeyMap
+  // name; labels are in statKey_gen (vi/en/chs).
+  'dmgInc',
+  'all_dmgInc',
+  'base',
+  'enemyDef_multi_',
+  'vaporize_multi_',
+  'melt_multi_',
+  'base_amplifying_multi_',
+  'overloaded_dmg_',
+  'burning_dmg_',
+  'burgeon_dmg_',
+  'vaporize_dmg_',
+  'melt_dmg_',
+  'spread_dmgInc',
+  'aggravate_dmgInc',
+  'independentMulti',
 ])
 
 export function resolveInfo(info: Info): Info & InfoExtra {

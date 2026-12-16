@@ -157,7 +157,7 @@
     "cryo": "Địch đang mang ấn <cryo>Băng</cryo>",
     "pyro": "Địch đang mang ấn <pyro>Hỏa</pyro>"
   },
-  "getElementalOrbParticle": "Sau khi nhặt Nguyên Tố Tinh Cầu hoặc Hạt Nhân",
+  "getElementalOrbParticle": "Sau khi nhặt Nguyên Tố Tinh Cầu hoặc Nguyên Tố Hạt Nhân",
   "notProtectedByShield": "Không được khiên bảo vệ",
   "percentCurrentHP": "Phần Trăm HP Hiện Tại",
   "enerRegenPerHit": "Năng lượng hồi với mỗi đòn",

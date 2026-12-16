@@ -2,7 +2,7 @@
   "setName": "Du Hành Thiên Cung",
   "setEffects": {
     "2": "Hiệu Quả Nạp Nguyên Tố tăng 20%.",
-    "4": "Sát thương Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của người trang bị tăng 25%. [Beta 7.3.50 — Unreleased, chưa chính thức ở 7.3.0] Khi Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ của người trang bị đánh trúng địch, nhân vật Khải Huyền gần đó trong đội nhận Tăng Sát Thương mọi nguyên tố +30% trong 10s. Hiệu quả này kích hoạt được cả khi người trang bị ở hậu phương. Tăng sát thương từ bộ thánh di vật cùng tên không cộng dồn."
+    "4": "Sát thương Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của người trang bị tăng 25%. [Beta 7.3.50 — Unreleased, chưa chính thức ở 7.3.0] Khi Kỹ Năng Nguyên Tố hoặc Kỹ Năng Nộ của người trang bị đánh trúng địch, nhân vật Khải Huyền gần đó trong đội nhận Bonus Sát Thương mọi Nguyên Tố +30% trong 10s. Hiệu quả này kích hoạt được cả khi người trang bị ở hậu trường. Tăng sát thương từ bộ thánh di vật cùng tên không cộng dồn."
   },
   "pieces": {
     "flower": {

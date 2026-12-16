@@ -377,8 +377,10 @@ const sheet: TalentSheet = {
           }),
         },
         {
+          // skillParamsEncoding: 3-Hit DMG x3
           node: infoMut(dmgFormulas.normal[2], {
             name: ct.chg("auto.skillParams.2"),
+            multi: 3,
           }),
         },
         {
@@ -395,6 +397,10 @@ const sheet: TalentSheet = {
           node: infoMut(dmgFormulas.charged.dmg, {
             name: ct.chg("auto.skillParams.5"),
           }),
+        },
+        {
+          text: ct.chg("auto.skillParams.6"),
+          value: dm.auto[6][0], // Charged Attack Stamina Cost: 25
         },
         {
           node: infoMut(dmgFormulas.plunging.dmg, {
@@ -427,7 +433,11 @@ const sheet: TalentSheet = {
         },
         {
           text: ct.chg("skill.skillParams.4"),
-          value: dm.skill.atkCap,
+          // Cleansing ATK cap rises 2500 -> 3000 at C1.
+          value: (data) =>
+            data.get(input.constellation).value >= 1
+              ? dmBeta.c1AtkCap
+              : dm.skill.atkCap,
         },
         { text: stg("cd"), value: dm.skill.cd, unit: "s" },
       ],

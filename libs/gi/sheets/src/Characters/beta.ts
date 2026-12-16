@@ -24,18 +24,20 @@
 // are combined with a boolean OR (max of 0/1 nodes), so enabling both the
 // team toggle and a character's own toggle never stacks the effect twice.
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { NumNode } from '@genshin-optimizer/gi/wr'
 import {
   constant,
   equal,
   greaterEq,
+  infoMut,
   lookup,
   max,
   prod,
   target,
   unequal,
 } from '@genshin-optimizer/gi/wr'
-import { cond, condReadNode } from '../SheetUtil'
 import type { IFieldDisplay } from '../fieldDisplay'
+import { cond, condReadNode } from '../SheetUtil'
 import type { DocumentSection } from '../sheet'
 import type { ICharacterTemplate } from './charTemplates'
 
@@ -111,6 +113,16 @@ export function enlightenedTarget<T extends Parameters<typeof prod>[0]>(
   return prod(node, enlightenedGate)
 }
 
+/**
+ * Label an independent-multiplier factor ("deals X% of original DMG") so the
+ * formula tooltip shows e.g. "Hệ số nhân độc lập 1.100 = 1 + 0.100" instead
+ * of a bare (1 + 0.100). Display only; the node value is unchanged.
+ */
+export function independentMulti(node: NumNode | number): NumNode {
+  const info = { path: 'independentMulti', pivot: true } as const
+  return typeof node === 'number' ? constant(node, info) : infoMut(node, info)
+}
+
 /** Gate a beta-only node behind betaOn (and optionally Accord/Grand Accord). */
 export function betaGate(
   conds: BetaConds,
@@ -165,9 +177,7 @@ export function betaSections(
       name: ct.ch('beta.accordName'),
       states: {
         on: {
-          fields: opts.accordFields ?? [
-            { text: ct.ch('beta.accordOnText') },
-          ],
+          fields: opts.accordFields ?? [{ text: ct.ch('beta.accordOnText') }],
         },
       },
     }),
@@ -193,10 +203,7 @@ export function betaSections(
     ...(opts.accordFields
       ? [
           {
-            canShow: prod(
-              conds.accordOn,
-              unequal(conds.condAccord, 'on', 1)
-            ),
+            canShow: prod(conds.accordOn, unequal(conds.condAccord, 'on', 1)),
             fields: opts.accordFields,
           } as DocumentSection,
         ]

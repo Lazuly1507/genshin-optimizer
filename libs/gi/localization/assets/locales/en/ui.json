@@ -74,5 +74,17 @@
     "stamina_buffs": "Stamina Buffs",
     "misc": "Misc. Stats"
   },
-  "notActive": "(Unactivated)"
+  "notActive": "(Unactivated)",
+  "calcPrefix": {
+    "default": "Default",
+    "base": "Base",
+    "total": "Total",
+    "uncapped": "Uncapped",
+    "custom": "Custom",
+    "char": "Char.",
+    "art": "Art.",
+    "weapon": "Weapon",
+    "teamBuff": "Team"
+  },
+  "compareTo": "Compare to"
 }

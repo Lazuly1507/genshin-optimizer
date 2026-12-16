@@ -9,15 +9,16 @@ import {
   greaterEq,
   infoMut,
   input,
+  lessThan,
   lookup,
   naught,
   prod,
-  sum,
   subscript,
+  sum,
   unequal,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import { betaConds, betaGate, betaSections, independentMulti } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -34,7 +35,14 @@ const skillParam_gen = allStats.char.skillParam[key]
 const conds = betaConds(key)
 const ct = charTemplates(key, undefined, {
   condition: conds.betaOn,
-  keys: ['passive1', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+  keys: [
+    'passive1',
+    'passive2',
+    'constellation1',
+    'constellation2',
+    'constellation4',
+    'constellation6',
+  ],
 })
 
 let s = 0,
@@ -107,7 +115,9 @@ const dmBeta = {
   c6FeatheredDmg: 1.8,
 } as const
 const plungingBase = plungingDmgNodes('atk', dm.plunging)
-const plungeFactor = sum(1, betaGate(conds, dmBeta.plungeMulti - 1, 'accord'))
+const plungeFactor = independentMulti(
+  sum(1, betaGate(conds, dmBeta.plungeMulti - 1, 'accord'))
+)
 
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -125,13 +135,15 @@ const dmgFormulas = {
     // Independent multiplier: multiply the finished hit, do not fold into dmg_
     press: prod(
       dmgNode('atk', dm.skill.press, 'skill'),
-      sum(1, greaterEq(input.asc, 4, betaGate(conds, dmBeta.skillMulti - 1)))
+      independentMulti(
+        sum(1, greaterEq(input.asc, 4, betaGate(conds, dmBeta.skillMulti - 1)))
+      )
     ),
   },
   lockedPassive: {
     // At C6 this is replaced (改为) by 180% per stack consumed.
     featheredFight: greaterEq(
-      prod(conds.accordOn, greaterEq(input.constellation, 6, 0, 1)),
+      prod(conds.accordOn, lessThan(input.constellation, 6, 1)),
       1,
       customDmgNode(
         prod(input.total.atk, dmBeta.featheredDmg),
@@ -232,8 +244,8 @@ const c2Beta_critDMG_ = greaterEq(
       input.activeCharKey,
       key,
       lookup(
-      condC2BetaStack,
-      Object.fromEntries(
+        condC2BetaStack,
+        Object.fromEntries(
           c2BetaStackArr.map((i) => [i, prod(dmBeta.c2CritDMG_, i)])
         ),
         naught
@@ -487,7 +499,10 @@ const sheet: TalentSheet = {
       states: Object.fromEntries(
         c2BetaStackArr.map((i) => [
           i,
-          { name: st('stack', { count: i }), fields: [{ node: c2Beta_critDMG_ }] },
+          {
+            name: st('stack', { count: i }),
+            fields: [{ node: c2Beta_critDMG_ }],
+          },
         ])
       ),
     }),

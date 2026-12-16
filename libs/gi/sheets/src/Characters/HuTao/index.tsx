@@ -25,6 +25,7 @@ import {
   betaGate,
   betaSections,
   enlightenedTarget,
+  independentMulti,
 } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
@@ -42,7 +43,15 @@ const skillParam_gen = allStats.char.skillParam[key]
 const conds = betaConds(key)
 const ct = charTemplates(key, undefined, {
   condition: conds.betaOn,
-  keys: ['burst', 'passive1', 'passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+  keys: [
+    'burst',
+    'passive1',
+    'passive2',
+    'constellation1',
+    'constellation2',
+    'constellation4',
+    'constellation6',
+  ],
 })
 
 let a = 0,
@@ -234,13 +243,19 @@ const ele_res_s = Object.fromEntries(
 )
 
 const paramitaAccord = equal('on', condAfterlife, 1)
-const normalFactor = sum(
-  1,
-  prod(paramitaAccord, betaGate(conds, dmBeta.normalMulti - 1, 'accord'))
+// independentMulti labels the Accord multiplier (x1.75 Normal / x1.10
+// Charged) in the formula breakdown instead of a bare (1 + 0.100) factor.
+const normalFactor = independentMulti(
+  sum(
+    1,
+    prod(paramitaAccord, betaGate(conds, dmBeta.normalMulti - 1, 'accord'))
+  )
 )
-const chargedFactor = sum(
-  1,
-  prod(paramitaAccord, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
+const chargedFactor = independentMulti(
+  sum(
+    1,
+    prod(paramitaAccord, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
+  )
 )
 
 const dmgFormulas = {
@@ -599,7 +614,11 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(critRateTeam_1Disp, { path: 'critRate_', isTeamBuff: true }),
+              node: infoMut(critRateTeam_1Disp, {
+                name: ct.ch('betaUi.critOtherText'),
+                path: 'critRate_',
+                isTeamBuff: true,
+              }),
             },
             {
               text: stg('duration'),
@@ -657,13 +676,16 @@ const sheet: TalentSheet = {
           }),
         },
       ],
-      grandAccordFields: [{ node: infoMut(grand_critDMG_, { path: 'critDMG_' }) }],
+      grandAccordFields: [
+        { node: infoMut(grand_critDMG_, { path: 'critDMG_' }) },
+      ],
       betaFields: [
         {
           text: ct.ch('betaUi.p1NoteText'),
         },
         {
           node: infoMut(critRateTeamBetaDisp, {
+            name: ct.ch('betaUi.critEnlightenedText'),
             path: 'critRate_',
             isTeamBuff: true,
           }),
@@ -692,10 +714,14 @@ const sheet: TalentSheet = {
           i,
           {
             name: st('stack', { count: i }),
+            // The C1 +33% Normal/Charged fields are shown once in the
+            // plain section above; stack states only add the flat DMG.
             fields: [
-              { node: c1Beta_normal_dmg_ },
-              { node: infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' }) },
-              { node: infoMut(c1Beta_charged_dmgInc, { path: 'charged_dmgInc' }) },
+              {
+                node: infoMut(c1Beta_charged_dmgInc, {
+                  path: 'charged_dmgInc',
+                }),
+              },
             ],
           },
         ])
@@ -712,7 +738,9 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             { node: infoMut(c2Beta_normal_dmgInc, { path: 'normal_dmgInc' }) },
-            { node: infoMut(c2Beta_charged_dmgInc, { path: 'charged_dmgInc' }) },
+            {
+              node: infoMut(c2Beta_charged_dmgInc, { path: 'charged_dmgInc' }),
+            },
           ],
         },
       },
@@ -731,7 +759,11 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(critRateTeam_2Disp, { path: 'critRate_', isTeamBuff: true }),
+              node: infoMut(critRateTeam_2Disp, {
+                name: ct.ch('betaUi.critOtherText'),
+                path: 'critRate_',
+                isTeamBuff: true,
+              }),
             },
             {
               text: stg('duration'),
@@ -784,7 +816,11 @@ const sheet: TalentSheet = {
       path: condC6BetaPath,
       canShow: conds.accordOn,
       name: ct.ch('betaUi.c6Cond'),
-      states: { on: { fields: [{ node: infoMut(c6Beta_critDMG_, { path: 'critDMG_' }) }] } },
+      states: {
+        on: {
+          fields: [{ node: infoMut(c6Beta_critDMG_, { path: 'critDMG_' }) }],
+        },
+      },
     }),
   ]),
 }

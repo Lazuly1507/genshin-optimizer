@@ -29,6 +29,7 @@ import {
 import type React from 'react'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useContext, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { DataContext, FormulaDataContext } from '../context'
 import { GetCalcDisplay, resolveInfo } from '../util'
 import { AmpReactionModeText } from './AmpReactionModeText'
@@ -127,6 +128,7 @@ export function NodeFieldDisplay({
   showZero?: boolean
 }) {
   const { data } = useContext(DataContext)
+  const { t } = useTranslation('ui')
   const { setFormulaData } = useContext(FormulaDataContext)
   const onClick = useCallback(
     () => setFormulaData(data, calcRes),
@@ -162,7 +164,7 @@ export function NodeFieldDisplay({
         <BootstrapTooltip
           title={
             <Typography>
-              Compare to{' '}
+              {t('compareTo', { defaultValue: 'Compare to' })}{' '}
               <strong>{valueString(compareCalcValue, unit, fixed)}</strong>
             </Typography>
           }

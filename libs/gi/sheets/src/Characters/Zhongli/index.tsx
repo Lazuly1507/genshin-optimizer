@@ -17,7 +17,7 @@ import {
   target,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import { betaConds, betaGate, betaSections, independentMulti } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -36,7 +36,12 @@ const skillParam_gen = allStats.char.skillParam[key]
 const conds = betaConds(key)
 const ct = charTemplates(key, undefined, {
   condition: conds.betaOn,
-  keys: ['constellation1', 'constellation2', 'constellation4', 'constellation6'],
+  keys: [
+    'constellation1',
+    'constellation2',
+    'constellation4',
+    'constellation6',
+  ],
 })
 
 let a = 0,
@@ -124,6 +129,8 @@ const nodesSkill = objKeyValMap(allElementWithPhyKeys, (k) => [
 ])
 const skillResDisp = infoMut(makeSkillRes_(), {
   name: ct.ch('betaUi.skillResShred'),
+  // Distinguish source from the Empyrean Resonance shred below.
+  textSuffix: ct.ch('skill.nearShield'),
   unit: '%',
   isTeamBuff: true,
 })
@@ -184,6 +191,8 @@ const nodesEmpyreanRes = objKeyValMap(allElementWithPhyKeys, (k) => [
 ])
 const empyreanResDisp = infoMut(makeEmpyreanRes_(), {
   name: ct.ch('betaUi.empyreanResShred'),
+  // Distinguish source from the Jade Shield shred above.
+  textSuffix: ct.ch('betaUi.empyreanHit'),
   unit: '%',
   isTeamBuff: true,
 })
@@ -197,10 +206,15 @@ const grandShieldDisp = betaGate(
   'grandAccord'
 )
 // Only the Đồng Tâm holder (active character near a stele) gains shield_.
-const grandShield_ = equal(input.activeCharKey, target.charKey, grandShieldDisp, {
-  path: 'shield_',
-  isTeamBuff: true,
-})
+const grandShield_ = equal(
+  input.activeCharKey,
+  target.charKey,
+  grandShieldDisp,
+  {
+    path: 'shield_',
+    isTeamBuff: true,
+  }
+)
 const [condC1TwoStelesPath, condC1TwoSteles] = cond(key, 'c1TwoSteles')
 const [condC2BetaShieldPath, condC2BetaShield] = cond(key, 'c2BetaShield')
 const c2Beta_all_dmg_ = greaterEq(
@@ -263,15 +277,17 @@ const dmgFormulas = {
         }),
         'accord'
       ),
-      sum(
-        1,
-        greaterEq(
-          input.constellation,
+      independentMulti(
+        sum(
           1,
-          betaGate(
-            conds,
-            equal(condC1TwoSteles, 'on', dmBeta.c1ResonanceMulti - 1),
-            'accord'
+          greaterEq(
+            input.constellation,
+            1,
+            betaGate(
+              conds,
+              equal(condC1TwoSteles, 'on', dmBeta.c1ResonanceMulti - 1),
+              'accord'
+            )
           )
         )
       )
@@ -446,7 +462,9 @@ const sheet: TalentSheet = {
       name: ct.ch('p1cond'),
       states: objKeyMap(range(1, 5), (i) => ({
         name: st('stack', { count: i }),
-        fields: [{ node: infoMut(nodeP1, { path: 'shield_', isTeamBuff: true }) }],
+        fields: [
+          { node: infoMut(nodeP1, { path: 'shield_', isTeamBuff: true }) },
+        ],
       })),
     }),
   ]),
@@ -512,16 +530,19 @@ const sheet: TalentSheet = {
       teamBuff: true,
       accordFields: [
         {
+          // Empyrean Resonance hit is displayed only here; the C1
+          // section explains the x1.3 instead of repeating this field.
           node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
             name: ct.ch('betaUi.empyreanHit'),
           }),
         },
-        {
-          text: ct.ch('betaUi.c1AccordText'),
-        },
       ],
       grandAccordFields: [
-        { node: infoMut(grandShieldDisp, { path: 'shield_', isTeamBuff: true }) },
+        {
+          // Field-gated node: only the active Accordance holder gains
+          // shield_, so the displayed number is the applied one.
+          node: infoMut(grandShield_, { path: 'shield_', isTeamBuff: true }),
+        },
       ],
     }).concat([
       ct.condTem('lockedPassive', {
@@ -560,9 +581,9 @@ const sheet: TalentSheet = {
         on: {
           fields: [
             {
-              node: infoMut(dmgFormulas.lockedPassive.empyreanResonance, {
-                name: ct.ch('betaUi.empyreanHit'),
-              }),
+              // Same Empyrean Resonance hit as in the lockedPassive
+              // (Accord) section, at 130% while this toggle is on.
+              text: ct.ch('betaUi.c1AccordText'),
             },
           ],
         },

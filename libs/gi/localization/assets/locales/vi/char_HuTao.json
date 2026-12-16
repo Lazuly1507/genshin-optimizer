@@ -1,20 +1,20 @@
 {
   "paramita": {
-    "enter": "Trong trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong>",
-    "end": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> kết thúc"
+    "enter": "Trong trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> (Beta: nhân vật Khải Huyền trong đội, gồm cả Hu Tao, Tỷ Lệ Bạo Kích +12%)",
+    "end": "Sau khi trạng thái <strong>Bỉ Ngạn Điệp Vũ</strong> kết thúc (chỉ đồng đội khác Tỷ Lệ Bạo Kích +12%; Hu Tao không nhận)"
   },
   "constellation2": {
     "applyBloodBlossom": "Áp dụng hiệu quả <strong>Huyết Mai Hương</strong>"
   },
   "constellation4": {
-    "condName": "Sau khi đánh bại kẻ địch chịu hiệu quả <strong>Huyết Mai Hương</strong>"
+    "condName": "C4: Sau khi đánh bại kẻ địch chịu hiệu quả <strong>Huyết Mai Hương</strong> (chỉ đồng đội khác Tỷ Lệ Bạo Kích +12%; Hu Tao không nhận)"
   },
   "constellation6": {
-    "condName": "Sau khi HP giảm xuống dưới 25% hoặc chịu đòn chí tử"
+    "condName": "C6: Sau khi HP giảm xuống dưới 25% hoặc chịu đòn chí tử (Hu Tao Tỷ Lệ Bạo Kích +100%, kháng mọi Nguyên Tố và Vật Lý +200%)"
   },
   "beta": {
     "condName": "Beta 7.3.50 (nhân vật được sửa ở beta, mặc định bật)",
-    "officialName": "Official — tắt beta",
+    "officialName": "Chính thức — tắt beta",
     "officialText": "Tắt toàn bộ thay đổi beta, quay về số chính thức 7.3.0.",
     "accordName": "Tiểu Hợp Nghi (đội có ≥1 Hiển Dương + ≥1 Động Âm)",
     "accordOnText": "Tiểu Hợp Nghi đang bật (chỉ có tác dụng khi beta bật).",
@@ -24,13 +24,15 @@
   "betaUi": {
     "p2Cond": "Beta: HP ≤75% (tăng sát thương Nguyên Tố Hỏa +33%)",
     "accordMultiText": "Trong Bỉ Ngạn Điệp Vũ: Tấn Công Thường bằng 175% / Trọng Kích bằng 110% sát thương ban đầu (nhân độc lập).",
-    "p1NoteText": "Beta, thiên phú đột phá 1: trong lúc Bỉ Ngạn Điệp Vũ duy trì, tất cả nhân vật Khải Huyền trong đội (bao gồm Hu Tao) nhận Tỷ Lệ Bạo Kích (không cộng dồn với nút bật sau khi Bỉ Ngạn Điệp Vũ kết thúc).",
+    "p1NoteText": "Hướng dẫn Beta, thiên phú đột phá 1: bật tick Bỉ Ngạn Điệp Vũ để nhân vật Khải Huyền trong đội (gồm Hu Tao) nhận Tỷ Lệ Bạo Kích +12% trong lúc trạng thái duy trì; tick sau khi Bỉ Ngạn Điệp Vũ kết thúc chỉ cấp +12% cho đồng đội khác (Hu Tao không nhận). Hai nguồn lấy giá trị lớn hơn (max), không cộng dồn.",
     "burstHealNoteText": "Beta, Tiểu Hợp Nghi: Kỹ Năng Nộ chỉ trúng một kẻ địch thì lượng trị liệu bằng 200% lượng gốc theo bản tiếng Anh (bản tiếng Trung chưa ghi hệ số): chỉ là hồi máu, không model thành sát thương.",
     "c1Cond": "Tiểu Hợp Nghi: số tầng Điệp Ảnh tiêu hao",
     "c2Cond": "Beta, Tiểu Hợp Nghi: đánh trúng kẻ địch mang Huyết Mai Hương (sát thương tăng phẳng theo HP tối đa, số liệu tiếng Trung)",
-    "c6Cond": "Beta, Tiểu Hợp Nghi: Tỷ Lệ Bạo Kích vượt 100% chuyển thành ST Bạo Kích",
+    "c6Cond": "Beta C6 + Tiểu Hợp Nghi: HP ≤50% — Hu Tao tự cấp Tỷ Lệ Bạo Kích +100% và kháng mọi Nguyên Tố/Vật Lý +200%; Tỷ Lệ Bạo Kích vượt 100% chuyển thành ST Bạo Kích (mỗi 1% vượt chuyển 1.5%, tối đa +150%); không cộng dồn với tick C6 gốc (lấy giá trị lớn hơn)",
     "burstRegenSingle": "Trị liệu Kỹ Năng Nộ chỉ trúng 1 địch (200% lượng gốc)",
     "burstLowHpRegenSingle": "Trị liệu Kỹ Năng Nộ HP thấp, chỉ trúng 1 địch (200% lượng gốc)",
-    "p2LowCond": "Beta: HP <50% (Hỏa +44%); đúng 50% thuộc nhánh ≤75% (+33%)"
+    "p2LowCond": "Beta: HP <50% (Hỏa +44%); đúng 50% thuộc nhánh ≤75% (+33%)",
+    "critOtherText": "Tỷ Lệ Bạo Kích +12% cho đồng đội khác (Hu Tao không nhận)",
+    "critEnlightenedText": "Tỷ Lệ Bạo Kích +12% cho nhân vật Khải Huyền trong đội (gồm Hu Tao)"
   }
 }

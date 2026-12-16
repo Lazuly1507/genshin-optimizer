@@ -65,5 +65,17 @@
     "stamina_buffs": "体力buff",
     "misc": "杂项属性"
   },
-  "sillyPageTitle": "Silly Optimizer"
+  "sillyPageTitle": "Silly Optimizer",
+  "calcPrefix": {
+    "default": "默认",
+    "base": "基础",
+    "total": "总",
+    "uncapped": "未上限",
+    "custom": "自定义",
+    "char": "角色",
+    "art": "圣遗物",
+    "weapon": "武器",
+    "teamBuff": "队伍"
+  },
+  "compareTo": "对比"
 }

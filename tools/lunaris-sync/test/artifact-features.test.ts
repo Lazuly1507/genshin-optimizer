@@ -41,7 +41,7 @@ describe('Hu Tao passive1 beta recipient scope', () => {
     )
     expect(gen.passive1.betaDescription['1']).toContain('bao gồm Hu Tao')
     const ui = json('libs/gi/localization/assets/locales/vi/char_HuTao.json')
-    expect(ui.betaUi.p1NoteText).toContain('bao gồm Hu Tao')
+    expect(ui.betaUi.p1NoteText).toContain('gồm Hu Tao')
   })
 
   it('chs source text keeps the decisive wording', () => {
@@ -213,10 +213,10 @@ describe('7.3 artifact sets Epochal Advent / Empyrean Sojourn', () => {
     // Beta clause exists in 7.3.50 detail payload, not in 7.3.0; the
     // artifact list is identical between versions, so list-diff sync
     // missed it. Tick-gated teamBuff, Enlightened recipients only.
-    expect(s).toContain("cond(key, 'set4Beta')")
+    expect(s).toMatch(/cond\(key, ['"]set4Beta['"]\)/)
     expect(s).toContain('enlightenedTarget')
     expect(s).toContain('teamBuff: true')
-    expect(s).toContain("nonStackBuff(\n    'empyrean4'")
+    expect(s).toMatch(/nonStackBuff\(\s*['"]empyrean4['"]/)
     expect(s).toContain('percent(0.3)')
     expect(s).not.toContain('physical_dmg_')
     for (const lang of ['vi', 'en', 'chs']) {
@@ -233,7 +233,7 @@ describe('7.3 artifact sets Epochal Advent / Empyrean Sojourn', () => {
       'libs/gi/localization/assets/locales/vi/artifact_EmpyreanSojourn.json'
     )
     expect(vi.condName).toContain('Khải Huyền')
-    expect(vi.condName).toContain('hậu phương')
+    expect(vi.condName).toContain('hậu trường')
   })
   it('both sets registered in consts and stats with 4/5 rarities', () => {
     const consts = readFileSync(
@@ -246,5 +246,37 @@ describe('7.3 artifact sets Epochal Advent / Empyrean Sojourn', () => {
       expect(stats.art.data[k].rarities).toEqual([4, 5])
       expect(stats.art.data[k].slots).toHaveLength(5)
     }
+  })
+})
+
+describe('team16 audit display regressions', () => {
+  it('Hu Tao crit toggle labels state recipient', () => {
+    const vi = json('libs/gi/localization/assets/locales/vi/char_HuTao.json')
+    expect(vi.paramita.enter).toContain('Hu Tao')
+    expect(vi.paramita.end).toContain('Hu Tao không nhận')
+    expect(vi.betaUi.critOtherText).toBeTruthy()
+    expect(vi.betaUi.critEnlightenedText).toBeTruthy()
+  })
+  it('Yelan Exquisite Throw elapsed-time selector is labeled', () => {
+    for (const lang of ['vi', 'en', 'chs']) {
+      const d = json(`libs/gi/localization/assets/locales/${lang}/char_Yelan.json`)
+      expect(d.betaUi.a4TimeCond).toContain('15')
+      expect(d.betaUi.a4TimeCond).toContain('14')
+    }
+    const s = read('libs/gi/sheets/src/Characters/Yelan/index.tsx')
+    expect(s).toContain('betaUi.a4TimeCond')
+    expect(s).toContain('maxStacks: 14')
+  })
+  it('independent multiplier and flat DMG labels exist vi/en/chs', () => {
+    for (const lang of ['vi', 'en', 'chs']) {
+      const d = json(`libs/gi/dm-localization/assets/locales/${lang}/statKey_gen.json`)
+      expect(d.independentMulti).toBeTruthy()
+      expect(d.dmgInc).toBeTruthy()
+      const ui = json(`libs/gi/localization/assets/locales/${lang}/ui.json`)
+      expect(ui.calcPrefix.total).toBeTruthy()
+      expect(ui.compareTo).toBeTruthy()
+    }
+    const vi = json('libs/gi/dm-localization/assets/locales/vi/statKey_gen.json')
+    expect(vi.dmgInc).toContain('cộng phẳng')
   })
 })

@@ -23,6 +23,7 @@ import {
   betaGate,
   betaSections,
   enlightenedTarget,
+  independentMulti,
 } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
@@ -40,7 +41,13 @@ const skillParam_gen = allStats.char.skillParam[key]
 const conds = betaConds(key)
 const ct = charTemplates(key, undefined, {
   condition: conds.betaOn,
-  keys: ['passive2', 'constellation1', 'constellation2', 'constellation4', 'constellation6'],
+  keys: [
+    'passive2',
+    'constellation1',
+    'constellation2',
+    'constellation4',
+    'constellation6',
+  ],
 })
 
 let a = 0,
@@ -118,13 +125,11 @@ const dmBeta = {
   c6CritDMG_: 0.06,
   chargedStamina: 20,
 } as const
-const grandNormalFactor = sum(
-  1,
-  betaGate(conds, dmBeta.grandNormalMulti - 1, 'grandAccord')
+const grandNormalFactor = independentMulti(
+  sum(1, betaGate(conds, dmBeta.grandNormalMulti - 1, 'grandAccord'))
 )
-const grandSkillFactor = sum(
-  1,
-  betaGate(conds, dmBeta.grandSkillMulti - 1, 'grandAccord')
+const grandSkillFactor = independentMulti(
+  sum(1, betaGate(conds, dmBeta.grandSkillMulti - 1, 'grandAccord'))
 )
 
 const dmgFormulas = {
@@ -160,10 +165,7 @@ const dmgFormulas = {
     // C2 adds another trigger point but does not create Thunderbrand.
     starslash: prod(
       greaterEq(
-        prod(
-          conds.betaOn,
-          conds.accordOn
-        ),
+        prod(conds.betaOn, conds.accordOn),
         1,
         customDmgNode(prod(input.total.atk, dmBeta.starslashDmg), 'skill', {
           hit: { ele: constant(elementKey) },
@@ -235,10 +237,7 @@ const c1Beta_electro_dmg_ = greaterEq(
   1,
   prod(
     greaterEq(
-      prod(
-        conds.betaOn,
-        conds.accordOn
-      ),
+      prod(conds.betaOn, conds.accordOn),
       1,
       equal(condC1Beta, 'on', dmBeta.c1ElectroDmg_)
     ),
@@ -518,7 +517,13 @@ const sheet: TalentSheet = {
       path: condC1BetaPath,
       canShow: conds.betaOn,
       name: ct.ch('betaUi.c1Cond'),
-      states: { on: { fields: [{ node: infoMut(c1Beta_electro_dmg_, { path: 'electro_dmg_' }) }] } },
+      states: {
+        on: {
+          fields: [
+            { node: infoMut(c1Beta_electro_dmg_, { path: 'electro_dmg_' }) },
+          ],
+        },
+      },
     }),
   ]),
   constellation2: ct.talentTem('constellation2'),

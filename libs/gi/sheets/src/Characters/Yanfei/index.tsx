@@ -13,11 +13,11 @@ import {
   one,
   percent,
   prod,
-  sum,
   subscript,
+  sum,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
-import { betaConds, betaGate, betaSections } from '../beta'
+import { betaConds, betaGate, betaSections, independentMulti } from '../beta'
 import { CharacterSheet } from '../CharacterSheet'
 import { charTemplates } from '../charTemplates'
 import {
@@ -122,7 +122,9 @@ const dmBeta = {
   grandPyroDmg_: 0.3,
   c6CritRatePerSeal: 0.05,
 } as const
-const chargedFactor = sum(1, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
+const chargedFactor = independentMulti(
+  sum(1, betaGate(conds, dmBeta.chargedMulti - 1, 'accord'))
+)
 const [condAfterBurstPath, condAfterBurst] = cond(key, 'afterBurst')
 const afterBurst_charged_dmg_ = equal(
   condAfterBurst,
@@ -443,17 +445,23 @@ const sheet: TalentSheet = {
   lockedPassive: ct.talentTem(
     'lockedPassive',
     betaSections(ct, conds, {
-      accordFields: [
-        { text: ct.ch('betaUi.accordChargedText') },
+      accordFields: [{ text: ct.ch('betaUi.accordChargedText') }],
+      grandAccordFields: [
+        { node: infoMut(grand_pyro_dmg_, { path: 'pyro_dmg_' }) },
       ],
-      grandAccordFields: [{ node: infoMut(grand_pyro_dmg_, { path: 'pyro_dmg_' }) }],
     }).concat([
       ct.condTem('lockedPassive', {
         value: condVerdict,
         path: condVerdictPath,
         canShow: conds.accordOn,
         name: ct.ch('betaUi.verdictCond'),
-        states: { on: { fields: [{ node: infoMut(verdict_charged_dmg_, { path: 'charged_dmg_' }) }] } },
+        states: {
+          on: {
+            fields: [
+              { node: infoMut(verdict_charged_dmg_, { path: 'charged_dmg_' }) },
+            ],
+          },
+        },
       }),
     ])
   ),
@@ -526,7 +534,13 @@ const sheet: TalentSheet = {
           i,
           {
             name: ct.ch('betaUi.sealCount', { count: i }),
-            fields: [{ node: infoMut(c6Beta_charged_critRate_, { path: 'charged_critRate_' }) }],
+            fields: [
+              {
+                node: infoMut(c6Beta_charged_critRate_, {
+                  path: 'charged_critRate_',
+                }),
+              },
+            ],
           },
         ])
       ),
