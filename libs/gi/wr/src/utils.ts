@@ -73,7 +73,11 @@ export function infoMut(node: AnyNode, info: Info & InfoExtra): AnyNode {
     const { name, icon, textSuffix, ...infoRest } = info
     node.info = { ...node.info, ...infoRest }
     if (name || icon || textSuffix) {
-      node.info.path = node.info!.path ?? getPath()
+      // A custom label belongs to this node only. Registering it under a
+      // shared stat path (e.g. 'critRate_') overwrites that stat's label
+      // everywhere via infoManager (Hu Tao team-buff label replaced the
+      // Basic Stats CRIT Rate label), so always use a generated path.
+      if (!node.info!.path?.startsWith('path_')) node.info.path = getPath()
       infoManager[node.info.path] = { name, icon, textSuffix }
     }
   }

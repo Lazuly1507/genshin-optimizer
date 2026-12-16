@@ -77,8 +77,8 @@ describe('beta label audit: no blank-label display fields', () => {
   it('previously blank summand fields carry path info', () => {
     const checks: Array<[string, string]> = [
       ['Keqing', "infoMut(c6Electro_dmg_, { path: 'electro_dmg_' })"],
-      ['HuTao', "infoMut(critRateTeam_1Disp, { name: ct.ch('betaUi.critOtherText'), path: 'critRate_', isTeamBuff: true })"],
-      ['HuTao', "infoMut(critRateTeam_2Disp, { name: ct.ch('betaUi.critOtherText'), path: 'critRate_', isTeamBuff: true })"],
+      ['HuTao', "infoMut(critRateTeam_1Disp, { name: ct.ch('betaUi.critOtherText'), unit: '%', isTeamBuff: true })"],
+      ['HuTao', "infoMut(critRateTeam_2Disp, { name: ct.ch('betaUi.critOtherText'), unit: '%', isTeamBuff: true })"],
       ['Yanfei', "infoMut(p1_pyro_dmg_, { path: 'pyro_dmg_' })"],
       ['Yanfei', "infoMut(afterBurst_charged_dmg_, { path: 'charged_dmg_' })"],
       ['Yanfei', "infoMut(c2EnemyHp_critRate_, { path: 'charged_critRate_' })"],

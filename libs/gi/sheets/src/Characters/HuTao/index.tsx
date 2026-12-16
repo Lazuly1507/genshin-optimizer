@@ -502,6 +502,10 @@ const sheet: TalentSheet = {
     ct.condTem('skill', {
       value: condAfterlife,
       path: condAfterlifePath,
+      // Beta passive1 CRIT Rate is a team buff during Paramita (Hu Tao +
+      // Enlightened teammates): show this toggle in Team Settings too, so
+      // toggling it there moves Hu Tao and teammates together.
+      teamBuff: true,
       name: ct.ch('paramita.enter'),
       states: {
         on: {
@@ -523,7 +527,7 @@ const sheet: TalentSheet = {
             {
               node: infoMut(critRateTeamBetaDisp, {
                 name: ct.ch('betaUi.critEnlightenedText'),
-                path: 'critRate_',
+                unit: '%',
                 isTeamBuff: true,
               }),
             },
@@ -603,7 +607,7 @@ const sheet: TalentSheet = {
             {
               node: infoMut(critRateTeam_1Disp, {
                 name: ct.ch('betaUi.critOtherText'),
-                path: 'critRate_',
+                unit: '%',
                 isTeamBuff: true,
               }),
             },
@@ -673,7 +677,7 @@ const sheet: TalentSheet = {
         {
           node: infoMut(critRateTeamBetaDisp, {
             name: ct.ch('betaUi.critEnlightenedText'),
-            path: 'critRate_',
+            unit: '%',
             isTeamBuff: true,
           }),
         },
@@ -748,7 +752,7 @@ const sheet: TalentSheet = {
             {
               node: infoMut(critRateTeam_2Disp, {
                 name: ct.ch('betaUi.critOtherText'),
-                path: 'critRate_',
+                unit: '%',
                 isTeamBuff: true,
               }),
             },
