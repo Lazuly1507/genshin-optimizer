@@ -20,6 +20,7 @@ import {
   infoMut,
   input,
   lookup,
+  max,
   min,
   naught,
   prod,
@@ -193,13 +194,20 @@ const [condP1Path, condP1] = cond(key, "p1LiyueStacks");
 
 // --- Passive2: Preserved Panorama, all-element DMG Bonus for the team ---
 const [condP2Path, condP2] = cond(key, "panorama");
+// Casting Burst counts as manifesting all three vistas and grants
+// Panorama automatically, so the post-Burst state (C6) also turns
+// Panorama on -- no separate manual toggle / Bonus Stats entry needed.
+// This teamBuff applies to every teammate (incl. Yelan Hydro +40% at
+// cap); a manual hydro_dmg_ 40 in Bonus Stats would double-count it.
+const [condC6BurstPathEarly, condC6BurstEarly] = cond(key, "c6AfterBurst");
+const panoramaOn = max(equal(condP2, "on", 1), equal(condC6BurstEarly, "on", 1));
 const makeP2EleDmg = (ele: string) =>
   greaterEq(
     input.asc,
     4,
-    equal(
-      condP2,
-      "on",
+    greaterEq(
+      panoramaOn,
+      1,
       min(prod(input.total.atk, dmBeta.p2EleDmgPerAtk), dmBeta.p2EleDmgCap),
       { path: `${ele}_dmg_`, isTeamBuff: true },
     ),
@@ -243,7 +251,7 @@ const c1Panorama_atk_ = greaterEq(
   greaterEq(
     input.asc,
     4,
-    equal(condP2, "on", dmBeta.c1PanoramaAtk_, { path: "atk_" }),
+    greaterEq(panoramaOn, 1, dmBeta.c1PanoramaAtk_, { path: "atk_" }),
   ),
 );
 
@@ -285,7 +293,8 @@ const team_c6_critDMG_ = unequal(
     { path: "critDMG_", isTeamBuff: true },
   ),
 );
-const [condC6BurstPath, condC6Burst] = cond(key, "c6AfterBurst");
+const condC6BurstPath = condC6BurstPathEarly;
+const condC6Burst = condC6BurstEarly;
 const c6_normal_dmgInc = greaterEq(
   input.constellation,
   6,

@@ -47,7 +47,7 @@ function getPath(obj: Record<string, unknown>, dotted: string) {
 }
 
 function betaKeysIn(source: string): string[] {
-  return [...source.matchAll(/ct\.ch\('((?:beta|betaUi)\.[^']+)'\)/g)].map(
+  return [...source.matchAll(/ct\.ch\(['"]((?:beta|betaUi)\.[^'"]+)['"]\)/g)].map(
     (m) => m[1],
   );
 }

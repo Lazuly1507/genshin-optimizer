@@ -1,5 +1,11 @@
 {
-  "seals": ["0 seals", "1 seal", "2 seals", "3 seals", "4 seals"],
+  "seals": [
+    "0 seals",
+    "1 seal",
+    "2 seals",
+    "3 seals",
+    "4 seals"
+  ],
   "perSeal": "(per seal)",
   "maxSeals": "Maximum number of Scarlet Seals",
   "charged": {
@@ -36,8 +42,8 @@
   },
   "betaUi": {
     "accordChargedText": "Charged Attack: 240% of original DMG (independent x2.4).",
-    "verdictCond": "Beta Accord: Sealed Verdict (next Charged Pyro DMG Bonus +20%)",
-    "c6Cond": "Beta: Scarlet Seals consumed (Charged CRIT Rate +5% each)",
+    "verdictCond": "Beta Accord: Sealed Verdict follows max Scarlet Seals above automatically (next Charged DMG Bonus +20%; no separate toggle)",
+    "c6Cond": "Beta C6 follows Scarlet Seals consumed above automatically (Charged CRIT Rate +5% each; no separate toggle)",
     "sealCount": "{{count}} seal(s)"
   }
 }

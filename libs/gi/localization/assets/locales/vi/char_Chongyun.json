@@ -17,6 +17,6 @@
   "betaUi": {
     "spiritBladeHit": "Linh Đao (40% sát thương nổ của Kỹ Năng Nguyên Tố, Beta)",
     "c6Cond": "Beta, Tiểu Hợp Nghi: sau Kỹ Năng Nguyên Tố/Kỹ Năng Nộ (ST Bạo Kích +60%, 12s)",
-    "inFieldCond": "Đại Hợp Nghi: đang trong phạm vi Kỹ Năng Nguyên Tố"
+    "inFieldCond": "Khu vực Kỹ Năng Nguyên Tố đang tồn tại (tự bật khi nhân vật ra trận đứng trong khu vực)"
   }
 }

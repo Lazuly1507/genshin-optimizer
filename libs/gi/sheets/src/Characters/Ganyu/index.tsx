@@ -1,4 +1,4 @@
-import { range } from '@genshin-optimizer/common/util'
+import { objKeyMap, range } from '@genshin-optimizer/common/util'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
@@ -8,6 +8,7 @@ import {
   infoMut,
   input,
   lookup,
+  max,
   naught,
   percent,
   prod,
@@ -164,10 +165,21 @@ const all_dmg_ = greaterEq(
   )
 )
 const [condC1BetaPath, condC1Beta] = cond(key, 'c1Beta')
+// Bloom +60% when enemy in Burst AoE: C4 stacks >=1 imply that, so
+// root C4 toggle auto-applies; manual tick remains for C1-C3.
 const c1Beta_charged_dmg_ = greaterEq(
   input.constellation,
   1,
-  betaGate(conds, equal(condC1Beta, 'on', dmBeta.c1BloomDmg_))
+  betaGate(
+    conds,
+    prod(
+      max(
+        equal(condC1Beta, 'on', 1),
+        lookup(condC4, objKeyMap(range(1, 5), () => constant(1)), naught)
+      ),
+      dmBeta.c1BloomDmg_
+    )
+  )
 )
 const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
 const c6Beta_charged_critDMG_ = greaterEq(

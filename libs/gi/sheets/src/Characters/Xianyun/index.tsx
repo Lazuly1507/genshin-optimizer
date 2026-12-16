@@ -276,7 +276,11 @@ const skillC5 = greaterEq(input.constellation, 5, 3)
 
 const [condGrandResPath, condGrandRes] = cond(key, 'grandResEle')
 const grandResNode = (ele: string) =>
-  betaGate(conds, equal(condGrandRes, ele, dmBeta.grandRes_), 'grandAccord')
+  betaGate(
+    conds,
+    prod(equal(condGrandRes, ele, dmBeta.grandRes_), equal(condA4HasStacks, 'on', 1)),
+    'grandAccord'
+  )
 const c2BetaTeamAtkNode = greaterEq(
   input.constellation,
   2,
@@ -293,11 +297,19 @@ const c2BetaTeamAtkDisp = infoMut(
   unequal(key, target.charKey, enlightenedTarget(c2BetaTeamAtkNode)),
   { path: 'atk_', isTeamBuff: true }
 )
-const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
+// C6 Accord DEF shred follows Galefeather stacks automatically
+// (a Shockwave hit necessarily grants a stack). No manual toggle.
 const c6Beta_enemyDefRed_ = greaterEq(
   input.constellation,
   6,
-  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6DefRed_), 'accord')
+  betaGate(
+    conds,
+    prod(
+      lookup(condA1Stacks, objKeyMap(a1StacksArr, () => constant(1)), naught),
+      dmBeta.c6DefRed_
+    ),
+    'accord'
+  )
 )
 
 export const data = dataObjForCharacterSheet(key, dmgFormulas, {
@@ -620,14 +632,13 @@ const sheet: TalentSheet = {
     { fields: [{ node: skillC5 }] },
   ]),
   constellation6: ct.talentTem('constellation6', [
-    ct.condTem('constellation6', {
-      value: condC6Beta,
-      path: condC6BetaPath,
-      teamBuff: true,
+    {
       canShow: conds.accordOn,
-      name: ct.ch('betaUi.c6Cond'),
-      states: { on: { fields: [{ node: c6Beta_enemyDefRed_ }] } },
-    }),
+      fields: [
+        { text: ct.ch('betaUi.c6Cond') },
+        { node: c6Beta_enemyDefRed_ },
+      ],
+    },
   ]),
 }
 export default new CharacterSheet(sheet, data)

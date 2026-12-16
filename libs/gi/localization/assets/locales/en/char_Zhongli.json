@@ -20,7 +20,7 @@
     "empyreanHit": "Empyrean Resonance (25.9% Max HP, Beta)",
     "c1AccordText": "C1 Accord (≥2 steles): resonance 130% of original DMG (x1.3).",
     "empyreanResCond": "Beta: Empyrean Resonance RES shred active",
-    "c2Cond": "Beta Accord: protected by Jade Shield",
+    "c2Cond": "Beta, Accord: follows the Jade Shield toggle in Elemental Skill automatically (+50% DMG Bonus while shielded; no separate manual toggle or Bonus Stats entry)",
     "c4Cond": "Beta: after Burst (Max HP +50%, 15s)",
     "c6Field": "Beta Accord: stone spear (59% Max HP)",
     "skillResShred": "Enemy Elemental & Physical RES",

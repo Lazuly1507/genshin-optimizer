@@ -216,7 +216,8 @@ const grandShield_ = equal(
   }
 )
 const [condC1TwoStelesPath, condC1TwoSteles] = cond(key, 'c1TwoSteles')
-const [condC2BetaShieldPath, condC2BetaShield] = cond(key, 'c2BetaShield')
+// C2 Accord shielded DMG follows the Jade Shield state toggle above
+// (condSkill) -- no separate manual toggle for the same shield state.
 const c2Beta_all_dmg_ = greaterEq(
   input.constellation,
   2,
@@ -224,8 +225,8 @@ const c2Beta_all_dmg_ = greaterEq(
     conds,
     // ZH "处于玉璋护盾庇护下的角色" only requires being protected by a
     // Jade Shield; it does not state active/on-field, so no field gate.
-    // The toggle represents the shielded state.
-    equal(condC2BetaShield, 'on', dmBeta.c2Dmg_),
+    // Follows the Jade Shield toggle (condSkill) automatically.
+    equal(condSkill, 'on', dmBeta.c2Dmg_),
     'accord'
   )
 )
@@ -451,7 +452,11 @@ const sheet: TalentSheet = {
       name: ct.ch('skill.nearShield'),
       states: {
         on: {
-          fields: [{ node: skillResDisp }],
+          fields: [
+            { node: skillResDisp },
+            // C2 Accord +50% follows this shield toggle automatically.
+            { node: infoMut(c2Beta_all_dmg_, { path: 'all_dmg_' }) },
+          ],
         },
       },
     }),
@@ -591,14 +596,13 @@ const sheet: TalentSheet = {
     }),
   ]),
   constellation2: ct.talentTem('constellation2', [
-    ct.condTem('constellation2', {
-      path: condC2BetaShieldPath,
-      value: condC2BetaShield,
-      teamBuff: true,
+    {
       canShow: conds.accordOn,
-      name: ct.ch('betaUi.c2Cond'),
-      states: { on: { fields: [{ node: c2Beta_all_dmg_ }] } },
-    }),
+      fields: [
+        { text: ct.ch('betaUi.c2Cond') },
+        { node: infoMut(c2Beta_all_dmg_, { path: 'all_dmg_' }) },
+      ],
+    },
   ]),
   constellation3: ct.talentTem('constellation3', [
     { fields: [{ node: nodeC3 }] },

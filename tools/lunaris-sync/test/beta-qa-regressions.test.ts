@@ -19,9 +19,9 @@ describe('beta QA regressions: numeric scope', () => {
     expect(Math.max(0.15, 0.15) + 0.45).toBeCloseTo(0.6)
   })
 
-  it('Keqing Starslash unlocks from C2 without Accord', () => {
+  it('Keqing Starslash requires Accord (Thunderbrand only via Accord)', () => {
     const src = charSheet('Keqing')
-    expect(src).toContain('max(conds.accordOn, greaterEq(input.constellation, 2, 1))')
+    expect(src).toContain('prod(conds.betaOn, conds.accordOn)')
   })
 
   it('Keqing C4 label says Enlightened, not whole team', () => {
@@ -70,7 +70,7 @@ describe('beta QA regressions: numeric scope', () => {
 
   it('Zhongli Grand Accord shield only for active Đồng Tâm holder', () => {
     const src = charSheet('Zhongli')
-    expect(src).toContain('equal(input.activeCharKey, target.charKey, grandShieldDisp')
+    expect(src.replace(/\s+/g, ' ').replace(/, }/g, ' }')).toContain('equal( input.activeCharKey, target.charKey, grandShieldDisp')
   })
 
   it('Yelan C2 arrow Grand bonus requires Accord', () => {
@@ -121,7 +121,7 @@ describe('beta QA regressions: display/localization', () => {
 
   it('previously blank beta display rows carry path/unit info', () => {
     const checks: Array<[string, string]> = [
-      ['Zhongli', "infoMut(grandShieldDisp, { path: 'shield_', isTeamBuff: true })"],
+      ['Zhongli', "infoMut(grandShield_, { path: 'shield_', isTeamBuff: true })"],
       ['Ganyu', "infoMut(c1Beta_charged_dmg_, { path: 'charged_dmg_' })"],
       ['Ganyu', "infoMut(c6Beta_charged_critDMG_, { path: 'charged_critDMG_' })"],
       ['Keqing', "infoMut(c1Beta_electro_dmg_, { path: 'electro_dmg_' })"],
@@ -131,13 +131,14 @@ describe('beta QA regressions: display/localization', () => {
       ['Yanfei', "infoMut(grand_pyro_dmg_, { path: 'pyro_dmg_' })"],
       ['Yanfei', "infoMut(verdict_charged_dmg_, { path: 'charged_dmg_' })"],
       ['Yanfei', "infoMut(c6Beta_charged_critRate_, { path: 'charged_critRate_' })"],
-      ['Yelan', "infoMut(c2BetaA4Bonus, { path: 'all_dmg_' })"],
+      ['Yelan', 'infoMut(c2BetaA4Bonus, { path: "all_dmg_" })'],
       ['Pingmo', 'infoMut(normal_dmgInc, { path: "normal_dmgInc" })'],
       ['Pingmo', 'infoMut(grand_atk_, { path: "atk_" })'],
       ['Pingmo', 'infoMut(c1_atk_, { path: "atk_" })'],
       ['Chongyun', "infoMut(grand_skill_dmg_, { path: 'skill_dmg_' })"],
     ]
-    for (const [char, needle] of checks) expect(charSheet(char), char).toContain(needle)
+    for (const [char, needle] of checks)
+      expect(charSheet(char).replace(/\s+/g, ' ').replace(/, }/g, ' }'), char).toContain(needle.replace(/\s+/g, ' ').replace(/, }/g, ' }'))
     // duplicate rows removed: conditional states no longer repeat grand fields
     expect(charSheet('Zhongli')).not.toContain('fields: [{ node: grandShieldDisp }]')
     expect(charSheet('Chongyun')).not.toContain('fields: [{ node: grand_skill_dmg_ }]')

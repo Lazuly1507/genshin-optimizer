@@ -245,10 +245,12 @@ const c1Beta_electro_dmg_ = greaterEq(
   )
 )
 const [condC4BetaPath, condC4Beta] = cond(key, 'c4Beta')
+// ZH: NA/CA +20% clause has no Accord prefix; only team Skill/Burst
+// clause is Accord. Do not gate the self part behind Accord.
 const c4Beta_normal_dmg_ = greaterEq(
   input.constellation,
   4,
-  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_), 'accord')
+  betaGate(conds, equal(condC4Beta, 'on', dmBeta.c4Dmg_))
 )
 const c4Beta_charged_dmg_ = { ...c4Beta_normal_dmg_ }
 const c4BetaTeam_skill_dmg_ = greaterEq(
@@ -515,7 +517,7 @@ const sheet: TalentSheet = {
     ct.condTem('constellation1', {
       value: condC1Beta,
       path: condC1BetaPath,
-      canShow: conds.betaOn,
+      canShow: conds.accordOn,
       name: ct.ch('betaUi.c1Cond'),
       states: {
         on: {

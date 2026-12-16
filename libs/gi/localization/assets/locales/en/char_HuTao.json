@@ -28,7 +28,7 @@
     "burstHealNoteText": "Beta Accord single-target Burst healing 200% of original per EN text (CHS gives no number yet): healing only, not modeled as DMG.",
     "c1Cond": "Accord: Umbra Papilionis stacks consumed",
     "c2Cond": "Beta Accord: hitting Blood Blossom opponent (flat DMG by Max HP, ZH values)",
-    "c6Cond": "Beta C6 + Accord: at HP ≤50%, Hu Tao grants herself +100% CRIT Rate and +200% All Elemental/Physical RES; CRIT Rate over 100% converts to CRIT DMG (1% over → 1.5%, up to +150%); does not stack with the original C6 toggle (takes the higher value)",
+    "c6Cond": "Beta C6 + Accord follows the C6 toggle above automatically (HP ≤50%): CRIT Rate over 100% converts to CRIT DMG (1.5% per 1% over, max +150%); no separate manual toggle or Bonus Stats entry",
     "burstRegenSingle": "Burst healing, single target only (200% of original)",
     "burstLowHpRegenSingle": "Low-HP Burst healing, single target only (200% of original)",
     "p2LowCond": "Beta: HP <50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)",

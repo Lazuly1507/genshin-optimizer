@@ -15,6 +15,7 @@ import {
   prod,
   subscript,
   sum,
+  threshold,
 } from '@genshin-optimizer/gi/wr'
 import { cond, st, stg } from '../../SheetUtil'
 import { betaConds, betaGate, betaSections, independentMulti } from '../beta'
@@ -221,16 +222,19 @@ const dmgFormulas = {
 const skillC3 = greaterEq(input.constellation, 3, 3)
 const burstC5 = greaterEq(input.constellation, 5, 3)
 
-const [condVerdictPath, condVerdict] = cond(key, 'sealedVerdict')
-// Sealed Verdict boosts the next Charged Attack only: charged_dmg_ bucket,
-// not pyro_dmg_ (which would leak to skill/burst/normal).
+// Sealed Verdict follows the seal count automatically: at max seals
+// (3, or 4 at C6) the next Charged Attack gains +20% charged_dmg_.
+// No separate manual toggle / Bonus Stats entry.
 const verdict_charged_dmg_ = betaGate(
   conds,
-  equal(condVerdict, 'on', dmBeta.verdictPyroDmg_),
+  sum(
+    equal(condP1Seals, '3', threshold(input.constellation, 6, 0, dmBeta.verdictPyroDmg_)),
+    equal(condP1Seals, '4', greaterEq(input.constellation, 6, dmBeta.verdictPyroDmg_))
+  ),
   'accord'
 )
 const grand_pyro_dmg_ = betaGate(conds, dmBeta.grandPyroDmg_, 'grandAccord')
-const [condC6BetaSealsPath, condC6BetaSeals] = cond(key, 'c6BetaSeals')
+// C6 beta crit rate follows the same seal count (condP1Seals).
 const c6Beta_charged_critRate_ = greaterEq(
   input.constellation,
   6,
@@ -238,7 +242,7 @@ const c6Beta_charged_critRate_ = greaterEq(
     conds,
     prod(
       lookup(
-        condC6BetaSeals,
+        condP1Seals,
         objKeyMap(range(1, 4), (i) => constant(i)),
         naught
       ),
@@ -450,19 +454,13 @@ const sheet: TalentSheet = {
         { node: infoMut(grand_pyro_dmg_, { path: 'pyro_dmg_' }) },
       ],
     }).concat([
-      ct.condTem('lockedPassive', {
-        value: condVerdict,
-        path: condVerdictPath,
+      {
         canShow: conds.accordOn,
-        name: ct.ch('betaUi.verdictCond'),
-        states: {
-          on: {
-            fields: [
-              { node: infoMut(verdict_charged_dmg_, { path: 'charged_dmg_' }) },
-            ],
-          },
-        },
-      }),
+        fields: [
+          { text: ct.ch('betaUi.verdictCond') },
+          { node: infoMut(verdict_charged_dmg_, { path: 'charged_dmg_' }) },
+        ],
+      },
     ])
   ),
   constellation1: ct.talentTem('constellation1', [
@@ -524,27 +522,17 @@ const sheet: TalentSheet = {
     { fields: [{ node: burstC5 }] },
   ]),
   constellation6: ct.talentTem('constellation6', [
-    ct.condTem('constellation6', {
-      value: condC6BetaSeals,
-      path: condC6BetaSealsPath,
+    {
       canShow: conds.betaOn,
-      name: ct.ch('betaUi.c6Cond'),
-      states: Object.fromEntries(
-        range(1, 4).map((i) => [
-          i,
-          {
-            name: ct.ch('betaUi.sealCount', { count: i }),
-            fields: [
-              {
-                node: infoMut(c6Beta_charged_critRate_, {
-                  path: 'charged_critRate_',
-                }),
-              },
-            ],
-          },
-        ])
-      ),
-    }),
+      fields: [
+        { text: ct.ch('betaUi.c6Cond') },
+        {
+          node: infoMut(c6Beta_charged_critRate_, {
+            path: 'charged_critRate_',
+          }),
+        },
+      ],
+    },
   ]),
 }
 

@@ -17,8 +17,8 @@
     "accordText": "Burst duration +4s. C2: other Enlightened ATK +50% during C2 window.",
     "grandResText": "Starwicker hits: RES -40% matching active character element (select below).",
     "p2NoteText": "Beta passive2 extra Anemo instance: no coefficient in Lunaris data — not modeled.",
-    "grandResCond": "Beta Grand Accord: active element (RES -40%)",
-    "c6Cond": "Beta Accord: Driftcloud Wave hit (enemy DEF -30%, 16s)",
+    "grandResCond": "Beta Grand Accord: active element (RES -40%; only while Starwicker has stacks)",
+    "c6Cond": "Beta Accord: follows Galefeather stacks automatically (Driftcloud Wave hit, enemy DEF -30%, 16s; no separate toggle)",
     "grandResField": "Enemy Elemental RES"
   }
 }

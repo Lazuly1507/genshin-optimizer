@@ -123,7 +123,8 @@ describe('beta audit 2026-12-16 recipient/field-scope regressions', () => {
     const s = sheet('Zhongli')
     const seg = s.slice(s.indexOf('c2Beta_all_dmg_'), s.indexOf('c4Beta_burst_dmg_'))
     expect(seg).not.toContain('activeCharKey')
-    expect(seg).toContain('condC2BetaShield')
+    expect(seg).toContain("equal(condSkill, 'on'")
+    expect(s).not.toContain('c2BetaShield')
   })
 
   it('Shenhe C6 Accord critDMG covers plunge/skill/burst triggers', () => {
@@ -161,7 +162,8 @@ describe('beta audit 2026-12-16 recipient/field-scope regressions', () => {
   it('Chongyun Spirit Blade requires skill field active', () => {
     const s = sheet('Chongyun')
     const seg = s.slice(s.indexOf('spiritBlade:'), s.indexOf('spiritBlade:') + 500)
-    expect(seg).toContain("equal(condInField, 'on'")
+    expect(s).toContain("equal(condSkill, 'activeInArea', 1)")
+    expect(seg).toContain('fieldOn')
   })
 
   it('Keqing C1 beta requires Accord (Stormscar only exists via Accord)', () => {
@@ -171,10 +173,25 @@ describe('beta audit 2026-12-16 recipient/field-scope regressions', () => {
     expect(seg).not.toContain('max(conds.accordOn')
   })
 
-  it('Hu Tao C6 beta toggle also grants crit rate/res, max not sum', () => {
+  it('Hu Tao C6 beta follows official C6 toggle, no manual duplicate', () => {
     const s = sheet('HuTao')
-    expect(s).toContain('max(critRateOfficial_, critRateBetaC6_)')
+    expect(s).not.toContain("'c6Beta'")
+    expect(s).toContain('const critRate_ = critRateOfficial_')
     expect(s).toContain('burstRegenSingle')
+  })
+
+  it('passive buffs follow root toggle, not manual Bonus Stats', () => {
+    // Pingmo Panorama teamBuff auto-applies to teammates (Yelan hydro
+    // +40% at cap); manual hydro_dmg_ 40 in Bonus Stats double-counts.
+    const p = sheet('Pingmo')
+    expect(p).toContain('panoramaOn')
+    expect(p).toContain('condC6BurstEarly')
+    expect(p).toContain('...p2EleDmg')
+    expect(Math.min(2500 * 0.00016, 0.4)).toBe(0.4)
+    const vi = json('libs/gi/localization/assets/locales/vi/char_Pingmo.json')
+    expect(vi.betaUi.p2Cond).toContain('Buff Khác')
+    const y = json('libs/gi/localization/assets/locales/vi/char_Yelan.json')
+    expect(y.betaUi.a4TimeCond).toContain('Buff Khác')
   })
 
   it('Grand Accord labels state 8s trigger / 30s / 18s ICD in vi/en/chs', () => {

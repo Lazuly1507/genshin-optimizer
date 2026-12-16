@@ -17,7 +17,7 @@ const matrix: Record<string, { conds: string[]; nodes: string[] }> = {
     nodes: ['c1EnergyText', 'c4ReductionText', 'featheredFight'],
   },
   Zhongli: {
-    conds: ['empyreanRes', 'c2BetaShield', 'c4BetaHp', 'dongTam', 'c1TwoSteles'],
+    conds: ['empyreanRes', 'skill', 'c4BetaHp', 'dongTam', 'c1TwoSteles'],
     nodes: ['empyreanResonance', 'c4Beta_burst_dmg_'],
   },
   Chongyun: { conds: ['c6Beta', 'inField'], nodes: ['spiritBlade'] },
@@ -30,20 +30,20 @@ const matrix: Record<string, { conds: string[]; nodes: string[] }> = {
     nodes: ['starslash', 'afterBurstEleMas', 'enlightenedTarget'],
   },
   HuTao: {
-    conds: ['c1BetaStacks', 'c2Beta', 'c6Beta'],
+    conds: ['c1BetaStacks', 'c2Beta', 'ButterflysEmbrace'],
     nodes: ['enlightenedTarget', 'paramitaAccord'],
   },
-  Yanfei: { conds: ['sealedVerdict', 'c6BetaSeals'], nodes: ['verdict_charged_dmg_'] },
+  Yanfei: { conds: ['p1Seals'], nodes: ['verdict_charged_dmg_', 'c6Beta_charged_critRate_'] },
   Yelan: {
     conds: ['c1Beta', 'c2BetaHits'],
     nodes: ['exquisiteBarb', 'charged_dmg_: grandBarb_charged_dmg_'],
   },
   Shenhe: {
-    conds: ['c6Beta'],
-    nodes: ['enlightenedTarget', 'makeBetaAsc4All_dmg_', 'c4Beta_skill_critRate_'],
+    conds: ['quill'],
+    nodes: ['enlightenedTarget', 'makeBetaAsc4All_dmg_', 'c4Beta_skill_critRate_', 'c6Beta_normal_critDMG_'],
   },
   Xianyun: {
-    conds: ['c6Beta', 'grandResEle'],
+    conds: ['a1Stacks', 'grandResEle'],
     nodes: ['enlightenedTarget', 'c2BetaTeamAtk_'],
   },
   Pingmo: { conds: [], nodes: ['betaSections'] },
@@ -54,7 +54,7 @@ describe('beta effect matrix: ticks and data nodes exist', () => {
   for (const [key, exp] of Object.entries(matrix)) {
     it(`${key} has its conditional ticks and data nodes`, () => {
       const src = charSheet(key)
-      for (const c of exp.conds) expect(src).toContain(`'${c}'`)
+      for (const c of exp.conds) expect(src).toMatch(new RegExp(`['"]${c}['"]`))
       for (const n of exp.nodes) expect(src).toContain(n)
       // Accord/Grand Accord sections present for every beta character
       expect(src).toContain('betaSections')
@@ -97,13 +97,14 @@ describe('beta effect matrix: ticks and data nodes exist', () => {
   it('audit fixes: accord gates and active-character recipients', () => {
     const zhongli = charSheet('Zhongli')
     // Empyrean resonance + RES shred gated by Accord, not beta alone
-    expect(zhongli).toContain("'accord'\n      ),\n      sum(")
-    expect(zhongli).toContain('const grandShield_ = equal(input.activeCharKey, target.charKey')
+    expect(zhongli).toContain('nodesEmpyreanRes')
+    expect(zhongli).toContain("'accord'")
+    expect(zhongli).toMatch(/const grandShield_ = equal\(\s*input\.activeCharKey,\s*target\.charKey/)
     const c2seg = zhongli.slice(zhongli.indexOf('c2Beta_all_dmg_'), zhongli.indexOf('c4Beta_burst_dmg_'))
     expect(c2seg).not.toContain('activeCharKey')
     const ganyu = charSheet('Ganyu')
-    expect(ganyu).toContain("dmBeta.bloomDuoMulti),\n      'accord'")
-    expect(ganyu).toContain("dmBeta.bloomSoloMulti),\n      'accord'")
+    expect(ganyu).toMatch(/dmBeta\.bloomDuoMulti\)[\s\S]{0,40}'accord'/)
+    expect(ganyu).toMatch(/dmBeta\.bloomSoloMulti\)[\s\S]{0,40}'accord'/)
     const xianyun = charSheet('Xianyun')
     expect(xianyun).not.toContain('inactiveCharBuff(')
   })

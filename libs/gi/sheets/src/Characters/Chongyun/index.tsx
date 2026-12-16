@@ -107,6 +107,13 @@ const [condC6Path, condC6] = cond(key, 'c6')
 
 const skillDmg = dmgNode('atk', dm.skill.dmg, 'skill')
 const [condInFieldPath, condInField] = cond(key, 'inField')
+// Field exists if manually marked OR active character stands in it
+// (condSkill activeInArea implies the field exists) -- root toggle
+// alone must auto-apply Spirit Blade / Grand Accord skill DMG.
+const fieldOn = max(
+  equal(condInField, 'on', 1),
+  equal(condSkill, 'activeInArea', 1)
+)
 
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -133,7 +140,10 @@ const dmgFormulas = {
       4,
       betaGate(
         conds,
-        equal(condInField, 'on', prod(skillDmg, dmBeta.spiritBladeRatio)),
+        prod(
+          greaterEq(fieldOn, 1, 1),
+          equal(input.activeCharKey, key, prod(skillDmg, dmBeta.spiritBladeRatio))
+        ),
         'accord'
       )
     ),
@@ -182,14 +192,21 @@ const nodeC6 = greaterEq(
 
 const grand_skill_dmg_ = betaGate(
   conds,
-  equal(condInField, 'on', dmBeta.grandSkillDmg_),
+  greaterEq(fieldOn, 1, dmBeta.grandSkillDmg_),
   'grandAccord'
 )
 const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
 const c6Beta_critDMG_ = greaterEq(
   input.constellation,
   6,
-  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6CritDMG_), 'accord')
+  betaGate(
+    conds,
+    prod(
+      max(equal(condC6Beta, 'on', 1), fieldOn),
+      dmBeta.c6CritDMG_
+    ),
+    'accord'
+  )
 )
 const nodeC3 = greaterEq(input.constellation, 3, 3)
 const nodeC5 = greaterEq(input.constellation, 5, 3)

@@ -200,44 +200,22 @@ const critRateTeam_2 = unequal(key, target.charKey, critRateTeam_2Disp, {
 })
 
 const [condC6Path, condC6] = cond(key, 'ButterflysEmbrace')
-const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
 const critRateOfficial_ = greaterEq(
   input.constellation,
   6,
   equal('on', condC6, percent(dm.constellation6.critRateInc))
 )
 // Accord C6 enhances the official effect (triggers at <=50% HP, 30s ICD):
-// turning on the beta toggle alone must also grant its +100% CRIT Rate
-// and resistances, otherwise the conversion has nothing to convert.
-// max() prevents double-counting when both toggles are on.
-const critRateBetaC6_ = greaterEq(
-  input.constellation,
-  6,
-  betaGate(
-    conds,
-    equal('on', condC6Beta, percent(dm.constellation6.critRateInc)),
-    'accord'
-  )
-)
-const critRate_ = max(critRateOfficial_, critRateBetaC6_)
+// it follows the SAME C6 state toggle as the official effect -- no
+// separate manual beta toggle for the same passive state.
+const critRate_ = critRateOfficial_
 const ele_res_s = Object.fromEntries(
   allElementWithPhyKeys.map((ele) => [
     ele,
-    max(
-      greaterEq(
-        input.constellation,
-        6,
-        equal('on', condC6, percent(dm.constellation6.elePhysResInc))
-      ),
-      greaterEq(
-        input.constellation,
-        6,
-        betaGate(
-          conds,
-          equal('on', condC6Beta, percent(dm.constellation6.elePhysResInc)),
-          'accord'
-        )
-      )
+    greaterEq(
+      input.constellation,
+      6,
+      equal('on', condC6, percent(dm.constellation6.elePhysResInc))
     ),
   ])
 )
@@ -387,7 +365,7 @@ const c6Beta_critDMG_ = greaterEq(
   betaGate(
     conds,
     equal(
-      condC6Beta,
+      condC6,
       'on',
       min(
         prod(max(sum(input.total.critRate_, -1), 0), dmBeta.c6CritConvert),
@@ -539,6 +517,15 @@ const sheet: TalentSheet = {
             {
               text: st('infusion.pyro'),
               variant: 'pyro',
+            },
+            // Beta passive1 +12% CRIT Rate follows this Paramita toggle
+            // automatically (no separate manual toggle / Bonus Stats).
+            {
+              node: infoMut(critRateTeamBetaDisp, {
+                name: ct.ch('betaUi.critEnlightenedText'),
+                path: 'critRate_',
+                isTeamBuff: true,
+              }),
             },
             {
               text: st('incInterRes'),
@@ -807,18 +794,14 @@ const sheet: TalentSheet = {
               value: 60,
               unit: 's',
             },
+            // Beta Accord conversion follows this same C6 toggle.
+            {
+              node: infoMut(c6Beta_critDMG_, { path: 'critDMG_' }),
+            },
+            {
+              text: ct.ch('betaUi.c6Cond'),
+            },
           ],
-        },
-      },
-    }),
-    ct.condTem('constellation6', {
-      value: condC6Beta,
-      path: condC6BetaPath,
-      canShow: conds.accordOn,
-      name: ct.ch('betaUi.c6Cond'),
-      states: {
-        on: {
-          fields: [{ node: infoMut(c6Beta_critDMG_, { path: 'critDMG_' }) }],
         },
       },
     }),

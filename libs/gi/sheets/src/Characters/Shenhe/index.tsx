@@ -227,20 +227,25 @@ const c4Beta_skill_critRate_ = greaterEq(
     )
   )
 )
-const [condC6BetaPath, condC6Beta] = cond(key, 'c6Beta')
-const c6Beta_normal_critDMG_ = greaterEq(
-  input.constellation,
-  6,
-  betaGate(conds, equal(condC6Beta, 'on', dmBeta.c6CritDMG_), 'accord')
-)
-const c6Beta_charged_critDMG_ = { ...c6Beta_normal_critDMG_ }
+// C6 Accord critDMG follows the Icy Quill toggle automatically;
+// Normal/Charged also trigger Quill during press/hold window even
+// without quota (CHS), so they OR with pressOrHold. No manual toggle.
+const quillOn = equal(condQuill, 'quill', 1)
+const makeC6BetaCritDMG = (gate: Parameters<typeof min>[0]) =>
+  greaterEq(
+    input.constellation,
+    6,
+    betaGate(conds, prod(min(gate, 1), dmBeta.c6CritDMG_), 'accord')
+  )
+const c6Beta_normal_critDMG_ = makeC6BetaCritDMG(sum(quillOn, pressOrHold))
+const c6Beta_charged_critDMG_ = makeC6BetaCritDMG(sum(quillOn, pressOrHold))
 // ZH Accord clause: "触发冰翎的效果时，还会使本次攻击的暴击伤害提升70%"
 // scopes to the attack that triggers Icy Quill, with no normal/charged
 // limit stated; plunge/skill/burst (and Hydro Accord hits) that trigger
 // Icy Quill also gain it. Do not inherit the previous clause's limit.
-const c6Beta_plunging_critDMG_ = { ...c6Beta_normal_critDMG_ }
-const c6Beta_skill_critDMG_ = { ...c6Beta_normal_critDMG_ }
-const c6Beta_burst_critDMG_ = { ...c6Beta_normal_critDMG_ }
+const c6Beta_plunging_critDMG_ = makeC6BetaCritDMG(quillOn)
+const c6Beta_skill_critDMG_ = makeC6BetaCritDMG(quillOn)
+const c6Beta_burst_critDMG_ = makeC6BetaCritDMG(quillOn)
 
 const dmgFormulas = {
   normal: Object.fromEntries(
@@ -623,21 +628,14 @@ const sheet: TalentSheet = {
     { fields: [{ node: nodeC5 }] },
   ]),
   constellation6: ct.talentTem('constellation6', [
-    ct.condTem('constellation6', {
-      value: condC6Beta,
-      path: condC6BetaPath,
-      teamBuff: true,
+    {
       canShow: conds.accordOn,
-      name: ct.ch('betaUi.c6Cond'),
-      states: {
-        on: {
-          fields: [
-            { node: c6Beta_normal_critDMG_ },
-            { node: c6Beta_charged_critDMG_ },
-          ],
-        },
-      },
-    }),
+      fields: [
+        { text: ct.ch('betaUi.c6Cond') },
+        { node: c6Beta_normal_critDMG_ },
+        { node: c6Beta_charged_critDMG_ },
+      ],
+    },
   ]),
 }
 export default new CharacterSheet(sheet, data)
