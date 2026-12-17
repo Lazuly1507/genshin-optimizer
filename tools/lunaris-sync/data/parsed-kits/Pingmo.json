@@ -1,11 +1,61 @@
 {
   "characterKey": "Pingmo",
   "version": "7.3.50",
+  "id": 10000142,
+  "subFaction": "both",
   "sourceDescriptions": {
-    "en": "Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus. Grand Accord: Pingmo and all Enlightened party members gain 30% ATK.",
-    "zh": "存服真景效果持续10秒：基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多获得40%元素伤害加成。大合仪：萍末与队伍中所有其他启玄角色的攻击力提升30%。"
+    "en": "Using adeptal arts, Pingmo designates a set AoE to be a Sub-Space Creation realm that follows the current active character around. During this time, she will create Enigmas near opponents at intervals, with which to create different mind constructs.\n\nEnigma\n· When the current active party member hits an opponent with a Normal, Charged, or Plunging Attack, a nearby Enigma will manifest as a Lake Lotus. This effect can trigger once every 3s. \n· When a party member hits an opponent with their Elemental Skill or Burst, a nearby Enigma will manifest as a Mountain Pavilion. This effect can trigger once every 4s.\n· When an Enigma manifests, it will apply Hydro to nearby opponents, and grant Pingmo 1 Cleansing stack.\n\nFashioned Field Duration: 20s. Transfixing Truth Creation Interval: 3.2s. CD: 15s.\n\nNormal/Charged/Plunging Attack DMG Bonus: 131.33% ATK. Off-Field Elemental Skill & Burst DMG Increase: 58.32% ATK. ATK Used in Cleansing: 2500.\n\nUses the zither's song to manifest the true shape of the \"Alignment of Spheres,\" designating an AoE as a Sub-Space Epiphany realm that follows the current active character around, dealing AoE Hydro DMG and granting Pingmo 3 Cleansing stacks. If there is already a Sub-Space Creation realm created by Pingmo on the field, it will be upgraded to a Sub-Space Epiphany realm, and its duration will be refreshed.\n\nA Sub-Space Epiphany realm has the various traits of a Sub-Space Creation realm, and has the following additional traits:\n· Creates 1 additional Enigma near opponents, manifesting it as an Arbored Zithersong.\n· When Enigmas manifest, they will instead deal AoE Hydro DMG to nearby opponents, and grant Pingmo 1 Cleansing stack.\n\nArbored Zithersong: 3.4s. CD: 18s. Energy Cost: 55.\n\nFor each party member from Liyue apart from Pingmo, all Enigma has its creation interval decreased by 0.4s and its manifestation trigger CD decreased by 0.4s. This effect can have a maximum of 2 stacks.\n\nWhen an Enigma manifests, if all 3 different manifestation types have been triggered within the last 6s (including this manifestation), Pingmo will gain Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus to be gained this way.\n\nAdditionally, using the Elemental Burst Threefold Heart-Strings will be viewed as having manifested 3 different sceneries, which will grant Pingmo Preserved Panorama for 10s.\n\nWhen Pingmo crafts Landscape, Building, and Outdoor-type Furnishings, she has a 100% chance to refund a portion of the materials used.\n\nAfter completing the quest \"Annals of Enlightenment: Chasing Waves,\" Pingmo will be viewed as both Radiant Yang and Profound Yin simultaneously.\n\nAccord: When Pingmo gains Cleansing, she will also grant other Enlightened party members an identical number of Cleansing stacks.\nGrand Accord: Pingo and all Enlightened party members gain 30% ATK.\n\nThe max DMG increase granted by Cleansing is increased to 3,000.\nAdditionally, Enigma manifestation will also increase Pingmo's ATK by 10% for 6s. Max 3 stacks. Each manifested scenery can grant Pingmo 1 stack at most.\nAfter unlocking the Ascension Talent The Grand View Shines Upon All, Preserved Panorama will also grant Pingmo an additional 20% ATK.\n\nThe DMG increase effect of Cleansing is now 150% of the original.\nAccord: When Pingmo gains Cleansing, she will also grant all other party members (not just Enlightened characters) the same number of Cleansing stacks.\n\nIncreases the Level of Sanctifying Strains by 3.\nMaximum upgrade level is 15.\n\nEnigmas will also decrease nearby opponents' DEF by 30% for 6s when they manifest.\n\nIncreases the Level of Threefold Heart-Strings by 3.\nMaximum upgrade level is 15.\n\nWithin 3s after a party member gains Cleansing, their CRIT DMG is increased by 100%. Within 8s after using the Elemental Burst Threefold Heart-Strings, Pingmo gains a Hydro infusion while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK. This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times.\n\nAccord: Enlightened characters in the party gain Accord when the party includes at least one Radiant Yang character and at least one Profound Yin character. This effect further enhances certain skills and talents.\n\nGrand Accord: All party members gain Grand Accord for 30s when a Radiant Yang character and a Profound Yin character each use an Elemental Skill or Elemental Burst within Xs of each other. This effect further enhances certain skills and talents and can be triggered once every 18s.\n\nEnigma: Special models for the devising of different mind constructs. After using the Elemental Skill Sanctifying Strains or Elemental Burst Threefold Heart-Strings, Pingmo will create the corresponding realms and create Enigmas at intervals.\n\nEnigmas can manifest the following three different sceneries:\n· Lake Lotus: When the current active character hits an opponent with Normal, Charged, or Plunging Attacks, a nearby Enigma will manifest as a Lake Lotus. This effect can trigger once every 3s. \n· Mountain Pavilion: When a party member hits an opponent with their Elemental Skill or Burst, a nearby Enigma will manifest as a Mountain Pavilion. This effect can trigger once every 4s.\n· Arbored Zithersong: After Pingmo uses her Elemental Burst Threefold Heart-Strings, she will create an Enigma at intervals, which will manifest as an Arbored Zithersong.\n\nWhen Enigmasmanifest, they will apply Hydro to nearby opponents while granting Pingmo 1 Cleansing stack, increasing on-field Normal, Charged, and Plunging Attack DMG, or off-field Elemental Skill and Burst DMG.\n\nSub-Space Creation: A special realm created after the usage of the Elemental Skill Sanctifying Strains. It will move with the current active character and will create Enigmas near opponents at intervals.\n\nA higher-level Sub-Space Creation realm will be created after using the Elemental Burst Threefold Heart-Strings, which will create 1 additional Enigma near opponents at intervals, while causing Enigmas to deal AoE Hydro DMG to opponents when manifesting.\n\nCleansing: When an active character possessing Cleansing stacks hits an opponent with Normal, Charged, or Plunging Attacks, or when an off-field character hits an opponent with their Elemental Skill or Elemental Burst, they will consume 1 Cleansing stack and increase their DMG dealt based on Pingmo's current ATK. Cleansing lasts 20s. Max 5 stacks. When 1 DMG instance hits multiple opponents, it will consume stacks based on the number of opponents hit. The number of times the effect is triggered is calculated independently for each party member with Cleansing stacks.",
+    "zh": "以仙家秘法，将周围一定范围内的空间划定为跟随当前场上角色移动的外景之域。持续期间，还会周期性在敌人附近创造用于构造不同心象的元虚。\n\n元虚\n·队伍中的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，会将附近的一枚元虚显化为池中荷，该效果每3秒至多触发一次；\n·队伍中的角色施放元素战技或元素爆发命中敌人时，会将附近的一枚元虚显化为山中亭，该效果每4秒至多触发一次；\n·元虚显化时，会对附近的敌人施加水元素附着，并使萍末获得一层涤尘。\n\n造景领域持续时间：20秒。元虚生成间隔：3.2秒。冷却时间：15秒。\n\n普攻重击下落攻击伤害提升：131.33%攻击力。后台元素战技或元素爆发伤害提升：58.32%攻击力。涤尘利用攻击力上限：2500点。\n\n以琴音示现立圆之法的全貌，将周围一定范围内的空间划定为跟随当前场上角色移动的外景缘觉之域，造成水元素范围伤害，并使萍末获得3层涤尘。若场上已存在萍末自己划定的外景之域，则会改为将其升级为外景缘觉之域，并刷新其持续时间。\n\n外景缘觉之域拥有外景之域的所有特性，并拥有以下额外特性：\n·周期性在敌人附近创造一枚额外的元虚，并将其显化为树下琴；\n·元虚显化时，会改为对附近的敌人造成水元素范围伤害，并使萍末获得一层涤尘。\n\n树下琴生成间隔：3.4秒。冷却时间：18秒。元素能量：55。\n\n除萍末外，队伍中每编入一名璃月角色，所有元虚的创造间隔减少0.4秒，触发显化的冷却时间减少0.4秒。该效果至多叠加2层。\n\n元虚显化时，若包括本次显化在内，此前6秒内显化过全部三种不同的景色，萍末还会获得持续10秒的存服真景效果：队伍中附近的所有角色所有元素伤害加成，提升值基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多通过这种方式获得40%元素伤害加成。\n\n此外，施放元素爆发琴心三叠时，会视为显化过三种不同的景色，并使萍末获得持续10秒的存服真景效果。\n\n制作景观、建筑、室外摆设时，有100%概率返还部分材料。\n\n完成任务「启玄存秘录·追澜」后，萍末将同时视为显阳与洞阴角色。\n\n小合仪：萍末获得涤尘时，也会为队伍中的所有其他启玄角色赋予层数相等的涤尘。\n大合仪：萍末与队伍中所有其他启玄角色的攻击力提升30%。\n\n涤尘的伤害提升效果上限提高至3000点。\n此外，元虚显化时，还会使萍末的攻击力提升10%，持续6秒。该效果至多叠加三层，每种显化的景色至多使萍末获得一层。\n解锁突破天赋御景照九隅后，存服真景效果还会使萍末自己的攻击力额外提升20%。\n\n涤尘的伤害提升效果改为原本的150%。\n小合仪：萍末获得涤尘时，也会为队伍中的所有其他角色（而非仅限启玄角色）赋予层数相等的涤尘。\n\n元素战技鼓筝荡秽的技能等级提高3级。\n至多提升至15级。\n\n元虚显化时，还会使附近敌人的防御力降低30%，持续6秒。\n\n元素爆发琴心三叠的技能等级提高3级。\n至多提升至15级。\n\n队伍中的角色获得涤尘后的3秒内，暴击伤害提升100%。施放元素爆发琴心三叠后的8秒内，萍末会获得水元素附魔，且普通攻击对敌人造成的伤害提升，提升值相当于萍末攻击力的360%。萍末进行普通攻击对敌人造成7次伤害后，会移除该效果。\n\n小合仪：队伍中同时编入至少一名显阳与至少一名洞阴角色时，队伍中的启玄角色将获得小合仪效果，使部分技能与天赋得到进一步强化。\n\n大合仪：显阳或洞阴角色施放元素战技或元素爆发时，若此前8秒内，另一名拥有与之相反的启玄特性的角色也施放过元素战技或元素爆发，则会使队伍中的角色获得持续30秒的大合仪效果，使部分技能与天赋得到进一步强化；该效果每18秒至多触发一次。\n\n元虚：用于构造不同心象的特殊创造物。施放元素战技鼓筝荡秽或元素爆发琴心三叠后，萍末会划出对应的特殊领域，并周期性在领域中创造元虚。\n\n元虚能显化为三种不同的景色，分别为：\n·池中荷：队伍中的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，会将附近的一枚元虚显化为池中荷，该效果每3秒至多触发一次；\n·山中亭：队伍中的角色施放元素战技或元素爆发命中敌人时，会将附近的一枚元虚显化为山中亭，该效果每4秒至多触发一次；\n·树下琴：萍末施放元素爆发琴心三叠后，会周期性创造一枚立即显化为树下琴的元虚。\n\n元虚显化时，会对附近的敌人施加水元素附着，并使萍末获得一层涤尘，提升处于场上时的普通攻击、重击与下落攻击伤害，或是处于队伍后台时的元素战技与元素爆发伤害。\n\n外景：施放元素战技鼓筝荡秽后创造的特殊领域，会跟随当前场上角色移动，并会周期性在敌人附近创造元虚。\n\n施放元素爆发琴心三叠后，会创造更高级的外景之域，周期性额外在敌人附近创造一枚立即显化的元虚，并使元虚在显化时改为对敌人造成水元素范围伤害。\n\n涤尘：拥有涤尘的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，或位于队伍后台的角色施放的元素战技与元素爆发命中敌人时，会消耗一层涤尘，并基于萍末自己当前的攻击力，提高造成的伤害。涤尘效果持续20秒，至多叠加5层，一次伤害同时命中多名敌人时，会依据命中敌人的数量消耗层数；队伍中拥有涤尘效果的角色，其生效次数单独计算。"
   },
   "states": [
+    {
+      "id": "Pingmo:state:subspace_creation",
+      "localeNames": {
+        "en": "Sub-Space Creation",
+        "chs": "外景"
+      },
+      "durationSec": 20,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Pingmo:effect:e_subspace_field_utility",
+        "Pingmo:effect:e_enigma_lotus_utility",
+        "Pingmo:effect:e_enigma_pavilion_utility",
+        "Pingmo:effect:e_enigma_cleansing_stack_grant",
+        "Pingmo:effect:q_subspace_epiphany_utility",
+        "Pingmo:effect:q_arbored_zithersong_utility"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:cleansing",
+      "localeNames": {
+        "en": "Cleansing",
+        "chs": "涤尘"
+      },
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "quotaPerAlly": true,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 5,
+      "effectIds": [
+        "Pingmo:effect:e_cleansing_onfield_flat",
+        "Pingmo:effect:e_cleansing_offfield_flat",
+        "Pingmo:effect:p4_accord_cleansing_share_utility",
+        "Pingmo:effect:p4_accord_cleansing_onfield_flat",
+        "Pingmo:effect:p4_accord_cleansing_offfield_flat",
+        "Pingmo:effect:c1_cleansing_cap_upgrade",
+        "Pingmo:effect:c2_cleansing_150_multi",
+        "Pingmo:effect:c2_accord_cleansing_share_utility",
+        "Pingmo:effect:c2_accord_cleansing_onfield_flat",
+        "Pingmo:effect:c2_accord_cleansing_offfield_flat"
+      ],
+      "evidence": []
+    },
     {
       "id": "Pingmo:state:panorama",
       "localeNames": {
@@ -18,11 +68,356 @@
       "snapshotMode": "DYNAMIC",
       "stackPolicy": "replace",
       "maxStacks": 1,
-      "effectIds": ["Pingmo:effect:a4_panorama_dmg"],
+      "effectIds": [
+        "Pingmo:effect:a4_panorama_dmg",
+        "Pingmo:effect:c1_panorama_atk_bonus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:accord_active",
+      "localeNames": {
+        "en": "Accord",
+        "chs": "小合仪"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Pingmo:effect:p4_accord_cleansing_share_utility",
+        "Pingmo:effect:p4_accord_cleansing_onfield_flat",
+        "Pingmo:effect:p4_accord_cleansing_offfield_flat",
+        "Pingmo:effect:c2_accord_cleansing_share_utility",
+        "Pingmo:effect:c2_accord_cleansing_onfield_flat",
+        "Pingmo:effect:c2_accord_cleansing_offfield_flat",
+        "Pingmo:effect:c6_cleansing_crit_dmg_allies"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord",
+        "chs": "大合仪"
+      },
+      "durationSec": 30,
+      "icdSec": 18,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Pingmo:effect:grand_accord_atk",
+        "Pingmo:effect:p4_grand_accord_window_utility"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:c1_enigma_atk_stacks",
+      "localeNames": {
+        "en": "C1 Enigma ATK stacks",
+        "chs": "C1元虚显化攻击力提升"
+      },
+      "durationSec": 6,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "stack-independent",
+      "maxStacks": 3,
+      "effectIds": [
+        "Pingmo:effect:c1_enigma_atk_stacks"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:c4_def_shred_window",
+      "localeNames": {
+        "en": "C4 Enigma DEF shred",
+        "chs": "C4元虚显化防御力降低"
+      },
+      "durationSec": 6,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Pingmo:effect:c4_enigma_def_shred"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:c6_cleansing_crit_dmg",
+      "localeNames": {
+        "en": "C6 Cleansing gained (3s)",
+        "chs": "C6获得涤尘后3秒内"
+      },
+      "durationSec": 3,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Pingmo:effect:c6_cleansing_crit_dmg_self",
+        "Pingmo:effect:c6_cleansing_crit_dmg_allies"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:state:c6_burst_infusion",
+      "localeNames": {
+        "en": "C6 Threefold Heart-Strings Hydro infusion",
+        "chs": "C6琴心三叠水元素附魔"
+      },
+      "durationSec": 8,
+      "triggerQuota": 7,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Pingmo:effect:c6_burst_hydro_infusion",
+        "Pingmo:effect:c6_burst_normal_flat_dmg",
+        "Pingmo:effect:c6_burst_infusion_quota_utility"
+      ],
       "evidence": []
     }
   ],
   "effects": [
+    {
+      "id": "Pingmo:effect:e_subspace_field_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 15,
+      "durationSec": 20,
+      "icdSec": 3.2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Using adeptal arts, Pingmo designates a set AoE to be a Sub-Space Creation realm that follows the current active character around. During this time, she will create Enigmas near opponents at intervals, with which to create different mind constructs. Fashioned Field Duration: 20s. Transfixing Truth Creation Interval: 3.2s. CD: 15s.",
+        "zh": "以仙家秘法，将周围一定范围内的空间划定为跟随当前场上角色移动的外景之域。持续期间，还会周期性在敌人附近创造用于构造不同心象的元虚。 造景领域持续时间：20秒。元虚生成间隔：3.2秒。冷却时间：15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:e_enigma_lotus_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "icdSec": 3,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "· When the current active party member hits an opponent with a Normal, Charged, or Plunging Attack, a nearby Enigma will manifest as a Lake Lotus. This effect can trigger once every 3s.",
+        "zh": "·队伍中的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，会将附近的一枚元虚显化为池中荷，该效果每3秒至多触发一次；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:e_enigma_pavilion_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 4,
+      "icdSec": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "· When a party member hits an opponent with their Elemental Skill or Burst, a nearby Enigma will manifest as a Mountain Pavilion. This effect can trigger once every 4s.",
+        "zh": "·队伍中的角色施放元素战技或元素爆发命中敌人时，会将附近的一枚元虚显化为山中亭，该效果每4秒至多触发一次；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:e_enigma_cleansing_stack_grant",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "· When an Enigma manifests, it will apply Hydro to nearby opponents, and grant Pingmo 1 Cleansing stack.",
+        "zh": "·元虚显化时，会对附近的敌人施加水元素附着，并使萍末获得一层涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:e_cleansing_onfield_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ON_FIELD",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged",
+          "plunging"
+        ]
+      },
+      "value": 131.33,
+      "cap": 2500,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "sourceQuote": {
+        "en": "Normal/Charged/Plunging Attack DMG Bonus: 131.33% ATK. Off-Field Elemental Skill & Burst DMG Increase: 58.32% ATK. ATK Used in Cleansing: 2500. When an active character possessing Cleansing stacks hits an opponent with Normal, Charged, or Plunging Attacks, or when an off-field character hits an opponent with their Elemental Skill or Elemental Burst, they will consume 1 Cleansing stack and increase their DMG dealt based on Pingmo's current ATK. Cleansing lasts 20s. Max 5 stacks. When 1 DMG instance hits multiple opponents, it will consume stacks based on the number of opponents hit. The number of times the effect is triggered is calculated independently for each party member with Cleansing stacks.",
+        "zh": "普攻重击下落攻击伤害提升：131.33%攻击力。后台元素战技或元素爆发伤害提升：58.32%攻击力。涤尘利用攻击力上限：2500点。 拥有涤尘的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，或位于队伍后台的角色施放的元素战技与元素爆发命中敌人时，会消耗一层涤尘，并基于萍末自己当前的攻击力，提高造成的伤害。涤尘效果持续20秒，至多叠加5层，一次伤害同时命中多名敌人时，会依据命中敌人的数量消耗层数；队伍中拥有涤尘效果的角色，其生效次数单独计算。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Lv.10 value is 131.33% ATK (Lv.1-15: 72.96%-173.28%). (1) Cap ambiguity: E table labels 2500 as \"ATK Used in Cleansing / 涤尘利用攻击力上限\" (min(ATK, 2500) * pct), whereas C1 says \"max DMG increase granted by Cleansing is increased to 3,000 / 涤尘的伤害提升效果上限提高至3000点\" (at Lv.10, 2500 * 131.33% = 3283.25 > 3000, so ATK-cap vs flat-DMG-cap conflict). (2) EN multiplier label says \"DMG Bonus\" vs CHS/N11420005 flat-dmg. (3) Compiler gap: pando-compiler lacks talentScaling on non-damageHit flat-dmg, lacks statCap, and divides ef.cap by 100."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:e_cleansing_offfield_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "OFF_FIELD",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "skill",
+          "burst"
+        ]
+      },
+      "value": 58.32,
+      "cap": 2500,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "sourceQuote": {
+        "en": "Normal/Charged/Plunging Attack DMG Bonus: 131.33% ATK. Off-Field Elemental Skill & Burst DMG Increase: 58.32% ATK. ATK Used in Cleansing: 2500. When an active character possessing Cleansing stacks hits an opponent with Normal, Charged, or Plunging Attacks, or when an off-field character hits an opponent with their Elemental Skill or Elemental Burst, they will consume 1 Cleansing stack and increase their DMG dealt based on Pingmo's current ATK. Cleansing lasts 20s. Max 5 stacks. When 1 DMG instance hits multiple opponents, it will consume stacks based on the number of opponents hit. The number of times the effect is triggered is calculated independently for each party member with Cleansing stacks.",
+        "zh": "普攻重击下落攻击伤害提升：131.33%攻击力。后台元素战技或元素爆发伤害提升：58.32%攻击力。涤尘利用攻击力上限：2500点。 拥有涤尘的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，或位于队伍后台的角色施放的元素战技与元素爆发命中敌人时，会消耗一层涤尘，并基于萍末自己当前的攻击力，提高造成的伤害。涤尘效果持续20秒，至多叠加5层，一次伤害同时命中多名敌人时，会依据命中敌人的数量消耗层数；队伍中拥有涤尘效果的角色，其生效次数单独计算。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Lv.10 value is 58.32% ATK (Lv.1-15: 32.4%-76.95%). Shares C0 2500 ATK-cap vs C1 3000 flat-DMG-cap ambiguity and compiler primitive gap (talentScaling on non-damageHit flat-dmg, statCap, ef.cap/100); also clarify whether Q Vista Hydro triggers count as Burst DMG for off-field Cleansing consumption."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:q_subspace_epiphany_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "icdSec": 18,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Uses the zither's song to manifest the true shape of the \"Alignment of Spheres,\" designating an AoE as a Sub-Space Epiphany realm that follows the current active character around, dealing AoE Hydro DMG and granting Pingmo 3 Cleansing stacks. If there is already a Sub-Space Creation realm created by Pingmo on the field, it will be upgraded to a Sub-Space Epiphany realm, and its duration will be refreshed. CD: 18s.",
+        "zh": "以琴音示现立圆之法的全貌，将周围一定范围内的空间划定为跟随当前场上角色移动的外景缘觉之域，造成水元素范围伤害，并使萍末获得3层涤尘。若场上已存在萍末自己划定的外景之域，则会改为将其升级为外景缘觉之域，并刷新其持续时间。 冷却时间：18秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:q_burst_energy_cost_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 55,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Arbored Zithersong: 3.4s. CD: 18s. Energy Cost: 55.",
+        "zh": "树下琴生成间隔：3.4秒。冷却时间：18秒。元素能量：55。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:q_arbored_zithersong_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "icdSec": 3.4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "· Creates 1 additional Enigma near opponents, manifesting it as an Arbored Zithersong. · When Enigmas manifest, they will instead deal AoE Hydro DMG to nearby opponents, and grant Pingmo 1 Cleansing stack. Arbored Zithersong: 3.4s.",
+        "zh": "·周期性在敌人附近创造一枚额外的元虚，并将其显化为树下琴； ·元虚显化时，会改为对附近的敌人造成水元素范围伤害，并使萍末获得一层涤尘。 树下琴生成间隔：3.4秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p1_liyue_enigma_interval_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 0.4,
+      "cap": 2,
+      "partyTagCondition": {
+        "tag": "liyue",
+        "mode": "PER_MEMBER",
+        "minCount": 1,
+        "maxCount": 2
+      },
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "For each party member from Liyue apart from Pingmo, all Enigma has its creation interval decreased by 0.4s and its manifestation trigger CD decreased by 0.4s. This effect can have a maximum of 2 stacks.",
+        "zh": "除萍末外，队伍中每编入一名璃月角色，所有元虚的创造间隔减少0.4秒，触发显化的冷却时间减少0.4秒。该效果至多叠加2层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p2_panorama_trigger_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "durationSec": 6,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When an Enigma manifests, if all 3 different manifestation types have been triggered within the last 6s (including this manifestation), Pingmo will gain Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus to be gained this way.",
+        "zh": "元虚显化时，若包括本次显化在内，此前6秒内显化过全部三种不同的景色，萍末还会获得持续10秒的存服真景效果：队伍中附近的所有角色所有元素伤害加成，提升值基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多通过这种方式获得40%元素伤害加成。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p2_panorama_burst_shortcut_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "durationSec": 10,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Additionally, using the Elemental Burst Threefold Heart-Strings will be viewed as having manifested 3 different sceneries, which will grant Pingmo Preserved Panorama for 10s.",
+        "zh": "此外，施放元素爆发琴心三叠时，会视为显化过三种不同的景色，并使萍末获得持续10秒的存服真景效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
     {
       "id": "Pingmo:effect:a4_panorama_dmg",
       "kind": "dmg-bonus",
@@ -30,17 +425,143 @@
       "casterOnField": "ANY",
       "targetOnField": "ANY",
       "recipient": "party",
+      "targetFilter": {
+        "elements": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
       "value": 1.6,
       "step": 100,
       "cap": 40,
       "durationSec": 10,
       "sourceQuote": {
-        "en": "Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus.",
-        "zh": "存服真景效果持续10秒：基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多获得40%元素伤害加成。"
+        "en": "When an Enigma manifests, if all 3 different manifestation types have been triggered within the last 6s (including this manifestation), Pingmo will gain Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus to be gained this way.",
+        "zh": "元虚显化时，若包括本次显化在内，此前6秒内显化过全部三种不同的景色，萍末还会获得持续10秒的存服真景效果：队伍中附近的所有角色所有元素伤害加成，提升值基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多通过这种方式获得40%元素伤害加成。"
       },
       "audit": {
         "ambiguityFlag": "NONE",
         "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p3_furnishing_refund_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 100,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When Pingmo crafts Landscape, Building, and Outdoor-type Furnishings, she has a 100% chance to refund a portion of the materials used.",
+        "zh": "制作景观、建筑、室外摆设时，有100%概率返还部分材料。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p4_subfaction_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "After completing the quest \"Annals of Enlightenment: Chasing Waves,\" Pingmo will be viewed as both Radiant Yang and Profound Yin simultaneously.",
+        "zh": "完成任务「启玄存秘录·追澜」后，萍末将同时视为显阳与洞阴角色。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p4_accord_cleansing_share_utility",
+      "kind": "utility",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "maximumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: When Pingmo gains Cleansing, she will also grant other Enlightened party members an identical number of Cleansing stacks.",
+        "zh": "小合仪：萍末获得涤尘时，也会为队伍中的所有其他启玄角色赋予层数相等的涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p4_accord_cleansing_onfield_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ON_FIELD",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ],
+        "moves": [
+          "normal",
+          "charged",
+          "plunging"
+        ]
+      },
+      "value": 131.33,
+      "cap": 2500,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "maximumConstellation": 1,
+      "sourceQuote": {
+        "en": "Accord: When Pingmo gains Cleansing, she will also grant other Enlightened party members an identical number of Cleansing stacks.",
+        "zh": "小合仪：萍末获得涤尘时，也会为队伍中的所有其他启玄角色赋予层数相等的涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Accord (C0-C1) grants Cleansing to other Enlightened party members; inherits Cleansing On-Field Lv.10 131.33% ATK (Lv.1-15 table), 2500 ATK-cap vs C1 3000 flat-DMG-cap ambiguity, and compiler gap (talentScaling/statCap/ef.cap/100). Replaced at C2 (\"not just Enlightened characters\")."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p4_accord_cleansing_offfield_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "OFF_FIELD",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ],
+        "moves": [
+          "skill",
+          "burst"
+        ]
+      },
+      "value": 58.32,
+      "cap": 2500,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "maximumConstellation": 1,
+      "sourceQuote": {
+        "en": "Accord: When Pingmo gains Cleansing, she will also grant other Enlightened party members an identical number of Cleansing stacks.",
+        "zh": "小合仪：萍末获得涤尘时，也会为队伍中的所有其他启玄角色赋予层数相等的涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Accord (C0-C1) grants Cleansing to other Enlightened party members; inherits Cleansing Off-Field Lv.10 58.32% ATK (Lv.1-15 table), 2500 ATK-cap vs C1 3000 flat-DMG-cap ambiguity, and compiler gap. Replaced at C2 (\"not just Enlightened characters\")."
       },
       "evidence": []
     },
@@ -52,12 +573,362 @@
       "targetOnField": "ANY",
       "recipient": "party-filtered",
       "targetFilter": {
-        "factions": ["enlightened"]
+        "factions": [
+          "enlightened"
+        ]
       },
       "value": 30,
+      "durationSec": 30,
       "sourceQuote": {
-        "en": "Grand Accord: Pingmo and all Enlightened party members gain 30% ATK.",
+        "en": "Grand Accord: Pingo and all Enlightened party members gain 30% ATK.",
         "zh": "大合仪：萍末与队伍中所有其他启玄角色的攻击力提升30%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:p4_grand_accord_window_utility",
+      "kind": "utility",
+      "recipient": "party",
+      "value": 8,
+      "durationSec": 30,
+      "icdSec": 18,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "All party members gain Grand Accord for 30s when a Radiant Yang character and a Profound Yin character each use an Elemental Skill or Elemental Burst within Xs of each other. This effect further enhances certain skills and talents and can be triggered once every 18s.",
+        "zh": "显阳或洞阴角色施放元素战技或元素爆发时，若此前8秒内，另一名拥有与之相反的启玄特性的角色也施放过元素战技或元素爆发，则会使队伍中的角色获得持续30秒的大合仪效果，使部分技能与天赋得到进一步强化；该效果每18秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c1_cleansing_cap_upgrade",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "recipient": "self",
+      "cap": 3000,
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "The max DMG increase granted by Cleansing is increased to 3,000.",
+        "zh": "涤尘的伤害提升效果上限提高至3000点。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C1 text says \"max DMG increase granted by Cleansing is increased to 3,000 / 涤尘的伤害提升效果上限提高至3000点\", conflicting with E multiplier \"ATK Used in Cleansing / 涤尘利用攻击力上限: 2500\". Possible readings: (A) ATK cap raised from 2500 to 3000 (min(ATK, 3000) * pct); (B) Flat DMG cap raised from 2500 to 3000 (min(ATK * pct, 3000)); (C) Hybrid 2500 ATK cap -> 3000 flat DMG cap (would reduce Lv.10 on-field max 3283.25 -> 3000). Also compiler divides ef.cap by 100 and lacks statCap."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c1_enigma_atk_stacks",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 10,
+      "stackValues": [
+        10,
+        20,
+        30
+      ],
+      "durationSec": 6,
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "Additionally, Enigma manifestation will also increase Pingmo's ATK by 10% for 6s. Max 3 stacks. Each manifested scenery can grant Pingmo 1 stack at most.",
+        "zh": "此外，元虚显化时，还会使萍末的攻击力提升10%，持续6秒。该效果至多叠加三层，每种显化的景色至多使萍末获得一层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c1_enigma_stack_rule_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "cap": 3,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Additionally, Enigma manifestation will also increase Pingmo's ATK by 10% for 6s. Max 3 stacks. Each manifested scenery can grant Pingmo 1 stack at most.",
+        "zh": "此外，元虚显化时，还会使萍末的攻击力提升10%，持续6秒。该效果至多叠加三层，每种显化的景色至多使萍末获得一层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c1_panorama_atk_bonus",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 20,
+      "durationSec": 10,
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "After unlocking the Ascension Talent The Grand View Shines Upon All, Preserved Panorama will also grant Pingmo an additional 20% ATK.",
+        "zh": "解锁突破天赋御景照九隅后，存服真景效果还会使萍末自己的攻击力额外提升20%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c2_cleansing_150_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 150,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "The DMG increase effect of Cleansing is now 150% of the original.",
+        "zh": "涤尘的伤害提升效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Multiplies Cleansing flat-dmg bonus by 150% across both On-Field & Off-Field and self & allies. Ambiguous interaction with C0 2500 / C1 3000 cap: (A) min(ATK, cap) * pct * 1.5 if cap is ATK cap; (B) min(ATK * pct * 1.5, cap) if flat-DMG cap applies after 1.5x; (C) min(ATK * pct, cap) * 1.5 if flat-DMG cap applies before 1.5x. Also targetEffectId only supports one effect ID."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c2_accord_cleansing_share_utility",
+      "kind": "utility",
+      "recipient": "other-allies",
+      "minimumConstellation": 2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: When Pingmo gains Cleansing, she will also grant all other party members (not just Enlightened characters) the same number of Cleansing stacks.",
+        "zh": "小合仪：萍末获得涤尘时，也会为队伍中的所有其他角色（而非仅限启玄角色）赋予层数相等的涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c2_accord_cleansing_onfield_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ON_FIELD",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged",
+          "plunging"
+        ]
+      },
+      "value": 131.33,
+      "cap": 3000,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "Accord: When Pingmo gains Cleansing, she will also grant all other party members (not just Enlightened characters) the same number of Cleansing stacks.",
+        "zh": "小合仪：萍末获得涤尘时，也会为队伍中的所有其他角色（而非仅限启玄角色）赋予层数相等的涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C2 Accord replaces P4 Enlightened-only share (\"not just Enlightened characters / 而非仅限启玄角色\") for all other party members; inherits Cleansing On-Field scaling, C1 3000 cap, and C2 150% ambiguity."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c2_accord_cleansing_offfield_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "OFF_FIELD",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "moves": [
+          "skill",
+          "burst"
+        ]
+      },
+      "value": 58.32,
+      "cap": 3000,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "Accord: When Pingmo gains Cleansing, she will also grant all other party members (not just Enlightened characters) the same number of Cleansing stacks.",
+        "zh": "小合仪：萍末获得涤尘时，也会为队伍中的所有其他角色（而非仅限启玄角色）赋予层数相等的涤尘。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C2 Accord replaces P4 Enlightened-only share (\"not just Enlightened characters / 而非仅限启玄角色\") for all other party members; inherits Cleansing Off-Field scaling, C1 3000 cap, and C2 150% ambiguity."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c3_skill_level_upgrade",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "cap": 15,
+      "minimumConstellation": 3,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Increases the Level of Sanctifying Strains by 3. Maximum upgrade level is 15.",
+        "zh": "元素战技鼓筝荡秽的技能等级提高3级。 至多提升至15级。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c4_enigma_def_shred",
+      "kind": "def-shred",
+      "recipient": "self",
+      "value": 30,
+      "durationSec": 6,
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Enigmas will also decrease nearby opponents' DEF by 30% for 6s when they manifest.",
+        "zh": "元虚显化时，还会使附近敌人的防御力降低30%，持续6秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c5_burst_level_upgrade",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "cap": 15,
+      "minimumConstellation": 5,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Increases the Level of Threefold Heart-Strings by 3. Maximum upgrade level is 15.",
+        "zh": "元素爆发琴心三叠的技能等级提高3级。 至多提升至15级。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c6_cleansing_crit_dmg_self",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 100,
+      "durationSec": 3,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "Within 3s after a party member gains Cleansing, their CRIT DMG is increased by 100%.",
+        "zh": "队伍中的角色获得涤尘后的3秒内，暴击伤害提升100%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c6_cleansing_crit_dmg_allies",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "value": 100,
+      "durationSec": 3,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "Within 3s after a party member gains Cleansing, their CRIT DMG is increased by 100%.",
+        "zh": "队伍中的角色获得涤尘后的3秒内，暴击伤害提升100%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c6_burst_hydro_infusion",
+      "kind": "infusion",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "hydro"
+        ]
+      },
+      "durationSec": 8,
+      "triggerQuota": 7,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "Within 8s after using the Elemental Burst Threefold Heart-Strings, Pingmo gains a Hydro infusion while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK.",
+        "zh": "施放元素爆发琴心三叠后的8秒内，萍末会获得水元素附魔，且普通攻击对敌人造成的伤害提升，提升值相当于萍末攻击力的360%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c6_burst_normal_flat_dmg",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "normal"
+        ]
+      },
+      "value": 360,
+      "durationSec": 8,
+      "triggerQuota": 7,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "Within 8s after using the Elemental Burst Threefold Heart-Strings, Pingmo gains a Hydro infusion while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK.",
+        "zh": "施放元素爆发琴心三叠后的8秒内，萍末会获得水元素附魔，且普通攻击对敌人造成的伤害提升，提升值相当于萍末攻击力的360%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:c6_burst_infusion_quota_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 7,
+      "durationSec": 8,
+      "triggerQuota": 7,
+      "minimumConstellation": 6,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times.",
+        "zh": "萍末进行普通攻击对敌人造成7次伤害后，会移除该效果。"
       },
       "audit": {
         "ambiguityFlag": "NONE",
