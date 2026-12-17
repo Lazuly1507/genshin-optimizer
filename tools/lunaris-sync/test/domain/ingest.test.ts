@@ -132,11 +132,13 @@ describe('Task 4: Versioned kit ingestion adapter and roster snapshot', () => {
     expect(Object.keys(snapshot.characters)).toEqual(['10000046'])
   })
 
-  it('normalizes by stable upstream path, preserves unresolved text, and handles missing locale', () => {
+  it('normalizes by stable upstream path, preserves unresolved text, and handles missing locale', async () => {
     const enSnap = makeSyntheticSnapshot('7.3.50', 'en')
     const chsSnap = makeSyntheticSnapshot('7.3.50', 'chs')
+    const parsedKitsDir = await mkdtemp(join(tmpdir(), 'lunaris-empty-parsed-kits-'))
+    tempDirs.push(parsedKitsDir)
 
-    const draft = normalizeKit('10000046', enSnap, chsSnap)
+    const draft = normalizeKit('10000046', enSnap, chsSnap, { parsedKitsDir })
     expect(draft.id).toBe('character:10000046')
     expect(draft.version).toBe('7.3.50')
     expect(draft.localeNames).toEqual({ en: 'Hu Tao', chs: '胡桃' })
@@ -147,7 +149,7 @@ describe('Task 4: Versioned kit ingestion adapter and roster snapshot', () => {
     expect(draft.unresolvedDescriptions.length).toBeGreaterThanOrEqual(2)
     expect(draft.effects).toEqual([])
 
-    const missingChs = normalizeKit('10000046', enSnap, undefined)
+    const missingChs = normalizeKit('10000046', enSnap, undefined, { parsedKitsDir })
     expect(missingChs.warnings).toContain(
       'Missing chs payload for character 10000046 at version 7.3.50'
     )

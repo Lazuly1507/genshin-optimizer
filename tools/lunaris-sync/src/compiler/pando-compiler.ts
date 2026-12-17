@@ -142,8 +142,9 @@ function buildValueExpression(ef: EffectDefinition): string {
       ? `prod(${effectiveStat}, ${Number((1 / step).toPrecision(12))}, ${valueNode})`
       : `prod(${effectiveStat}, ${valueNode})`
 
-  const capNode = ef.refinementCaps
-    ? `percent(subscript(own.weapon.refinement, ${refinementTable(ef.refinementCaps)}))`
+  const refinementCapValues = ef.refinementCapValues ?? ef.refinementCaps
+  const capNode = refinementCapValues
+    ? `percent(subscript(own.weapon.refinement, ${refinementTable(refinementCapValues)}))`
     : ef.cap !== undefined
       ? `percent(${cleanPct(ef.cap)})`
       : undefined

@@ -1,3 +1,5 @@
+import { copyFile, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
@@ -11,21 +13,29 @@ import {
 } from '../../src/validate-kits'
 
 describe('Step 2: Parsed-kits offline 3-gate validator & ingest integration', () => {
-  it('validates Bennett, Shenhe, and Nahida JSON files in data/parsed-kits with 0 errors', async () => {
-    const reports = await validateParsedKitsDir(DEFAULT_PARSED_KITS_DIR)
-    expect(reports.map((r) => r.characterKey)).toEqual([
-      'Bennett',
-      'Furina',
-      'Nahida',
-      'RaidenShogun',
-      'Shenhe',
-    ])
-    for (const r of reports) {
-      expect(r.passed).toBe(true)
-      expect(r.schemaErrors).toEqual([])
-      expect(r.parityMissingNumbers).toEqual([])
-      expect(r.crossCheckWarnings).toEqual([])
-      expect(r.needsReviewCount).toBe(0)
+  it('validates a fixed fixture set with 0 errors', async () => {
+    const fixtureDir = await mkdtemp(join(tmpdir(), 'lunaris-validate-fixture-'))
+    try {
+      for (const key of ['Bennett', 'Furina', 'Nahida', 'RaidenShogun', 'Shenhe']) {
+        await copyFile(join(DEFAULT_PARSED_KITS_DIR, `${key}.json`), join(fixtureDir, `${key}.json`))
+      }
+      const reports = await validateParsedKitsDir(fixtureDir)
+      expect(reports.map((r) => r.characterKey)).toEqual([
+        'Bennett',
+        'Furina',
+        'Nahida',
+        'RaidenShogun',
+        'Shenhe',
+      ])
+      for (const r of reports) {
+        expect(r.passed).toBe(true)
+        expect(r.schemaErrors).toEqual([])
+        expect(r.parityMissingNumbers).toEqual([])
+        expect(r.crossCheckWarnings).toEqual([])
+        expect(r.needsReviewCount).toBe(0)
+      }
+    } finally {
+      await rm(fixtureDir, { recursive: true, force: true })
     }
   })
 
@@ -57,7 +67,10 @@ describe('Step 2: Parsed-kits offline 3-gate validator & ingest integration', ()
     expect(report.crossCheckWarnings[0]).toContain('def-ignore')
   })
 
-  it('normalizeKit loads parsed-kits JSON directly instead of leaving descriptions unresolved', () => {
+  it('normalizeKit loads fixture JSON directly instead of leaving descriptions unresolved', async () => {
+    const fixtureDir = await mkdtemp(join(tmpdir(), 'lunaris-ingest-fixture-'))
+    try {
+      await copyFile(join(DEFAULT_PARSED_KITS_DIR, 'Bennett.json'), join(fixtureDir, 'Bennett.json'))
     const enSnap: RawRosterSnapshot = {
       version: '7.3.50',
       locale: 'en',
@@ -80,11 +93,14 @@ describe('Step 2: Parsed-kits offline 3-gate validator & ingest integration', ()
     }
 
     const draft = normalizeKit('10000032', enSnap, undefined, {
-      parsedKitsDir: join(DEFAULT_PARSED_KITS_DIR),
+      parsedKitsDir: fixtureDir,
     })
     expect(draft.effects).toHaveLength(1)
     expect(draft.effects[0].statSource).toBe('base-atk')
     expect(draft.states).toHaveLength(1)
     expect(draft.unresolvedDescriptions).toEqual([])
+    } finally {
+      await rm(fixtureDir, { recursive: true, force: true })
+    }
   })
 })

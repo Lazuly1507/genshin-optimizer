@@ -16,7 +16,7 @@ import {
   teamBuff,
 } from '../../../../libs/gi/formula/src/data/util'
 
-const { lithic_unity, empyrean_resonance_icd, c4_hp_after_burst, splendorous_heavens, grand_accord_active, c1_two_steles, jade_shielded } = allBoolConditionals('Zhongli')
+const { lithicUnity, empyrean_resonance_icd, splendorous_heavens, c1_two_steles, jade_shielded } = allBoolConditionals('Zhongli')
 
 export const ZhongliSubFaction = 'both' as const
 
@@ -24,23 +24,23 @@ export const ZhongliCompiledEntries: TagMapNodeEntries = [
   // NON-CALC skipFormula: Zhongli:effect:accord_p4_outcrop
   // sourceQuote.en: When a Stone Stele is destroyed by an opponent, a Stone Stele: Outcrop will be created at that location.
   // sourceQuote.zh: 岩脊被敌人摧毁时，会在原地创造岩脊·衍形。,
-  customDmg('zhongli_accord_p4_empyrean_resonance', 'geo', 'elemental', prod(prod(prod(own.final.hp.withTag({ ele: null }), percent(0.259)), prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), 1)), sum(1, prod(cmpGE(own.char.constellation, 1, prod(prod(c1_two_steles.ifOn(1)), 1), 0), sum(percent(1.3), -1)))), { cond: 'infer' }),
-  enemyDebuff.common.preRes.pyro.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.hydro.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.electro.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.cryo.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.anemo.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.geo.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.dendro.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  enemyDebuff.common.preRes.physical.add(prod(prod(lithic_unity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
-  teamBuff.premod.shield_.add(prod(prod(lithic_unity.ifOn(1), grand_accord_active.ifOn(1)), percent(0.25))),
+  customDmg('zhongli_accord_p4_empyrean_resonance', 'geo', 'elemental', prod(prod(prod(own.final.hp.withTag({ ele: null }), percent(0.259)), prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), 1)), sum(1, prod(cmpGE(own.char.constellation, 1, prod(prod(lithicUnity.ifOn(1), c1_two_steles.ifOn(1)), 1), 0), sum(percent(1.3), -1)))), { cond: 'infer' }),
+  enemyDebuff.common.preRes.pyro.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.hydro.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.electro.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.cryo.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.anemo.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.geo.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.dendro.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  enemyDebuff.common.preRes.physical.add(prod(prod(lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1)), min(prod(own.final.hp.withTag({ ele: null }), 0.001, percent(0.0025)), percent(0.1)))),
+  teamBuff.premod.shield_.add(prod(prod(lithicUnity.ifOn(1)), percent(0.25))),
   // NON-CALC skipFormula: Zhongli:effect:c1_skill_charge
   // sourceQuote.en: Increases the number of Elemental Skill charges by 1.
   // sourceQuote.zh: 且元素战技的可使用次数增加1次。,
   // Linked modifier Zhongli:effect:accord_c1_resonance_multi -> Zhongli:effect:accord_p4_resonance_hit,
   teamBuff.premod.dmg_.add(cmpGE(own.char.constellation, 2, prod(prod(jade_shielded.ifOn(1)), percent(0.5)), 0)),
   ownBuff.premod.dmg_.burst.add(cmpGE(own.char.constellation, 4, percent(2), 0)),
-  ownBuff.premod.hp_.add(cmpGE(own.char.constellation, 4, prod(prod(c4_hp_after_burst.ifOn(1)), percent(0.5)), 0)),
+  ownBuff.premod.hp_.add(cmpGE(own.char.constellation, 4, percent(0.5), 0)),
   customDmg('zhongli_accord_c6_splendorous_spear', 'geo', 'elemental', prod(prod(own.final.hp.withTag({ ele: null }), percent(0.59)), cmpGE(own.char.constellation, 6, prod(prod(splendorous_heavens.ifOn(1)), 1), 0)), { cond: 'infer' }),
   // NON-CALC skipFormula: Zhongli:effect:accord_p4_outcrop_nonconstruct
   // sourceQuote.en: A Stone Stele: Outcrop is not considered a Geo Construct

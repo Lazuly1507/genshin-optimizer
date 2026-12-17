@@ -143,7 +143,7 @@ function collectExtractedNumbers(
     pushIfFinite(ef.copyRatio)
     pushIfFinite(ef.casterFaction?.bonusPercent)
     for (const value of ef.refinementValues ?? []) pushIfFinite(value)
-    for (const value of ef.refinementCaps ?? []) pushIfFinite(value)
+    for (const value of ef.refinementCapValues ?? ef.refinementCaps ?? []) pushIfFinite(value)
     pushIfFinite(ef.step)
     pushIfFinite(ef.threshold)
     pushIfFinite(ef.cap)

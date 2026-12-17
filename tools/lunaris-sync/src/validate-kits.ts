@@ -144,8 +144,12 @@ function validateSchema(data: ParsedKitFile): string[] {
     if (ef.refinementCaps && ef.refinementCaps.length !== 5) {
       errors.push(`${prefix}: refinementCaps must contain exactly 5 entries (R1-R5)`)
     }
+    if (ef.refinementCapValues && ef.refinementCapValues.length !== 5) {
+      errors.push(`${prefix}: refinementCapValues must contain exactly 5 entries (R1-R5)`)
+    }
     const refinementArrays: readonly (readonly [string, readonly number[] | undefined])[] = [
       ['refinementValues', ef.refinementValues],
+      ['refinementCapValues', ef.refinementCapValues],
       ['refinementCaps', ef.refinementCaps],
     ]
     for (const [field, values] of refinementArrays) {
@@ -238,7 +242,7 @@ export function validateParsedKitData(
   const crossCheckWarnings: string[] = []
   const finalEffects = parity.auditedEffects.map((ef) => {
     const cls = classifyDescription(ef.sourceQuote?.zh, ef.sourceQuote?.en)
-    if (ef.kind === 'dmg-bonus' && CROSS_CHECK_CONFLICT_TYPES.has(cls.type)) {
+    if (!ef.skipFormula && ef.kind === 'dmg-bonus' && CROSS_CHECK_CONFLICT_TYPES.has(cls.type)) {
       const reason = `Regex cross-check conflict in ${ef.id}: parsed as 'dmg-bonus' but classify.ts detected '${cls.type}' (${cls.matchedTemplate})`
       crossCheckWarnings.push(reason)
       return {

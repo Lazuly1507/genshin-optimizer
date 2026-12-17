@@ -192,6 +192,7 @@ export interface EffectDefinition {
   readonly value?: number
   /** R1–R5 values, indexed from the equipped weapon's native refinement. */
   readonly refinementValues?: readonly number[]
+  readonly refinementCapValues?: readonly number[]
   readonly refinementCaps?: readonly number[]
   /** Percent of the source buff copied to other recipients. */
   readonly copyRatio?: number

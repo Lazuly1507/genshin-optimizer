@@ -7,7 +7,7 @@
   },
   "states": [
     {
-      "id": "Zhongli:state:lithic_unity",
+      "id": "Zhongli:state:lithicUnity",
       "localeNames": {
         "en": "Lithic Unity",
         "chs": "千岩同心"
@@ -21,6 +21,7 @@
         "Zhongli:effect:accord_p4_resonance_hit",
         "Zhongli:effect:accord_p4_res_shred",
         "Zhongli:effect:grand_accord_p4_shield_strength",
+        "Zhongli:effect:accord_c1_resonance_multi",
         "Zhongli:effect:accord_p4_lithic_unity"
       ],
       "evidence": []
@@ -44,23 +45,6 @@
       "evidence": []
     },
     {
-      "id": "Zhongli:state:c4_hp_after_burst",
-      "localeNames": {
-        "en": "C4 Max HP after Planet Befall",
-        "chs": "此外，施放元素爆发天星后，钟离的生命值提升50%，持续15秒。"
-      },
-      "durationSec": 15,
-      "triggerQuota": null,
-      "quotaPerAlly": false,
-      "snapshotMode": "DYNAMIC",
-      "stackPolicy": "refresh",
-      "maxStacks": 1,
-      "effectIds": [
-        "Zhongli:effect:c4_hp_buff"
-      ],
-      "evidence": []
-    },
-    {
       "id": "Zhongli:state:splendorous_heavens",
       "localeNames": {
         "en": "Splendorous Heavens",
@@ -74,21 +58,6 @@
       "maxStacks": 1,
       "effectIds": [
         "Zhongli:effect:accord_c6_spear_hit"
-      ],
-      "evidence": []
-    },
-    {
-      "id": "Zhongli:state:grand_accord_active",
-      "localeNames": {
-        "en": "Grand Accord Active"
-      },
-      "triggerQuota": null,
-      "quotaPerAlly": false,
-      "snapshotMode": "DYNAMIC",
-      "stackPolicy": "replace",
-      "maxStacks": 1,
-      "effectIds": [
-        "Zhongli:effect:grand_accord_p4_shield_strength"
       ],
       "evidence": []
     },
