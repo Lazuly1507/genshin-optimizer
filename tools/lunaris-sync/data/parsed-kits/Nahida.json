@@ -1,0 +1,54 @@
+{
+  "characterKey": "Nahida",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Each point of Nahida Elemental Mastery beyond 200 will grant 0.1% Bonus DMG and 0.03% CRIT Rate to Tri-Karma Purification. Maximum 80% Bonus DMG and 24% CRIT Rate.",
+    "zh": "基于纳西妲元素精通超过200点的部分，每1点元素精通都将使灭净三业造成的伤害提升0.1%，暴击率提升0.03%。至多通过这种方式使灭净三业造成的伤害提升80%，暴击率提升24%。"
+  },
+  "states": [],
+  "effects": [
+    {
+      "id": "Nahida:effect:a4_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "eleMas",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 0.1,
+      "threshold": 200,
+      "step": 1,
+      "cap": 80,
+      "sourceQuote": {
+        "en": "Each point of Nahida Elemental Mastery beyond 200 will grant 0.1% Bonus DMG to Tri-Karma Purification. Maximum 80% Bonus DMG.",
+        "zh": "基于纳西妲元素精通超过200点的部分，每1点元素精通都将使灭净三业造成的伤害提升0.1%。至多通过这种方式使灭净三业造成的伤害提升80%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Nahida:effect:a4_crit",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "statSource": "eleMas",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 0.03,
+      "threshold": 200,
+      "step": 1,
+      "cap": 24,
+      "sourceQuote": {
+        "en": "Each point of Nahida Elemental Mastery beyond 200 will grant 0.03% CRIT Rate to Tri-Karma Purification. Maximum 24% CRIT Rate.",
+        "zh": "基于纳西妲元素精通超过200点的部分，每1点元素精通都将使灭净三业暴击率提升0.03%。至多通过这种方式使灭净三业暴击率提升24%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

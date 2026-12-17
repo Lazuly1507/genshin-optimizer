@@ -138,13 +138,14 @@ export class BattleContext {
       if (phase === 'conversion') {
         this.applyPercentageStatScaling(stats)
       }
+      const partyTagCounts = this.computePartyTagCounts()
       for (const effect of this.effects) {
         if (effect.phase !== phase) continue
         const state = this.states.get(effect.stateId)
         if (!state || !state.active) continue
 
         const res = effect.apply(
-          { stats, flags, stacks: state.stacks },
+          { stats, flags, stacks: state.stacks, partyTagCounts },
           member
         )
         effectResults.push(res)
@@ -199,6 +200,16 @@ export class BattleContext {
     for (const state of this.states.values()) {
       state.tick(this.nowSec)
     }
+  }
+
+  private computePartyTagCounts(): Record<string, number> {
+    const counts: Record<string, number> = {}
+    for (const member of this.members.values()) {
+      for (const faction of member.factions ?? []) {
+        counts[faction] = (counts[faction] ?? 0) + 1
+      }
+    }
+    return counts
   }
 
   private applyPercentageStatScaling(stats: Record<string, number>): void {

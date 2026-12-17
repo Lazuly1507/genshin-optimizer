@@ -1,0 +1,48 @@
+{
+  "characterKey": "EmpyreanSojourn",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Nearby Enlightened party members gain a 30% All Elemental DMG Bonus for 10s when the equipping character's Elemental Skill or Elemental Burst hits an opponent.",
+    "zh": "装备者的元素战技或元素爆发命中敌人时，队伍中附近的启玄角色所有元素伤害加成提高30%，持续10秒；"
+  },
+  "states": [
+    {
+      "id": "EmpyreanSojourn:state:set4_beta",
+      "localeNames": {
+        "en": "Empyrean Sojourn 4pc",
+        "chs": "遥天奉翠华引四件套"
+      },
+      "durationSec": 10,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": ["EmpyreanSojourn:effect:enlightened_dmg_30"],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "EmpyreanSojourn:effect:enlightened_dmg_30",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "party-filtered",
+      "targetFilter": {
+        "factions": ["enlightened"]
+      },
+      "value": 30,
+      "durationSec": 10,
+      "sourceQuote": {
+        "en": "Nearby Enlightened party members gain a 30% All Elemental DMG Bonus for 10s when the equipping character's Elemental Skill or Elemental Burst hits an opponent.",
+        "zh": "装备者的元素战技或元素爆发命中敌人时，队伍中附近的启玄角色所有元素伤害加成提高30%，持续10秒；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

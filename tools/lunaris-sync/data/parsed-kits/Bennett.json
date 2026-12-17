@@ -1,0 +1,47 @@
+{
+  "characterKey": "Bennett",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Characters within the Inspiration Field gain an ATK Bonus equal to 100.8% of Bennett Base ATK for 12s.",
+    "zh": "鼓舞领域内的角色攻击力提升，提升数值相当于班尼特基础攻击力的100.8%，持续12秒。"
+  },
+  "states": [
+    {
+      "id": "Bennett:state:inspiration_field",
+      "localeNames": {
+        "en": "Inspiration Field",
+        "chs": "鼓舞领域"
+      },
+      "durationSec": 12,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": ["Bennett:effect:q_atk_buff"],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Bennett:effect:q_atk_buff",
+      "kind": "stat-modifier",
+      "targetStat": "atk",
+      "statSource": "base-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ON_FIELD",
+      "recipient": "party",
+      "value": 100.8,
+      "durationSec": 12,
+      "sourceQuote": {
+        "en": "Characters within the Inspiration Field gain an ATK Bonus equal to 100.8% of Bennett Base ATK for 12s.",
+        "zh": "鼓舞领域内的角色攻击力提升，提升数值相当于班尼特基础攻击力的100.8%，持续12秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "characterKey": "RaidenShogun",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Each 1% above 100% Energy Recharge grants the Raiden Shogun 0.4% Electro DMG Bonus.",
+    "zh": "基于元素充能效率超过100%的部分，每1%使雷电将军获得0.4%雷元素伤害加成。"
+  },
+  "states": [],
+  "effects": [
+    {
+      "id": "RaidenShogun:effect:a4_electro_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "enerRech",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "targetFilter": { "elements": ["electro"] },
+      "value": 0.4,
+      "threshold": 100,
+      "step": 1,
+      "sourceQuote": {
+        "en": "Each 1% above 100% Energy Recharge grants the Raiden Shogun 0.4% Electro DMG Bonus.",
+        "zh": "基于元素充能效率超过100%的部分，每1%使雷电将军获得0.4%雷元素伤害加成。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

@@ -1,12 +1,19 @@
 import type { SourceEvidence } from './evidence'
 import type { Formula, FormulaTraceNode } from './formula'
 import type { EffectId, StateId } from './identity'
+import type {
+  FieldPresence,
+  PartyTagCondition,
+  TargetFilter,
+} from './kit'
 
 export type EffectPhase = 'base-mod' | 'conversion' | 'final'
 
 export interface RecipientMember {
   readonly id: string
   readonly element: string
+  readonly onField?: boolean
+  readonly factions?: readonly string[]
   readonly baseStats: Readonly<Record<string, number>>
   readonly flags?: Readonly<Record<string, boolean>>
 }
@@ -15,6 +22,8 @@ export interface EffectSnapshot {
   readonly stats: Readonly<Record<string, number>>
   readonly flags: Readonly<Record<string, boolean>>
   readonly stacks: number
+  readonly casterOnField?: boolean
+  readonly partyTagCounts?: Readonly<Record<string, number>>
 }
 
 export interface EffectResult {
@@ -35,8 +44,41 @@ export interface BaseEffectConfig {
   readonly id: EffectId
   readonly stateId: StateId
   readonly phase?: EffectPhase
+  readonly casterOnField?: FieldPresence
+  readonly targetOnField?: FieldPresence
+  readonly targetFilter?: TargetFilter
+  readonly partyTagCondition?: PartyTagCondition
   readonly recipientFilter?: RecipientFilter
   readonly evidence: readonly SourceEvidence[]
+}
+
+function matchesPresence(
+  required: FieldPresence,
+  actualOnField: boolean | undefined
+): boolean {
+  if (required === 'ANY' || actualOnField === undefined) return true
+  return required === 'ON_FIELD' ? actualOnField : !actualOnField
+}
+
+function matchesTargetFilter(
+  filter: TargetFilter | undefined,
+  member: RecipientMember
+): boolean {
+  if (!filter) return true
+  if (
+    filter.elements &&
+    filter.elements.length > 0 &&
+    !filter.elements.includes(member.element)
+  ) {
+    return false
+  }
+  if (filter.factions && filter.factions.length > 0) {
+    const memberFactions = member.factions ?? []
+    if (!filter.factions.some((f) => memberFactions.includes(f))) {
+      return false
+    }
+  }
+  return true
 }
 
 /** Polymorphic effect base class evaluated against a stat snapshot and recipient. */
@@ -44,6 +86,10 @@ export abstract class Effect {
   readonly id: EffectId
   readonly stateId: StateId
   readonly phase: EffectPhase
+  readonly casterOnField: FieldPresence
+  readonly targetOnField: FieldPresence
+  readonly targetFilter?: TargetFilter
+  readonly partyTagCondition?: PartyTagCondition
   readonly recipientFilter?: RecipientFilter
   readonly evidence: readonly SourceEvidence[]
 
@@ -51,11 +97,44 @@ export abstract class Effect {
     this.id = config.id
     this.stateId = config.stateId
     this.phase = config.phase ?? 'base-mod'
+    this.casterOnField = config.casterOnField ?? 'ANY'
+    this.targetOnField = config.targetOnField ?? 'ANY'
+    this.targetFilter = config.targetFilter
+    this.partyTagCondition = config.partyTagCondition
     this.recipientFilter = config.recipientFilter
     this.evidence = config.evidence
   }
 
-  protected isEligible(recipient: RecipientMember): boolean {
+  protected partyTagMultiplier(snapshot: EffectSnapshot): number {
+    if (!this.partyTagCondition) return 1
+    const count = snapshot.partyTagCounts?.[this.partyTagCondition.tag] ?? 0
+    if (count < this.partyTagCondition.minCount) return 0
+    if (this.partyTagCondition.mode === 'THRESHOLD') return 1
+    const capped =
+      this.partyTagCondition.maxCount !== null
+        ? Math.min(count, this.partyTagCondition.maxCount)
+        : count
+    return capped
+  }
+
+  protected isEligible(
+    recipient: RecipientMember,
+    snapshot?: EffectSnapshot
+  ): boolean {
+    if (!matchesPresence(this.targetOnField, recipient.onField)) {
+      return false
+    }
+    if (!matchesTargetFilter(this.targetFilter, recipient)) {
+      return false
+    }
+    if (snapshot) {
+      if (!matchesPresence(this.casterOnField, snapshot.casterOnField)) {
+        return false
+      }
+      if (this.partyTagMultiplier(snapshot) === 0) {
+        return false
+      }
+    }
     return this.recipientFilter ? this.recipientFilter(recipient) : true
   }
 
@@ -93,7 +172,7 @@ export class StatModifier extends Effect {
   }
 
   apply(snapshot: EffectSnapshot, recipient: RecipientMember): EffectResult {
-    if (!this.isEligible(recipient)) {
+    if (!this.isEligible(recipient, snapshot)) {
       return this.skipped()
     }
     if (this.formula) {
@@ -110,7 +189,10 @@ export class StatModifier extends Effect {
         evidence: this.evidence,
       }
     }
-    const delta = (this.value ?? 0) * Math.max(1, snapshot.stacks)
+    const delta =
+      (this.value ?? 0) *
+      Math.max(1, snapshot.stacks) *
+      this.partyTagMultiplier(snapshot)
     return {
       effectId: this.id,
       stateId: this.stateId,
@@ -137,10 +219,13 @@ export class DamageBonus extends Effect {
   }
 
   apply(snapshot: EffectSnapshot, recipient: RecipientMember): EffectResult {
-    if (!this.isEligible(recipient)) {
+    if (!this.isEligible(recipient, snapshot)) {
       return this.skipped()
     }
-    const delta = this.valuePerStack * Math.max(1, snapshot.stacks)
+    const delta =
+      this.valuePerStack *
+      Math.max(1, snapshot.stacks) *
+      this.partyTagMultiplier(snapshot)
     return {
       effectId: this.id,
       stateId: this.stateId,
@@ -164,7 +249,7 @@ export class FlatDamage extends Effect {
   }
 
   apply(snapshot: EffectSnapshot, recipient: RecipientMember): EffectResult {
-    if (!this.isEligible(recipient)) {
+    if (!this.isEligible(recipient, snapshot)) {
       return this.skipped()
     }
     return {
@@ -190,7 +275,7 @@ export class IndependentMultiplier extends Effect {
   }
 
   apply(snapshot: EffectSnapshot, recipient: RecipientMember): EffectResult {
-    if (!this.isEligible(recipient)) {
+    if (!this.isEligible(recipient, snapshot)) {
       return this.skipped()
     }
     return {
@@ -218,8 +303,8 @@ export class ResistanceShred extends Effect {
     this.percent = config.percent
   }
 
-  apply(_snapshot: EffectSnapshot, recipient: RecipientMember): EffectResult {
-    if (!this.isEligible(recipient)) {
+  apply(snapshot: EffectSnapshot, recipient: RecipientMember): EffectResult {
+    if (!this.isEligible(recipient, snapshot)) {
       return this.skipped()
     }
     return {

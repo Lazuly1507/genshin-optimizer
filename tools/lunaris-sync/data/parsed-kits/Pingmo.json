@@ -1,0 +1,69 @@
+{
+  "characterKey": "Pingmo",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus. Grand Accord: Pingmo and all Enlightened party members gain 30% ATK.",
+    "zh": "存服真景效果持续10秒：基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多获得40%元素伤害加成。大合仪：萍末与队伍中所有其他启玄角色的攻击力提升30%。"
+  },
+  "states": [
+    {
+      "id": "Pingmo:state:panorama",
+      "localeNames": {
+        "en": "Preserved Panorama",
+        "chs": "存服真景"
+      },
+      "durationSec": 10,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": ["Pingmo:effect:a4_panorama_dmg"],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Pingmo:effect:a4_panorama_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "party",
+      "value": 1.6,
+      "step": 100,
+      "cap": 40,
+      "durationSec": 10,
+      "sourceQuote": {
+        "en": "Preserved Panorama for 10s: All nearby party members gain 1.6% All Elemental DMG Bonus for every 100 ATK points Pingmo has, up to a maximum of 40% Elemental DMG Bonus.",
+        "zh": "存服真景效果持续10秒：基于萍末自己的攻击力，每100点攻击力都会使所有角色获得1.6%元素伤害加成，至多获得40%元素伤害加成。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Pingmo:effect:grand_accord_atk",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "party-filtered",
+      "targetFilter": {
+        "factions": ["enlightened"]
+      },
+      "value": 30,
+      "sourceQuote": {
+        "en": "Grand Accord: Pingmo and all Enlightened party members gain 30% ATK.",
+        "zh": "大合仪：萍末与队伍中所有其他启玄角色的攻击力提升30%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

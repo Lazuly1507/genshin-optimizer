@@ -1,0 +1,50 @@
+{
+  "characterKey": "HuTao",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Grand Accord: Hu Tao's CRIT DMG is increased by 40%. When Hu Tao's HP is less than 50%, she gains 44% Pyro DMG Bonus.",
+    "zh": "大合仪：胡桃的暴击伤害提升40%。胡桃的生命值低于50%时，获得44%火元素伤害加成；"
+  },
+  "states": [],
+  "effects": [
+    {
+      "id": "HuTao:effect:grand_accord_crit_dmg",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 40,
+      "sourceQuote": {
+        "en": "Grand Accord: Hu Tao's CRIT DMG is increased by 40%.",
+        "zh": "大合仪：胡桃的暴击伤害提升40%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "HuTao:effect:a4_pyro_dmg_44",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": ["pyro"]
+      },
+      "value": 44,
+      "threshold": 50,
+      "sourceQuote": {
+        "en": "When Hu Tao's HP is less than 50%, she gains 44% Pyro DMG Bonus.",
+        "zh": "胡桃的生命值低于50%时，获得44%火元素伤害加成；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

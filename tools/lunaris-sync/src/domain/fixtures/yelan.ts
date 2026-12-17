@@ -72,6 +72,13 @@ export const yelanKit = new CharacterKit({
       kind: 'dmg-bonus',
       targetStat: 'dmgBonus',
       recipient: 'active',
+      value: 3.5,
+      cap: 50,
+      sourceQuote: {
+        en: '+1% base + 3.5%/s DMG Bonus up to 50%',
+        zh: '每秒提高3.5%伤害，至多50%',
+      },
+      audit: { ambiguityFlag: 'NONE', reason: null },
       evidence: [ev('passives.1.description', '+1% base + 3.5%/s DMG Bonus')],
     },
   ],

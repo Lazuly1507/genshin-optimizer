@@ -69,6 +69,8 @@ export const pingmoKit = new CharacterKit({
       id: PINGMO_PANORAMA_EFFECT,
       kind: 'utility',
       recipient: 'party',
+      sourceQuote: { en: 'Panorama state effect', zh: '全景状态效果' },
+      audit: { ambiguityFlag: 'NONE', reason: null },
       evidence: [ev('passives.0.description', 'Panorama state effect')],
     },
   ],

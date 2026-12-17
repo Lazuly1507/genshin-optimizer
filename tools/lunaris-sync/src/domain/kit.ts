@@ -25,6 +25,7 @@ export type DamageType =
   | 'anemo'
   | 'geo'
   | 'dendro'
+  | 'lunar-reaction'
   | 'none'
 
 export type HitRole =
@@ -38,19 +39,73 @@ export type HitRole =
 
 export type StackPolicy = 'replace' | 'refresh' | 'stack-independent' | 'cap'
 
+export type FieldPresence = 'ON_FIELD' | 'OFF_FIELD' | 'ANY'
+export type SnapshotMode = 'SNAPSHOT' | 'DYNAMIC'
+export type AmbiguityFlag = 'NONE' | 'NEEDS_REVIEW'
+
+export interface EffectAudit {
+  readonly ambiguityFlag: AmbiguityFlag
+  readonly reason: string | null
+}
+
+export interface SourceQuote {
+  readonly en: string
+  readonly zh: string
+}
+
+export interface PartyTagCondition {
+  readonly tag: string
+  readonly mode: 'THRESHOLD' | 'PER_MEMBER'
+  readonly minCount: number
+  readonly maxCount: number | null
+}
+
+export interface TargetFilter {
+  readonly elements?: readonly string[]
+  readonly factions?: readonly string[]
+}
+
+export interface ModeCondition {
+  readonly group: string
+  readonly value: string
+  readonly options: readonly string[]
+}
+
+export interface DynamicCapSpec {
+  readonly stat: StatSource
+  readonly multiplier: number
+}
+
+export type StatSource =
+  | 'base-atk'
+  | 'total-atk'
+  | 'base-hp'
+  | 'hp'
+  | 'base-def'
+  | 'def'
+  | (string & {})
+
 export type EffectKind =
   | 'stat-modifier'
   | 'dmg-bonus'
   | 'flat-dmg'
   | 'independent-multi'
+  | 'reaction-bonus'
+  | 'post-dmg-record'
   | 'infusion'
   | 'crit'
   | 'res-shred'
   | 'def-shred'
+  | 'def-ignore'
   | 'healing'
   | 'utility'
 
-export type RecipientScope = 'self' | 'party' | 'party-filtered' | 'active'
+export type RecipientScope =
+  | 'self'
+  | 'party'
+  | 'other-allies'
+  | 'party-filtered'
+  | 'active'
 
 export interface HitDefinition {
   readonly id: HitId | string
@@ -75,6 +130,7 @@ export interface TriggerDefinition {
   readonly event: string
   readonly sourceAbilityId?: AbilityId
   readonly activatesStateId: StateId
+  readonly partyTagCondition?: PartyTagCondition
   readonly evidence: readonly SourceEvidence[]
 }
 
@@ -83,17 +139,42 @@ export interface StateDefinition {
   readonly localeNames: Readonly<Record<string, string>>
   readonly durationSec?: number
   readonly icdSec?: number
+  readonly triggerQuota?: number | null
+  readonly quotaPerAlly?: boolean
+  readonly snapshotMode?: SnapshotMode
   readonly stackPolicy: StackPolicy
   readonly maxStacks: number
   readonly effectIds: readonly EffectId[]
   readonly evidence: readonly SourceEvidence[]
 }
 
+export interface PostDmgMeta {
+  readonly canCrit: boolean
+  readonly inheritsDmgBonus: boolean
+}
+
 export interface EffectDefinition {
   readonly id: EffectId
   readonly kind: EffectKind
-  readonly targetStat?: string
+  readonly targetStat?: StatSource
+  readonly statSource?: StatSource
+  readonly casterOnField?: FieldPresence
+  readonly targetOnField?: FieldPresence
   readonly recipient: RecipientScope
+  readonly targetFilter?: TargetFilter
+  readonly partyTagCondition?: PartyTagCondition
+  readonly modeCondition?: ModeCondition
+  readonly value?: number
+  readonly step?: number
+  readonly threshold?: number
+  readonly cap?: number
+  readonly dynamicCap?: DynamicCapSpec | null
+  readonly durationSec?: number
+  readonly icdSec?: number
+  readonly triggerQuota?: number | null
+  readonly postDmgMeta?: PostDmgMeta | null
+  readonly sourceQuote: SourceQuote
+  readonly audit: EffectAudit
   readonly evidence: readonly SourceEvidence[]
 }
 

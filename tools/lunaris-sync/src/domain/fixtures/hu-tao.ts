@@ -120,6 +120,12 @@ export const huTaoKit = new CharacterKit({
       kind: 'crit',
       targetStat: 'critRate',
       recipient: 'party',
+      value: 12,
+      sourceQuote: {
+        en: '+12% CRIT Rate (non-stacking)',
+        zh: '暴击率提高12%（不叠加）',
+      },
+      audit: { ambiguityFlag: 'NONE', reason: null },
       evidence: [ev('passives.0.description', '+12% CRIT Rate (non-stacking)')],
     },
   ],

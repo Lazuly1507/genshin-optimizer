@@ -1,3 +1,4 @@
+import type { EffectDefinition, StateDefinition } from './domain/kit'
 import type { FieldDiff, GameEntity, OverlayResult } from './types'
 
 function diffEntity(before: GameEntity, after: GameEntity): FieldDiff[] {
@@ -44,7 +45,7 @@ export function applyOverlay(
       if (c.type === 'unknown') {
         warnings.push(
           `${b.kind} ${b.id} (${b.name}): unclassified coefficient` +
-            (c.matchedTemplate.includes('!=')
+            (c.matchedTemplate?.includes('!=')
               ? `, ZH/EN conflict [${c.matchedTemplate}]`
               : '') +
             ` — "${c.textZh ?? c.textEn ?? ''}"`
@@ -97,4 +98,124 @@ export function validateEntity(e: Partial<GameEntity>): string[] {
       if (typeof v !== 'number' || Number.isNaN(v) || v < 0)
         errors.push(`entity ${e.id}: baseStat ${k} is not a valid number`)
   return errors
+}
+
+export interface NumericParityResult {
+  readonly passed: boolean
+  readonly sourceNumbers: readonly number[]
+  readonly extractedNumbers: readonly number[]
+  readonly missingNumbers: readonly number[]
+  readonly auditedEffects: readonly EffectDefinition[]
+  readonly warnings: readonly string[]
+}
+
+/**
+ * Extracts numeric tokens (integers, decimals, percentages) from ZH/EN skill text,
+ * excluding hit-sequence labels such as `1-Hit`, `2-Hit`, `1段`, `第2段`, `一段`.
+ */
+export function extractNumericTokens(text: string): number[] {
+  const cleaned = text
+    .replace(/\b\d+-Hit\b/gi, ' ')
+    .replace(/(?:第)?\d+段/g, ' ')
+  const matches = cleaned.match(/\d[\d,]*(?:\.\d+)?%?/g) ?? []
+  const out: number[] = []
+  for (const raw of matches) {
+    const normalized = raw.replace(/,/g, '').replace(/%$/, '')
+    const num = Number(normalized)
+    if (Number.isFinite(num)) {
+      out.push(num)
+    }
+  }
+  return out
+}
+
+function collectExtractedNumbers(
+  effects: readonly EffectDefinition[],
+  states: readonly StateDefinition[] = []
+): number[] {
+  const out: number[] = []
+  const pushIfFinite = (n: number | null | undefined) => {
+    if (n !== null && n !== undefined && Number.isFinite(n)) out.push(n)
+  }
+
+  for (const ef of effects) {
+    pushIfFinite(ef.value)
+    pushIfFinite(ef.step)
+    pushIfFinite(ef.threshold)
+    pushIfFinite(ef.cap)
+    if (ef.dynamicCap) {
+      pushIfFinite(ef.dynamicCap.multiplier)
+      pushIfFinite(ef.dynamicCap.multiplier * 100)
+    }
+    pushIfFinite(ef.durationSec)
+    pushIfFinite(ef.icdSec)
+    pushIfFinite(ef.triggerQuota)
+    if (ef.partyTagCondition) {
+      pushIfFinite(ef.partyTagCondition.minCount)
+      pushIfFinite(ef.partyTagCondition.maxCount)
+    }
+  }
+  for (const st of states) {
+    pushIfFinite(st.durationSec)
+    pushIfFinite(st.icdSec)
+    pushIfFinite(st.triggerQuota)
+  }
+  return out
+}
+
+/**
+ * Compares numeric tokens in original ZH/EN descriptions against extracted
+ * EffectDefinition/StateDefinition parameters. Marks missing numbers as
+ * `NEEDS_REVIEW` and emits report warnings.
+ */
+export function validateNumericParity(
+  label: string,
+  descriptions: { readonly zh?: string; readonly en?: string },
+  effects: readonly EffectDefinition[],
+  states: readonly StateDefinition[] = []
+): NumericParityResult {
+  const sourceNumbers = [
+    ...(descriptions.zh ? extractNumericTokens(descriptions.zh) : []),
+    ...(descriptions.en ? extractNumericTokens(descriptions.en) : []),
+  ]
+  const extractedNumbers = collectExtractedNumbers(effects, states)
+  const missingNumbers: number[] = []
+
+  for (const srcNum of sourceNumbers) {
+    const matched = extractedNumbers.some(
+      (ext) => Math.abs(ext - srcNum) <= 1e-6
+    )
+    if (!matched && !missingNumbers.some((m) => Math.abs(m - srcNum) <= 1e-6)) {
+      missingNumbers.push(srcNum)
+    }
+  }
+
+  if (missingNumbers.length === 0) {
+    return {
+      passed: true,
+      sourceNumbers,
+      extractedNumbers,
+      missingNumbers: [],
+      auditedEffects: effects,
+      warnings: [],
+    }
+  }
+
+  const reason = `Numeric parity mismatch in ${label}: missing [${missingNumbers.join(', ')}]`
+  const auditedEffects: EffectDefinition[] = effects.map((ef) => ({
+    ...ef,
+    audit: {
+      ambiguityFlag: 'NEEDS_REVIEW',
+      reason,
+    },
+  }))
+
+  return {
+    passed: false,
+    sourceNumbers,
+    extractedNumbers,
+    missingNumbers,
+    auditedEffects,
+    warnings: [reason],
+  }
 }

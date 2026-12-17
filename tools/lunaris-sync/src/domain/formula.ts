@@ -101,21 +101,41 @@ export class ReadStat extends Formula {
   }
 }
 
+export interface DynamicCapSpec {
+  readonly stat: string
+  readonly multiplier: number
+}
+
+export interface ScaleFromStatOptions {
+  readonly step?: number
+  readonly threshold?: number
+  readonly dynamicCap?: DynamicCapSpec | null
+  readonly outputUnit?: ValueUnit
+}
+
 export class ScaleFromStat extends Formula {
   readonly statKey: string
   readonly ratio: number
   readonly ratioUnit: 'percent' | 'scalar'
+  readonly step: number
+  readonly threshold: number
 
   constructor(
     nodeId: string,
     statKey: string,
     ratio: number,
-    ratioUnit: 'percent' | 'scalar' = 'percent'
+    ratioUnit: 'percent' | 'scalar' = 'percent',
+    options: ScaleFromStatOptions = {}
   ) {
-    super(nodeId, 'flat')
+    super(nodeId, options.outputUnit ?? 'flat')
     this.statKey = statKey
     this.ratio = ratio
     this.ratioUnit = ratioUnit
+    this.step = options.step ?? 1
+    this.threshold = options.threshold ?? 0
+    if (!Number.isFinite(this.step) || this.step <= 0) {
+      throw new FormulaEvaluationError(nodeId, `Invalid step: ${this.step}`)
+    }
   }
 
   evaluate(context: FormulaContext): EvaluationResult {
@@ -126,17 +146,19 @@ export class ScaleFromStat extends Formula {
         `Missing required stat "${this.statKey}"`
       )
     }
+    const effective = Math.max(0, statVal - this.threshold) / this.step
     const factor = this.ratioUnit === 'percent' ? this.ratio / 100 : this.ratio
-    const value = statVal * factor
+    const value =
+      this.unit === 'percent' ? effective * this.ratio : effective * factor
     return {
       value,
-      unit: 'flat',
+      unit: this.unit,
       trace: {
         nodeId: this.nodeId,
         kind: 'ScaleFromStat',
-        unit: 'flat',
+        unit: this.unit,
         value,
-        detail: `${this.statKey} * ${this.ratio}${this.ratioUnit === 'percent' ? '%' : ''}`,
+        detail: `max(0, ${this.statKey} - ${this.threshold}) / ${this.step} * ${this.ratio}${this.ratioUnit === 'percent' ? '%' : ''}`,
         children: [],
       },
     }
@@ -324,16 +346,29 @@ export class Conditional extends Formula {
   }
 }
 
+export interface PostDmgMeta {
+  readonly canCrit: boolean
+  readonly inheritsDmgBonus: boolean
+}
+
+export interface PostDmgRecordSpec {
+  readonly node: Formula
+  readonly postDmgMeta: PostDmgMeta | null
+}
+
 export interface DamagePipelineSpec {
   readonly base: Formula
+  readonly reactionMode?: 'standard' | 'lunar-reaction'
   readonly flatBonuses?: readonly Formula[]
   readonly dmgBonuses?: readonly Formula[]
   readonly independentMultipliers?: readonly Formula[]
+  readonly postDmgRecords?: readonly PostDmgRecordSpec[]
 }
 
 /**
  * Evaluates standard damage stages:
  *   (base + sum(flatBonuses)) * (1 + sum(dmgBonuses%)) * prod(1 + independentMultipliers%)
+ *   + sum(postDmgRecords)
  */
 export class DamagePipeline extends Formula {
   readonly spec: DamagePipelineSpec
@@ -395,8 +430,64 @@ export class DamagePipeline extends Formula {
       indepChildren.push(res.trace)
     }
 
+    const postChildren: FormulaTraceNode[] = []
+    let postDmgSum = 0
+    for (const record of this.spec.postDmgRecords ?? []) {
+      const res = record.node.evaluate(context)
+      if (res.unit !== 'flat') {
+        throw new FormulaEvaluationError(
+          this.nodeId,
+          `Post-DMG record ${record.node.nodeId} must have unit 'flat', got ${res.unit}`
+        )
+      }
+      postDmgSum += res.value
+      postChildren.push({
+        ...res.trace,
+        detail: record.postDmgMeta
+          ? `canCrit=${record.postDmgMeta.canCrit}, inheritsDmgBonus=${record.postDmgMeta.inheritsDmgBonus}`
+          : 'postDmgMeta=null',
+      })
+    }
+
     const totalBase = baseRes.value + flatSum
-    const total = totalBase * bonusFactor * indepProduct
+    const coreTotal = totalBase * bonusFactor * indepProduct
+    const total = coreTotal + postDmgSum
+
+    const children: FormulaTraceNode[] = [
+      baseRes.trace,
+      {
+        nodeId: `${this.nodeId}:flat`,
+        kind: 'FlatBucket',
+        unit: 'flat',
+        value: flatSum,
+        children: flatChildren,
+      },
+      {
+        nodeId: `${this.nodeId}:dmgBonus`,
+        kind: 'DamageBonusBucket',
+        unit: 'scalar',
+        value: bonusFactor,
+        detail: `1 + ${bonusPctSum}%`,
+        children: bonusChildren,
+      },
+      {
+        nodeId: `${this.nodeId}:independent`,
+        kind: 'IndependentMultiplierBucket',
+        unit: 'scalar',
+        value: indepProduct,
+        children: indepChildren,
+      },
+    ]
+
+    if (postChildren.length > 0) {
+      children.push({
+        nodeId: `${this.nodeId}:postDmgRecord`,
+        kind: 'PostDmgRecordBucket',
+        unit: 'flat',
+        value: postDmgSum,
+        children: postChildren,
+      })
+    }
 
     return {
       value: total,
@@ -406,31 +497,8 @@ export class DamagePipeline extends Formula {
         kind: 'DamagePipeline',
         unit: 'flat',
         value: total,
-        children: [
-          baseRes.trace,
-          {
-            nodeId: `${this.nodeId}:flat`,
-            kind: 'FlatBucket',
-            unit: 'flat',
-            value: flatSum,
-            children: flatChildren,
-          },
-          {
-            nodeId: `${this.nodeId}:dmgBonus`,
-            kind: 'DamageBonusBucket',
-            unit: 'scalar',
-            value: bonusFactor,
-            detail: `1 + ${bonusPctSum}%`,
-            children: bonusChildren,
-          },
-          {
-            nodeId: `${this.nodeId}:independent`,
-            kind: 'IndependentMultiplierBucket',
-            unit: 'scalar',
-            value: indepProduct,
-            children: indepChildren,
-          },
-        ],
+        detail: this.spec.reactionMode ?? 'standard',
+        children,
       },
     }
   }

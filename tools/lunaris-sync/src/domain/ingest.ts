@@ -1,8 +1,40 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createSourceEvidence, type SourceEvidence, type SourceLocale } from './evidence'
 import { abilityId, entityId, formulaId, hitId, type EntityId } from './identity'
-import type { Ability, AbilityKind, EffectDefinition, HitDefinition } from './kit'
+import type {
+  Ability,
+  AbilityKind,
+  EffectDefinition,
+  HitDefinition,
+  StateDefinition,
+} from './kit'
+
+export interface ParsedKitFile {
+  readonly characterKey: string
+  readonly version?: string
+  readonly sourceDescriptions?: {
+    readonly en?: string
+    readonly zh?: string
+  }
+  readonly states?: readonly StateDefinition[]
+  readonly effects: readonly EffectDefinition[]
+}
+
+export interface NormalizeKitOptions {
+  readonly parsedKit?: ParsedKitFile
+  readonly parsedKitsDir?: string
+}
+
+export const DEFAULT_PARSED_KITS_DIR = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'data',
+  'parsed-kits'
+)
 
 export interface RawRosterSnapshot {
   readonly version: string
@@ -18,6 +50,7 @@ export interface CharacterKitDraft {
   readonly localeNames: Readonly<Record<string, string>>
   readonly baseStats: Readonly<Record<string, number>>
   readonly abilities: readonly Ability[]
+  readonly states: readonly StateDefinition[]
   readonly effects: readonly EffectDefinition[]
   readonly unresolvedDescriptions: readonly SourceEvidence[]
   readonly warnings: readonly string[]
@@ -125,14 +158,39 @@ function skillKindOf(key: string): AbilityKind {
   return 'skill'
 }
 
+function resolveParsedKit(
+  charId: string,
+  enName: string | undefined,
+  options: NormalizeKitOptions = {}
+): ParsedKitFile | undefined {
+  if (options.parsedKit) return options.parsedKit
+  const dir = options.parsedKitsDir ?? DEFAULT_PARSED_KITS_DIR
+  const candidates = [charId, enName].filter(
+    (c): c is string => typeof c === 'string' && c.trim().length > 0
+  )
+  for (const candidate of candidates) {
+    const clean = candidate.replace(/\s+/g, '')
+    for (const fileName of [`${candidate}.json`, `${clean}.json`]) {
+      const fullPath = join(dir, fileName)
+      if (existsSync(fullPath)) {
+        return JSON.parse(readFileSync(fullPath, 'utf8')) as ParsedKitFile
+      }
+    }
+  }
+  return undefined
+}
+
 /**
  * Normalizes a character's EN/CHS raw payloads by stable upstream path.
- * Never auto-infers runtime Effects from prose; preserves them as unresolved evidence.
+ * When a static parsed kit JSON exists under `data/parsed-kits/`, loads its
+ * `EffectDefinition[]` and `StateDefinition[]` directly instead of leaving
+ * descriptions unresolved.
  */
 export function normalizeKit(
   charId: string,
   enSnapshot: RawRosterSnapshot,
-  chsSnapshot?: RawRosterSnapshot
+  chsSnapshot?: RawRosterSnapshot,
+  options: NormalizeKitOptions = {}
 ): CharacterKitDraft {
   if (chsSnapshot && chsSnapshot.version !== enSnapshot.version) {
     throw new Error(
@@ -176,12 +234,13 @@ export function normalizeKit(
   const abilities: Ability[] = []
   const unresolvedDescriptions: SourceEvidence[] = []
 
+  const parsedKit = resolveParsedKit(charId, enName, options)
   const collectDescription = (
     locale: SourceLocale,
     path: string,
     rawText: string | undefined
   ) => {
-    if (!rawText) return
+    if (!rawText || parsedKit) return
     unresolvedDescriptions.push(
       createSourceEvidence({
         sourceEntity: charId,
@@ -308,7 +367,8 @@ export function normalizeKit(
     localeNames,
     baseStats: extractBaseStats(enRaw ?? chsRaw),
     abilities,
-    effects: [],
+    states: parsedKit?.states ?? [],
+    effects: parsedKit?.effects ?? [],
     unresolvedDescriptions,
     warnings,
   }

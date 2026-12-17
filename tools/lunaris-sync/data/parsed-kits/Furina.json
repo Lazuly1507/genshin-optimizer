@@ -1,0 +1,61 @@
+{
+  "characterKey": "Furina",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "In Ousia mode, every 1,000 Max HP increases Salon Members DMG by 0.7%, up to 28%. In Pneuma mode, every 1,000 Max HP grants Singer of Many Waters 0.4% Healing Bonus, up to 16%.",
+    "zh": "在荒性形态下，芙宁娜每1000点生命值上限使沙龙成员造成的伤害提升0.7%，至多提升28%。在芒性形态下，芙宁娜每1000点生命值上限使众水的歌者治疗间隔降低0.4%，至多降低16%。"
+  },
+  "states": [],
+  "effects": [
+    {
+      "id": "Furina:effect:ousia_salon_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "hp",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "modeCondition": {
+        "group": "arkhe_mode",
+        "value": "ousia",
+        "options": ["ousia", "pneuma"]
+      },
+      "value": 0.7,
+      "step": 1000,
+      "cap": 28,
+      "sourceQuote": {
+        "en": "In Ousia mode, every 1,000 Max HP increases Salon Members DMG by 0.7%, up to 28%.",
+        "zh": "在荒性形态下，芙宁娜每1000点生命值上限使沙龙成员造成的伤害提升0.7%，至多提升28%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Furina:effect:pneuma_heal_bonus",
+      "kind": "healing",
+      "statSource": "hp",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "modeCondition": {
+        "group": "arkhe_mode",
+        "value": "pneuma",
+        "options": ["ousia", "pneuma"]
+      },
+      "value": 0.4,
+      "step": 1000,
+      "cap": 16,
+      "sourceQuote": {
+        "en": "In Pneuma mode, every 1,000 Max HP grants Singer of Many Waters 0.4% Healing Bonus, up to 16%.",
+        "zh": "在芒性形态下，芙宁娜每1000点生命值上限使众水的歌者治疗间隔降低0.4%，至多降低16%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

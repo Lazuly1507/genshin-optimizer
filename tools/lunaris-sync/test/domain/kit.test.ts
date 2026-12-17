@@ -113,6 +113,11 @@ describe('Task 1: Domain identity, evidence, and composed kit definitions', () =
           kind: 'stat-modifier',
           targetStat: 'atk',
           recipient: 'self',
+          sourceQuote: {
+            en: 'Paramita Papilio ATK conversion',
+            zh: '彼岸蝶舞攻击力提升',
+          },
+          audit: { ambiguityFlag: 'NONE', reason: null },
           evidence: [makeEvidence('skills.1.description')],
         },
       ],
@@ -226,6 +231,11 @@ describe('Task 1: Domain identity, evidence, and composed kit definitions', () =
           id: efId,
           kind: 'dmg-bonus',
           recipient: 'party-filtered',
+          sourceQuote: {
+            en: '+30% Pyro/Hydro DMG Bonus',
+            zh: '火/水元素伤害加成提高30%',
+          },
+          audit: { ambiguityFlag: 'NONE', reason: null },
           evidence: [makeEvidence('set.4pc')],
         },
       ],

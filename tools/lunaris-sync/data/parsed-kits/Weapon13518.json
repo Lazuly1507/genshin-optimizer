@@ -1,0 +1,71 @@
+{
+  "characterKey": "Weapon13518",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s (once every 2s). Nearby party members also receive 100% of the bonuses if the equipping character is from Liyue.",
+    "zh": "“仙律”效果使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。"
+  },
+  "states": [
+    {
+      "id": "Weapon13518:state:adeptal_cadence",
+      "localeNames": {
+        "en": "Adeptal Cadence",
+        "chs": "仙律"
+      },
+      "durationSec": 4,
+      "icdSec": 2,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": ["Weapon13518:effect:r1_dmg_bonus", "Weapon13518:effect:r1_liyue_share"],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Weapon13518:effect:r1_dmg_bonus",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 20,
+      "durationSec": 4,
+      "icdSec": 2,
+      "sourceQuote": {
+        "en": "Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s (once every 2s).",
+        "zh": "“仙律”效果使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Weapon13518:effect:r1_liyue_share",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "partyTagCondition": {
+        "tag": "liyue",
+        "mode": "THRESHOLD",
+        "minCount": 1,
+        "maxCount": null
+      },
+      "value": 20,
+      "cap": 100,
+      "sourceQuote": {
+        "en": "Nearby party members also receive 100% of the bonuses if the equipping character is from Liyue.",
+        "zh": "此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

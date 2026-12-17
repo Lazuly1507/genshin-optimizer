@@ -1,0 +1,31 @@
+{
+  "characterKey": "Anastasya",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.",
+    "zh": "基于安娜丝塔夏的攻击力，每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。"
+  },
+  "states": [],
+  "effects": [
+    {
+      "id": "Anastasya:effect:stellar_base_dmg",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "party",
+      "value": 0.7,
+      "step": 100,
+      "cap": 14,
+      "sourceQuote": {
+        "en": "Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.",
+        "zh": "基于安娜丝塔夏的攻击力，每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "New transformative/lunar-adjacent reaction base DMG multiplier (Stellar-Conduct / Stellar Swirl) and Elevation mechanic not yet mapped in DamagePipeline"
+      },
+      "evidence": []
+    }
+  ]
+}
