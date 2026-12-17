@@ -1,0 +1,395 @@
+{
+  "characterKey": "Zhongli",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Accord:\nAll Stone Steles created by Zhongli are enhanced:\n· When a Stone Stele is destroyed by an opponent, a Stone Stele: Outcrop will be created at that location.\nA Stone Stele: Outcrop is not considered a Geo Construct, and additionally, it has the following specialties in common with Stone Steles:\n· Active characters near to a Stone Stele will gain the Lithic Unity effect.\n· When the Stone Stele resonates, characters affected by Lithic Unity will trigger a special Empyrean Resonance once, dealing 25.9% of Zhongli's Max HP to nearby opponents as AoE Geo DMG. This effect can trigger once every 1.8s. When Empyrean Resonance's attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.25% for every 1,000 points of Zhongli's Max HP (Max 10%) for 6s.\n\nGrand Accord:\nShield Strength of characters affected by Lithic Unity is increased by 25%.\nIncreases the number of Elemental Skill charges by 1.\nAccord: When characters affected by Lithic Unity are being affected by 2 Stone Steles, Empyrean Resonance deals 130% of its original DMG.\nAccord: Characters protected by Jade Shields deal 50% increased DMG to opponents.\nand its DMG is increased by 200%.\nAdditionally, after using the Elemental Burst Planet Befall, Zhongli's HP is increased by 50% for 15s.\nAccord: When a Stone Stele resonates, characters affected by Lithic Unity will gain  the Splendorous Heavens effect: The next time you hit an opponent, this effect will be consumed to summon a plummeting stone spear that deals 59% of Zhongli's HP as AoE Geo DMG. This can be triggered once every 3.8s.",
+    "zh": "完成「启玄存秘录·克己」后，钟离同时视为显阳与洞阴角色。\n\n小合仪：钟离创造的所有岩脊获得强化：\n·岩脊被敌人摧毁时，会在原地创造岩脊·衍形。岩脊·衍形不视为岩元素创造物，除此之外，与岩脊拥有相同的特性；\n·处于岩脊附近的当前场上角色会获得千岩同心效果；\n·岩脊进行共鸣时，处于千岩同心效果影响下的角色将触发一次特殊的天极共鸣，对附近的敌人造成相当于钟离生命值上限25.9%的岩元素范围伤害，该效果每1.8秒至多触发一次；天极共鸣的攻击命中敌人时，还会基于钟离的生命值上限，降低其每种元素抗性与物理抗性，每1000点生命值上限会降低0.25%上述抗性，至多降低10%，持续6秒。\n\n大合仪：处于千岩同心效果影响下的角色，护盾强效提升25%。\n且元素战技的可使用次数增加1次。\n小合仪：处于千岩同心效果影响下的角色被至少两根岩脊影响时，天极共鸣将造成原本130%的伤害。\n小合仪：处于玉璋护盾庇护下的角色，对敌人造成的伤害提升50%。\n造成的伤害提高200%。\n此外，施放元素爆发天星后，钟离的生命值提升50%，持续15秒。\n小合仪：岩脊进行共鸣时，处于千岩同心效果影响下的角色将获得天遒煌煌：下次命中敌人时，将消耗该效果，召唤一柄岩枪砸下，造成相当于钟离生命值59%的岩元素范围伤害。每3.8秒至多获得一次该效果。"
+  },
+  "states": [
+    {
+      "id": "Zhongli:state:lithic_unity",
+      "localeNames": {
+        "en": "Lithic Unity",
+        "chs": "千岩同心"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:accord_p4_resonance_hit",
+        "Zhongli:effect:accord_p4_res_shred",
+        "Zhongli:effect:grand_accord_p4_shield_strength",
+        "Zhongli:effect:accord_p4_lithic_unity"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:state:empyrean_resonance_icd",
+      "localeNames": {
+        "en": "Empyrean Resonance ICD",
+        "chs": "天极共鸣"
+      },
+      "icdSec": 1.8,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:accord_p4_resonance_hit",
+        "Zhongli:effect:accord_p4_res_shred"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:state:c4_hp_after_burst",
+      "localeNames": {
+        "en": "C4 Max HP after Planet Befall",
+        "chs": "此外，施放元素爆发天星后，钟离的生命值提升50%，持续15秒。"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:c4_hp_buff"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:state:splendorous_heavens",
+      "localeNames": {
+        "en": "Splendorous Heavens",
+        "chs": "一次该效果"
+      },
+      "icdSec": 3.8,
+      "triggerQuota": 1,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:accord_c6_spear_hit"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord Active"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:grand_accord_p4_shield_strength"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:state:c1_two_steles",
+      "localeNames": {
+        "en": "Two Stone Steles Affecting Lithic Unity"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:accord_c1_resonance_multi"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:state:jade_shielded",
+      "localeNames": {
+        "en": "Protected by Jade Shield"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Zhongli:effect:accord_c2_shielded_dmg_bonus"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Zhongli:effect:accord_p4_outcrop",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "When a Stone Stele is destroyed by an opponent, a Stone Stele: Outcrop will be created at that location.",
+        "zh": "岩脊被敌人摧毁时，会在原地创造岩脊·衍形。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Zhongli:effect:accord_p4_resonance_hit",
+      "kind": "flat-dmg",
+      "statSource": "hp",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 25.9,
+      "icdSec": 1.8,
+      "targetFilter": {
+        "elements": [
+          "geo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When the Stone Stele resonates, characters affected by Lithic Unity will trigger a special Empyrean Resonance once, dealing 25.9% of Zhongli's Max HP to nearby opponents as AoE Geo DMG. This effect can trigger once every 1.8s.",
+        "zh": "岩脊进行共鸣时，处于千岩同心效果影响下的角色将触发一次特殊的天极共鸣，对附近的敌人造成相当于钟离生命值上限25.9%的岩元素范围伤害，该效果每1.8秒至多触发一次；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "damageHit": {
+        "formulaName": "zhongli_accord_p4_empyrean_resonance",
+        "element": "geo",
+        "move": "elemental"
+      }
+    },
+    {
+      "id": "Zhongli:effect:accord_p4_res_shred",
+      "kind": "res-shred",
+      "statSource": "hp",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 0.25,
+      "step": 1000,
+      "cap": 10,
+      "durationSec": 6,
+      "targetFilter": {
+        "elements": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro",
+          "physical"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Empyrean Resonance's attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.25% for every 1,000 points of Zhongli's Max HP (Max 10%) for 6s.",
+        "zh": "天极共鸣的攻击命中敌人时，还会基于钟离的生命值上限，降低其每种元素抗性与物理抗性，每1000点生命值上限会降低0.25%上述抗性，至多降低10%，持续6秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:effect:grand_accord_p4_shield_strength",
+      "kind": "stat-modifier",
+      "targetStat": "shield_",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 25,
+      "sourceQuote": {
+        "en": "Shield Strength of characters affected by Lithic Unity is increased by 25%.",
+        "zh": "大合仪：处于千岩同心效果影响下的角色，护盾强效提升25%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Zhongli:effect:c1_skill_charge",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 1,
+      "sourceQuote": {
+        "en": "Increases the number of Elemental Skill charges by 1.",
+        "zh": "且元素战技的可使用次数增加1次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "skipFormula": true,
+      "minimumConstellation": 1
+    },
+    {
+      "id": "Zhongli:effect:accord_c1_resonance_multi",
+      "kind": "independent-multi",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 130,
+      "threshold": 2,
+      "sourceQuote": {
+        "en": "Accord: When characters affected by Lithic Unity are being affected by 2 Stone Steles, Empyrean Resonance deals 130% of its original DMG.",
+        "zh": "小合仪：处于千岩同心效果影响下的角色被至少两根岩脊影响时，天极共鸣将造成原本130%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "minimumConstellation": 1,
+      "targetEffectId": "Zhongli:effect:accord_p4_resonance_hit"
+    },
+    {
+      "id": "Zhongli:effect:accord_c2_shielded_dmg_bonus",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 50,
+      "sourceQuote": {
+        "en": "Accord: Characters protected by Jade Shields deal 50% increased DMG to opponents.",
+        "zh": "小合仪：处于玉璋护盾庇护下的角色，对敌人造成的伤害提升50%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "minimumConstellation": 2
+    },
+    {
+      "id": "Zhongli:effect:c4_planet_befall_dmg_bonus",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 200,
+      "sourceQuote": {
+        "en": "and its DMG is increased by 200%.",
+        "zh": "造成的伤害提高200%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "minimumConstellation": 4,
+      "targetFilter": {
+        "moves": [
+          "burst"
+        ]
+      }
+    },
+    {
+      "id": "Zhongli:effect:c4_hp_buff",
+      "kind": "stat-modifier",
+      "targetStat": "hpPct",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 50,
+      "durationSec": 15,
+      "sourceQuote": {
+        "en": "Additionally, after using the Elemental Burst Planet Befall, Zhongli's HP is increased by 50% for 15s.",
+        "zh": "此外，施放元素爆发天星后，钟离的生命值提升50%，持续15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "minimumConstellation": 4
+    },
+    {
+      "id": "Zhongli:effect:accord_c6_spear_hit",
+      "kind": "flat-dmg",
+      "statSource": "hp",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 59,
+      "icdSec": 3.8,
+      "triggerQuota": 1,
+      "targetFilter": {
+        "elements": [
+          "geo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Accord: When a Stone Stele resonates, characters affected by Lithic Unity will gain the Splendorous Heavens effect: The next time you hit an opponent, this effect will be consumed to summon a plummeting stone spear that deals 59% of Zhongli's HP as AoE Geo DMG. This can be triggered once every 3.8s.",
+        "zh": "小合仪：岩脊进行共鸣时，处于千岩同心效果影响下的角色将获得天遒煌煌：下次命中敌人时，将消耗该效果，召唤一柄岩枪砸下，造成相当于钟离生命值59%的岩元素范围伤害。每3.8秒至多获得一次该效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "damageHit": {
+        "formulaName": "zhongli_accord_c6_splendorous_spear",
+        "element": "geo",
+        "move": "elemental"
+      },
+      "minimumConstellation": 6
+    },
+    {
+      "id": "Zhongli:effect:accord_p4_outcrop_nonconstruct",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "A Stone Stele: Outcrop is not considered a Geo Construct",
+        "zh": "岩脊·衍形不视为岩元素创造物"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Zhongli:effect:accord_p4_outcrop_shared_properties",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "and additionally, it has the following specialties in common with Stone Steles",
+        "zh": "除此之外，与岩脊拥有相同的特性；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Zhongli:effect:accord_p4_lithic_unity",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "Active characters near to a Stone Stele will gain the Lithic Unity effect.",
+        "zh": "处于岩脊附近的当前场上角色会获得千岩同心效果；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "skipFormula": true
+    }
+  ],
+  "subFaction": "both"
+}

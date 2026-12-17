@@ -3,93 +3,78 @@
     "dataVersion": "7.3.50",
     "liveVersion": "7.3.0",
     "unreleased": true,
-    "fetchedAt": "2026-12-16T03:30:09.209Z",
+    "fetchedAt": "2026-12-17T08:44:06.364Z",
     "counts": {
       "added": 4,
-      "modified": 12,
-      "unchanged": 457
+      "modified": 13,
+      "unchanged": 454,
+      "hyperlinkOnly": 2
     },
     "warnings": [
       "character 10000003: beta payload has stray constellation keys const7, const8, const9, const10, const11, const12 (ignored; likely upstream data contamination)",
-      "character 10000030 Zhongli (钟离): unclassified [zh:flat-dmg-inc-stat-based-造成的伤害提高相当于 != zh:talent-scaling-技能伤害] \"[passives.p2] ·普通攻击、重击与下落攻击伤害提高值：生命值上限的1.39%\"",
-      "character 10000036 Chongyun (重云): unclassified [none] \"[constellations.const6] 灵刃·云开星落对生命值百分比低于重云的敌人造成伤害时，伤害提升15%；\"",
-      "character 10000036 Chongyun (重云): unclassified [none] \"[skills.elementalburst] Performing the secret hand seals, Chongyun summons 3 giant spirit blades in mid-air that fall to the earth one by one after a short delay, exploding as they hit the ground.\"",
-      "character 10000037 Ganyu (甘雨): unclassified [zh:crit-dmg-暴击伤害 != zh:independent-multi-原本%伤害] \"[passives.p4] 大合仪：甘雨的暴击伤害提升40%。\"",
-      "character 10000037 Ganyu (甘雨): unclassified [none] \"[constellations.const1] This effect can only occur once per Charge Level 2 Frostflake Arrow, regardless if Frostflake Arrow itself or its Bloom hits the target.\"",
-      "character 10000037 Ganyu (甘雨): unclassified [none] \"[constellations.const6] 施放元素战技山泽麟迹后30秒内的第一次霜华矢，无需蓄力即可施放。\"",
-      "character 10000037 Ganyu (甘雨): unclassified [none] \"[skills.normalattack] ·Charge Level 1: Fires off an icy arrow that deals Cryo DMG.\"",
-      "character 10000037 Ganyu (甘雨): unclassified [none] \"[skills.normalattack] ·Charge Level 2: Fires off a Frostflake Arrow that deals Cryo DMG.\"",
-      "character 10000037 Ganyu (甘雨): unclassified [none] \"[skills.elementalburst] 队伍中编入至少两名元素类型为冰元素的角色时，冰灵珠持续期间，每3秒都会使冰凌造成的伤害提升。\"",
-      "character 10000037 Ganyu (甘雨): unclassified [none] \"[skills.elementalburst] When the party contains at least 2 Cryo characters, the Sacred Cryo Pearl's ice shard DMG will increase every 3s it is active.\"",
-      "character 10000042 Keqing (刻晴): unclassified [none] \"[passives.p1] 雷楔存在期间再次施放星斗归位后的5秒内，刻晴获得雷元素附魔。\"",
-      "character 10000042 Keqing (刻晴): unclassified [none] \"[passives.p2] This effect lasts for 8s.\"",
-      "character 10000042 Keqing (刻晴): unclassified [none] \"[constellations.const2] This effect can trigger once every 5s.\"",
-      "character 10000042 Keqing (刻晴): unclassified [none] \"[constellations.const2] Additionally, when the first strike of the Elemental Burst Starward Sword hits an opponent, if that opponent is affected by Thunderbrand, Keqing will use 1 instance of Sublime Starslash on this opponent.\"",
-      "character 10000042 Keqing (刻晴): unclassified [none] \"[skills.normalattack] Seal of Accord: If an opponent affected by Stormscar is nearby, Keqing will dispel the Stormscar on her target and unleash 1 Sublime Starslash against said opponent, dealing Electro DMG.\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[constellations.const4] 此外，元素爆发安神秘法造成的伤害提升，提升值相当于胡桃攻击力的450%。\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[constellations.const6] 胡桃的生命值降至25%以下，或承受足以使她倒下的伤害时触发：\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[constellations.const6] 这个效果在胡桃生命值为1时会自动触发。\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[constellations.const6] Additionally, when Hu Tao takes fatal DMG, she will restore HP equal to 40% of her Max HP.\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[constellations.const6] This effect can occur once every 60s.\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[skills.elementalskill] 处于血梅香状态下的敌人，每4秒会受到一次火元素伤害。\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[skills.elementalburst] 这个效果最多对5个命中的敌人生效。\"",
-      "character 10000046 Hu Tao (胡桃): unclassified [none] \"[skills.elementalburst] When the Liyue Passive Contract is active: This Talent heals for 200% of the original amount when it hits only 1 target.\"",
-      "character 10000048 Yanfei (烟绯): unclassified [none] \"[passives.p1] This effect lasts for 6s.\"",
-      "character 10000060 Yelan (夜兰): unclassified [none] \"[passives.p2] 小合仪：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。\"",
-      "character 10000060 Yelan (夜兰): unclassified [none] \"[passives.p2] The maximum increase to DMG dealt is 50%.\"",
-      "character 10000060 Yelan (夜兰): unclassified [none] \"[passives.p2] Accord: Characters will receive the above DMG increase while off-field at 60% effectiveness.\"",
-      "character 10000060 Yelan (夜兰): unclassified [none] \"[constellations.const2] Both can be increased to a max of 40%.\"",
-      "character 10000060 Yelan (夜兰): unclassified [none] \"[constellations.const4] 通过这种方式，生命值上限至多获得60%提升。\"",
-      "character 10000060 Yelan (夜兰): unclassified [none] \"[skills.normalattack] Yelan will enter a \"Breakthrough\" state after 4 seconds of not being affected by Breakthrough, which will cause her next Charged Aimed Shot to have 80% decreased charge time, and once charged, she can fire a \"Breakthrough Barb\" that will deal AoE Hydro DMG based on Yelan's Max HP.\"",
-      "character 10000063 Shenhe (申鹤): unclassified [none] \"[constellations.const1] 此外，仰灵威召将役咒点按/长按施加的「冰翎」，生效次数分别提高2/3次。\"",
-      "character 10000063 Shenhe (申鹤): unclassified [none] \"[constellations.const2] This effect lasts for 10/15s for the Tap/Hold versions, respectively.\"",
-      "character 10000093 Xianyun (闲云): unclassified [none] \"[constellations.const1] 元素战技朝起鹤云的可用次数增加1次。\"",
-      "character 10000093 Xianyun (闲云): unclassified [none] \"[constellations.const4] 在一次朝起鹤云的鹤云幻化期间施展了1/2/3次步天梯后，该次鹤云幻化期间的闲云冲击波命中敌人时，将为队伍中附近的所有角色恢复生命值，回复量相当于闲云攻击力的50%/80%/150%。\"",
-      "character 10000093 Xianyun (闲云): unclassified [none] \"[constellations.const6] Accord: Driftcloud Waves will also decrease opponents' DEF by 30% for 16s.\"",
-      "character 10000093 Xianyun (闲云): unclassified [none] \"[skills.normalattack] Summons swirling winds to perform up to 4 attacks, dealing Anemo DMG.\"",
-      "character 10000093 Xianyun (闲云): unclassified [none] \"[skills.elementalskill] 一次鹤云幻化状态下最多施放3次步天梯，且只能对同一名敌人造成一次步天梯伤害。\"",
-      "character 10000093 Xianyun (闲云): unclassified [none] \"[skills.elementalburst] Only 1 Starwicker can exist simultaneously.\"",
-      "character 10000142 Pingmo (萍末): unclassified [none] \"[constellations.const1] 涤尘的伤害提升效果上限提高至3000点。\"",
-      "character 10000142 Pingmo (萍末): unclassified [none] \"[constellations.const1] After unlocking the Ascension Talent The Grand View Shines Upon All, Preserved Panorama will also grant Pingmo an additional 20% ATK.\"",
-      "character 10000142 Pingmo (萍末): unclassified [none] \"[skills.elementalburst] · Creates 1 additional Enigma near opponents, manifesting it as an Arbored Zithersong.\"",
-      "character 10000144 Qingping (青枰): unclassified [zh:crit-rate-暴击率 != zh:independent-multi-造成的伤害提升%] \"[passives.p1] ·暴击率提升4%；\"",
-      "character 10000144 Qingping (青枰): unclassified [none] \"[passives.p2] 施放元素爆发凤翼势后，下一次触发白子的提子效果时，将提升本次攻击造成的伤害，提升至相当于青枰攻击力的444%。\"",
-      "character 10000144 Qingping (青枰): unclassified [none] \"[passives.p4] 大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。\"",
-      "character 10000144 Qingping (青枰): unclassified [none] \"[constellations.const1] 此外，楸枰持续期间，青枰每3秒还会额外在其中落下一枚白子。\"",
-      "character 10000144 Qingping (青枰): unclassified [none] \"[constellations.const6] 突破天赋知几获得强化：所有增益效果改为原本的150%。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[passives.p1] 队伍中的角色被封存时，直至封存结束的8秒后，其所拥有的荣勋将会暂时均分给未被封存的角色。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[passives.p2] 此外，星扩散反应的基础反应系数提升10%。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[passives.p2] Stellar Swirl's base reaction multiplier is increased by 10%.\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[passives.p3] 处于极星辉域中时/队伍中的角色在附近触发星扩散反应后的8秒内，安娜丝塔夏将分别进入辉映·星超导/辉映·星扩散状态。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[constellations.const1] 安娜丝塔夏通过施放元素爆发致新世界封存自己时，均分至其他每名角色的荣勋将改为原本的300%。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [zh:independent-multi-原本%伤害 != zh:talent-scaling-技能伤害] \"[constellations.const2] ·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[constellations.const2] 此外，队伍中附近的所有角色造成的星烁反应伤害擢升5%。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[constellations.const6] 此外，队伍中附近所有角色造成的星烁反应伤害擢升10%；\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[constellations.const6] 此外，安娜丝塔夏造成的星烁反应伤害擢升20%。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[skills.elementalskill] 苍星圣冕会跟随当前场上角色，每2秒对附近的敌人造成两次冰元素范围伤害。\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[skills.elementalburst] During this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack.\"",
-      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] \"[skills.elementalburst] Anastasya also Seals up to 3 other party members.\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害] \"[passive.R1] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R1] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R1] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害] \"[passive.R2] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得27%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R2] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R2] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害] \"[passive.R3] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得34%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R3] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R3] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害] \"[passive.R4] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得41%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R4] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R4] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害] \"[passive.R5] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得48%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R5] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\"",
-      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R5] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\"",
-      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R1] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
-      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R2] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
-      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R3] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
-      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R4] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
-      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] \"[passive.R5] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\"",
-      "artifact 15050 Empyrean Sojourn (遥天奉翠华引): unclassified [zh:independent-multi-造成的伤害提升% != zh:talent-scaling-技能伤害] \"[setBonus.4pc] 装备者的元素战技与元素爆发造成的伤害提升25%。\""
+      "character 10000026 Xiao (魈): unclassified [none] EN \"[passives.p1] While under the effects of Bane of All Evil, all DMG dealt by Xiao increases by an additional 5% for every 3s the ability persists.\" · CHS \"[passives.p1] 此后，在技能持续时间内，每经过3秒，造成的伤害再额外提高5%。\"",
+      "character 10000026 Xiao (魈): zh-only [passives.p4] \"完成「启玄存秘录·听风」后，魈将成为启玄·显阳角色。\"",
+      "character 10000030 Zhongli (钟离): unclassified [none] EN \"[constellations.const6] A single instance of healing cannot restore more than 8% of the character's Max HP.\" · CHS \"[constellations.const6] 单次回复量不超过当前角色最大生命值的8%。\"",
+      "character 10000030 Zhongli (钟离): zh-only [passives.p4] \"完成「启玄存秘录·克己」后，钟离同时视为显阳与洞阴角色。\"",
+      "character 10000036 Chongyun (重云): unclassified [none] EN \"[constellations.const6] Spirit Blade: Cloud-Parting Star deals 15% more DMG to opponents with a lower percentage of their Max HP remaining than Chongyun.\" · CHS \"[constellations.const6] 灵刃·云开星落对生命值百分比低于重云的敌人造成伤害时，伤害提升15%；\"",
+      "character 10000036 Chongyun (重云): zh-only [passives.p4] \"完成「启玄存秘录·问异」后，重云将成为启玄·显阳角色。\"",
+      "character 10000037 Ganyu (甘雨): unclassified [none] EN \"[constellations.const6] Using the Elemental Skill Trail of the Qilin causes the next Frostflake Arrow shot within 30s to not require charging.\" · CHS \"[constellations.const6] 施放元素战技山泽麟迹后30秒内的第一次霜华矢，无需蓄力即可施放。\"",
+      "character 10000037 Ganyu (甘雨): unclassified [none] EN \"[skills.elementalburst] When the party contains at least 2 Cryo characters, the Sacred Cryo Pearl's ice shard DMG will increase every 3s it is active.\" · CHS \"[skills.elementalburst] 队伍中编入至少两名元素类型为冰元素的角色时，冰灵珠持续期间，每3秒都会使冰凌造成的伤害提升。\"",
+      "character 10000037 Ganyu (甘雨): zh-only [passives.p4] \"完成「启玄存秘录·接雨」后，甘雨将成为启玄·显阳角色。\"",
+      "character 10000042 Keqing (刻晴): unclassified [none] EN \"[passives.p1] After recasting Stellar Restoration while a Lightning Stiletto is present, Keqing's weapon gains an Electro Infusion for 5s.\" · CHS \"[passives.p1] 雷楔存在期间再次施放星斗归位后的5秒内，刻晴获得雷元素附魔。\"",
+      "character 10000042 Keqing (刻晴): zh-only [passives.p4] \"完成「启玄存秘录·履地」后，刻晴将成为启玄·显阳角色。\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [zh:talent-scaling-技能伤害 != zh:dmg-bonus-造成的伤害提升%] EN \"[constellations.const1] Accord: When Paramita Papilio is active, Hu Tao's Normal and Charged Attack DMG is increased by 33%. Also, she will gain 1 Umbra Papilionis stack after every Normal Attack: Upon using a Charged Attack, she consumes all her Umbra Papilionis stacks. Each stack consumed causes this Charged Attack to deal additional DMG equal to 30% of her ATK.\" · CHS \"[constellations.const1] 小合仪：彼岸蝶舞持续期间，胡桃进行的普通攻击与重击造成的伤害提升33%，并且每次进行普通攻击后，都会获得一层蝶影：进行重击时，消耗所有蝶影，每消耗一层，都会使本次重击额外造成攻击力30%的伤害；\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [none] EN \"[constellations.const4] Additionally, the Elemental Burst Spirit Soother deals an additional 450% of ATK as AoE Pyro DMG.\" · CHS \"[constellations.const4] 此外，元素爆发安神秘法造成的伤害提升，提升值相当于胡桃攻击力的450%。\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [none] EN \"[constellations.const6] Triggers when Hu Tao's HP drops below 25%, or when she suffers a lethal strike:\" · CHS \"[constellations.const6] 胡桃的生命值降至25%以下，或承受足以使她倒下的伤害时触发：\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [none] EN \"[constellations.const6] This effect triggers automatically when Hu Tao has 1 HP left.\" · CHS \"[constellations.const6] 这个效果在胡桃生命值为1时会自动触发。\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [none] EN \"[skills.elementalskill] Enemies affected by Blood Blossom will take Pyro DMG every 4s. This DMG is considered Elemental Skill DMG.\" · CHS \"[skills.elementalskill] 处于血梅香状态下的敌人，每4秒会受到一次火元素伤害。 这个伤害视为元素战技伤害。\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [none] EN \"[skills.elementalburst] Upon striking the enemy, regenerates a percentage of Hu Tao's Max HP. This effect can be triggered up to 5 times, based on the number of enemies hit.\" · CHS \"[skills.elementalburst] 命中敌人时，基于胡桃的生命值上限，恢复胡桃的生命值。 这个效果最多对5个命中的敌人生效。\"",
+      "character 10000046 Hu Tao (胡桃): unclassified [none] EN \"[skills.elementalburst] If Hu Tao's HP is below or equal to 50% when the enemy is hit, both the DMG and HP Regeneration are increased.\" · CHS \"[skills.elementalburst] 如果技能命中时胡桃的生命值低于或等于50%，则造成更高的伤害与治疗量。\"",
+      "character 10000046 Hu Tao (胡桃): zh-only [passives.p4] \"完成「启玄存秘录·观蝶」后，胡桃将成为启玄·显阳角色。\"",
+      "character 10000048 Yanfei (烟绯): unclassified [none] EN \"[passives.p2] When Yanfei's Charged Attack deals a CRIT Hit to opponents, she will deal an additional instance of AoE Pyro DMG equal to 80% of her ATK.\" · CHS \"[passives.p2] 烟绯主动施放的重击对敌人造成暴击时，会额外造成一次80%攻击力的火元素范围伤害。\"",
+      "character 10000048 Yanfei (烟绯): zh-only [passives.p4] \"完成「启玄存秘录·启雾」后，烟绯将成为启玄·显阳角色。\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[passives.p2] So long as an Exquisite Throw is in play, your own active character deals 1% more DMG.\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[passives.p2] This increases by a further 3.5% DMG every second.\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[passives.p2] The maximum increase to DMG dealt is 50%.\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[passives.p2] Accord: Characters will receive the above DMG increase while off-field at 60% effectiveness.\" · CHS \"[passives.p2] 小合仪：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[constellations.const4] A maximum increase of 60% Max HP can be attained in this manner.\" · CHS \"[constellations.const4] 通过这种方式，生命值上限至多获得60%提升。\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[constellations.const6] These Breakthrough Barbs will have similar abilities to normal ones and the DMG dealt will be considered Charged Attack DMG, dealing 156% of a normal Breakthrough Barb's DMG.\" · CHS \"[constellations.const6] 这种箭矢具有与破局矢近似的特性，造成的伤害视为重击伤害，能造成破局矢156%的伤害。\"",
+      "character 10000060 Yelan (夜兰): unclassified [none] EN \"[skills.normalattack] Yelan will enter a \"Breakthrough\" state after 4 seconds of not being affected by Breakthrough, which will cause her next Charged Aimed Shot to have 80% decreased charge time, and once charged, she can fire a \"Breakthrough Barb\" that will deal AoE Hydro DMG based on Yelan's Max HP.\" · CHS \"[skills.normalattack] 夜兰不处于「破局」状态影响下4秒后，将获得「破局」状态，使下一次满蓄力瞄准射击所需的蓄力时间减少80%，并将在满蓄力时转为发射「破局矢」。 破局矢将基于夜兰的生命值上限造成水元素范围伤害。\"",
+      "character 10000060 Yelan (夜兰): zh-only [passives.p4] \"完成「启玄存秘录·穿线」后，夜兰将成为启玄·洞阴角色。\"",
+      "character 10000063 Shenhe (申鹤): unclassified [none] EN \"[constellations.const1] In addition, Icy Quills created by Tapping/Holding Spring Spirit Summoning can be triggered an additional 2/3 times respectively.\" · CHS \"[constellations.const1] 此外，仰灵威召将役咒点按/长按施加的「冰翎」，生效次数分别提高2/3次。\"",
+      "character 10000063 Shenhe (申鹤): unclassified [none] CHS \"[constellations.const6] 施放元素战技仰灵威召将役咒后，依据点按/长按，队伍中附近的所有角色分别获得持续10/15秒的「（test）效果」：无论是否持有「冰翎」，进行普通攻击与重击时，都能触发「冰翎」的效果，且不会减少「冰翎」的生效次数。\"",
+      "character 10000063 Shenhe (申鹤): zh-only [passives.p4] \"完成「启玄存秘录·捻绳」后，申鹤将成为启玄·洞阴角色。\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] EN \"[passives.p2] The maximum DMG increase that can be achieved this way is 9,000. Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent.\" · CHS \"[passives.p2] 通过这种方式，至多使附近的当前场上角色的下落攻击坠地冲击伤害提升9000。\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] EN \"[passives.p2] Each character can trigger this effect once every 0.4s.\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] EN \"[constellations.const1] The Elemental Skill White Clouds at Dawn gains 1 additional charge.\" · CHS \"[constellations.const1] 元素战技朝起鹤云的可用次数增加1次。\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] EN \"[constellations.const2] The maximum DMG increase that can be achieved this way is 18,000. Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent.\" · CHS \"[constellations.const2] 通过这种方式，至多使附近的当前场上角色的下落攻击坠地冲击伤害提升18000。\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] EN \"[constellations.const2] Each character can trigger this effect once every 0.4s.\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] EN \"[constellations.const4] After using Skyladder 1/2/3 times during one White Clouds at Dawn Cloud Transmogrification state, when a Driftcloud Wave unleashed during that instance hits an opponent, it will heal all nearby party members for 50%/80%/150% of Xianyun's ATK.\" · CHS \"[constellations.const4] 在一次朝起鹤云的鹤云幻化期间施展了1/2/3次步天梯后，该次鹤云幻化期间的闲云冲击波命中敌人时，将为队伍中附近的所有角色恢复生命值，回复量相当于闲云攻击力的50%/80%/150%。\"",
+      "character 10000093 Xianyun (闲云): unclassified [none] CHS \"[skills.elementalskill] 一次鹤云幻化状态下最多施放3次步天梯，且只能对同一名敌人造成一次步天梯伤害。\"",
+      "character 10000093 Xianyun (闲云): zh-only [passives.p4] \"完成「启玄存秘录·招云」后，闲云将成为启玄·洞阴角色。\"",
+      "character 10000142 Pingmo (萍末): unclassified [none] EN \"[constellations.const1] The max DMG increase granted by Cleansing is increased to 3,000.\" · CHS \"[constellations.const1] 涤尘的伤害提升效果上限提高至3000点。\"",
+      "character 10000142 Pingmo (萍末): unclassified [none] EN \"[constellations.const1] After unlocking the Ascension Talent The Grand View Shines Upon All, Preserved Panorama will also grant Pingmo an additional 20% ATK.\" · CHS \"[constellations.const1] 解锁突破天赋御景照九隅后，存服真景效果还会使萍末自己的攻击力额外提升20%。\"",
+      "character 10000142 Pingmo (萍末): unclassified [none] EN \"[constellations.const6] Within 8s after using the Elemental Burst Threefold Heart-Strings, Pingmo gains a Hydro infusion while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK.\" · CHS \"[constellations.const6] 施放元素爆发琴心三叠后的8秒内，萍末会获得水元素附魔，且普通攻击对敌人造成的伤害提升，提升值相当于萍末攻击力的360%。\"",
+      "character 10000142 Pingmo (萍末): unclassified [none] EN \"[constellations.const6] This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times.\" · CHS \"[constellations.const6] 萍末进行普通攻击对敌人造成7次伤害后，会移除该效果。\"",
+      "character 10000142 Pingmo (萍末): en-only [passives.p4] \"After completing the quest \"Annals of Enlightenment: Chasing Waves,\" Pingmo will be viewed as both Radiant Yang and Profound Yin simultaneously.\"",
+      "character 10000142 Pingmo (萍末): zh-only [passives.p4] \"完成任务「启玄存秘录·追澜」后，萍末将同时视为显阳与洞阴角色。\"",
+      "character 10000144 Qingping (青枰): unclassified [none] EN \"[passives.p2] After using the Elemental Burst Phoenix-Wing Formation, the next time the Capture effect of the White Stones is used, this attack will deal increased DMG equal to 444% of Qingping's ATK.\" · CHS \"[passives.p2] 施放元素爆发凤翼势后，下一次触发白子的提子效果时，将提升本次攻击造成的伤害，提升至相当于青枰攻击力的444%。\"",
+      "character 10000144 Qingping (青枰): unclassified [none] EN \"[passives.p4] Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.\" · CHS \"[passives.p4] 大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。\"",
+      "character 10000144 Qingping (青枰): unclassified [none] EN \"[constellations.const1] Additionally, while Game Board is active, Qingping will drop 1 additional White Stone on the field every 3s.\" · CHS \"[constellations.const1] 此外，楸枰持续期间，青枰每3秒还会额外在其中落下一枚白子。\"",
+      "character 10000144 Qingping (青枰): unclassified [none] EN \"[constellations.const6] The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.\" · CHS \"[constellations.const6] 突破天赋知几获得强化：所有增益效果改为原本的150%。\"",
+      "character 10000144 Qingping (青枰): en-only [passives.p4] \"After completing \"Annals of Enlightenment: Seeking a Match,\" Qingping will be considered an Enlightened: Profound Yin character.\"",
+      "character 10000144 Qingping (青枰): zh-only [passives.p4] \"完成「启玄存秘录·寻弈」后，青枰将成为启玄·洞阴角色。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[passives.p1] When a party member is Sealed, their Accolades are temporarily divided equally among party members who are not Sealed until 8s after that character's Sealed state ends.\" · CHS \"[passives.p1] 队伍中的角色被封存时，直至封存结束的8秒后，其所拥有的荣勋将会暂时均分给未被封存的角色。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[passives.p2] ·Stellar Swirl: Newly created Stellar Vortices and Drifting Vortices are also immediately raised to Level 2.\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[passives.p2] Stellar Swirl's base reaction multiplier is increased by 10%.\" · CHS \"[passives.p2] 此外，星扩散反应的基础反应系数提升10%。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[passives.p3] Anastasya will be in the Radiance: Stellar-Conduct state while within a Polestar Field, and in the Radiance: Stellar Swirl state for 8s after a party member triggers a Stellar Swirl reaction nearby.\" · CHS \"[passives.p3] 处于极星辉域中时/队伍中的角色在附近触发星扩散反应后的8秒内，安娜丝塔夏将分别进入辉映·星超导/辉映·星扩散状态。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[constellations.const1] When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses.\" · CHS \"[constellations.const1] 安娜丝塔夏通过施放元素爆发致新世界封存自己时，均分至其他每名角色的荣勋将改为原本的300%。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[constellations.const2] Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 5%.\" · CHS \"[constellations.const2] 此外，队伍中附近的所有角色造成的星烁反应伤害擢升5%。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[constellations.const6] Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%;\" · CHS \"[constellations.const6] 此外，队伍中附近所有角色造成的星烁反应伤害擢升10%；\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[constellations.const6] Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is Elevated by 20%.\" · CHS \"[constellations.const6] 此外，安娜丝塔夏造成的星烁反应伤害擢升20%。\"",
+      "character 10000149 Anastasya (安娜丝塔夏): unclassified [none] EN \"[skills.elementalskill] The Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s.\" · CHS \"[skills.elementalskill] 苍星圣冕会跟随当前场上角色，每2秒对附近的敌人造成两次冰元素范围伤害。\"",
+      "weapon 13518 Weapon: Polearm (武器-长柄): unclassified [none] EN \"[passive.R1-R5] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\" · CHS \"[passive.R1-R5] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\"",
+      "weapon 13519 Weapon: Polearm (武器-长柄): unclassified [none] EN \"[passive.R1-R5] This bonus is increased by 50% if the equipping character is from Liyue.\" · CHS \"[passive.R1-R5] 若装备者为璃月角色，则上述增伤效果进一步提高50%。\""
     ],
     "errors": []
   },
@@ -102,6 +87,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·听风」后，魈将成为启玄·显阳角色。"
+        }
+      ],
       "baseStats": {
         "hp": 13641,
         "atk": 428,
@@ -235,30 +227,37 @@
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 5,
           "isPercent": true,
           "textZh": "[passives.p1] 在靖妖傩舞状态下，魈造成的所有伤害提高5%。",
-          "textEn": "[passives.p1] While under the effects of Bane of All Evil, all DMG dealt by Xiao increases by an additional 5% for every 3s the ability persists.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "textEn": "[passives.p1] While Bane of All Evil is active, when Xiao hits an opponent with a Plunging Attack or his Elemental Skill Lemniscatic Wind Cycling, his DMG increases by an additional 5%.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 3,
           "isPercent": false,
           "textZh": "[passives.p1] 此后，在技能持续时间内，每经过3秒，造成的伤害再额外提高5%。",
-          "textEn": "[passives.p1] While Bane of All Evil is active, when Xiao hits an opponent with a Plunging Attack or his Elemental Skill Lemniscatic Wind Cycling, his DMG increases by an additional 5%.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "textEn": "[passives.p1] While under the effects of Bane of All Evil, all DMG dealt by Xiao increases by an additional 5% for every 3s the ability persists.",
+          "matchedTemplate": "none",
+          "confidence": "low"
+        },
+        {
+          "type": "utility",
+          "value": 0.1,
+          "isPercent": false,
+          "textEn": "[passives.p1] This effect can be triggered once every 0.1s.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 5,
           "isPercent": true,
           "textZh": "[passives.p1] 靖妖傩舞状态持续期间，魈进行下落攻击或施放元素战技风轮两立命中敌人时，还会使魈造成的伤害再额外提高5%，该效果每0.1秒至多触发一次。",
-          "textEn": "[passives.p1] This effect can be triggered once every 0.1s.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
         {
@@ -271,12 +270,12 @@
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 7,
           "isPercent": false,
           "textZh": "[passives.p2] 施放元素战技风轮两立会使之后7秒内的风轮两立造成的伤害提高15%；",
           "textEn": "[passives.p2] Using the Elemental Skill Lemniscatic Wind Cycling increases the DMG of subsequent uses of Lemniscatic Wind Cycling by 15%;",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -301,8 +300,8 @@
           "type": "utility",
           "value": 20,
           "isPercent": true,
-          "textZh": "[passives.p3] 队伍中自己的角色攀爬消耗的体力降低20%。",
-          "textEn": "[passives.p3] Decreases climbing Stamina consumption for your own party members by 20%.",
+          "textZh": "[passives.p3] 队伍中自己的角色攀爬消耗的体力降低20%。 无法与效果完全相同的固有天赋叠加。",
+          "textEn": "[passives.p3] Decreases climbing Stamina consumption for your own party members by 20%. Not stackable with Passive Talents that provide the exact same effects.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -320,7 +319,7 @@
           "value": 12,
           "isPercent": false,
           "textZh": "[passives.p4] 施放元素战技风轮两立或元素爆发靖妖傩舞后，魈会获得一层奋羽，持续12秒，至多叠加3层。",
-          "textEn": "[passives.p4] After using his Elemental Skill Lemniscatic Wind Cycling or Elemental Burst Bane of All Evil, Xiao will obtain 1 Feathered Fight stack for 12s.",
+          "textEn": "[passives.p4] After using his Elemental Skill Lemniscatic Wind Cycling or Elemental Burst Bane of All Evil, Xiao will obtain 1 Feathered Fight stack for 12s. Mas 3 stacks.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -330,7 +329,7 @@
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[passives.p4] 魈元素类型为风元素的坠地冲击命中敌人时，将会消耗一层奋羽，额外造成一次攻击力450%的风元素范围伤害，该伤害视为下落攻击造成的伤害。",
-          "textEn": "[passives.p4] Mas 3 stacks.",
+          "textEn": "[passives.p4] When the ground impact of Xiao's Anemo DMG-dealing Plunging Attacks hits an opponent, 1 Feathered Fight stack will be consumed to additionally deal 450% ATK as AoE Anemo DMG.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
           "confidence": "high"
         },
@@ -338,19 +337,10 @@
           "type": "utility",
           "value": 50,
           "isPercent": false,
-          "scalingStat": "atk",
           "textZh": "[passives.p4] 大合仪：获得该效果时，还会为魈恢复50点元素能量；",
-          "textEn": "[passives.p4] When the ground impact of Xiao's Anemo DMG-dealing Plunging Attacks hits an opponent, 1 Feathered Fight stack will be consumed to additionally deal 450% ATK as AoE Anemo DMG.",
+          "textEn": "[passives.p4] Grand Accord: Xiao will restore 50 Energy upon obtaining this effect.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 50,
-          "isPercent": false,
-          "textEn": "[passives.p4] Xiao will restore 50 Energy upon obtaining this effect.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -366,17 +356,9 @@
           "value": 30,
           "isPercent": false,
           "textZh": "[constellations.const1] 此外，消耗强化天赋启玄·青金中的奋羽时，还会为魈恢复30点元素能量，该效果每15秒至多触发一次。",
-          "textEn": "[constellations.const1] Additionally, Xiao will also restore 30 Energy when consuming Feathered Fight stacks from the enhanced Talent Enlightenment: Lazuli.",
+          "textEn": "[constellations.const1] Additionally, Xiao will also restore 30 Energy when consuming Feathered Fight stacks from the enhanced Talent Enlightenment: Lazuli. This effect can be triggered once every 15s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 15,
-          "isPercent": false,
-          "textEn": "[constellations.const1] This effect can be triggered once every 15s.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         },
         {
           "type": "stat-bonus",
@@ -392,17 +374,9 @@
           "value": 25,
           "isPercent": true,
           "textZh": "[constellations.const2] 处于场上时，魈每次受到伤害时，都会使自身的暴击伤害提升25%，持续15秒，至多叠加3层。",
-          "textEn": "[constellations.const2] When on the field, Xiao will gain 25% CRIT DMG for 15s every time he takes DMG.",
+          "textEn": "[constellations.const2] When on the field, Xiao will gain 25% CRIT DMG for 15s every time he takes DMG. Max 3 stacks.",
           "matchedTemplate": "zh:crit-dmg-暴击伤害",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 3,
-          "isPercent": false,
-          "textEn": "[constellations.const2] Max 3 stacks.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -470,12 +444,12 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 2,
           "isPercent": false,
           "textZh": "[constellations.const6] 在靖妖傩舞状态下，下落攻击命中至少2个敌人时，或触发强化天赋启玄·青金中消耗奋羽的效果时，元素战技风轮两立立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。",
           "textEn": "[constellations.const6] While under the effects of Bane of All Evil, hitting at least 2 opponents with Xiao's Plunging Attack or upon triggering the consumption of Feathered Fight from his enhanced Talent Enlightenment: Lazuli will immediately grant him 1 charge of Lemniscatic Wind Cycling, and for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
         {
@@ -490,14 +464,6 @@
         },
         {
           "type": "utility",
-          "value": 6,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 6 consecutive spear strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
           "value": 2,
           "isPercent": false,
           "textZh": "[skills.elementalskill] 初始拥有2次可使用次数。",
@@ -505,7 +471,8 @@
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000030,
@@ -515,6 +482,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·克己」后，钟离同时视为显阳与洞阴角色。"
+        }
+      ],
       "baseStats": {
         "hp": 15740,
         "atk": 308,
@@ -711,14 +685,14 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "flat-dmg-inc",
           "value": 1.39,
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[passives.p2] ·普通攻击、重击与下落攻击伤害提高值：生命值上限的1.39%",
           "textEn": "[passives.p2] ·Normal Attack, Charged Attack, and Plunging Attack DMG is increased by 1.39% of Max HP.",
-          "matchedTemplate": "zh:flat-dmg-inc-stat-based-造成的伤害提高相当于 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "matchedTemplate": "zh:flat-dmg-inc-stat-based-造成的伤害提高相当于",
+          "confidence": "high"
         },
         {
           "type": "flat-dmg-inc",
@@ -755,7 +729,7 @@
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[passives.p4] ·岩脊进行共鸣时，处于千岩同心效果影响下的角色将触发一次特殊的天极共鸣，对附近的敌人造成相当于钟离生命值上限25.9%的岩元素范围伤害，该效果每1.8秒至多触发一次；",
-          "textEn": "[passives.p4] · When the Stone Stele resonates, characters affected by Lithic Unity will trigger a special Empyrean Resonance once, dealing 25.9% of Zhongli's Max HP to nearby opponents as AoE Geo DMG.",
+          "textEn": "[passives.p4] · When the Stone Stele resonates, characters affected by Lithic Unity will trigger a special Empyrean Resonance once, dealing 25.9% of Zhongli's Max HP to nearby opponents as AoE Geo DMG. This effect can trigger once every 1.8s.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
           "confidence": "high"
         },
@@ -765,16 +739,6 @@
           "isPercent": false,
           "scalingStat": "hp",
           "textZh": "[passives.p4] 天极共鸣的攻击命中敌人时，还会基于钟离的生命值上限，降低其每种元素抗性与物理抗性，每1000点生命值上限会降低0.25%上述抗性，至多降低10%，持续6秒。",
-          "textEn": "[passives.p4] This effect can trigger once every 1.8s.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 25,
-          "isPercent": true,
-          "scalingStat": "hp",
-          "textZh": "[passives.p4] 大合仪：处于千岩同心效果影响下的角色，护盾强效提升25%。",
           "textEn": "[passives.p4] When Empyrean Resonance's attacks hit an opponent, it will also decrease said opponent's All Elemental and Physical RES by 0.25% for every 1,000 points of Zhongli's Max HP (Max 10%) for 6s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
@@ -783,16 +747,17 @@
           "type": "utility",
           "value": 25,
           "isPercent": true,
-          "textEn": "[passives.p4] Shield Strength of characters affected by Lithic Unity is increased by 25%.",
+          "textZh": "[passives.p4] 大合仪：处于千岩同心效果影响下的角色，护盾强效提升25%。",
+          "textEn": "[passives.p4] Grand Accord: Shield Strength of characters affected by Lithic Unity is increased by 25%.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "utility",
           "value": 2,
           "isPercent": false,
           "textZh": "[constellations.const1] 元素战技地心创造的岩脊至多可以同时存在2个，且元素战技的可使用次数增加1次。",
-          "textEn": "[constellations.const1] Up to 2 Stone Steles created by Dominus Lapidis can exist simultaneously.",
+          "textEn": "[constellations.const1] Up to 2 Stone Steles created by Dominus Lapidis can exist simultaneously. Increases the number of Elemental Skill charges by 1.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -801,25 +766,17 @@
           "value": 130,
           "isPercent": true,
           "textZh": "[constellations.const1] 小合仪：处于千岩同心效果影响下的角色被至少两根岩脊影响时，天极共鸣将造成原本130%的伤害。",
-          "textEn": "[constellations.const1] Increases the number of Elemental Skill charges by 1.",
+          "textEn": "[constellations.const1] Accord: When characters affected by Lithic Unity are being affected by 2 Stone Steles, Empyrean Resonance deals 130% of its original DMG.",
           "matchedTemplate": "zh:independent-multi-原本%伤害",
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
-          "value": 2,
-          "isPercent": false,
-          "textEn": "[constellations.const1] Accord: When characters affected by Lithic Unity are being affected by 2 Stone Steles, Empyrean Resonance deals 130% of its original DMG.",
-          "matchedTemplate": "zh:independent-multi-原本%伤害",
-          "confidence": "medium"
-        },
-        {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 50,
           "isPercent": true,
           "textZh": "[constellations.const2] 小合仪：处于玉璋护盾庇护下的角色，对敌人造成的伤害提升50%。",
           "textEn": "[constellations.const2] Accord: Characters protected by Jade Shields deal 50% increased DMG to opponents.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -841,12 +798,12 @@
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": true,
           "textZh": "[constellations.const4] 天星的影响范围扩大20%，石化效果持续时间延长2秒，造成的伤害提高200%。",
-          "textEn": "[constellations.const4] Planet Befall's AoE is increased by 20%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "textEn": "[constellations.const4] Planet Befall's AoE is increased by 20%. Its Petrification effects are extended by 2s, and its DMG is increased by 200%.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -855,18 +812,9 @@
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[constellations.const4] 此外，施放元素爆发天星后，钟离的生命值提升50%，持续15秒。",
-          "textEn": "[constellations.const4] Its Petrification effects are extended by 2s, and its DMG is increased by 200%.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 50,
-          "isPercent": true,
-          "scalingStat": "hp",
           "textEn": "[constellations.const4] Additionally, after using the Elemental Burst Planet Befall, Zhongli's HP is increased by 50% for 15s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "utility",
@@ -897,14 +845,14 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 8,
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[constellations.const6] 单次回复量不超过当前角色最大生命值的8%。",
           "textEn": "[constellations.const6] A single instance of healing cannot restore more than 8% of the character's Max HP.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "medium"
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
           "type": "talent-scaling",
@@ -927,18 +875,10 @@
         },
         {
           "type": "utility",
-          "value": 6,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 6 consecutive spear strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
           "value": 150,
           "isPercent": true,
-          "textZh": "[skills.elementalskill] 对所有元素伤害与物理伤害有150%的吸收效果。",
-          "textEn": "[skills.elementalskill] ·If there are nearby targets with the Geo element, it will drain a large amount of Geo element from a maximum of 2 such targets.",
+          "textZh": "[skills.elementalskill] 玉璋护盾 对所有元素伤害与物理伤害有150%的吸收效果。",
+          "textEn": "[skills.elementalskill] Jade Shield Possesses 150% DMG Absorption against all Elemental and Physical DMG.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -947,19 +887,12 @@
           "value": 20,
           "isPercent": true,
           "textZh": "[skills.elementalskill] 处于玉璋护盾庇护下的角色，会使附近小范围内敌人的所有元素抗性与物理抗性降低20%，该效果不可叠加。",
-          "textEn": "[skills.elementalskill] Possesses 150% DMG Absorption against all Elemental and Physical DMG.",
+          "textEn": "[skills.elementalskill] Characters protected by the Jade Shield will decrease the Elemental RES and Physical RES of opponents in a small AoE by 20%. This effect cannot be stacked.",
           "matchedTemplate": "zh:res-shred-抗性降低",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 20,
-          "isPercent": true,
-          "textEn": "[skills.elementalskill] Characters protected by the Jade Shield will decrease the Elemental RES and Physical RES of opponents in a small AoE by 20%.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000036,
@@ -969,6 +902,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·问异」后，重云将成为启玄·显阳角色。"
+        }
+      ],
       "baseStats": {
         "hp": 11743,
         "atk": 280,
@@ -1161,7 +1101,7 @@
           "value": 40,
           "isPercent": true,
           "textZh": "[passives.p4] 小合仪：元素战技灵刃·重华叠霜汇聚的领域持续期间，重云的普通攻击与重击命中敌人时，还会唤出灵刃协同攻击附近的敌人，额外造成相当于元素战技灵刃·重华叠霜的冰爆40%的冰元素范围伤害。",
-          "textEn": "[passives.p4] These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill Spirit Blade: Chonghua's Layered Frost.",
+          "textEn": "[passives.p4] Accord: While the condensed field created by Elemental Skill Spirit Blade: Chonghua's Layered Frost is active, his Normal and Charged Attacks will also summon Spirit Blades to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill Spirit Blade: Chonghua's Layered Frost.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
           "confidence": "high"
         },
@@ -1175,13 +1115,13 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "dmg-bonus",
           "value": 100,
           "isPercent": true,
           "textZh": "[passives.p4] 大合仪：元素战技灵刃·重华叠霜汇聚的领域持续期间，重云造成的元素战技伤害提升100%。",
           "textEn": "[passives.p4] Grand Accord: While the condensed field created by Elemental Skill Spirit Blade: Chonghua's Layered Frost is active, Chongyun deals 100% increased Elemental Skill DMG.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
           "type": "talent-scaling",
@@ -1189,16 +1129,7 @@
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[constellations.const1] 普通攻击的最后一击会向前方释放三道冰之刃，每道冰之刃对沿途的敌人造成重云50%攻击力的冰元素伤害。",
-          "textEn": "[constellations.const1] The last attack of Chongyun's Normal Attack combo releases 3 ice blades.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
-        },
-        {
-          "type": "talent-scaling",
-          "value": 50,
-          "isPercent": true,
-          "scalingStat": "atk",
-          "textEn": "[constellations.const1] Each blade deals 50% of Chongyun's ATK as Cryo DMG to all opponents in its path.",
+          "textEn": "[constellations.const1] The last attack of Chongyun's Normal Attack combo releases 3 ice blades. Each blade deals 50% of Chongyun's ATK as Cryo DMG to all opponents in its path.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
           "confidence": "medium"
         },
@@ -1280,35 +1211,12 @@
           "value": 60,
           "isPercent": true,
           "textZh": "[constellations.const6] 小合仪：施放灵刃·重华叠霜或灵刃·云开星落时，重云的暴击伤害提升60%，持续12秒。",
-          "textEn": "[constellations.const6] This skill will also summon 1 additional spirit blade.",
-          "matchedTemplate": "zh:crit-dmg-暴击伤害",
-          "confidence": "high"
-        },
-        {
-          "type": "crit-dmg",
-          "value": 60,
-          "isPercent": true,
           "textEn": "[constellations.const6] Accord: Chongyun's CRIT DMG is increased by 60% for 12s upon using Spirit Blade: Chonghua's Layered Frost or Spirit Blade: Cloud-Parting Star.",
           "matchedTemplate": "zh:crit-dmg-暴击伤害",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 4,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 4 consecutive strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 3,
-          "isPercent": false,
-          "textEn": "[skills.elementalburst] Performing the secret hand seals, Chongyun summons 3 giant spirit blades in mid-air that fall to the earth one by one after a short delay, exploding as they hit the ground.",
-          "matchedTemplate": "none",
-          "confidence": "low"
+          "confidence": "high"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000037,
@@ -1318,6 +1226,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·接雨」后，甘雨将成为启玄·显阳角色。"
+        }
+      ],
       "baseStats": {
         "hp": 10493,
         "atk": 410,
@@ -1561,7 +1476,6 @@
           "value": 300,
           "isPercent": true,
           "textZh": "[passives.p4] 队伍中仅编入一名元素类型为冰元素的角色时，发射霜华矢时，如果附近存在元素战技山泽麟迹创造的冰莲，则会消耗一朵冰莲，使本次发射霜华矢触发的霜华绽放造成原本300%的伤害。",
-          "textEn": "[passives.p4] When the party has at least 2 Cryo characters in it, each use of Trail of the Qilin will also grant Ganyu 1 Sagefrost Codex stack.",
           "matchedTemplate": "zh:independent-multi-原本%伤害",
           "confidence": "high"
         },
@@ -1570,7 +1484,7 @@
           "value": 2,
           "isPercent": false,
           "textZh": "[passives.p4] 队伍中编入至少2名元素类型为冰元素的角色时，每次施放元素战技山泽麟迹时，还会使甘雨获得一层玄霜章典，至多叠加2层。",
-          "textEn": "[passives.p4] Max 2 stacks.",
+          "textEn": "[passives.p4] When the party has at least 2 Cryo characters in it, each use of Trail of the Qilin will also grant Ganyu 1 Sagefrost Codex stack. Max 2 stacks.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -1579,26 +1493,18 @@
           "value": 200,
           "isPercent": true,
           "textZh": "[passives.p4] 下一次发射霜华矢命中敌人时，会消耗一层玄霜章典，额外触发一次等同于霜华绽放的效果，造成原本200%的伤害。",
-          "textEn": "[passives.p4] The next time she fires a Frostflake Arrow and hits an opponet with it, she will consume 1 Sagefrost Codex stack an trigger another effect identical to her frost-flake burst, dealing 200% of its original DMG.",
+          "textEn": "[passives.p4] The next time she fires a Frostflake Arrow and hits an opponet with it, she will consume 1 Sagefrost Codex stack an trigger another effect identical to her frost-flake burst, dealing 200% of its original DMG. When the party has only 1 Cryo character in it, if an Ice Lotus created by Trail of the Qilin is nearby when she fires a Frostflake Arrow, then the frost-flake burst of the Frostflake Arrow fired this time deals 300% of its original DMG.",
           "matchedTemplate": "zh:independent-multi-原本%伤害",
           "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 40,
-          "isPercent": true,
-          "textZh": "[passives.p4] 大合仪：甘雨的暴击伤害提升40%。",
-          "textEn": "[passives.p4] When the party has only 1 Cryo character in it, if an Ice Lotus created by Trail of the Qilin is nearby when she fires a Frostflake Arrow, then the frost-flake burst of the Frostflake Arrow fired this time deals 300% of its original DMG.",
-          "matchedTemplate": "zh:crit-dmg-暴击伤害 != zh:independent-multi-原本%伤害",
-          "confidence": "low"
         },
         {
           "type": "crit-dmg",
           "value": 40,
           "isPercent": true,
+          "textZh": "[passives.p4] 大合仪：甘雨的暴击伤害提升40%。",
           "textEn": "[passives.p4] Grand Accord: Ganyu's CRIT DMG increases by 40%.",
           "matchedTemplate": "zh:crit-dmg-暴击伤害",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "res-shred",
@@ -1610,12 +1516,12 @@
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 60,
           "isPercent": true,
           "textZh": "[constellations.const1] 霜华绽发对降众天华领域内的敌人造成的伤害提升60%。",
           "textEn": "[constellations.const1] Frost-flake bursts deal 60% increased DMG to opponents within the Celestial Shower",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -1626,14 +1532,6 @@
           "textEn": "[constellations.const1] A hit also regenerates 2 Energy for Ganyu.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 2,
-          "isPercent": false,
-          "textEn": "[constellations.const1] This effect can only occur once per Charge Level 2 Frostflake Arrow, regardless if Frostflake Arrow itself or its Bloom hits the target.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         },
         {
           "type": "utility",
@@ -1736,47 +1634,16 @@
           "confidence": "high"
         },
         {
-          "type": "utility",
-          "value": 6,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 6 consecutive shots with a bow.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] ·Charge Level 1: Fires off an icy arrow that deals Cryo DMG.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "unknown",
-          "value": 2,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] ·Charge Level 2: Fires off a Frostflake Arrow that deals Cryo DMG.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
           "type": "unknown",
           "value": 3,
           "isPercent": false,
           "textZh": "[skills.elementalburst] 队伍中编入至少两名元素类型为冰元素的角色时，冰灵珠持续期间，每3秒都会使冰凌造成的伤害提升。",
-          "textEn": "[skills.elementalburst] Additionally, when the party contains only 1 Cryo character, the Sacred Cryo Pearl will rain giant ice shards down instead: The ice shard rain rate is decreased and ice shard DMG is increased.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "unknown",
-          "value": 2,
-          "isPercent": false,
           "textEn": "[skills.elementalburst] When the party contains at least 2 Cryo characters, the Sacred Cryo Pearl's ice shard DMG will increase every 3s it is active.",
           "matchedTemplate": "none",
           "confidence": "low"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000042,
@@ -1786,6 +1653,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·履地」后，刻晴将成为启玄·显阳角色。"
+        }
+      ],
       "baseStats": {
         "hp": 14034,
         "atk": 396,
@@ -1960,17 +1834,9 @@
           "isPercent": true,
           "scalingStat": "eleMas",
           "textZh": "[passives.p2] 施放天街巡游时，刻晴的暴击率提升15%，元素充能效率提升15%，元素精通提升80点，持续8秒。",
-          "textEn": "[passives.p2] When casting Starward Sword, Keqing's CRIT Rate is increased by 15%, her Elemental Mastery by 80, and her Energy Recharge by 15%.",
+          "textEn": "[passives.p2] When casting Starward Sword, Keqing's CRIT Rate is increased by 15%, her Elemental Mastery by 80, and her Energy Recharge by 15%. This effect lasts for 8s.",
           "matchedTemplate": "zh:crit-rate-暴击率",
           "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 8,
-          "isPercent": false,
-          "textEn": "[passives.p2] This effect lasts for 8s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         },
         {
           "type": "utility",
@@ -1996,7 +1862,7 @@
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[passives.p4] 元素爆发天街巡游的最后一击命中敌人时，若敌人处于雷痕影响下，则会对敌人进行一次玄恩星斩，造成攻击力280%的雷元素伤害，该伤害视为元素战技伤害；",
-          "textEn": "[passives.p4] When the final strike of her Elemental Burst Starward Sword hits an opponent affected by Thunderbrand, she unleashes a Sublime Starslash attack against them, dealing Electro DMG equal to 280% of her ATK.",
+          "textEn": "[passives.p4] When the final strike of her Elemental Burst Starward Sword hits an opponent affected by Thunderbrand, she unleashes a Sublime Starslash attack against them, dealing Electro DMG equal to 280% of her ATK. This DMG is considered Elemental Skill DMG.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
           "confidence": "high"
         },
@@ -2005,17 +1871,9 @@
           "value": 115,
           "isPercent": true,
           "textZh": "[passives.p4] 大合仪：刻晴的普通攻击与重击造成原本115%的伤害，元素战技与元素爆发造成原本125%的伤害。",
-          "textEn": "[passives.p4] Greater Accord: Keqing's Normal and Charged Attacks deal 115% of their original DMG.",
+          "textEn": "[passives.p4] Greater Accord: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Her Elemental Skill and Elemental Burst deal 125% of their original DMG.",
           "matchedTemplate": "zh:independent-multi-原本%伤害",
           "confidence": "high"
-        },
-        {
-          "type": "independent-multi",
-          "value": 125,
-          "isPercent": true,
-          "textEn": "[passives.p4] Her Elemental Skill and Elemental Burst deal 125% of their original DMG.",
-          "matchedTemplate": "zh:independent-multi-原本%伤害",
-          "confidence": "medium"
         },
         {
           "type": "talent-scaling",
@@ -2037,29 +1895,13 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 100,
           "isPercent": true,
           "textZh": "[constellations.const2] 刻晴的普通攻击与重击命中受到雷元素影响的敌人时，有100%几率产生一个元素微粒，该效果每5秒只能触发一次。",
-          "textEn": "[constellations.const2] When Keqing's Normal and Charged Attacks hit an opponent affected by Electro, there is a 100% chance of generating a Elemental Particle.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "textEn": "[constellations.const2] When Keqing's Normal and Charged Attacks hit an opponent affected by Electro, there is a 100% chance of generating a Elemental Particle. This effect can trigger once every 5s.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 5,
-          "isPercent": false,
-          "textEn": "[constellations.const2] This effect can trigger once every 5s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "unknown",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[constellations.const2] Additionally, when the first strike of the Elemental Burst Starward Sword hits an opponent, if that opponent is affected by Thunderbrand, Keqing will use 1 instance of Sublime Starslash on this opponent.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         },
         {
           "type": "utility",
@@ -2099,13 +1941,13 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": true,
           "textZh": "[constellations.const4] 小合仪：刻晴普通攻击和重击造成伤害提升的持续时间内，队伍中所有启玄角色的元素战技与元素爆发伤害提升20%。",
           "textEn": "[constellations.const4] Accord: All Enlightened party members' Elemental Skill and Elemental Burst DMG is increased by 20%.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -2133,32 +1975,9 @@
           "textEn": "[constellations.const6] When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains a 6% Electro DMG Bonus and 6% CRIT DMG increase for 8s.",
           "matchedTemplate": "zh:dmg-bonus-伤害加成",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 5,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 5 rapid strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 2,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Consumes a certain amount of Stamina to unleash 2 rapid sword strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Seal of Accord: If an opponent affected by Stormscar is nearby, Keqing will dispel the Stormscar on her target and unleash 1 Sublime Starslash against said opponent, dealing Electro DMG.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000046,
@@ -2168,6 +1987,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·观蝶」后，胡桃将成为启玄·显阳角色。"
+        }
+      ],
       "baseStats": {
         "hp": 16658,
         "atk": 130,
@@ -2430,14 +2256,14 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 33,
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[constellations.const1] 小合仪：彼岸蝶舞持续期间，胡桃进行的普通攻击与重击造成的伤害提升33%，并且每次进行普通攻击后，都会获得一层蝶影：进行重击时，消耗所有蝶影，每消耗一层，都会使本次重击额外造成攻击力30%的伤害；",
-          "textEn": "[constellations.const1] Accord: When Paramita Papilio is active, Hu Tao's Normal and Charged Attack DMG is increased by 33%.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "textEn": "[constellations.const1] Accord: When Paramita Papilio is active, Hu Tao's Normal and Charged Attack DMG is increased by 33%. Also, she will gain 1 Umbra Papilionis stack after every Normal Attack: Upon using a Charged Attack, she consumes all her Umbra Papilionis stacks. Each stack consumed causes this Charged Attack to deal additional DMG equal to 30% of her ATK.",
+          "matchedTemplate": "zh:talent-scaling-技能伤害 != zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "low"
         },
         {
           "type": "talent-scaling",
@@ -2445,44 +2271,18 @@
           "isPercent": false,
           "scalingStat": "atk",
           "textZh": "[constellations.const1] 若进行重击时消耗了至少4层蝶影，还会使本次重击进一步额外造成攻击力380%的伤害。",
-          "textEn": "[constellations.const1] Also, she will gain 1 Umbra Papilionis stack after every Normal Attack: Upon using a Charged Attack, she consumes all her Umbra Papilionis stacks.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 4,
-          "isPercent": false,
-          "scalingStat": "atk",
-          "textZh": "[constellations.const1] 该效果至多叠加4层。",
-          "textEn": "[constellations.const1] Each stack consumed causes this Charged Attack to deal additional DMG equal to 30% of her ATK.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "high"
-        },
-        {
-          "type": "talent-scaling",
-          "value": 4,
-          "isPercent": false,
-          "scalingStat": "atk",
           "textEn": "[constellations.const1] If she consumes 4 Umbra Papilionis stacks, this Charged Attack instance will further increase DMG by 380% of her ATK.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "utility",
           "value": 4,
           "isPercent": false,
+          "textZh": "[constellations.const1] 该效果至多叠加4层。",
           "textEn": "[constellations.const1] Max 4 stacks.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "talent-scaling",
-          "value": 3,
-          "isPercent": false,
-          "textEn": "[constellations.const1] You will stop gaining Umbra Papilionis after performing 3 Charged Attacks within 1 instance of Paramita Papilio.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "flat-dmg-inc",
@@ -2495,14 +2295,14 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "dmg-bonus",
           "value": 3,
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[constellations.const2] 胡桃的普通攻击与重击命中处于血梅香影响下的敌人时，造成的伤害提升，提升值分别相当于胡桃当前生命值上限的3%/3.33%。",
           "textEn": "[constellations.const2] When Hu Tao's Normal and Charged Attacks hit opponents affected by Blood Blossom, their DMG is increased by 3.33%/3% of the Max HP Hu Tao had when she applied the Blood Blossom.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -2592,8 +2392,8 @@
           "type": "utility",
           "value": 60,
           "isPercent": false,
-          "textZh": "[constellations.const6] 该效果每60秒只能触发一次。",
-          "textEn": "[constellations.const6] Can only occur once every 60s.",
+          "textZh": "[constellations.const6] 该效果每60秒只能触发一次。 小合仪",
+          "textEn": "[constellations.const6] Can only occur once every 60s. Accord",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -2612,9 +2412,17 @@
           "value": 100,
           "isPercent": true,
           "textZh": "[constellations.const6] 持续期间，基于胡桃暴击率超过100%的部分，每1点暴击率都会使胡桃的暴击伤害提高1.5%，至多通过这种方式使胡桃的暴击伤害提高150%。",
-          "textEn": "[constellations.const6] This effect can only be triggered once every 30s.",
+          "textEn": "[constellations.const6] During this time, every 1% CRIT Rate Hu Tao has over 100% will grant her 150% CRIT DMG.",
           "matchedTemplate": "zh:crit-rate-暴击率",
           "confidence": "high"
+        },
+        {
+          "type": "utility",
+          "value": 30,
+          "isPercent": false,
+          "textEn": "[constellations.const6] This effect can only be triggered once every 30s.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
+          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -2622,7 +2430,7 @@
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[constellations.const6] 此外，胡桃承受足以使她倒下的伤害时，还会使胡桃恢复相当于最大生命值40%的生命值，该效果每60秒至多触发一次。",
-          "textEn": "[constellations.const6] During this time, every 1% CRIT Rate Hu Tao has over 100% will grant her 150% CRIT DMG.",
+          "textEn": "[constellations.const6] Additionally, when Hu Tao takes fatal DMG, she will restore HP equal to 40% of her Max HP. This effect can occur once every 60s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -2632,31 +2440,6 @@
           "isPercent": true,
           "textEn": "[constellations.const6] The maximum amount of CRIT DMG she can gain this way is 150%.",
           "matchedTemplate": "zh:crit-dmg-暴击伤害",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 40,
-          "isPercent": true,
-          "scalingStat": "hp",
-          "textEn": "[constellations.const6] Additionally, when Hu Tao takes fatal DMG, she will restore HP equal to 40% of her Max HP.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "unknown",
-          "value": 60,
-          "isPercent": false,
-          "textEn": "[constellations.const6] This effect can occur once every 60s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "utility",
-          "value": 6,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 6 consecutive spear strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
         },
         {
@@ -2673,8 +2456,8 @@
           "type": "unknown",
           "value": 4,
           "isPercent": false,
-          "textZh": "[skills.elementalskill] 处于血梅香状态下的敌人，每4秒会受到一次火元素伤害。",
-          "textEn": "[skills.elementalskill] Enemies affected by Blood Blossom will take Pyro DMG every 4s.",
+          "textZh": "[skills.elementalskill] 处于血梅香状态下的敌人，每4秒会受到一次火元素伤害。 这个伤害视为元素战技伤害。",
+          "textEn": "[skills.elementalskill] Enemies affected by Blood Blossom will take Pyro DMG every 4s. This DMG is considered Elemental Skill DMG.",
           "matchedTemplate": "none",
           "confidence": "low"
         },
@@ -2682,30 +2465,24 @@
           "type": "unknown",
           "value": 5,
           "isPercent": false,
-          "textZh": "[skills.elementalburst] 这个效果最多对5个命中的敌人生效。",
-          "textEn": "[skills.elementalburst] This effect can be triggered up to 5 times, based on the number of enemies hit.",
+          "scalingStat": "hp",
+          "textZh": "[skills.elementalburst] 命中敌人时，基于胡桃的生命值上限，恢复胡桃的生命值。 这个效果最多对5个命中的敌人生效。",
+          "textEn": "[skills.elementalburst] Upon striking the enemy, regenerates a percentage of Hu Tao's Max HP. This effect can be triggered up to 5 times, based on the number of enemies hit.",
           "matchedTemplate": "none",
           "confidence": "low"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 50,
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[skills.elementalburst] 如果技能命中时胡桃的生命值低于或等于50%，则造成更高的伤害与治疗量。",
           "textEn": "[skills.elementalburst] If Hu Tao's HP is below or equal to 50% when the enemy is hit, both the DMG and HP Regeneration are increased.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 200,
-          "isPercent": true,
-          "textEn": "[skills.elementalburst] When the Liyue Passive Contract is active: This Talent heals for 200% of the original amount when it hits only 1 target.",
           "matchedTemplate": "none",
           "confidence": "low"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000048,
@@ -2715,6 +2492,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·启雾」后，烟绯将成为启玄·显阳角色。"
+        }
+      ],
       "baseStats": {
         "hp": 9999,
         "atk": 301,
@@ -2861,27 +2645,19 @@
           "value": 5,
           "isPercent": true,
           "textZh": "[passives.p1] 烟绯通过重击消耗丹火印时，每枚丹火印会提升烟绯5%的火元素伤害加成，持续6秒。",
-          "textEn": "[passives.p1] When Yanfei consumes Scarlet Seals by using a Charged Attack, each Scarlet Seal will increase Yanfei's Pyro DMG Bonus by 5%.",
+          "textEn": "[passives.p1] When Yanfei consumes Scarlet Seals by using a Charged Attack, each Scarlet Seal will increase Yanfei's Pyro DMG Bonus by 5%. This effect lasts for 6s.",
           "matchedTemplate": "zh:dmg-bonus-伤害加成",
           "confidence": "high"
         },
         {
           "type": "unknown",
-          "value": 6,
-          "isPercent": false,
-          "textEn": "[passives.p1] This effect lasts for 6s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "talent-scaling",
           "value": 80,
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[passives.p2] 烟绯主动施放的重击对敌人造成暴击时，会额外造成一次80%攻击力的火元素范围伤害。",
           "textEn": "[passives.p2] When Yanfei's Charged Attack deals a CRIT Hit to opponents, she will deal an additional instance of AoE Pyro DMG equal to 80% of her ATK.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
           "type": "independent-multi",
@@ -2989,27 +2765,12 @@
           "value": 5,
           "isPercent": true,
           "textZh": "[constellations.const6] 此外，每消耗一枚丹火印，都会使当次重击的暴击率提升5%。",
-          "textEn": "[constellations.const6] Yanfei can hold 1 additional maximum Scarlet Seal.",
-          "matchedTemplate": "zh:crit-rate-暴击率",
-          "confidence": "high"
-        },
-        {
-          "type": "crit-rate",
-          "value": 5,
-          "isPercent": true,
           "textEn": "[constellations.const6] Additionally, each Scarlet Seal consumed will increase this Charged Attack's CRIT Rate by 5%.",
           "matchedTemplate": "zh:crit-rate-暴击率",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 3,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Yanfei may possess a maximum of 3 Scarlet Seals, and each time this effect is triggered, the duration of currently possessed Scarlet Seals will refresh.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
+          "confidence": "high"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000060,
@@ -3019,6 +2780,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·穿线」后，夜兰将成为启玄·洞阴角色。"
+        }
+      ],
       "baseStats": {
         "hp": 15477,
         "atk": 299,
@@ -3171,19 +2939,25 @@
           "confidence": "medium"
         },
         {
-          "type": "independent-multi",
+          "type": "unknown",
+          "value": 1,
+          "isPercent": true,
+          "textEn": "[passives.p2] So long as an Exquisite Throw is in play, your own active character deals 1% more DMG.",
+          "matchedTemplate": "none",
+          "confidence": "low"
+        },
+        {
+          "type": "dmg-bonus",
           "value": 1,
           "isPercent": true,
           "textZh": "[passives.p2] 「玄掷玲珑」存在期间，能使队伍中自己的当前场上角色造成的伤害提高1%，并且每1秒进一步提高3.5%，至多使角色造成的伤害提高50%。",
-          "textEn": "[passives.p2] So long as an Exquisite Throw is in play, your own active character deals 1% more DMG.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
           "type": "unknown",
-          "value": 60,
+          "value": 3.5,
           "isPercent": true,
-          "textZh": "[passives.p2] 小合仪：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。",
           "textEn": "[passives.p2] This increases by a further 3.5% DMG every second.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -3200,6 +2974,7 @@
           "type": "unknown",
           "value": 60,
           "isPercent": true,
+          "textZh": "[passives.p2] 小合仪：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。",
           "textEn": "[passives.p2] Accord: Characters will receive the above DMG increase while off-field at 60% effectiveness.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -3219,17 +2994,17 @@
           "isPercent": true,
           "scalingStat": "hp",
           "textZh": "[passives.p4] 小合仪：「玄掷玲珑」进行协同攻击时，若夜兰拥有「破局」效果，则会消耗「破局」，并向敌人发射一枚「玲珑破局矢」，对敌人造成相当于夜兰生命值上限8%的水元素范围伤害，该伤害视为元素爆发伤害。",
-          "textEn": "[passives.p4] This barb deals AoE Hydro DMG equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
+          "textEn": "[passives.p4] Accord: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals AoE Hydro DMG equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
           "matchedTemplate": "zh:talent-scaling-技能伤害",
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 60,
           "isPercent": true,
           "textZh": "[passives.p4] 大合仪：「破局矢」与「玲珑破局矢」造成的伤害提升60%。",
           "textEn": "[passives.p4] Grand Accord: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -3265,8 +3040,8 @@
           "type": "utility",
           "value": 1.8,
           "isPercent": false,
-          "textZh": "[constellations.const2] 该效果每1.8秒至多触发一次。",
-          "textEn": "[constellations.const2] This effect can trigger once every 1.8s.",
+          "textZh": "[constellations.const2] 该效果每1.8秒至多触发一次。 小合仪：",
+          "textEn": "[constellations.const2] This effect can trigger once every 1.8s. Accord: The water arrow fired is considered an Exquisite Breakthrough Barb from the Enhancement Talent Enlightened: Jadecaster.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -3275,17 +3050,9 @@
           "value": 4,
           "isPercent": true,
           "textZh": "[constellations.const2] 「破局矢」与「玲珑破局矢」每次对敌人造成伤害时，都会使突破天赋妙转随心中的伤害提升效果与伤害提升上限提升4%，至多提升40%。",
-          "textEn": "[constellations.const2] Each time Breakthrough Barbs and Exquisite Breakthrough Barbs deal DMG to opponents, both the DMG bonus granted by the Ascension Talent Adapt With Ease and its cap increase by 4%.",
+          "textEn": "[constellations.const2] Each time Breakthrough Barbs and Exquisite Breakthrough Barbs deal DMG to opponents, both the DMG bonus granted by the Ascension Talent Adapt With Ease and its cap increase by 4%. Both can be increased to a max of 40%.",
           "matchedTemplate": "zh:dmg-bonus-伤害加成",
           "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 40,
-          "isPercent": true,
-          "textEn": "[constellations.const2] Both can be increased to a max of 40%.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         },
         {
           "type": "utility",
@@ -3344,13 +3111,13 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 156,
           "isPercent": true,
           "textZh": "[constellations.const6] 这种箭矢具有与破局矢近似的特性，造成的伤害视为重击伤害，能造成破局矢156%的伤害。",
           "textEn": "[constellations.const6] These Breakthrough Barbs will have similar abilities to normal ones and the DMG dealt will be considered Charged Attack DMG, dealing 156% of a normal Breakthrough Barb's DMG.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
           "type": "utility",
@@ -3371,19 +3138,11 @@
           "confidence": "high"
         },
         {
-          "type": "utility",
-          "value": 4,
-          "isPercent": false,
-          "textZh": "[skills.normalattack] 夜兰不处于「破局」状态影响下4秒后，将获得「破局」状态，使下一次满蓄力瞄准射击所需的蓄力时间减少80%，并将在满蓄力时转为发射「破局矢」。",
-          "textEn": "[skills.normalattack] Performs up to 4 consecutive shots with a bow.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
           "type": "unknown",
           "value": 4,
           "isPercent": false,
           "scalingStat": "hp",
+          "textZh": "[skills.normalattack] 夜兰不处于「破局」状态影响下4秒后，将获得「破局」状态，使下一次满蓄力瞄准射击所需的蓄力时间减少80%，并将在满蓄力时转为发射「破局矢」。 破局矢将基于夜兰的生命值上限造成水元素范围伤害。",
           "textEn": "[skills.normalattack] Yelan will enter a \"Breakthrough\" state after 4 seconds of not being affected by Breakthrough, which will cause her next Charged Aimed Shot to have 80% decreased charge time, and once charged, she can fire a \"Breakthrough Barb\" that will deal AoE Hydro DMG based on Yelan's Max HP.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -3398,14 +3157,16 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 1,
           "isPercent": false,
           "textZh": "[skills.elementalburst] ·队伍中自己的当前场上角色进行普通攻击时，每1秒至多触发一次；",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "textEn": "[skills.elementalburst] ·Can occur once every second when your active character uses a Normal Attack.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000063,
@@ -3415,6 +3176,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·捻绳」后，申鹤将成为启玄·洞阴角色。"
+        }
+      ],
       "baseStats": {
         "hp": 13916,
         "atk": 372,
@@ -3611,22 +3379,22 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "dmg-bonus",
           "value": 15,
           "isPercent": true,
           "textZh": "[passives.p2] ·点按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续10秒；",
           "textEn": "[passives.p2] · Press: Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 10s.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
-          "type": "talent-scaling",
+          "type": "dmg-bonus",
           "value": 15,
           "isPercent": true,
           "textZh": "[passives.p2] ·长按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续15秒。",
           "textEn": "[passives.p2] · Hold: Normal, Charged, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 15s.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -3684,21 +3452,13 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "dmg-bonus",
           "value": 60,
           "isPercent": true,
           "textZh": "[constellations.const2] 小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。",
-          "textEn": "[constellations.const2] Accord: The Ascension Talent Spirit Communion Seal is enhanced: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 10,
-          "isPercent": false,
-          "textEn": "[constellations.const2] This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
-          "matchedTemplate": "none",
-          "confidence": "low"
+          "textEn": "[constellations.const2] Accord: The Ascension Talent Spirit Communion Seal is enhanced: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -3719,12 +3479,12 @@
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 5,
           "isPercent": true,
           "textZh": "[constellations.const4] ·申鹤施放元素战技仰灵威召将役咒时，将清除所有「霜霄诀」，并根据清除的层数，每层使本次仰灵威召将役咒造成的伤害提高5%；",
-          "textEn": "[constellations.const4] · When Shenhe uses her Elemental Skill Spring Spirit Summoning, she will consume all stacks of Skyfrost Mantra, increasing the DMG of that Spring Spirit Summoning by 5% for each stack consumed.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "textEn": "[constellations.const4] When characters under the effect of Icy Quill applied by Shenhe trigger its DMG Bonus effects, Shenhe will gain a Skyfrost Mantra stack: · When Shenhe uses her Elemental Skill Spring Spirit Summoning, she will consume all stacks of Skyfrost Mantra, increasing the DMG of that Spring Spirit Summoning by 5% for each stack consumed.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -3732,7 +3492,7 @@
           "value": 50,
           "isPercent": false,
           "textZh": "[constellations.const4] ·该效果至多叠加50次，持续60秒；",
-          "textEn": "[constellations.const4] · Max 50 stacks.",
+          "textEn": "[constellations.const4] · Max 50 stacks. Stacks last for 60s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -3741,17 +3501,9 @@
           "value": 10,
           "isPercent": false,
           "textZh": "[constellations.const4] ·若当次清除的「霜霄诀」层数至少为10层，还会使本次元素战技仰灵威召将役咒的暴击率提升100%。",
-          "textEn": "[constellations.const4] Stacks last for 60s.",
-          "matchedTemplate": "zh:crit-rate-暴击率",
-          "confidence": "high"
-        },
-        {
-          "type": "crit-rate",
-          "value": 100,
-          "isPercent": true,
           "textEn": "[constellations.const4] · Her Elemental Skill Spring Spirit Summoning gains 100% increased CRIT Rate for that usage if at least 10 Skyfrost Mantra stacks are consumed.",
           "matchedTemplate": "zh:crit-rate-暴击率",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "utility",
@@ -3772,12 +3524,12 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 10,
           "isPercent": false,
           "textZh": "[constellations.const6] 施放元素战技仰灵威召将役咒后，依据点按/长按，队伍中附近的所有角色分别获得持续10/15秒的「（test）效果」：无论是否持有「冰翎」，进行普通攻击与重击时，都能触发「冰翎」的效果，且不会减少「冰翎」的生效次数。",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
           "type": "crit-dmg",
@@ -3786,16 +3538,9 @@
           "textZh": "[constellations.const6] 小合仪：触发「冰翎」的效果时，还会使本次攻击的暴击伤害提升70%。",
           "matchedTemplate": "zh:crit-dmg-暴击伤害",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 5,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 5 consecutive spear strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000093,
@@ -3805,6 +3550,13 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·招云」后，闲云将成为启玄·洞阴角色。"
+        }
+      ],
       "baseStats": {
         "hp": 11149,
         "atk": 410,
@@ -3956,72 +3708,72 @@
           "confidence": "high"
         },
         {
-          "type": "crit-rate",
-          "value": 20,
-          "isPercent": false,
-          "textZh": "[passives.p1] 朝起鹤云的闲云冲击波每命中一个敌人，都将为队伍中附近的所有角色产生一层持续20秒，至多叠加4层的「风翎」效果，使角色的下落攻击的暴击率提升4%/6%/8%/10%，暴击伤害提升28%/32%/36%/40%。",
-          "textEn": "[passives.p1] Each opponent hit by Driftcloud Waves from White Clouds at Dawn will grant all nearby party members 1 stack of Storm Pinion for 20s.",
-          "matchedTemplate": "zh:crit-rate-暴击率",
-          "confidence": "high"
-        },
-        {
           "type": "utility",
-          "value": 4,
+          "value": 1,
           "isPercent": false,
-          "textEn": "[passives.p1] Max 4 stacks.",
+          "textEn": "[passives.p1] Each opponent hit by Driftcloud Waves from White Clouds at Dawn will grant all nearby party members 1 stack of Storm Pinion for 20s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
         },
         {
           "type": "crit-rate",
-          "value": 4,
-          "isPercent": true,
-          "textEn": "[passives.p1] These will cause the characters' Plunging Attack CRIT Rate and CRIT DMG to increase by 4%/6%/8%/10% and 28%/32%/36%/40% respectively.",
+          "value": 20,
+          "isPercent": false,
+          "textZh": "[passives.p1] 朝起鹤云的闲云冲击波每命中一个敌人，都将为队伍中附近的所有角色产生一层持续20秒，至多叠加4层的「风翎」效果，使角色的下落攻击的暴击率提升4%/6%/8%/10%，暴击伤害提升28%/32%/36%/40%。",
+          "textEn": "[passives.p1] Max 4 stacks. These will cause the characters' Plunging Attack CRIT Rate and CRIT DMG to increase by 4%/6%/8%/10% and 28%/32%/36%/40% respectively.",
           "matchedTemplate": "zh:crit-rate-暴击率",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 200,
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[passives.p2] 暮集竹星的竹星拥有仙力助推时，附近的当前场上角色的下落攻击坠地冲击造成的伤害提升，提升值相当于闲云的攻击力的200%。",
           "textEn": "[passives.p2] When the Starwicker created by Stars Gather at Dusk has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 200% of Xianyun's ATK.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
+          "confidence": "medium"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 9000,
           "isPercent": false,
           "textZh": "[passives.p2] 通过这种方式，至多使附近的当前场上角色的下落攻击坠地冲击伤害提升9000。",
-          "textEn": "[passives.p2] The maximum DMG increase that can be achieved this way is 9,000.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "textEn": "[passives.p2] The maximum DMG increase that can be achieved this way is 9,000. Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent.",
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 0.4,
           "isPercent": false,
           "textZh": "[passives.p2] 一次下落攻击坠地冲击伤害中，只会对一名敌人造成上述伤害提升效果，每名角色每0.4秒至多触发2次。",
-          "textEn": "[passives.p2] Each character can trigger this effect once every 0.4s.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
+          "value": 0.4,
+          "isPercent": false,
+          "textEn": "[passives.p2] Each character can trigger this effect once every 0.4s.",
+          "matchedTemplate": "none",
+          "confidence": "low"
+        },
+        {
+          "type": "utility",
           "value": 2,
           "isPercent": false,
           "textZh": "[passives.p2] 此外，当前场上角色进行下落攻击结束时，如果触发了2次上述效果，竹星还会额外消耗1层仙力助推，额外造成一次风元素伤害。",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "textEn": "[passives.p2] In addition, if the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance to deal an additional instance of Anemo DMG.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
+          "confidence": "medium"
         },
         {
           "type": "utility",
           "value": 15,
           "isPercent": true,
-          "textZh": "[passives.p3] 队伍中自己的角色滑翔时移动速度提高15%。",
-          "textEn": "[passives.p3] Increases gliding SPD for your own party members by 15%.",
+          "textZh": "[passives.p3] 队伍中自己的角色滑翔时移动速度提高15%。 无法与效果完全相同的固有天赋叠加。",
+          "textEn": "[passives.p3] Increases gliding SPD for your own party members by 15%. Not stackable with Passive Talents that provide the exact same effects.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -4029,16 +3781,8 @@
           "type": "utility",
           "value": 4,
           "isPercent": false,
-          "textZh": "[passives.p4] 小合仪：暮集竹星的持续时间延长4秒。",
+          "textZh": "[passives.p4] 小合仪：暮集竹星的持续时间延长4秒。 大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。",
           "textEn": "[passives.p4] Accord: Extends the duration of Stars Gather at Dusk by 4s.Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 30,
-          "isPercent": false,
-          "textZh": "[passives.p4] 大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -4056,17 +3800,9 @@
           "value": 0.5,
           "isPercent": false,
           "textZh": "[constellations.const1] 该效果每0.5秒至多触发一次，需要解锁突破天赋霜翎高逐祥风势。",
-          "textEn": "[constellations.const1] Enhances the Ascension Talent Galefeather Pursuit: All nearby party members gain 1 additional stack of Storm Pinion when a Driftcloud Wave hits an opponent and generates a stack.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 0.5,
-          "isPercent": false,
           "textEn": "[constellations.const1] This effect can be triggered once every 0.5s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "utility",
@@ -4089,40 +3825,48 @@
           "confidence": "medium"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 400,
           "isPercent": true,
           "scalingStat": "atk",
           "textZh": "[constellations.const2] 此外，突破天赋「细想应是洞中仙」的效果获得提升：暮集竹星的竹星拥有仙力助推时，附近的当前场上角色的下落攻击坠地冲击造成的伤害提升，提升值相当于闲云的攻击力的400%。",
           "textEn": "[constellations.const2] Additionally, the effects of the Ascension Talent \"Consider, the Adeptus in Her Realm\" will be enhanced: When the Starwicker created by Stars Gather at Dusk has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 400% of Xianyun's ATK.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
+          "confidence": "medium"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 18000,
           "isPercent": false,
           "textZh": "[constellations.const2] 通过这种方式，至多使附近的当前场上角色的下落攻击坠地冲击伤害提升18000。",
-          "textEn": "[constellations.const2] The maximum DMG increase that can be achieved this way is 18,000.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "textEn": "[constellations.const2] The maximum DMG increase that can be achieved this way is 18,000. Each Plunging Attack shockwave DMG instance can only apply this increased DMG effect to a single opponent.",
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
-          "type": "talent-scaling",
+          "type": "utility",
           "value": 0.4,
           "isPercent": false,
           "textZh": "[constellations.const2] 一次下落攻击坠地冲击伤害中，只会对一名敌人造成上述伤害提升效果，每名角色每0.4秒至多触发2次。",
-          "textEn": "[constellations.const2] Each character can trigger this effect once every 0.4s.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
+          "value": 0.4,
+          "isPercent": false,
+          "textEn": "[constellations.const2] Each character can trigger this effect once every 0.4s.",
+          "matchedTemplate": "none",
+          "confidence": "low"
+        },
+        {
+          "type": "utility",
           "value": 2,
           "isPercent": false,
           "textZh": "[constellations.const2] 当前场上角色进行下落攻击结束时，如果触发了2次上述效果，竹星还会额外消耗1层仙力助推，额外造成一次风元素伤害。",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "textEn": "[constellations.const2] If the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance to deal an additional instance of Anemo DMG.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
+          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -4166,15 +3910,7 @@
           "value": 1,
           "isPercent": false,
           "textZh": "[constellations.const4] 闲云冲击波命中至少一名敌人时，会为竹星恢复1层仙力助推，每个竹星至多通过这种方式恢复2层仙力助推。",
-          "textEn": "[constellations.const4] When Driftcloud Waves hit at least one opponent, Starwicker will recover 1 stack of Adeptal Assistance.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 2,
-          "isPercent": false,
-          "textEn": "[constellations.const4] Each Starwicker can recover up to 2 stacks of Adeptal Assistance this way.",
+          "textEn": "[constellations.const4] When Driftcloud Waves hit at least one opponent, Starwicker will recover 1 stack of Adeptal Assistance. Each Starwicker can recover up to 2 stacks of Adeptal Assistance this way.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
         },
@@ -4210,7 +3946,7 @@
           "value": 16,
           "isPercent": false,
           "textZh": "[constellations.const6] 闲云施放暮集竹星后的16秒内，朝起鹤云将不再进入冷却，该效果将在闲云施放8次朝起鹤云后移除。",
-          "textEn": "[constellations.const6] Within 16s after Xianyun has used Stars Gather at Dusk, White Clouds at Dawn will not enter CD.",
+          "textEn": "[constellations.const6] Within 16s after Xianyun has used Stars Gather at Dusk, White Clouds at Dawn will not enter CD. This effect will be canceled once she has used White Clouds at Dawn 8 times.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
         },
@@ -4220,33 +3956,15 @@
           "isPercent": true,
           "scalingStat": "def",
           "textZh": "[constellations.const6] 小合仪：闲云冲击波还会使敌人防御力降低30%，持续16秒。",
-          "textEn": "[constellations.const6] This effect will be canceled once she has used White Clouds at Dawn 8 times.",
+          "textEn": "[constellations.const6] Accord: Driftcloud Waves will also decrease opponents' DEF by 30% for 16s.",
           "matchedTemplate": "zh:def-shred-防御力降低",
           "confidence": "high"
-        },
-        {
-          "type": "unknown",
-          "value": 30,
-          "isPercent": true,
-          "scalingStat": "def",
-          "textEn": "[constellations.const6] Accord: Driftcloud Waves will also decrease opponents' DEF by 30% for 16s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "unknown",
-          "value": 4,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Summons swirling winds to perform up to 4 attacks, dealing Anemo DMG.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         },
         {
           "type": "unknown",
           "value": 3,
           "isPercent": false,
           "textZh": "[skills.elementalskill] 一次鹤云幻化状态下最多施放3次步天梯，且只能对同一名敌人造成一次步天梯伤害。",
-          "textEn": "[skills.elementalskill] During each Cloud Transmogrification state Xianyun enters, Skyladder may be used up to 3 times and only 1 instance of Skyladder DMG can be dealt to any one opponent.",
           "matchedTemplate": "none",
           "confidence": "low"
         },
@@ -4267,24 +3985,9 @@
           "textEn": "[skills.elementalburst] ·Starts with 8 stacks of Adeptal Assistance.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
-        },
-        {
-          "type": "talent-scaling",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.elementalburst] ·When the active character completes a Plunging Attack, Starwicker will consume 1 stack of Adeptal Assistance and deal AoE Anemo DMG.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.elementalburst] Only 1 Starwicker can exist simultaneously.",
-          "matchedTemplate": "none",
-          "confidence": "low"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     },
     {
       "id": 10000142,
@@ -4294,6 +3997,18 @@
       "status": "beta",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "en",
+          "text": "After completing the quest \"Annals of Enlightenment: Chasing Waves,\" Pingmo will be viewed as both Radiant Yang and Profound Yin simultaneously."
+        },
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成任务「启玄存秘录·追澜」后，萍末将同时视为显阳与洞阴角色。"
+        }
+      ],
       "baseStats": {
         "hp": 13247,
         "atk": 439,
@@ -4574,28 +4289,11 @@
           "confidence": "high"
         },
         {
-          "type": "utility",
-          "value": 20,
-          "isPercent": true,
-          "scalingStat": "atk",
-          "textZh": "[constellations.const1] 解锁突破天赋御景照九隅后，存服真景效果还会使萍末自己的攻击力额外提升20%。",
-          "textEn": "[constellations.const1] Max 3 stacks.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[constellations.const1] Each manifested scenery can grant Pingmo 1 stack at most.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
           "type": "unknown",
           "value": 20,
           "isPercent": true,
           "scalingStat": "atk",
+          "textZh": "[constellations.const1] 解锁突破天赋御景照九隅后，存服真景效果还会使萍末自己的攻击力额外提升20%。",
           "textEn": "[constellations.const1] After unlocking the Ascension Talent The Grand View Shines Upon All, Preserved Panorama will also grant Pingmo an additional 20% ATK.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -4604,8 +4302,8 @@
           "type": "independent-multi",
           "value": 150,
           "isPercent": true,
-          "textZh": "[constellations.const2] 涤尘的伤害提升效果改为原本的150%。",
-          "textEn": "[constellations.const2] The DMG increase effect of Cleansing is now 150% of the original.",
+          "textZh": "[constellations.const2] 涤尘的伤害提升效果改为原本的150%。 小合仪：萍末获得涤尘时，也会为队伍中的所有其他角色（而非仅限启玄角色）赋予层数相等的涤尘。",
+          "textEn": "[constellations.const2] The DMG increase effect of Cleansing is now 150% of the original. Accord: When Pingmo gains Cleansing, she will also grant all other party members (not just Enlightened characters) the same number of Cleansing stacks.",
           "matchedTemplate": "zh:independent-multi-原本%伤害",
           "confidence": "high"
         },
@@ -4665,39 +4363,31 @@
           "confidence": "high"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 8,
           "isPercent": false,
           "scalingStat": "atk",
           "textZh": "[constellations.const6] 施放元素爆发琴心三叠后的8秒内，萍末会获得水元素附魔，且普通攻击对敌人造成的伤害提升，提升值相当于萍末攻击力的360%。",
           "textEn": "[constellations.const6] Within 8s after using the Elemental Burst Threefold Heart-Strings, Pingmo gains a Hydro infusion while her Normal Attacks deal increased DMG to opponnets equal to 360% of her ATK.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
-          "type": "talent-scaling",
+          "type": "unknown",
           "value": 7,
           "isPercent": false,
           "textZh": "[constellations.const6] 萍末进行普通攻击对敌人造成7次伤害后，会移除该效果。",
           "textEn": "[constellations.const6] This effect will be dispelled after Pingmo's Normal Attacks deal DMG to opponents 7 times.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
-          "confidence": "high"
+          "matchedTemplate": "none",
+          "confidence": "low"
         },
         {
           "type": "utility",
-          "value": 5,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 5 consecutive spear strikes.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "talent-scaling",
           "value": 3,
           "isPercent": false,
           "textZh": "[skills.elementalskill] ·队伍中的当前场上角色进行普通攻击、重击或下落攻击命中敌人时，会将附近的一枚元虚显化为池中荷，该效果每3秒至多触发一次；",
-          "textEn": "[skills.elementalskill] This effect can trigger once every 3s.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "textEn": "[skills.elementalskill] · When the current active party member hits an opponent with a Normal, Charged, or Plunging Attack, a nearby Enigma will manifest as a Lake Lotus. This effect can trigger once every 3s.",
+          "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
         {
@@ -4705,17 +4395,9 @@
           "value": 4,
           "isPercent": false,
           "textZh": "[skills.elementalskill] ·队伍中的角色施放元素战技或元素爆发命中敌人时，会将附近的一枚元虚显化为山中亭，该效果每4秒至多触发一次；",
-          "textEn": "[skills.elementalskill] This effect can trigger once every 4s.",
+          "textEn": "[skills.elementalskill] · When a party member hits an opponent with their Elemental Skill or Burst, a nearby Enigma will manifest as a Mountain Pavilion. This effect can trigger once every 4s.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.elementalskill] · When an Enigma manifests, it will apply Hydro to nearby opponents, and grant Pingmo 1 Cleansing stack.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         },
         {
           "type": "utility",
@@ -4723,22 +4405,6 @@
           "isPercent": false,
           "textZh": "[skills.elementalburst] 以琴音示现立圆之法的全貌，将周围一定范围内的空间划定为跟随当前场上角色移动的外景缘觉之域，造成水元素范围伤害，并使萍末获得3层涤尘。",
           "textEn": "[skills.elementalburst] Uses the zither's song to manifest the true shape of the \"Alignment of Spheres,\" designating an AoE as a Sub-Space Epiphany realm that follows the current active character around, dealing AoE Hydro DMG and granting Pingmo 3 Cleansing stacks.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.elementalburst] · Creates 1 additional Enigma near opponents, manifesting it as an Arbored Zithersong.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "utility",
-          "value": 1,
-          "isPercent": false,
-          "textEn": "[skills.elementalburst] · When Enigmas manifest, they will instead deal AoE Hydro DMG to nearby opponents, and grant Pingmo 1 Cleansing stack.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "medium"
         }
@@ -4752,6 +4418,18 @@
       "status": "beta",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [
+        {
+          "source": "passives.p4",
+          "language": "en",
+          "text": "After completing \"Annals of Enlightenment: Seeking a Match,\" Qingping will be considered an Enlightened: Profound Yin character."
+        },
+        {
+          "source": "passives.p4",
+          "language": "zh",
+          "text": "完成「启玄存秘录·寻弈」后，青枰将成为启玄·洞阴角色。"
+        }
+      ],
       "baseStats": {
         "hp": 9709,
         "atk": 336,
@@ -4912,29 +4590,29 @@
           "confidence": "high"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 4,
           "isPercent": true,
           "textZh": "[passives.p1] ·造成的伤害提升4%；",
-          "textEn": "[passives.p1] When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires:",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "textEn": "[passives.p1] · DMG dealt increased by 4%.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
-          "type": "unknown",
+          "type": "crit-rate",
           "value": 4,
           "isPercent": true,
           "textZh": "[passives.p1] ·暴击率提升4%；",
-          "textEn": "[passives.p1] · DMG dealt increased by 4%.",
-          "matchedTemplate": "zh:crit-rate-暴击率 != zh:independent-multi-造成的伤害提升%",
-          "confidence": "low"
+          "textEn": "[passives.p1] · CRIT Rate increased by 4%.",
+          "matchedTemplate": "zh:crit-rate-暴击率",
+          "confidence": "high"
         },
         {
           "type": "stat-bonus",
           "value": 4,
           "isPercent": true,
           "textZh": "[passives.p1] ·元素充能效率提升4%。",
-          "textEn": "[passives.p1] · CRIT Rate increased by 4%.",
+          "textEn": "[passives.p1] · Energy Recharge increased by 4%.",
           "matchedTemplate": "zh:stat-bonus-属性提升",
           "confidence": "medium"
         },
@@ -4943,25 +4621,9 @@
           "value": 4,
           "isPercent": false,
           "textZh": "[passives.p1] 上述三种增益效果分别至多叠加4层；",
-          "textEn": "[passives.p1] · Energy Recharge increased by 4%.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "high"
-        },
-        {
-          "type": "utility",
-          "value": 3,
-          "isPercent": false,
           "textEn": "[passives.p1] Each of the 3 types have a maximum of 4 stacks.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
-          "type": "utility",
-          "value": 4,
-          "isPercent": false,
-          "textEn": "[passives.p1] A buff that has already reached 4 stacks cannot be gained on White Stone drop.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
+          "confidence": "high"
         },
         {
           "type": "unknown",
@@ -5019,12 +4681,12 @@
           "confidence": "low"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 25,
           "isPercent": true,
           "textZh": "[constellations.const2] 触发白子的提子效果时，造成的伤害提升25%，持续至楸枰结束。",
           "textEn": "[constellations.const2] When triggering the Capture effect of White Stones, the DMG dealt is increased by 25% until the Game Board expires.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -5098,14 +4760,6 @@
           "textEn": "[constellations.const6] The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
           "matchedTemplate": "none",
           "confidence": "low"
-        },
-        {
-          "type": "utility",
-          "value": 3,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 3 attacks using Cryo-forged weiqi pieces that deal Cryo DMG to opponents in front.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
         }
       ]
     },
@@ -5117,6 +4771,7 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [],
       "baseStats": {
         "hp": 13641,
         "atk": 437,
@@ -5376,11 +5031,18 @@
           "confidence": "low"
         },
         {
+          "type": "unknown",
+          "value": 2,
+          "isPercent": false,
+          "textEn": "[passives.p2] ·Stellar Swirl: Newly created Stellar Vortices and Drifting Vortices are also immediately raised to Level 2.",
+          "matchedTemplate": "none",
+          "confidence": "low"
+        },
+        {
           "type": "utility",
           "value": 1,
           "isPercent": false,
           "textZh": "[passives.p2] ·星扩散反应：星辉风旋与流荡风旋在创造时便会提升至二级，该效果每1秒至多触发一次；",
-          "textEn": "[passives.p2] ·Stellar Swirl: Newly created Stellar Vortices and Drifting Vortices are also immediately raised to Level 2.",
           "matchedTemplate": "zh:utility-能量持续叠加等级",
           "confidence": "high"
         },
@@ -5389,14 +5051,6 @@
           "value": 10,
           "isPercent": true,
           "textZh": "[passives.p2] 此外，星扩散反应的基础反应系数提升10%。",
-          "textEn": "[passives.p2] This level increase can trigger once every 1s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "unknown",
-          "value": 10,
-          "isPercent": true,
           "textEn": "[passives.p2] Stellar Swirl's base reaction multiplier is increased by 10%.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -5458,13 +5112,13 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "independent-multi",
           "value": 130,
           "isPercent": true,
           "textZh": "[constellations.const2] ·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。",
           "textEn": "[constellations.const2] ·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.",
-          "matchedTemplate": "zh:independent-multi-原本%伤害 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "matchedTemplate": "zh:independent-multi-原本%伤害",
+          "confidence": "high"
         },
         {
           "type": "unknown",
@@ -5567,14 +5221,6 @@
           "confidence": "high"
         },
         {
-          "type": "utility",
-          "value": 5,
-          "isPercent": false,
-          "textEn": "[skills.normalattack] Performs up to 5 consecutive shots with a bow.",
-          "matchedTemplate": "zh:utility-能量持续叠加等级",
-          "confidence": "medium"
-        },
-        {
           "type": "unknown",
           "value": 2,
           "isPercent": false,
@@ -5582,32 +5228,126 @@
           "textEn": "[skills.elementalskill] The Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s.",
           "matchedTemplate": "none",
           "confidence": "low"
-        },
+        }
+      ],
+      "deltaType": "text-only"
+    },
+    {
+      "id": 12517,
+      "kind": "weapon",
+      "name": "Torrents of Spring",
+      "nameZh": "春潮",
+      "status": "beta-modified",
+      "dataVersion": "7.3.50",
+      "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [],
+      "baseStats": {
+        "ATK%": 16.5,
+        "atk": 741
+      },
+      "coefficients": [
         {
-          "type": "talent-scaling",
-          "value": 5,
-          "isPercent": false,
-          "textEn": "[skills.elementalskill] In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions.",
-          "matchedTemplate": "zh:talent-scaling-技能伤害",
+          "type": "stat-bonus",
+          "value": 16,
+          "isPercent": true,
+          "scalingStat": "atk",
+          "textZh": "[passive.R1] 装备者的攻击力提升16%。",
+          "textEn": "[passive.R1] The equipping character's ATK is increased by 16%.",
+          "matchedTemplate": "zh:stat-bonus-属性提升",
           "confidence": "medium"
         },
         {
-          "type": "unknown",
-          "value": 1,
+          "type": "dmg-bonus",
+          "value": 15,
           "isPercent": false,
-          "textEn": "[skills.elementalburst] During this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack.",
-          "matchedTemplate": "none",
-          "confidence": "low"
+          "scalingStat": "atk",
+          "textZh": "[passive.R1] 装备者元素类型为雷元素的攻击命中敌人时，将获得「侍者的律准」，持续15秒：队伍中当前场上角色造成的星超导反应伤害提升20%。 效果持续期间，装备者触发星超导反应或视为造成星超导反应伤害的攻击命中敌人时，上述效果将获得强化：装备者的攻击力进一步提升16%，且队伍中当前场上角色造成的星超导反应伤害进一步提升20%。",
+          "textEn": "[passive.R1] When their Electro attacks hit opponents, they gain \"Attendant's Measure\" for 15s: The Stellar-Conduct reaction DMG dealt by the active party member is increased by 20%. While this effect is active, hits from the equipping character's attacks that trigger Stellar-Conduct or are considered to deal Stellar-Conduct reaction DMG enhance the effect, granting the equipping character an additional 16% ATK and the active party member an additional 20% Stellar-Conduct reaction DMG bonus.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
-          "type": "unknown",
-          "value": 3,
+          "type": "stat-bonus",
+          "value": 20,
+          "isPercent": true,
+          "scalingStat": "atk",
+          "textZh": "[passive.R2] 装备者的攻击力提升20%。",
+          "textEn": "[passive.R2] The equipping character's ATK is increased by 20%.",
+          "matchedTemplate": "zh:stat-bonus-属性提升",
+          "confidence": "medium"
+        },
+        {
+          "type": "dmg-bonus",
+          "value": 15,
           "isPercent": false,
-          "textEn": "[skills.elementalburst] Anastasya also Seals up to 3 other party members.",
-          "matchedTemplate": "none",
-          "confidence": "low"
+          "scalingStat": "atk",
+          "textZh": "[passive.R2] 装备者元素类型为雷元素的攻击命中敌人时，将获得「侍者的律准」，持续15秒：队伍中当前场上角色造成的星超导反应伤害提升25%。 效果持续期间，装备者触发星超导反应或视为造成星超导反应伤害的攻击命中敌人时，上述效果将获得强化：装备者的攻击力进一步提升20%，且队伍中当前场上角色造成的星超导反应伤害进一步提升25%。",
+          "textEn": "[passive.R2] When their Electro attacks hit opponents, they gain \"Attendant's Measure\" for 15s: The Stellar-Conduct reaction DMG dealt by the active party member is increased by 25%. While this effect is active, hits from the equipping character's attacks that trigger Stellar-Conduct or are considered to deal Stellar-Conduct reaction DMG enhance the effect, granting the equipping character an additional 20% ATK and the active party member an additional 25% Stellar-Conduct reaction DMG bonus.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
+        },
+        {
+          "type": "stat-bonus",
+          "value": 24,
+          "isPercent": true,
+          "scalingStat": "atk",
+          "textZh": "[passive.R3] 装备者的攻击力提升24%。",
+          "textEn": "[passive.R3] The equipping character's ATK is increased by 24%.",
+          "matchedTemplate": "zh:stat-bonus-属性提升",
+          "confidence": "medium"
+        },
+        {
+          "type": "dmg-bonus",
+          "value": 15,
+          "isPercent": false,
+          "scalingStat": "atk",
+          "textZh": "[passive.R3] 装备者元素类型为雷元素的攻击命中敌人时，将获得「侍者的律准」，持续15秒：队伍中当前场上角色造成的星超导反应伤害提升30%。 效果持续期间，装备者触发星超导反应或视为造成星超导反应伤害的攻击命中敌人时，上述效果将获得强化：装备者的攻击力进一步提升24%，且队伍中当前场上角色造成的星超导反应伤害进一步提升30%。",
+          "textEn": "[passive.R3] When their Electro attacks hit opponents, they gain \"Attendant's Measure\" for 15s: The Stellar-Conduct reaction DMG dealt by the active party member is increased by 30%. While this effect is active, hits from the equipping character's attacks that trigger Stellar-Conduct or are considered to deal Stellar-Conduct reaction DMG enhance the effect, granting the equipping character an additional 24% ATK and the active party member an additional 30% Stellar-Conduct reaction DMG bonus.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
+        },
+        {
+          "type": "stat-bonus",
+          "value": 28,
+          "isPercent": true,
+          "scalingStat": "atk",
+          "textZh": "[passive.R4] 装备者的攻击力提升28%。",
+          "textEn": "[passive.R4] The equipping character's ATK is increased by 28%.",
+          "matchedTemplate": "zh:stat-bonus-属性提升",
+          "confidence": "medium"
+        },
+        {
+          "type": "dmg-bonus",
+          "value": 15,
+          "isPercent": false,
+          "scalingStat": "atk",
+          "textZh": "[passive.R4] 装备者元素类型为雷元素的攻击命中敌人时，将获得「侍者的律准」，持续15秒：队伍中当前场上角色造成的星超导反应伤害提升35%。 效果持续期间，装备者触发星超导反应或视为造成星超导反应伤害的攻击命中敌人时，上述效果将获得强化：装备者的攻击力进一步提升28%，且队伍中当前场上角色造成的星超导反应伤害进一步提升35%。",
+          "textEn": "[passive.R4] When their Electro attacks hit opponents, they gain \"Attendant's Measure\" for 15s: The Stellar-Conduct reaction DMG dealt by the active party member is increased by 35%. While this effect is active, hits from the equipping character's attacks that trigger Stellar-Conduct or are considered to deal Stellar-Conduct reaction DMG enhance the effect, granting the equipping character an additional 28% ATK and the active party member an additional 35% Stellar-Conduct reaction DMG bonus.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
+        },
+        {
+          "type": "stat-bonus",
+          "value": 32,
+          "isPercent": true,
+          "scalingStat": "atk",
+          "textZh": "[passive.R5] 装备者的攻击力提升32%。",
+          "textEn": "[passive.R5] The equipping character's ATK is increased by 32%.",
+          "matchedTemplate": "zh:stat-bonus-属性提升",
+          "confidence": "medium"
+        },
+        {
+          "type": "dmg-bonus",
+          "value": 15,
+          "isPercent": false,
+          "scalingStat": "atk",
+          "textZh": "[passive.R5] 装备者元素类型为雷元素的攻击命中敌人时，将获得「侍者的律准」，持续15秒：队伍中当前场上角色造成的星超导反应伤害提升40%。 效果持续期间，装备者触发星超导反应或视为造成星超导反应伤害的攻击命中敌人时，上述效果将获得强化：装备者的攻击力进一步提升32%，且队伍中当前场上角色造成的星超导反应伤害进一步提升40%。",
+          "textEn": "[passive.R5] When their Electro attacks hit opponents, they gain \"Attendant's Measure\" for 15s: The Stellar-Conduct reaction DMG dealt by the active party member is increased by 40%. While this effect is active, hits from the equipping character's attacks that trigger Stellar-Conduct or are considered to deal Stellar-Conduct reaction DMG enhance the effect, granting the equipping character an additional 32% ATK and the active party member an additional 40% Stellar-Conduct reaction DMG bonus.",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         }
-      ]
+      ],
+      "deltaType": "text-only"
     },
     {
       "id": 13518,
@@ -5617,6 +5357,7 @@
       "status": "beta",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [],
       "baseStats": {
         "CRIT Rate%": 22.1,
         "atk": 674
@@ -5633,35 +5374,19 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "dmg-bonus",
           "value": 2,
           "isPercent": false,
           "textZh": "[passive.R1] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。",
-          "textEn": "[passive.R1] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "textEn": "[passive.R1] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s.",
+          "matchedTemplate": "zh:dmg-bonus-伤害加成",
+          "confidence": "high"
         },
         {
           "type": "unknown",
           "value": 100,
           "isPercent": true,
           "textZh": "[passive.R1] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。",
-          "textEn": "[passive.R1] This can occur once every 2s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "dmg-bonus",
-          "value": 20,
-          "isPercent": true,
-          "textEn": "[passive.R1] Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 100,
-          "isPercent": true,
           "textEn": "[passive.R1] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -5677,35 +5402,19 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "dmg-bonus",
           "value": 2,
           "isPercent": false,
           "textZh": "[passive.R2] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得27%元素伤害加成，持续4秒，该效果每2秒只能触发一次。",
-          "textEn": "[passive.R2] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "textEn": "[passive.R2] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 27% Elemental DMG Bonus for 4s.",
+          "matchedTemplate": "zh:dmg-bonus-伤害加成",
+          "confidence": "high"
         },
         {
           "type": "unknown",
           "value": 100,
           "isPercent": true,
           "textZh": "[passive.R2] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。",
-          "textEn": "[passive.R2] This can occur once every 2s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "dmg-bonus",
-          "value": 27,
-          "isPercent": true,
-          "textEn": "[passive.R2] Adeptal Cadence grants the equipping character a 27% Elemental DMG Bonus for 4s.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 100,
-          "isPercent": true,
           "textEn": "[passive.R2] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -5721,35 +5430,19 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "dmg-bonus",
           "value": 2,
           "isPercent": false,
           "textZh": "[passive.R3] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得34%元素伤害加成，持续4秒，该效果每2秒只能触发一次。",
-          "textEn": "[passive.R3] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "textEn": "[passive.R3] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 34% Elemental DMG Bonus for 4s.",
+          "matchedTemplate": "zh:dmg-bonus-伤害加成",
+          "confidence": "high"
         },
         {
           "type": "unknown",
           "value": 100,
           "isPercent": true,
           "textZh": "[passive.R3] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。",
-          "textEn": "[passive.R3] This can occur once every 2s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "dmg-bonus",
-          "value": 34,
-          "isPercent": true,
-          "textEn": "[passive.R3] Adeptal Cadence grants the equipping character a 34% Elemental DMG Bonus for 4s.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 100,
-          "isPercent": true,
           "textEn": "[passive.R3] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -5765,35 +5458,19 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "dmg-bonus",
           "value": 2,
           "isPercent": false,
           "textZh": "[passive.R4] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得41%元素伤害加成，持续4秒，该效果每2秒只能触发一次。",
-          "textEn": "[passive.R4] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "textEn": "[passive.R4] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 41% Elemental DMG Bonus for 4s.",
+          "matchedTemplate": "zh:dmg-bonus-伤害加成",
+          "confidence": "high"
         },
         {
           "type": "unknown",
           "value": 100,
           "isPercent": true,
           "textZh": "[passive.R4] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。",
-          "textEn": "[passive.R4] This can occur once every 2s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "dmg-bonus",
-          "value": 41,
-          "isPercent": true,
-          "textEn": "[passive.R4] Adeptal Cadence grants the equipping character a 41% Elemental DMG Bonus for 4s.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 100,
-          "isPercent": true,
           "textEn": "[passive.R4] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -5809,35 +5486,19 @@
           "confidence": "high"
         },
         {
-          "type": "unknown",
+          "type": "dmg-bonus",
           "value": 2,
           "isPercent": false,
           "textZh": "[passive.R5] 队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得48%元素伤害加成，持续4秒，该效果每2秒只能触发一次。",
-          "textEn": "[passive.R5] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成 != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "textEn": "[passive.R5] They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 48% Elemental DMG Bonus for 4s.",
+          "matchedTemplate": "zh:dmg-bonus-伤害加成",
+          "confidence": "high"
         },
         {
           "type": "unknown",
           "value": 100,
           "isPercent": true,
           "textZh": "[passive.R5] 此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。",
-          "textEn": "[passive.R5] This can occur once every 2s.",
-          "matchedTemplate": "none",
-          "confidence": "low"
-        },
-        {
-          "type": "dmg-bonus",
-          "value": 48,
-          "isPercent": true,
-          "textEn": "[passive.R5] Adeptal Cadence grants the equipping character a 48% Elemental DMG Bonus for 4s.",
-          "matchedTemplate": "zh:dmg-bonus-伤害加成",
-          "confidence": "medium"
-        },
-        {
-          "type": "unknown",
-          "value": 100,
-          "isPercent": true,
           "textEn": "[passive.R5] Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
           "matchedTemplate": "none",
           "confidence": "low"
@@ -5852,6 +5513,7 @@
       "status": "beta",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [],
       "baseStats": {
         "CRIT DMG%": 110.3,
         "atk": 476
@@ -5868,13 +5530,13 @@
           "confidence": "medium"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": false,
           "scalingStat": "hp",
           "textZh": "[passive.R1] 装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高0.7%，至多提升28%。",
           "textEn": "[passive.R1] The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.7% increased DMG, up to 28%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -5897,13 +5559,13 @@
           "confidence": "medium"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": false,
           "scalingStat": "hp",
           "textZh": "[passive.R2] 装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高0.875%，至多提升35%。",
           "textEn": "[passive.R2] The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.875% increased DMG, up to 35%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -5926,13 +5588,13 @@
           "confidence": "medium"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": false,
           "scalingStat": "hp",
           "textZh": "[passive.R3] 装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.05%，至多提升42%。",
           "textEn": "[passive.R3] The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.05% increased DMG, up to 42%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -5955,13 +5617,13 @@
           "confidence": "medium"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": false,
           "scalingStat": "hp",
           "textZh": "[passive.R4] 装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.225%，至多提升49%。",
           "textEn": "[passive.R4] The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.225% increased DMG, up to 49%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -5984,13 +5646,13 @@
           "confidence": "medium"
         },
         {
-          "type": "independent-multi",
+          "type": "dmg-bonus",
           "value": 20,
           "isPercent": false,
           "scalingStat": "hp",
           "textZh": "[passive.R5] 装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.4%，至多提升56%。",
           "textEn": "[passive.R5] The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.4% increased DMG, up to 56%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升%",
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
           "confidence": "medium"
         },
         {
@@ -6012,6 +5674,7 @@
       "status": "beta-modified",
       "dataVersion": "7.3.50",
       "liveVersion": "7.3.0",
+      "descriptionAlignmentIssues": [],
       "coefficients": [
         {
           "type": "stat-bonus",
@@ -6023,13 +5686,13 @@
           "confidence": "medium"
         },
         {
-          "type": "unknown",
+          "type": "dmg-bonus",
           "value": 25,
           "isPercent": true,
           "textZh": "[setBonus.4pc] 装备者的元素战技与元素爆发造成的伤害提升25%。",
           "textEn": "[setBonus.4pc] Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%.",
-          "matchedTemplate": "zh:independent-multi-造成的伤害提升% != zh:talent-scaling-技能伤害",
-          "confidence": "low"
+          "matchedTemplate": "zh:dmg-bonus-造成的伤害提升%",
+          "confidence": "medium"
         },
         {
           "type": "dmg-bonus",
@@ -6040,7 +5703,8 @@
           "matchedTemplate": "zh:dmg-bonus-伤害加成",
           "confidence": "high"
         }
-      ]
+      ],
+      "deltaType": "params-modified"
     }
   ]
 }

@@ -62,7 +62,7 @@ const templates: Template[] = [
     type: 'flat-dmg-inc',
     confidence: 'high',
     zh: /造成的[^。]{0,16}伤害提高[^。]{0,24}相当于|伤害提高值/,
-    en: /DMG dealt is increased by an amount equal to/i,
+    en: /DMG (?:dealt )?is increased by (?:an amount equal to )?(?:[\d.]+% of )?(?:the character's |their |his |her )?(?:Max )?(?:HP|ATK|DEF)/i,
   },
   {
     name: 'zh:crit-rate-暴击率',
@@ -113,14 +113,14 @@ const templates: Template[] = [
     type: 'independent-multi',
     confidence: 'high',
     zh: /原本的?\s*[\d.]+%\s*(?:的)?伤害|伤害[^。]{0,12}原本的?\s*[\d.]+%/,
-    en: /(?:increased to|deals?|deal) [\d.]+% of (?:their |the |its )?original DMG/i,
+    en: /(?:increased to|deals?|deal) [\d.]+% of (?:(?:their |the |its )?original(?: DMG| amount)?)/i,
   },
   {
     name: 'zh:talent-scaling-技能伤害',
     type: 'talent-scaling',
     confidence: 'high',
-    zh: /(?:普通攻击|重击|下落攻击|技能伤害|元素战技伤害|元素爆发伤害|持续伤害|治疗量)|造成相当于[^。]{0,24}%[^。]{0,16}伤害|造成[^。]{0,16}(?:攻击力|生命值|防御力)[\d.]+%[^。]{0,16}伤害/,
-    en: /(?:Normal Attack|Charged Attack|Plunging Attack|Skill DMG|Elemental Skill DMG|Elemental Burst DMG|Healing)|deals? [\d.]+% of [^.]{0,32} as [^.]{0,24}DMG/i,
+    zh: /(?:技能伤害|元素战技伤害|元素爆发伤害|持续伤害|治疗量)\s*[:：]?\s*[\d.]+%|(?:普通攻击|重击|下落攻击)[^。；;]{0,8}(?:伤害)?\s*[:：]?\s*[\d.]+%|造成相当于[^。；;]{0,24}%[^。；;]{0,16}伤害|造成[^。；;]{0,32}(?:攻击力|生命值(?:上限)?|防御力)[^。；;]{0,16}[\d.]+%[^。；;]{0,16}伤害/,
+    en: /(?:^(?:Normal Attack|Charged Attack|Plunging Attack|Skill DMG|Elemental Skill DMG|Elemental Burst DMG|Healing)\s*(?:[:：-]\s*)?[\d.]+%|(?:Normal Attack|Charged Attack|Plunging Attack|Elemental Skill|Elemental Burst) DMG\s*[:=-]\s*[\d.]+%|deals? [\d.]+% of [^.]{0,32} as [^.]{0,24}DMG|heals? [\d.]+% of [^.]{0,32} HP)/i,
   },
   {
     // Generic percent "DMG dealt increased by X%" with no 伤害加成 wording:
@@ -132,7 +132,7 @@ const templates: Template[] = [
     type: 'dmg-bonus',
     confidence: 'medium',
     zh: /造成的[^。]{0,16}伤害(?:提升|提高)\s*[\d.]+%/,
-    en: /DMG dealt (?:is )?increased by [\d.]+%/i,
+    en: /DMG(?: dealt)? (?:is )?increased by [\d.]+%|increased by [\d.]+% (?:DMG|damage)|(?:Elemental )?(?:Skill|Burst) DMG by [\d.]+%/i,
   },
   {
     name: 'zh:utility-能量持续叠加等级',

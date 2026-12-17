@@ -1,3 +1,5 @@
+import type { LunarisDataKind, RawEntitySnapshot, SourceLocale } from './types'
+
 /**
  * Lunaris data layout (verified against the live site bundle, 2026-12-15):
  *
@@ -45,6 +47,8 @@ export const urls = {
   ) => `${LUNARIS_API_BASE}${version}/${lang}/${kind}/${id}.json`,
 }
 
+const dataKinds: readonly LunarisDataKind[] = ['char', 'weapon', 'artifact']
+
 export async function fetchJson(url: string): Promise<unknown> {
   const res = await fetch(url, {
     headers: {
@@ -60,6 +64,48 @@ export async function fetchJson(url: string): Promise<unknown> {
   }
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
   return res.json()
+}
+
+/** Fetches lists and both-level detail payloads for a complete locale snapshot. */
+export async function fetchDatasetSnapshot(
+  version: string,
+  locale: SourceLocale,
+  fetcher: (url: string) => Promise<unknown> = fetchJson
+): Promise<RawEntitySnapshot> {
+  const lists = {} as RawEntitySnapshot['lists']
+  const details = {} as RawEntitySnapshot['details']
+
+  for (const kind of dataKinds) {
+    const rawList = await fetcher(urls.list(version, kind))
+    if (!rawList || typeof rawList !== 'object' || Array.isArray(rawList)) {
+      throw new Error(`Invalid ${kind} list for Lunaris version ${version}`)
+    }
+    const list = rawList as Record<string, unknown>
+    lists[kind] = list
+    details[kind] = {}
+
+    const ids = Object.keys(list)
+    for (let offset = 0; offset < ids.length; offset += 4) {
+      const batch = ids.slice(offset, offset + 4)
+      const results = await Promise.all(
+        batch.map(async (id) => {
+          try {
+            return [id, await fetcher(urls.detail(version, locale, kind, id))] as const
+          } catch (err) {
+            if (err instanceof Error && err.message.startsWith('HTTP 404')) {
+              return [id, undefined] as const
+            }
+            throw err
+          }
+        })
+      )
+      for (const [id, payload] of results) {
+        if (payload !== undefined && payload !== null) details[kind][id] = payload
+      }
+    }
+  }
+
+  return { version, locale, fetchedAt: new Date().toISOString(), lists, details }
 }
 
 export async function fetchRosterSnapshot(

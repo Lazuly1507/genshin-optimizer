@@ -11,8 +11,25 @@
  */
 
 export type EntityKind = 'character' | 'weapon' | 'artifact'
+export type LunarisDataKind = 'char' | 'weapon' | 'artifact'
+export type SourceLocale = 'en' | 'chs'
+
+export interface RawEntitySnapshot {
+  version: string
+  locale: SourceLocale
+  fetchedAt: string
+  lists: Record<LunarisDataKind, Record<string, unknown>>
+  details: Record<LunarisDataKind, Record<string, unknown>>
+}
 
 export type ReleaseStatus = 'released' | 'beta' | 'beta-modified'
+export type SyncDeltaKind = 'params-modified' | 'text-only' | 'hyperlink-only'
+
+export interface DescriptionAlignmentIssue {
+  source: string
+  language: 'zh' | 'en'
+  text: string
+}
 
 /**
  * Coefficient buckets in the damage formula:
@@ -56,6 +73,8 @@ export interface Coefficient {
   textEn?: string
   /** Classifier template that produced this type, for auditability. */
   matchedTemplate?: string
+  /** Set when the clause has no semantic counterpart in the other locale. */
+  alignment?: 'zh-only' | 'en-only'
   confidence: 'high' | 'medium' | 'low'
 }
 
@@ -71,6 +90,9 @@ export interface GameEntity {
   dataVersion?: string
   /** Live version at sync time, e.g. "7.3". */
   liveVersion?: string
+  /** Mechanics-relevant detail change classification for the sync report. */
+  deltaType?: Exclude<SyncDeltaKind, 'hyperlink-only'>
+  descriptionAlignmentIssues?: DescriptionAlignmentIssue[]
   /** Base stats at max level/ascension when known (Lv.90). */
   baseStats?: Record<string, number>
   coefficients: Coefficient[]
@@ -98,7 +120,12 @@ export interface SyncReport {
   liveVersion: string
   unreleased: boolean
   fetchedAt: string
-  counts: { added: number; modified: number; unchanged: number }
+  counts: {
+    added: number
+    modified: number
+    unchanged: number
+    hyperlinkOnly: number
+  }
   warnings: string[]
   errors: string[]
 }

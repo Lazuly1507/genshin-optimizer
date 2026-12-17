@@ -1,60 +1,67 @@
 import { classifyDescription } from './classify'
-import type { Coefficient, GameEntity } from './types'
+import {
+  alignDescriptionClauses,
+  isReportableUnmatchedClause,
+} from './description-align'
+import type { Coefficient, DescriptionAlignmentIssue, GameEntity } from './types'
 
 type Json = Record<string, any>
 
-function stripMarkup(text: string): string {
-  return text
-    .replace(/<[^>]+>/g, '')
-    .replace(/\{LINK#[^}]+\}/g, '')
-    .replace(/\{\/LINK\}/g, '')
-    .replace(/\\n/g, '\n')
-    .trim()
+interface ParsedDescriptions {
+  readonly coefficients: Coefficient[]
+  readonly alignmentIssues: DescriptionAlignmentIssue[]
 }
 
-/**
- * Extract classifiable coefficients from paired ZH/EN descriptions.
- * Sentences are paired by order; a sentence with a number becomes one
- * coefficient whose type comes from the ZH template (EN cross-checked).
- */
+function parseDescriptions(
+  descZh: string | undefined,
+  descEn: string | undefined,
+  source: string
+): ParsedDescriptions {
+  const coefficients: Coefficient[] = []
+  const alignmentIssues: DescriptionAlignmentIssue[] = []
+  for (const clause of alignDescriptionClauses(descZh, descEn)) {
+    const { textZh, textEn, alignment } = clause
+    const unmatchedText = textZh ?? textEn
+    if (
+      alignment !== 'matched' &&
+      unmatchedText &&
+      isReportableUnmatchedClause(unmatchedText)
+    ) {
+      alignmentIssues.push({
+        source,
+        language: alignment === 'zh-only' ? 'zh' : 'en',
+        text: unmatchedText,
+      })
+    }
+    if (!/\d/.test(`${textZh ?? ''}${textEn ?? ''}`)) continue
+
+    const classification = classifyDescription(textZh, textEn)
+    if (classification.value === undefined) continue
+    coefficients.push({
+      type: classification.type,
+      value: classification.value,
+      isPercent: classification.isPercent ?? false,
+      scalingStat: classification.scalingStat,
+      textZh: textZh ? `[${source}] ${textZh}` : undefined,
+      textEn: textEn ? `[${source}] ${textEn}` : undefined,
+      matchedTemplate: classification.matchedTemplate,
+      alignment:
+        alignment === 'matched' || !isReportableUnmatchedClause(unmatchedText ?? '')
+          ? undefined
+          : alignment,
+      confidence: classification.confidence,
+    })
+  }
+  return { coefficients, alignmentIssues }
+}
+
+/** Extracts classifiable coefficients from semantically aligned ZH/EN clauses. */
 export function coefficientsFromDescriptions(
   descZh: string | undefined,
   descEn: string | undefined,
   source: string
 ): Coefficient[] {
-  const split = (t?: string) =>
-    stripMarkup(t ?? '')
-      .split(/(?<=[。;；\n])|(?<=\.)\s+(?=[A-Z])/) 
-      .map((s) => s.trim())
-      .filter((s) => /\d/.test(s))
-  const zhSentences = split(descZh)
-  const enSentences = split(descEn)
-  const out: Coefficient[] = []
-  const n = Math.max(zhSentences.length, enSentences.length)
-  for (let i = 0; i < n; i++) {
-    let textZh = zhSentences[i]
-    let textEn = enSentences[i]
-    // Sentence counts can differ between languages; a "Chinese" sentence
-    // with no CJK characters is actually English spillover.
-    if (textZh && !/[\u4e00-\u9fff]/.test(textZh)) {
-      textEn = textEn ?? textZh
-      textZh = undefined
-    }
-    if (!textZh && !textEn) continue
-    const c = classifyDescription(textZh, textEn)
-    if (c.value === undefined) continue
-    out.push({
-      type: c.type,
-      value: c.value,
-      isPercent: c.isPercent ?? false,
-      scalingStat: c.scalingStat,
-      textZh: textZh ? `[${source}] ${textZh}` : undefined,
-      textEn: textEn ? `[${source}] ${textEn}` : undefined,
-      matchedTemplate: c.matchedTemplate,
-      confidence: c.confidence,
-    })
-  }
-  return out
+  return parseDescriptions(descZh, descEn, source).coefficients
 }
 
 /** Talent multipliers at Lv.10 (index 9), paired ZH/EN by order. */
@@ -98,6 +105,12 @@ export function normalizeCharacter(
   liveVersion: string
 ): GameEntity {
   const coefficients: Coefficient[] = []
+  const descriptionAlignmentIssues: DescriptionAlignmentIssue[] = []
+  const appendDescriptions = (zh: string | undefined, en: string | undefined, source: string) => {
+    const parsed = parseDescriptions(zh, en, source)
+    coefficients.push(...parsed.coefficients)
+    descriptionAlignmentIssues.push(...parsed.alignmentIssues)
+  }
   if (detailEn || detailChs) {
     coefficients.push(
       ...coefficientsFromMultipliers(detailChs?.skills, detailEn?.skills)
@@ -112,22 +125,18 @@ export function normalizeCharacter(
           ? ['const1', 'const2', 'const3', 'const4', 'const5', 'const6']
           : ['p1', 'p2', 'p3', 'p4']
       for (const key of keys) {
-        coefficients.push(
-          ...coefficientsFromDescriptions(
-            zhGroup[key]?.description,
-            enGroup[key]?.description,
-            `${group}.${key}`
-          )
+        appendDescriptions(
+          zhGroup[key]?.description,
+          enGroup[key]?.description,
+          `${group}.${key}`
         )
       }
     }
     for (const slot of ['normalattack', 'elementalskill', 'elementalburst']) {
-      coefficients.push(
-        ...coefficientsFromDescriptions(
-          detailChs?.skills?.[slot]?.description,
-          detailEn?.skills?.[slot]?.description,
-          `skills.${slot}`
-        )
+      appendDescriptions(
+        detailChs?.skills?.[slot]?.description,
+        detailEn?.skills?.[slot]?.description,
+        `skills.${slot}`
       )
     }
   }
@@ -141,6 +150,7 @@ export function normalizeCharacter(
     status,
     dataVersion,
     liveVersion,
+    descriptionAlignmentIssues,
     baseStats: maxAttr
       ? {
           hp: Number(maxAttr.hp),
@@ -163,28 +173,30 @@ export function normalizeWeaponOrArtifact(
   liveVersion: string
 ): GameEntity {
   const coefficients: Coefficient[] = []
+  const descriptionAlignmentIssues: DescriptionAlignmentIssue[] = []
+  const appendDescriptions = (zh: string | undefined, en: string | undefined, source: string) => {
+    const parsed = parseDescriptions(zh, en, source)
+    coefficients.push(...parsed.coefficients)
+    descriptionAlignmentIssues.push(...parsed.alignmentIssues)
+  }
   if (kind === 'weapon') {
     const zhRef: Json = detailChs?.passive?.refinements ?? {}
     const enRef: Json = detailEn?.passive?.refinements ?? {}
     for (const r of Object.keys({ ...zhRef, ...enRef })) {
-      coefficients.push(
-        ...coefficientsFromDescriptions(
-          zhRef[r]?.description,
-          enRef[r]?.description,
-          `passive.R${r}`
-        )
+      appendDescriptions(
+        zhRef[r]?.description,
+        enRef[r]?.description,
+        `passive.R${r}`
       )
     }
   } else {
     const zhBonus: Json = detailChs?.info?.setBonuses ?? {}
     const enBonus: Json = detailEn?.info?.setBonuses ?? {}
     for (const pc of Object.keys({ ...zhBonus, ...enBonus })) {
-      coefficients.push(
-        ...coefficientsFromDescriptions(
-          zhBonus[pc]?.description,
-          enBonus[pc]?.description,
-          `setBonus.${pc}`
-        )
+      appendDescriptions(
+        zhBonus[pc]?.description,
+        enBonus[pc]?.description,
+        `setBonus.${pc}`
       )
     }
   }
@@ -196,6 +208,7 @@ export function normalizeWeaponOrArtifact(
     status,
     dataVersion,
     liveVersion,
+    descriptionAlignmentIssues,
     baseStats: listEntry.ascensionStats,
     coefficients,
   }

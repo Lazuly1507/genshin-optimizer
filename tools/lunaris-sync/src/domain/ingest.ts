@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createSourceEvidence, type SourceEvidence, type SourceLocale } from './evidence'
@@ -10,11 +11,14 @@ import type {
   EffectDefinition,
   HitDefinition,
   StateDefinition,
+  SubFaction,
 } from './kit'
+import type { LunarisDataKind, RawEntitySnapshot } from '../types'
 
 export interface ParsedKitFile {
   readonly characterKey: string
   readonly version?: string
+  readonly subFaction?: SubFaction
   readonly sourceDescriptions?: {
     readonly en?: string
     readonly zh?: string
@@ -49,6 +53,7 @@ export interface CharacterKitDraft {
   readonly version: string
   readonly localeNames: Readonly<Record<string, string>>
   readonly baseStats: Readonly<Record<string, number>>
+  readonly subFaction?: SubFaction
   readonly abilities: readonly Ability[]
   readonly states: readonly StateDefinition[]
   readonly effects: readonly EffectDefinition[]
@@ -95,6 +100,88 @@ export async function saveRosterSnapshot(
       JSON.stringify(payload, null, 2)
     )
   }
+}
+
+/** Persists every Lunaris entity list/detail and a SHA-256 per raw JSON file. */
+export async function saveDatasetSnapshot(
+  snapshot: RawEntitySnapshot,
+  baseDir: string
+): Promise<void> {
+  const rootDir = join(baseDir, snapshot.version, snapshot.locale)
+  const hashes: Record<string, string> = {}
+  const detailIds = {} as Record<LunarisDataKind, string[]>
+  await mkdir(rootDir, { recursive: true })
+
+  const savePayload = async (relativePath: string, payload: unknown) => {
+    const serialized = JSON.stringify(payload, null, 2)
+    await mkdir(dirname(join(rootDir, relativePath)), { recursive: true })
+    await writeFile(join(rootDir, relativePath), serialized)
+    hashes[relativePath.replace(/\\/g, '/')] = createHash('sha256')
+      .update(serialized)
+      .digest('hex')
+  }
+
+  for (const kind of ['char', 'weapon', 'artifact'] as const) {
+    await savePayload(`${kind}list.json`, snapshot.lists[kind])
+    detailIds[kind] = Object.keys(snapshot.details[kind]).sort()
+    for (const [id, payload] of Object.entries(snapshot.details[kind])) {
+      await savePayload(`${kind}/${id}.json`, payload)
+    }
+  }
+
+  await writeFile(
+    join(rootDir, 'manifest.json'),
+    JSON.stringify(
+      {
+        version: snapshot.version,
+        locale: snapshot.locale,
+        fetchedAt: snapshot.fetchedAt,
+        entityIds: Object.fromEntries(
+          (['char', 'weapon', 'artifact'] as const).map((kind) => [
+            kind,
+            Object.keys(snapshot.lists[kind]).sort(),
+          ])
+        ),
+        detailIds,
+        hashes,
+      },
+      null,
+      2
+    )
+  )
+}
+
+/** Loads a complete locale snapshot and verifies every stored content hash. */
+export async function loadDatasetSnapshot(
+  version: string,
+  locale: SourceLocale,
+  baseDir: string
+): Promise<RawEntitySnapshot> {
+  const rootDir = join(baseDir, version, locale)
+  const manifest = JSON.parse(await readFile(join(rootDir, 'manifest.json'), 'utf8')) as {
+    fetchedAt: string
+    detailIds: Record<LunarisDataKind, string[]>
+    hashes: Record<string, string>
+  }
+  const readPayload = async (relativePath: string): Promise<unknown> => {
+    const serialized = await readFile(join(rootDir, relativePath), 'utf8')
+    const actualHash = createHash('sha256').update(serialized).digest('hex')
+    if (manifest.hashes[relativePath] !== actualHash) {
+      throw new Error(`Snapshot hash mismatch for ${version}/${locale}/${relativePath}`)
+    }
+    return JSON.parse(serialized)
+  }
+
+  const lists = {} as RawEntitySnapshot['lists']
+  const details = {} as RawEntitySnapshot['details']
+  for (const kind of ['char', 'weapon', 'artifact'] as const) {
+    lists[kind] = (await readPayload(`${kind}list.json`)) as Record<string, unknown>
+    details[kind] = {}
+    for (const id of manifest.detailIds[kind]) {
+      details[kind][id] = await readPayload(`${kind}/${id}.json`)
+    }
+  }
+  return { version, locale, fetchedAt: manifest.fetchedAt, lists, details }
 }
 
 /** Loads a previously saved raw roster snapshot from disk. */
@@ -366,6 +453,7 @@ export function normalizeKit(
     version,
     localeNames,
     baseStats: extractBaseStats(enRaw ?? chsRaw),
+    subFaction: parsedKit?.subFaction,
     abilities,
     states: parsedKit?.states ?? [],
     effects: parsedKit?.effects ?? [],

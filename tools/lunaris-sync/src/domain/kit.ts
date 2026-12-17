@@ -42,10 +42,13 @@ export type StackPolicy = 'replace' | 'refresh' | 'stack-independent' | 'cap'
 export type FieldPresence = 'ON_FIELD' | 'OFF_FIELD' | 'ANY'
 export type SnapshotMode = 'SNAPSHOT' | 'DYNAMIC'
 export type AmbiguityFlag = 'NONE' | 'NEEDS_REVIEW'
+export type SubFaction = 'yang' | 'yin' | 'both'
 
 export interface EffectAudit {
   readonly ambiguityFlag: AmbiguityFlag
   readonly reason: string | null
+  /** A single explicitly accepted beta assumption; still emitted as a compiler TODO. */
+  readonly betaAssumption?: boolean
 }
 
 export interface SourceQuote {
@@ -63,6 +66,23 @@ export interface PartyTagCondition {
 export interface TargetFilter {
   readonly elements?: readonly string[]
   readonly factions?: readonly string[]
+  readonly moves?: readonly string[]
+}
+
+export interface CasterFactionCondition {
+  readonly faction: string
+  /** Multiplicative uplift to the effect when the wearer matches the faction. */
+  readonly bonusPercent?: number
+}
+
+export interface DamageHitSpec {
+  readonly formulaName: string
+  readonly element: string
+  readonly move: string
+  readonly talent?: 'auto' | 'skill' | 'burst'
+  /** Lv.1–15 multiplier table for a hit that references another talent. */
+  readonly talentScaling?: readonly number[]
+  readonly multiplierPercent?: number
 }
 
 export interface ModeCondition {
@@ -106,6 +126,7 @@ export type RecipientScope =
   | 'other-allies'
   | 'party-filtered'
   | 'active'
+  | 'self-or-active'
 
 export interface HitDefinition {
   readonly id: HitId | string
@@ -156,6 +177,8 @@ export interface PostDmgMeta {
 export interface EffectDefinition {
   readonly id: EffectId
   readonly kind: EffectKind
+  /** Keep utility/state-only mechanics in the parsed kit without emitting formula math. */
+  readonly skipFormula?: boolean
   readonly targetStat?: StatSource
   readonly statSource?: StatSource
   readonly casterOnField?: FieldPresence
@@ -163,8 +186,22 @@ export interface EffectDefinition {
   readonly recipient: RecipientScope
   readonly targetFilter?: TargetFilter
   readonly partyTagCondition?: PartyTagCondition
+  /** Faction of the equipped character itself, distinct from a party count. */
+  readonly casterFaction?: CasterFactionCondition
   readonly modeCondition?: ModeCondition
   readonly value?: number
+  /** R1–R5 values, indexed from the equipped weapon's native refinement. */
+  readonly refinementValues?: readonly number[]
+  readonly refinementCaps?: readonly number[]
+  /** Percent of the source buff copied to other recipients. */
+  readonly copyRatio?: number
+  readonly addOnce?: string
+  /** Gate a character effect at the minimum constellation. */
+  readonly minimumConstellation?: number
+  /** Emit a distinct damage formula instead of changing a shared damage bucket. */
+  readonly damageHit?: DamageHitSpec
+  /** Apply an independent multiplier to a separate damageHit effect. */
+  readonly targetEffectId?: EffectId
   readonly step?: number
   readonly threshold?: number
   readonly cap?: number
@@ -183,6 +220,7 @@ export interface CharacterKitInput {
   readonly version: string
   readonly localeNames: Readonly<Record<string, string>>
   readonly baseStats: Readonly<Record<string, number>>
+  readonly subFaction?: SubFaction
   readonly abilities: readonly Ability[]
   readonly triggers?: readonly TriggerDefinition[]
   readonly states?: readonly StateDefinition[]
@@ -215,6 +253,7 @@ export class CharacterKit {
   readonly version: string
   readonly localeNames: Readonly<Record<string, string>>
   readonly baseStats: Readonly<Record<string, number>>
+  readonly subFaction?: SubFaction
   readonly abilities: readonly Ability[]
   readonly triggers: readonly TriggerDefinition[]
   readonly states: readonly StateDefinition[]
@@ -226,6 +265,7 @@ export class CharacterKit {
     this.version = input.version
     this.localeNames = input.localeNames
     this.baseStats = input.baseStats
+    this.subFaction = input.subFaction
     this.abilities = input.abilities
     this.triggers = input.triggers ?? []
     this.states = input.states ?? []

@@ -75,6 +75,59 @@ describe('coefficient classification (ZH primary, EN cross-check)', () => {
     expect(c.type).toBe('unknown')
     expect(c.confidence).toBe('low')
   })
+
+  it('keeps Zhongli HP-based attack DMG as flat DMG, not talent scaling', () => {
+    const c = classifyDescription(
+      '·普通攻击、重击与下落攻击伤害提高值：生命值上限的1.39%',
+      '·Normal Attack, Charged Attack, and Plunging Attack DMG is increased by 1.39% of Max HP.'
+    )
+    expect(c.type).toBe('flat-dmg-inc')
+  })
+
+  it('keeps Anastasya original-DMG wording as an independent multiplier', () => {
+    const c = classifyDescription(
+      '·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。',
+      '·Honor: DMG dealt by Anastasya\'s Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.'
+    )
+    expect(c.type).toBe('independent-multi')
+  })
+
+  it('keeps weapon Elemental DMG Bonus wording out of talent scaling', () => {
+    const c = classifyDescription(
+      '队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。',
+      'They also regenerate 2 Energy and gain "Adeptal Cadence" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s.'
+    )
+    expect(c.type).toBe('dmg-bonus')
+  })
+
+  it('keeps artifact Elemental Skill/Burst DMG increase in the DMG Bonus bucket', () => {
+    const c = classifyDescription(
+      '装备者的元素战技与元素爆发造成的伤害提升25%。',
+      "Increases the equipping character's Elemental Skill and Elemental Burst DMG by 25%."
+    )
+    expect(c.type).toBe('dmg-bonus')
+  })
+
+  it('classifies Ganyu Grand Accord CRIT DMG without borrowing a neighboring clause', () => {
+    const c = classifyDescription(
+      '大合仪：甘雨的暴击伤害提升40%。',
+      "Grand Accord: Ganyu's CRIT DMG increases by 40%."
+    )
+    expect(c.type).toBe('crit-dmg')
+  })
+
+  it('classifies Qingping CRIT Rate without borrowing the previous DMG clause', () => {
+    const c = classifyDescription('·暴击率提升4%；', '· CRIT Rate increased by 4%.')
+    expect(c.type).toBe('crit-rate')
+  })
+
+  it.each([
+    ['元素战技伤害242.2%攻击力', 'Elemental Skill DMG: 242.2% ATK'],
+    ['造成相当于攻击力的33.4%的伤害', 'Deals 33.4% of ATK as DMG'],
+    ['元素爆发伤害相当于生命值上限的18.6%', 'Elemental Burst DMG: 18.6% of Max HP'],
+  ])('retains real talent-scaling coefficients: %s', (zh, en) => {
+    expect(classifyDescription(zh, en).type).toBe('talent-scaling')
+  })
 })
 
 describe('independent multiplier bucket', () => {

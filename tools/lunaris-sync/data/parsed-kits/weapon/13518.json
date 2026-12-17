@@ -1,0 +1,200 @@
+{
+  "characterKey": "Weapon13518",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "The equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 20% for 20s. They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s. Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 25% for 20s. They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 27% Elemental DMG Bonus for 4s. Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 30% for 20s. They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 34% Elemental DMG Bonus for 4s. Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 35% for 20s. They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 41% Elemental DMG Bonus for 4s. Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 40% for 20s. They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack. This can occur once every 2s. Adeptal Cadence grants the equipping character a 48% Elemental DMG Bonus for 4s. Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
+    "zh": "施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升20%，持续20秒；队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升25%，持续20秒；队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得27%元素伤害加成，持续4秒，该效果每2秒只能触发一次。此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升30%，持续20秒；队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得34%元素伤害加成，持续4秒，该效果每2秒只能触发一次。此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升35%，持续20秒；队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得41%元素伤害加成，持续4秒，该效果每2秒只能触发一次。此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升40%，持续20秒；队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果，使装备者获得48%元素伤害加成，持续4秒，该效果每2秒只能触发一次。此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。"
+  },
+  "states": [
+    {
+      "id": "Weapon13518:state:adeptal_melody",
+      "localeNames": {
+        "en": "Adeptal Melody",
+        "chs": "仙音"
+      },
+      "durationSec": 20,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Weapon13518:effect:adeptal_melody_atk",
+        "Weapon13518:effect:liyue_melody_copy"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Weapon13518:state:adeptal_cadence",
+      "localeNames": {
+        "en": "Adeptal Cadence",
+        "chs": "仙律"
+      },
+      "durationSec": 4,
+      "icdSec": 2,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Weapon13518:effect:adeptal_cadence_dmg",
+        "Weapon13518:effect:energy_restore_on_party_hit",
+        "Weapon13518:effect:liyue_cadence_copy"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Weapon13518:effect:adeptal_melody_atk",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 20,
+      "durationSec": 20,
+      "sourceQuote": {
+        "en": "The equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 20% for 20s.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 25% for 20s.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 30% for 20s.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 35% for 20s.\nThe equipping character gains \"Adeptal Melody\" when using an Elemental Skill or Elemental Burst, increasing their ATK by 40% for 20s.",
+        "zh": "施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升20%，持续20秒；\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升25%，持续20秒；\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升30%，持续20秒；\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升35%，持续20秒；\n施放元素战技或元素爆发时，装备者获得“仙音”效果，使装备者攻击力提升40%，持续20秒；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "refinementValues": [
+        20,
+        25,
+        30,
+        35,
+        40
+      ]
+    },
+    {
+      "id": "Weapon13518:effect:adeptal_cadence_dmg",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "value": 20,
+      "durationSec": 4,
+      "icdSec": 2,
+      "sourceQuote": {
+        "en": "Adeptal Cadence grants the equipping character a 20% Elemental DMG Bonus for 4s.\nAdeptal Cadence grants the equipping character a 27% Elemental DMG Bonus for 4s.\nAdeptal Cadence grants the equipping character a 34% Elemental DMG Bonus for 4s.\nAdeptal Cadence grants the equipping character a 41% Elemental DMG Bonus for 4s.\nAdeptal Cadence grants the equipping character a 48% Elemental DMG Bonus for 4s.",
+        "zh": "使装备者获得20%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\n使装备者获得27%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\n使装备者获得34%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\n使装备者获得41%元素伤害加成，持续4秒，该效果每2秒只能触发一次。\n使装备者获得48%元素伤害加成，持续4秒，该效果每2秒只能触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "refinementValues": [
+        20,
+        27,
+        34,
+        41,
+        48
+      ]
+    },
+    {
+      "id": "Weapon13518:effect:energy_restore_on_party_hit",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 2,
+      "icdSec": 2,
+      "sourceQuote": {
+        "en": "They also regenerate 2 Energy and gain \"Adeptal Cadence\" when any party member hits an opponent with a Normal/Charged/Plunging Attack.",
+        "zh": "队伍中角色普攻/重击/下落攻击命中敌人时，使装备者回复2点元素能量并获得“仙律”效果"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Weapon13518:effect:liyue_melody_copy",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "value": 20,
+      "durationSec": 20,
+      "sourceQuote": {
+        "en": "Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
+        "zh": "此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "refinementValues": [
+        20,
+        25,
+        30,
+        35,
+        40
+      ],
+      "copyRatio": 100,
+      "addOnce": "adeptal_melody",
+      "casterFaction": {
+        "faction": "liyue"
+      }
+    },
+    {
+      "id": "Weapon13518:effect:liyue_cadence_copy",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "elements": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "value": 20,
+      "durationSec": 4,
+      "icdSec": 2,
+      "sourceQuote": {
+        "en": "Nearby party members also receive 100% of the bonuses granted by Adeptal Melody and Adeptal Cadence if the equipping character is from Liyue.",
+        "zh": "此外，若装备者是璃月角色，仙音和仙律还会使队伍中附近角色也获得100%的效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "refinementValues": [
+        20,
+        27,
+        34,
+        41,
+        48
+      ],
+      "copyRatio": 100,
+      "addOnce": "adeptal_cadence",
+      "casterFaction": {
+        "faction": "liyue"
+      }
+    }
+  ]
+}

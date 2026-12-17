@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { classifyDescription } from './classify'
@@ -35,6 +35,7 @@ const VALID_RECIPIENT_SCOPES = new Set<RecipientScope>([
   'other-allies',
   'party-filtered',
   'active',
+  'self-or-active',
 ])
 
 const VALID_FIELD_PRESENCES = new Set<FieldPresence>([
@@ -64,6 +65,7 @@ export interface KitValidationReport {
   readonly parityMissingNumbers: readonly number[]
   readonly crossCheckWarnings: readonly string[]
   readonly needsReviewCount: number
+  readonly betaAssumptionCount: number
   readonly passed: boolean
 }
 
@@ -78,6 +80,13 @@ function validateSchema(data: ParsedKitFile): string[] {
   if (!Array.isArray(data.effects)) {
     errors.push('effects must be an array')
     return errors
+  }
+
+  if (
+    data.subFaction !== undefined &&
+    !['yang', 'yin', 'both'].includes(data.subFaction)
+  ) {
+    errors.push(`Invalid subFaction "${String(data.subFaction)}"`)
   }
 
   for (const [idx, ef] of data.effects.entries()) {
@@ -122,6 +131,61 @@ function validateSchema(data: ParsedKitFile): string[] {
     }
     if (!Array.isArray(ef.evidence)) {
       errors.push(`${prefix}: evidence must be an array`)
+    }
+    if (ef.skipFormula !== undefined && typeof ef.skipFormula !== 'boolean') {
+      errors.push(`${prefix}: skipFormula must be a boolean`)
+    }
+    if (ef.audit?.betaAssumption !== undefined && typeof ef.audit.betaAssumption !== 'boolean') {
+      errors.push(`${prefix}: audit.betaAssumption must be a boolean`)
+    }
+    if (ef.refinementValues && ef.refinementValues.length !== 5) {
+      errors.push(`${prefix}: refinementValues must contain exactly 5 entries (R1-R5)`)
+    }
+    if (ef.refinementCaps && ef.refinementCaps.length !== 5) {
+      errors.push(`${prefix}: refinementCaps must contain exactly 5 entries (R1-R5)`)
+    }
+    const refinementArrays: readonly (readonly [string, readonly number[] | undefined])[] = [
+      ['refinementValues', ef.refinementValues],
+      ['refinementCaps', ef.refinementCaps],
+    ]
+    for (const [field, values] of refinementArrays) {
+      if (values && values.some((value: number) => !Number.isFinite(value))) {
+        errors.push(`${prefix}: ${field} must contain only finite numbers`)
+      }
+    }
+    if (ef.damageHit && (!ef.damageHit.formulaName || !ef.damageHit.element || !ef.damageHit.move)) {
+      errors.push(`${prefix}: damageHit requires formulaName, element, and move`)
+    }
+    if (ef.damageHit?.talentScaling && ef.damageHit.talentScaling.length !== 15) {
+      errors.push(`${prefix}: damageHit.talentScaling must contain 15 levels`)
+    }
+    if (ef.damageHit?.talentScaling?.some((value: number) => !Number.isFinite(value))) {
+      errors.push(`${prefix}: damageHit.talentScaling must contain only finite numbers`)
+    }
+    if (ef.addOnce !== undefined && (typeof ef.addOnce !== 'string' || !ef.addOnce.trim())) {
+      errors.push(`${prefix}: addOnce must be a non-empty string`)
+    }
+    if (ef.copyRatio !== undefined && (!Number.isFinite(ef.copyRatio) || ef.copyRatio < 0)) {
+      errors.push(`${prefix}: copyRatio must be a finite non-negative percentage`)
+    }
+    if (ef.minimumConstellation !== undefined && (ef.minimumConstellation < 0 || ef.minimumConstellation > 6)) {
+      errors.push(`${prefix}: minimumConstellation must be between 0 and 6`)
+    }
+    if (ef.casterFaction && !ef.casterFaction.faction.trim()) {
+      errors.push(`${prefix}: casterFaction.faction must be non-empty`)
+    }
+    if (ef.casterFaction?.bonusPercent !== undefined && !Number.isFinite(ef.casterFaction.bonusPercent)) {
+      errors.push(`${prefix}: casterFaction.bonusPercent must be finite`)
+    }
+    if (ef.targetFilter?.moves?.some((move: string) => typeof move !== 'string')) {
+      errors.push(`${prefix}: targetFilter.moves must contain strings`)
+    }
+  }
+
+  const effectIds = new Set(data.effects.map((ef) => ef.id))
+  for (const ef of data.effects) {
+    if (ef.targetEffectId && !effectIds.has(ef.targetEffectId)) {
+      errors.push(`effects (${ef.id}): targetEffectId ${ef.targetEffectId} does not exist`)
     }
   }
 
@@ -188,8 +252,13 @@ export function validateParsedKitData(
     return ef
   })
 
+  const betaAssumptionCount = finalEffects.filter(
+    (ef) => ef.audit?.ambiguityFlag === 'NEEDS_REVIEW' && ef.audit.betaAssumption
+  ).length
   const needsReviewCount = finalEffects.filter(
-    (ef) => ef.audit?.ambiguityFlag === 'NEEDS_REVIEW'
+    (ef) =>
+      ef.audit?.ambiguityFlag === 'NEEDS_REVIEW' &&
+      !ef.audit.betaAssumption && !ef.skipFormula
   ).length
 
   const passed =
@@ -205,37 +274,69 @@ export function validateParsedKitData(
     parityMissingNumbers: parity.missingNumbers,
     crossCheckWarnings,
     needsReviewCount,
+    betaAssumptionCount,
     passed,
   }
 }
 
-export async function validateParsedKitsDir(
-  dir: string
+export async function collectParsedKitFiles(
+  targets: readonly string[]
+): Promise<string[]> {
+  const files = new Set<string>()
+  const visit = async (target: string): Promise<void> => {
+    const info = await stat(target)
+    if (info.isFile()) {
+      if (target.toLowerCase().endsWith('.json')) files.add(resolve(target))
+      return
+    }
+    if (!info.isDirectory()) return
+    const entries = (await readdir(target, { withFileTypes: true })).sort((a, b) =>
+      a.name.localeCompare(b.name)
+    )
+    for (const entry of entries) {
+      const child = join(target, entry.name)
+      if (entry.isDirectory()) await visit(child)
+      else if (entry.isFile() && entry.name.toLowerCase().endsWith('.json')) {
+        files.add(resolve(child))
+      }
+    }
+  }
+  for (const target of targets) await visit(resolve(target))
+  return [...files].sort()
+}
+
+export async function validateParsedKits(
+  targets: readonly string[]
 ): Promise<KitValidationReport[]> {
-  const entries = (await readdir(dir)).filter((f) => f.endsWith('.json')).sort()
+  const entries = await collectParsedKitFiles(targets)
   const reports: KitValidationReport[] = []
   for (const file of entries) {
-    const raw = await readFile(join(dir, file), 'utf8')
+    const raw = await readFile(file, 'utf8')
     const data = JSON.parse(raw) as ParsedKitFile
-    reports.push(validateParsedKitData(file, data))
+    const pathParts = file.split(/[\\/]/)
+    reports.push(validateParsedKitData(pathParts[pathParts.length - 1] ?? file, data))
   }
   return reports
 }
 
-export async function runCli(targetArg?: string): Promise<void> {
+export async function validateParsedKitsDir(dir: string): Promise<KitValidationReport[]> {
+  return validateParsedKits([dir])
+}
+
+export async function runCli(targetArgs: readonly string[] = process.argv.slice(2)): Promise<void> {
   const defaultDir = join(
     dirname(fileURLToPath(import.meta.url)),
     '..',
     'data',
     'parsed-kits'
   )
-  const targetDir = targetArg ? resolve(targetArg) : defaultDir
-  const reports = await validateParsedKitsDir(targetDir)
+  const targets = targetArgs.length ? targetArgs : [defaultDir]
+  const reports = await validateParsedKits(targets)
   let failed = 0
   for (const r of reports) {
     const status = r.passed ? 'PASS' : 'FAIL'
     console.log(
-      `[${status}] ${r.file} (${r.characterKey}) — schemaErrors=${r.schemaErrors.length} missingNumbers=${r.parityMissingNumbers.length} crossCheckWarnings=${r.crossCheckWarnings.length} needsReview=${r.needsReviewCount}`
+      `[${status}] ${r.file} (${r.characterKey}) — schemaErrors=${r.schemaErrors.length} missingNumbers=${r.parityMissingNumbers.length} crossCheckWarnings=${r.crossCheckWarnings.length} needsReview=${r.needsReviewCount} betaAssumptions=${r.betaAssumptionCount}`
     )
     for (const err of r.schemaErrors) console.error(`  SCHEMA ERROR: ${err}`)
     if (r.parityMissingNumbers.length > 0) {
@@ -257,5 +358,5 @@ const isCli =
   resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))
 
 if (isCli) {
-  await runCli(process.argv[2])
+  await runCli()
 }

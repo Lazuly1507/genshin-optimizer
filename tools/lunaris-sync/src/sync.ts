@@ -17,6 +17,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  fetchDatasetSnapshot,
   fetchJson,
   fetchRosterSnapshot,
   liveVersionOf,
@@ -26,20 +27,30 @@ import {
 import {
   buildRosterReport,
   normalizeKit,
-  saveRosterSnapshot,
+  saveDatasetSnapshot,
 } from './domain/ingest'
 import {
   normalizeCharacter,
   normalizeWeaponOrArtifact,
 } from './normalize'
 import { validateEntity } from './overlay'
+import {
+  classifyDetailDelta,
+  classifyListDelta,
+  payloadsEqual,
+} from './sync-diff'
 import type { GameEntity, SyncReport } from './types'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const cacheDir = join(root, '.cache')
 const refresh = process.argv.includes('--refresh')
+const cacheOnly = process.argv.includes('--cache-only')
 const withSnapshot = process.argv.includes('--snapshot')
 const withDomainReport = process.argv.includes('--domain-report')
+
+if (cacheOnly && refresh) {
+  throw new Error('--cache-only cannot be combined with --refresh')
+}
 
 async function cachedJson(url: string): Promise<any> {
   const file = join(
@@ -52,6 +63,10 @@ async function cachedJson(url: string): Promise<any> {
     } catch {
       /* cache miss */
     }
+  }
+  if (cacheOnly) {
+    if (/\/(?:en|chs)\/char\/10000134\.json$/.test(url)) return undefined
+    throw new Error(`Cache-only mode has no cached payload for ${url}`)
   }
   let data: unknown
   try {
@@ -85,20 +100,6 @@ async function mapPool<T, R>(
   return out
 }
 
-/** Parts of a character detail that matter for modeling. */
-function characterFingerprint(detail: any): string {
-  const constellations: Record<string, unknown> = {}
-  for (const k of ['const1', 'const2', 'const3', 'const4', 'const5', 'const6']) {
-    constellations[k] = detail?.constellations?.[k]
-  }
-  return JSON.stringify({
-    attributes: detail?.info?.attributes,
-    skills: detail?.skills,
-    passives: detail?.passives,
-    constellations,
-  })
-}
-
 function constellationAnomaly(id: string, detail: any): string | undefined {
   const extra = Object.keys(detail?.constellations ?? {}).filter(
     (k) => !/^const[1-6]$/.test(k)
@@ -106,6 +107,34 @@ function constellationAnomaly(id: string, detail: any): string | undefined {
   return extra.length
     ? `character ${id}: beta payload has stray constellation keys ${extra.join(', ')} (ignored; likely upstream data contamination)`
     : undefined
+}
+
+interface MetadataOnlyChange {
+  readonly kind: 'character' | 'weapon' | 'artifact'
+  readonly id: string
+  readonly name: string
+  readonly nameZh?: string
+}
+
+function strongestDelta(
+  ...deltas: (ReturnType<typeof classifyDetailDelta> | ReturnType<typeof classifyListDelta>)[]
+) {
+  if (deltas.includes('params-modified')) return 'params-modified' as const
+  if (deltas.includes('text-only')) return 'text-only' as const
+  if (deltas.includes('hyperlink-only')) return 'hyperlink-only' as const
+  return undefined
+}
+
+function describeEntity(e: GameEntity): string {
+  return `${e.kind} ${e.id} ${e.name} (${e.nameZh ?? ''})`
+}
+
+function formatCoefficientText(c: GameEntity['coefficients'][number]): string {
+  const texts = [
+    c.textEn ? `EN "${c.textEn}"` : undefined,
+    c.textZh ? `CHS "${c.textZh}"` : undefined,
+  ].filter((text): text is string => Boolean(text))
+  return texts.join(' · ')
 }
 
 async function main() {
@@ -119,136 +148,172 @@ async function main() {
   const warnings: string[] = []
   const errors: string[] = []
   const entities: GameEntity[] = []
+  const hyperlinkOnlyChanges: MetadataOnlyChange[] = []
   let unchanged = 0
+  let comparedDetails = 0
+  let rawChangedDetails = 0
 
-  // --- Characters: full detail diff (this is where old characters get
-  // patched by beta changes, not just new ones added). ---
-  const [betaChars, liveChars] = await Promise.all([
-    cachedJson(urls.list(betaVersion, 'char')),
-    cachedJson(urls.list(liveVersion, 'char')),
-  ])
-  const charIds = Object.keys(betaChars)
-  const charResults = await mapPool(charIds, 4, async (id) => {
-    const isNew = !(id in liveChars)
-    const [betaEn, betaChs, liveEn] = await Promise.all([
-      cachedJson(urls.detail(betaVersion, 'en', 'char', id)),
-      cachedJson(urls.detail(betaVersion, 'chs', 'char', id)),
-      isNew
-        ? Promise.resolve(undefined)
-        : cachedJson(urls.detail(liveVersion, 'en', 'char', id)),
-    ])
-    const anomaly = constellationAnomaly(id, betaEn)
-    if (anomaly) warnings.push(anomaly)
-    if (!isNew && characterFingerprint(betaEn) === characterFingerprint(liveEn)) {
-      return undefined
-    }
-    return normalizeCharacter(
-      id,
-      betaChars[id],
-      betaEn,
-      betaChs,
-      isNew ? 'beta' : 'beta-modified',
-      betaVersion,
-      liveVersion
-    )
-  })
-  for (const e of charResults) {
-    if (e) entities.push(e)
-    else unchanged++
-  }
-
-  // --- Weapons: list diff, detail for added/changed. ---
-  // NOTE: a weapon whose list entry is unchanged but whose detail
-  // payload changed in beta would be missed here (262 weapons make a
-  // full detail diff expensive); artifacts below do the full diff.
-  for (const kind of ['weapon'] as const) {
+  for (const kind of ['char', 'weapon', 'artifact'] as const) {
+    const entityKind = kind === 'char' ? 'character' : kind
     const [betaList, liveList] = await Promise.all([
       cachedJson(urls.list(betaVersion, kind)),
       cachedJson(urls.list(liveVersion, kind)),
     ])
-    const changedIds = Object.keys(betaList).filter(
-      (id) =>
-        !(id in liveList) ||
-        JSON.stringify(betaList[id]) !== JSON.stringify(liveList[id])
-    )
-    unchanged += Object.keys(betaList).length - changedIds.length
-    const results = await mapPool(changedIds, 4, async (id) => {
-      const [en, chs] = await Promise.all([
-        cachedJson(urls.detail(betaVersion, 'en', kind, id)),
-        cachedJson(urls.detail(betaVersion, 'chs', kind, id)),
-      ])
-      return normalizeWeaponOrArtifact(
-        id,
-        kind,
-        betaList[id],
-        en,
-        chs,
-        id in liveList ? 'beta-modified' : 'beta',
-        betaVersion,
-        liveVersion
-      )
-    })
-    entities.push(...results)
-  }
-
-  // --- Artifacts: full detail diff. ---
-  // The artifact list can be identical between beta and live while a
-  // set's detail payload gains a beta effect (Empyrean Sojourn 15050 in
-  // 7.3.50: list unchanged, 4pc gained the Enlightened team buff), so
-  // list-diff alone silently misses beta-modified sets. 68 sets make
-  // the full EN detail diff cheap; CHS is fetched only for changed sets.
-  {
-    const [betaList, liveList] = await Promise.all([
-      cachedJson(urls.list(betaVersion, 'artifact')),
-      cachedJson(urls.list(liveVersion, 'artifact')),
-    ])
     const results = await mapPool(Object.keys(betaList), 4, async (id) => {
       const isNew = !(id in liveList)
-      const [betaEn, liveEn] = await Promise.all([
-        cachedJson(urls.detail(betaVersion, 'en', 'artifact', id)),
-        isNew
-          ? Promise.resolve(undefined)
-          : cachedJson(urls.detail(liveVersion, 'en', 'artifact', id)),
+      const [betaEn, betaChs, liveEn, liveChs] = await Promise.all([
+        cachedJson(urls.detail(betaVersion, 'en', kind, id)),
+        cachedJson(urls.detail(betaVersion, 'chs', kind, id)),
+        isNew ? Promise.resolve(undefined) : cachedJson(urls.detail(liveVersion, 'en', kind, id)),
+        isNew ? Promise.resolve(undefined) : cachedJson(urls.detail(liveVersion, 'chs', kind, id)),
       ])
-      if (
-        !isNew &&
-        JSON.stringify(betaEn) === JSON.stringify(liveEn) &&
-        JSON.stringify(betaList[id]) === JSON.stringify(liveList[id])
-      ) {
-        return undefined
+
+      if (!isNew) {
+        comparedDetails++
+        if (!payloadsEqual({ en: betaEn, chs: betaChs }, { en: liveEn, chs: liveChs })) {
+          rawChangedDetails++
+        }
       }
-      const chs = await cachedJson(
-        urls.detail(betaVersion, 'chs', 'artifact', id)
+      if (kind === 'char') {
+        const anomaly = constellationAnomaly(id, betaEn)
+        if (anomaly) warnings.push(anomaly)
+      }
+      if (isNew) {
+        return {
+          entity:
+            kind === 'char'
+              ? normalizeCharacter(
+                  id, betaList[id], betaEn, betaChs, 'beta', betaVersion, liveVersion
+                )
+              : normalizeWeaponOrArtifact(
+                  id, kind, betaList[id], betaEn, betaChs, 'beta', betaVersion, liveVersion
+                ),
+        }
+      }
+
+      const detailDelta = classifyDetailDelta(
+        entityKind,
+        { en: liveEn, chs: liveChs },
+        { en: betaEn, chs: betaChs }
       )
-      return normalizeWeaponOrArtifact(
-        id,
-        'artifact',
-        betaList[id],
-        betaEn,
-        chs,
-        isNew ? 'beta' : 'beta-modified',
-        betaVersion,
-        liveVersion
-      )
+      const listDelta = classifyListDelta(liveList[id], betaList[id])
+      const delta = strongestDelta(detailDelta, listDelta)
+      if (!delta) return { unchanged: true }
+      if (delta === 'hyperlink-only') {
+        const item = betaList[id] as Record<string, unknown>
+        const existing = liveList[id] as Record<string, unknown>
+        return {
+          metadata: {
+          kind: entityKind,
+          id,
+          name: String(item.enName ?? betaEn?.info?.name ?? id),
+          nameZh: String(item.chsName ?? betaChs?.info?.name ?? existing.chsName ?? '') || undefined,
+          },
+        }
+      }
+
+      const entity =
+        kind === 'char'
+          ? normalizeCharacter(
+              id, betaList[id], betaEn, betaChs, 'beta-modified', betaVersion, liveVersion
+            )
+          : normalizeWeaponOrArtifact(
+              id, kind, betaList[id], betaEn, betaChs, 'beta-modified', betaVersion, liveVersion
+            )
+      return { entity: { ...entity, deltaType: delta } }
     })
-    for (const e of results) {
-      if (e) entities.push(e)
-      else unchanged++
+
+    for (const result of results) {
+      if (result?.entity) entities.push(result.entity)
+      else if (result?.metadata) hyperlinkOnlyChanges.push(result.metadata)
+      else if (result?.unchanged) unchanged++
     }
   }
 
+  const refinementWarnings = new Map<
+    string,
+    { entity: GameEntity; coefficients: GameEntity['coefficients'] }
+  >()
   for (const e of entities) {
     errors.push(...validateEntity(e))
     for (const c of e.coefficients) {
-      if (c.type === 'unknown') {
-        warnings.push(
-          `${e.kind} ${e.id} ${e.name} (${e.nameZh ?? ''}): unclassified ` +
-            `[${c.matchedTemplate}] "${c.textZh ?? c.textEn ?? ''}"`
-        )
+      if (c.type !== 'unknown') continue
+      const source = (c.textZh ?? c.textEn ?? '').match(/^\[([^\]]+)\]/)?.[1]
+      if (source && /^passive\.R[1-5]$/.test(source)) {
+        const normalize = (value: string | undefined) =>
+          (value ?? '')
+            .replace(/\[passive\.R[1-5]\]/g, '[passive.R#]')
+            .replace(/\d[\d,]*(?:\.\d+)?%?/g, '#')
+            .replace(/\s+/g, ' ')
+            .trim()
+        const key = [
+          e.kind,
+          e.id,
+          c.matchedTemplate,
+          c.alignment,
+          normalize(c.textZh),
+          normalize(c.textEn),
+        ].join('|')
+        const group = refinementWarnings.get(key) ?? { entity: e, coefficients: [] }
+        group.coefficients.push(c)
+        refinementWarnings.set(key, group)
+        continue
       }
+      const alignment = c.alignment ? `${c.alignment} ` : ''
+      warnings.push(
+        `${describeEntity(e)}: ${alignment}unclassified [${c.matchedTemplate}] ${formatCoefficientText(c)}`
+      )
+    }
+    for (const issue of e.descriptionAlignmentIssues ?? []) {
+      warnings.push(
+        `${describeEntity(e)}: ${issue.language}-only [${issue.source}] "${issue.text}"`
+      )
     }
   }
 
+  for (const { entity, coefficients } of refinementWarnings.values()) {
+    const byRank = new Map<number, (typeof coefficients)[number]>()
+    for (const coefficient of coefficients) {
+      const source = (coefficient.textZh ?? coefficient.textEn ?? '').match(/^\[passive\.R([1-5])\]/)
+      if (source) byRank.set(Number(source[1]), coefficient)
+    }
+    const ranks = [...byRank.keys()].sort((a, b) => a - b)
+    const representative = byRank.get(ranks[0])
+    if (!representative) continue
+    const replaceSource = (text: string | undefined) =>
+      text?.replace(/^\[passive\.R\d\]/, `[passive.R${ranks[0]}-R${ranks[ranks.length - 1]}]`)
+    const numberLists = ranks.map((rank) => {
+      const value = byRank.get(rank)?.textZh ?? byRank.get(rank)?.textEn ?? ''
+      return value
+        .replace(/^\[passive\.R\d\]\s*/, '')
+        .match(/\d[\d,]*(?:\.\d+)?%?/g) ?? []
+    })
+    const varying = numberLists[0]
+      .map((_, index) => numberLists.map((values) => values[index]).filter(Boolean))
+      .filter((values) => new Set(values).size > 1)
+    const sequence = varying.length
+      ? `; differing R values ${varying.map((values) => values.join('/')).join(', ')}`
+      : ''
+    warnings.push(
+      `${describeEntity(entity)}: unclassified [${representative.matchedTemplate}] ` +
+        [
+          replaceSource(representative.textEn)
+            ? `EN "${replaceSource(representative.textEn)}"`
+            : undefined,
+          replaceSource(representative.textZh)
+            ? `CHS "${replaceSource(representative.textZh)}"`
+            : undefined,
+        ]
+          .filter(Boolean)
+          .join(' · ') +
+        sequence
+    )
+  }
+
+  const totalBetaEntities =
+    Object.keys(await cachedJson(urls.list(betaVersion, 'char'))).length +
+    Object.keys(await cachedJson(urls.list(betaVersion, 'weapon'))).length +
+    Object.keys(await cachedJson(urls.list(betaVersion, 'artifact'))).length
   const report: SyncReport = {
     dataVersion: betaVersion,
     liveVersion,
@@ -258,11 +323,16 @@ async function main() {
       added: entities.filter((e) => e.status === 'beta').length,
       modified: entities.filter((e) => e.status === 'beta-modified').length,
       unchanged,
+      hyperlinkOnly: hyperlinkOnlyChanges.length,
     },
     warnings,
     errors,
   }
 
+  const classifications = {
+    'params-modified': entities.filter((e) => e.deltaType === 'params-modified').length,
+    'text-only': entities.filter((e) => e.deltaType === 'text-only').length,
+  }
   await mkdir(join(root, 'data'), { recursive: true })
   await writeFile(
     join(root, 'data', 'beta-overlay.json'),
@@ -274,16 +344,26 @@ async function main() {
     `- Data version (Unreleased ON): **${betaVersion}** (upcoming ${info.upcoming ?? '?'})`,
     `- Live version: **${liveVersion}**`,
     `- Fetched: ${report.fetchedAt}`,
-    `- Added (beta): ${report.counts.added} · Modified existing (beta-modified): ${report.counts.modified} · Unchanged: ${report.counts.unchanged}`,
+    `- Entity delta: ${report.counts.added + report.counts.modified} (${report.counts.added} added + ${report.counts.modified} modified); unchanged in scope: ${report.counts.unchanged}; hyperlink-only metadata excluded from overlay: ${report.counts.hyperlinkOnly}`,
+    `- Modified classification: params-modified=${classifications['params-modified']} · text-only=${classifications['text-only']}`,
+    `- Detail diff coverage: compared EN+CHS detail payloads for ${comparedDetails} existing entities; raw payload changed for ${rawChangedDetails}; beta roster total ${totalBetaEntities}.`,
     ``,
     `## Entities`,
     ``,
     ...entities.map(
       (e) =>
-        `- [${e.status}] ${e.kind} ${e.id} ${e.name} (${e.nameZh ?? ''}) — ${e.coefficients.length} coefficients`
+        `- [${e.status}]${e.deltaType ? ` [${e.deltaType}]` : ''} ${e.kind} ${e.id} ${e.name} (${e.nameZh ?? ''}) — ${e.coefficients.length} coefficients`
     ),
     ``,
-    `## Warnings (unclassified / ZH-EN conflict — review before modeling)`,
+    `## Hyperlink-only metadata changes (not applied to the overlay)`,
+    ``,
+    ...(hyperlinkOnlyChanges.length
+      ? hyperlinkOnlyChanges.map(
+          (change) => `- ${change.kind} ${change.id} ${change.name} (${change.nameZh ?? ''})`
+        )
+      : ['- none']),
+    ``,
+    `## Warnings (${warnings.length}; unclassified / ZH-EN alignment — review before modeling)`,
     ``,
     ...(warnings.length ? warnings.map((w) => `- ${w}`) : ['- none']),
     ``,
@@ -295,34 +375,38 @@ async function main() {
   await writeFile(join(root, 'data', 'sync-report.md'), lines.join('\n'))
   console.log(
     `added=${report.counts.added} modified=${report.counts.modified} ` +
-      `unchanged=${unchanged} warnings=${warnings.length} errors=${errors.length}`
+      `unchanged=${unchanged} hyperlinkOnly=${report.counts.hyperlinkOnly} ` +
+      `warnings=${warnings.length} errors=${errors.length}`
   )
   console.log('wrote data/beta-overlay.json and data/sync-report.md')
 
-  if (withSnapshot || withDomainReport) {
+  if (withSnapshot) {
+    const snapDir = join(root, 'data', 'snapshots')
+    for (const version of [betaVersion, liveVersion]) {
+      for (const locale of ['en', 'chs'] as const) {
+        const snapshot = await fetchDatasetSnapshot(version, locale, cachedJson)
+        await saveDatasetSnapshot(snapshot, snapDir)
+      }
+    }
+    console.log(`wrote hashed char/weapon/artifact snapshots for ${betaVersion} and ${liveVersion}`)
+  }
+
+  if (withDomainReport) {
     const enSnap = await fetchRosterSnapshot(betaVersion, 'en', cachedJson)
     const chsSnap = await fetchRosterSnapshot(betaVersion, 'chs', cachedJson)
-    if (withSnapshot) {
-      const snapDir = join(root, 'data', 'snapshots')
-      await saveRosterSnapshot(enSnap, snapDir)
-      await saveRosterSnapshot(chsSnap, snapDir)
-      console.log(`wrote raw snapshots under data/snapshots/${betaVersion}/`)
-    }
-    if (withDomainReport) {
-      const drafts = Object.keys(enSnap.charList).map((id) =>
-        normalizeKit(id, enSnap, chsSnap)
-      )
-      const domainReport = buildRosterReport(drafts)
-      await writeFile(
-        join(root, 'data', 'domain-roster-report.json'),
-        JSON.stringify(domainReport, null, 2)
-      )
-      console.log(
-        `domain-report: chars=${domainReport.totalCharacters} ` +
-          `abilities=${domainReport.totalAbilities} hits=${domainReport.totalHits} ` +
-          `unresolved=${domainReport.totalUnresolvedDescriptions}`
-      )
-    }
+    const drafts = Object.keys(enSnap.charList).map((id) =>
+      normalizeKit(id, enSnap, chsSnap)
+    )
+    const domainReport = buildRosterReport(drafts)
+    await writeFile(
+      join(root, 'data', 'domain-roster-report.json'),
+      JSON.stringify(domainReport, null, 2)
+    )
+    console.log(
+      `domain-report: chars=${domainReport.totalCharacters} ` +
+        `abilities=${domainReport.totalAbilities} hits=${domainReport.totalHits} ` +
+        `unresolved=${domainReport.totalUnresolvedDescriptions}`
+    )
   }
 
   if (errors.length) process.exitCode = 1

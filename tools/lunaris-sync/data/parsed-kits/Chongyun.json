@@ -1,0 +1,145 @@
+{
+  "characterKey": "Chongyun",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "Accord: While the condensed field created by Elemental Skill Spirit Blade: Chonghua's Layered Frost is active, his Normal and Charged Attacks will also summon Spirit Blades to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill Spirit Blade: Chonghua's Layered Frost. This effect can trigger once every 3s. You must first unlock the Ascension Talent Rimechaser Blade.\nGrand Accord: While the condensed field created by Elemental Skill Spirit Blade: Chonghua's Layered Frost is active, Chongyun deals 100% increased Elemental Skill DMG.\nAccord: Chongyun's CRIT DMG is increased by 60% for 12s upon using Spirit Blade: Chonghua's Layered Frost or Spirit Blade: Cloud-Parting Star.",
+    "zh": "完成「启玄存秘录·问异」后，重云将成为启玄·显阳角色。\n\n小合仪：元素战技灵刃·重华叠霜汇聚的领域持续期间，重云的普通攻击与重击命中敌人时，还会唤出灵刃协同攻击附近的敌人，额外造成相当于元素战技灵刃·重华叠霜的冰爆40%的冰元素范围伤害。该效果每3秒至多触发一次，需要解锁突破天赋追冰剑诀。\n大合仪：元素战技灵刃·重华叠霜汇聚的领域持续期间，重云造成的元素战技伤害提升100%。\n小合仪：施放灵刃·重华叠霜或灵刃·云开星落时，重云的暴击伤害提升60%，持续12秒。"
+  },
+  "states": [
+    {
+      "id": "Chongyun:state:condensed_field_accord",
+      "localeNames": {
+        "en": "Chonghua's Layered Frost Field",
+        "chs": "灵刃·重华叠霜"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Chongyun:effect:accord_p4_coordinated_blade_damage",
+        "Chongyun:effect:grand_accord_p4_skill_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Chongyun:state:accord_c6_crit_dmg",
+      "localeNames": {
+        "en": "Accord CRIT DMG",
+        "chs": "小合仪"
+      },
+      "durationSec": 12,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Chongyun:effect:accord_c6_crit_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Chongyun:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord Active"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Chongyun:effect:grand_accord_p4_skill_dmg"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Chongyun:effect:accord_p4_coordinated_blade_damage",
+      "kind": "flat-dmg",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 40,
+      "icdSec": 3,
+      "sourceQuote": {
+        "en": "Accord: While the condensed field created by Elemental Skill Spirit Blade: Chonghua's Layered Frost is active, his Normal and Charged Attacks will also summon Spirit Blades to perform Coordinated Attacks on nearby opponents when they hit opponents. These blades deal an additional 40% of the Cryo explosion DMG from his Elemental Skill Spirit Blade: Chonghua's Layered Frost. This effect can trigger once every 3s. You must first unlock the Ascension Talent Rimechaser Blade.",
+        "zh": "小合仪：元素战技灵刃·重华叠霜汇聚的领域持续期间，重云的普通攻击与重击命中敌人时，还会唤出灵刃协同攻击附近的敌人，额外造成相当于元素战技灵刃·重华叠霜的冰爆40%的冰元素范围伤害。该效果每3秒至多触发一次，需要解锁突破天赋追冰剑诀。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "betaAssumption": true,
+        "reason": "Maps the cited Cryo explosion DMG to the beta Skill DMG multiplier table at the current Skill level; confirm there is no separate explosion coefficient."
+      },
+      "evidence": [],
+      "statSource": "total-atk",
+      "damageHit": {
+        "formulaName": "chongyun_accord_p4_coordinated_blade",
+        "element": "cryo",
+        "move": "elemental",
+        "talent": "skill",
+        "talentScaling": [
+          172.04,
+          184.94,
+          197.85,
+          215.05,
+          227.95,
+          240.86,
+          258.06,
+          275.26,
+          292.47,
+          309.67,
+          326.88,
+          344.08,
+          365.58,
+          387.09,
+          408.59
+        ],
+        "multiplierPercent": 40
+      }
+    },
+    {
+      "id": "Chongyun:effect:grand_accord_p4_skill_dmg",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 100,
+      "sourceQuote": {
+        "en": "Grand Accord: While the condensed field created by Elemental Skill Spirit Blade: Chonghua's Layered Frost is active, Chongyun deals 100% increased Elemental Skill DMG.",
+        "zh": "大合仪：元素战技灵刃·重华叠霜汇聚的领域持续期间，重云造成的元素战技伤害提升100%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "targetFilter": {
+        "moves": [
+          "skill"
+        ]
+      }
+    },
+    {
+      "id": "Chongyun:effect:accord_c6_crit_dmg",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 60,
+      "durationSec": 12,
+      "sourceQuote": {
+        "en": "Accord: Chongyun's CRIT DMG is increased by 60% for 12s upon using Spirit Blade: Chonghua's Layered Frost or Spirit Blade: Cloud-Parting Star.",
+        "zh": "小合仪：施放灵刃·重华叠霜或灵刃·云开星落时，重云的暴击伤害提升60%，持续12秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "minimumConstellation": 6
+    }
+  ],
+  "subFaction": "yang"
+}

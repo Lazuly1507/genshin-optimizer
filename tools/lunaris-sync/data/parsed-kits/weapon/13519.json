@@ -1,0 +1,107 @@
+{
+  "characterKey": "Weapon13519",
+  "version": "7.3.50",
+  "sourceDescriptions": {
+    "en": "HP is increased by 16%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.7% increased DMG, up to 28%. This bonus is increased by 50% if the equipping character is from Liyue.\nHP is increased by 20%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 0.875% increased DMG, up to 35%. This bonus is increased by 50% if the equipping character is from Liyue.\nHP is increased by 24%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.05% increased DMG, up to 42%. This bonus is increased by 50% if the equipping character is from Liyue.\nHP is increased by 28%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.225% increased DMG, up to 49%. This bonus is increased by 50% if the equipping character is from Liyue.\nHP is increased by 32%. The equipping character gains \"Geo Contract\" for 20s after creating a Shield: For every 1,000 Max HP the equipping character has, they and your active character deal 1.4% increased DMG, up to 56%. This bonus is increased by 50% if the equipping character is from Liyue.",
+    "zh": "生命值提升16%。装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高0.7%，至多提升28%。若装备者为璃月角色，则上述增伤效果进一步提高50%。\n生命值提升20%。装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高0.875%，至多提升35%。若装备者为璃月角色，则上述增伤效果进一步提高50%。\n生命值提升24%。装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.05%，至多提升42%。若装备者为璃月角色，则上述增伤效果进一步提高50%。\n生命值提升28%。装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.225%，至多提升49%。若装备者为璃月角色，则上述增伤效果进一步提高50%。\n生命值提升32%。装备者创造护盾后将获得【岩之契】效果，持续20秒：基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.4%，至多提升56%。若装备者为璃月角色，则上述增伤效果进一步提高50%。"
+  },
+  "states": [
+    {
+      "id": "Weapon13519:state:geo_contract",
+      "localeNames": {
+        "en": "Geo Contract",
+        "chs": "岩之契"
+      },
+      "durationSec": 20,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "refresh",
+      "maxStacks": 1,
+      "effectIds": [
+        "Weapon13519:effect:geo_contract_active",
+        "Weapon13519:effect:liyue_geo_contract_bonus"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Weapon13519:effect:hp_refinement",
+      "kind": "stat-modifier",
+      "targetStat": "hpPct",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 16,
+      "sourceQuote": {
+        "en": "HP is increased by 16%.\nHP is increased by 20%.\nHP is increased by 24%.\nHP is increased by 28%.\nHP is increased by 32%.",
+        "zh": "生命值提升16%。\n生命值提升20%。\n生命值提升24%。\n生命值提升28%。\n生命值提升32%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "refinementValues": [
+        16,
+        20,
+        24,
+        28,
+        32
+      ]
+    },
+    {
+      "id": "Weapon13519:effect:geo_contract_active",
+      "kind": "dmg-bonus",
+      "statSource": "hp",
+      "value": 0.7,
+      "step": 1000,
+      "cap": 28,
+      "durationSec": 20,
+      "casterOnField": "ANY",
+      "recipient": "self-or-active",
+      "sourceQuote": {
+        "en": "For every 1,000 Max HP the equipping character has, they and your active character deal 0.7% increased DMG, up to 28%.\nFor every 1,000 Max HP the equipping character has, they and your active character deal 0.875% increased DMG, up to 35%.\nFor every 1,000 Max HP the equipping character has, they and your active character deal 1.05% increased DMG, up to 42%.\nFor every 1,000 Max HP the equipping character has, they and your active character deal 1.225% increased DMG, up to 49%.\nFor every 1,000 Max HP the equipping character has, they and your active character deal 1.4% increased DMG, up to 56%.",
+        "zh": "基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高0.7%，至多提升28%。\n基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高0.875%，至多提升35%。\n基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.05%，至多提升42%。\n基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.225%，至多提升49%。\n基于装备者生命值上限，每1000点生命值上限都会使装备者和队伍中自己的当前场上角色造成的伤害提高1.4%，至多提升56%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "refinementValues": [
+        0.7,
+        0.875,
+        1.05,
+        1.225,
+        1.4
+      ],
+      "refinementCaps": [
+        28,
+        35,
+        42,
+        49,
+        56
+      ]
+    },
+    {
+      "id": "Weapon13519:effect:liyue_geo_contract_bonus",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 50,
+      "sourceQuote": {
+        "en": "This bonus is increased by 50% if the equipping character is from Liyue.",
+        "zh": "若装备者为璃月角色，则上述增伤效果进一步提高50%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "targetEffectId": "Weapon13519:effect:geo_contract_active",
+      "casterFaction": {
+        "faction": "liyue"
+      }
+    }
+  ]
+}
