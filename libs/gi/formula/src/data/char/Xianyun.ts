@@ -7,6 +7,7 @@ import {
   subscript,
   sum,
 } from '@genshin-optimizer/pando/engine'
+import { beta7350 } from '../common/conds'
 import {
   allBoolConditionals,
   allListConditionals,
@@ -138,6 +139,35 @@ const a1_plunging_critRate_ = cmpGE(
     percent(subscript(sum(a1Stacks, -1), [...dm.passive1.critRate]))
   )
 )
+// Beta 7.3.50 A1 addition (CHS: 朝起鹤云的闲云冲击波每命中一个敌人，都将为
+// 队伍中附近的所有角色产生一层持续20秒，至多叠加4层的「风翎」效果，使角色的
+// 下落攻击的暴击率提升4%/6%/8%/10%，暴击伤害提升28%/32%/36%/40%。): one
+// stack per enemy hit by the Driftcloud Wave, max 4, all nearby party
+// members (Xianyun included, hence teamBuff like the CRIT Rate node).
+// Official A1 is the CRIT Rate half only. The CRIT DMG rides the existing
+// `a1Stacks` conditional (0-4) — same stacks, no separate sub-tick — and
+// the table is by stacks held (1/2/3/4 = 28/32/36/40%), not per stack.
+// No Accord prefix. Beta C1 granting an extra stack per hit only changes
+// how fast stacks build, which the manual stack count already covers.
+// Pending, no coefficient in raw CHS: the beta A4/C2 extra Anemo hit
+// (此外，当前场上角色进行下落攻击结束时，如果触发了2次上述效果，竹星还会
+// 额外消耗1层仙力助推，额外造成一次风元素伤害。) — params are unchanged from
+// 7.3.0 and no multiplier is stated, so no hit node is invented. The same
+// clause raises the A4 flat trigger cap from once to twice per 0.4s
+// (每名角色每0.4秒至多触发2次), which is timeline/quota only; the per-hit
+// flat below is unchanged.
+const a1Beta_plunging_critDMG_ = prod(
+  beta7350.ifOn(1),
+  cmpGE(
+    ascension,
+    1,
+    cmpGE(
+      a1Stacks,
+      1,
+      percent(subscript(sum(a1Stacks, -1), [0.28, 0.32, 0.36, 0.4]))
+    )
+  )
+)
 const a4IncRatio = cmpGE(
   constellation,
   2,
@@ -199,6 +229,7 @@ export default register(
   enemyDebuff.common.defRed_.add(c6AccordDefShred),
   // WR teamBuff.premod.plunging_critRate_
   teamBuff.premod.critRate_.plunging.add(a1_plunging_critRate_),
+  teamBuff.premod.critDMG_.plunging.add(a1Beta_plunging_critDMG_),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')

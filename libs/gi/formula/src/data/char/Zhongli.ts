@@ -2,6 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { cmpGE, min, prod, sum } from '@genshin-optimizer/pando/engine'
+import { beta7350 } from '../common/conds'
 import {
   allBoolConditionals,
   allNumConditionals,
@@ -90,7 +91,7 @@ const { skill } = allBoolConditionals(info.key)
 // opposite-faction character used Skill/Burst within the prior 8s; 30s
 // duration, 18s ICD). The sheet has no combat timeline, so the window is a
 // manual conditional, separate from `lithicUnity` (the recipient condition).
-const { lithicUnity, empyrean_resonance_icd, c1_two_steles, jade_shielded, splendorous_heavens, grandAccordActive } = allBoolConditionals(info.key)
+const { lithicUnity, empyrean_resonance_icd, c1_two_steles, jade_shielded, splendorous_heavens, grandAccordActive, c4AfterBurst } = allBoolConditionals(info.key)
 const { p1: p1Stacks } = allNumConditionals(info.key, true, 0, 5)
 
 const skill_enemyRes_ = skill.ifOn(percent(dm.skill.enemyRes_))
@@ -114,6 +115,28 @@ const p4BurstDmgInc = cmpGE(
   ascension,
   4,
   prod(percent(dm.passive2.burst_), own.premod.hp.sheet('agg'))
+)
+// Beta 7.3.50 C4 additions (CHS: 天星的影响范围扩大20%，石化效果持续时间延长
+// 2秒，造成的伤害提高200%。此外，施放元素爆发天星后，钟离的生命值提升50%，
+// 持续15秒。). Official C4 is only the AoE/petrification utility. The 200%
+// is 造成的伤害提高200% with no "of original DMG" and no flat amount, so
+// it is DMG Bonus in the Burst bucket, permanent at C4: no tick, no
+// Accord prefix in the text. Range/petrification stay utility.
+// BETA ASSUMPTION: `c4AfterBurst` = the 15s window after casting Planet
+// Befall; the sheet has no combat timeline. The +50% HP is Zhongli only
+// (钟离的生命值) in premod.hp_ (percent of base HP, like every hp_ node),
+// so the A4 flat nodes above, which read premod.hp, and the shield/Accord
+// HP scaling all pick it up automatically. UI note: a Burst evaluated
+// with this tick on is the NEXT Burst inside the 15s window eating the HP
+// buff, which is correct; turn the tick off for the Burst that grants it.
+const c4Beta_burst_dmg_ = prod(
+  beta7350.ifOn(1),
+  cmpGE(constellation, 4, percent(2))
+)
+const c4Beta_hp_ = prod(
+  beta7350.ifOn(1),
+  cmpGE(constellation, 4, 1, 0),
+  c4AfterBurst.ifOn(percent(0.5))
 )
 const resonanceActive = prod(accordActive, lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1))
 const resonanceDmg = prod(final.hp, percent(0.259), resonanceActive,
@@ -142,6 +165,8 @@ export default register(
   ownBuff.formula.base.plunging.add(p4AutoDmgInc),
   ownBuff.formula.base.skill.add(p4SkillDmgInc),
   ownBuff.formula.base.burst.add(p4BurstDmgInc),
+  ownBuff.premod.dmg_.burst.add(c4Beta_burst_dmg_),
+  ownBuff.premod.hp_.add(c4Beta_hp_),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>

@@ -2,9 +2,11 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { cmpGE, max, min, prod, sum } from '@genshin-optimizer/pando/engine'
+import { beta7350 } from '../common/conds'
 import { infusionPrio } from '../common/dmg'
 import {
   allBoolConditionals,
+  allListConditionals,
   allNumConditionals,
   customHeal,
   customParam,
@@ -13,6 +15,7 @@ import {
   ownBuff,
   percent,
   register,
+  target,
 } from '../util'
 import {
   accordActive,
@@ -103,10 +106,13 @@ const {
 const {
   GuideToAfterlifeVoyage,
   FlutterBy,
-  SanguineRouge,
   GardenOfEternalRest,
   ButterflysEmbrace,
 } = allBoolConditionals(info.key)
+// A4 Sanguine Rouge is a list, not a bool, since beta 7.3.50 (see
+// a4_pyro_dmg_ below). 1 = 'low' keeps old bool saves (1 = on) meaning the
+// low-HP tier, 2 = 'mid' is the beta-only tier, 0 = off.
+const { SanguineRouge } = allListConditionals(info.key, ['low', 'mid'])
 
 // Read HP at sheet:agg so this premod.atk write does not cycle through final.hp.
 const skillAtkFromHp = GuideToAfterlifeVoyage.ifOn(
@@ -121,8 +127,51 @@ const skillAtkFromHp = GuideToAfterlifeVoyage.ifOn(
 const a1_critRate_ = FlutterBy.ifOn(
   cmpGE(ascension, 1, percent(dm.passive1.critRateInc))
 )
-const a4_pyro_dmg_ = SanguineRouge.ifOn(
-  cmpGE(ascension, 4, percent(dm.passive2.pyroDmgInc))
+// Beta 7.3.50 A1 addition (CHS: 元素战技蝶引来生施加的彼岸蝶舞状态结束后，
+// 队伍中其他角色的暴击率提高12%，持续8秒。彼岸蝶舞持续期间，队伍中所有启玄
+// 角色也会获得上述效果。): during Paramita Papilio (the existing
+// GuideToAfterlifeVoyage state tick, no new conditional) every Enlightened
+// party member also gains the same 12% CRIT Rate — 所有启玄角色 includes
+// Hu Tao herself, unlike the after-end clause (其他角色). No Accord prefix,
+// so only the beta gate applies. It is the same effect (上述效果) in two
+// phases that cannot overlap in game, so other members take
+// max(FlutterBy, during-Paramita): both ticks on in the sheet stay 12%,
+// never 24%. C4's 12% is a different effect and still stacks on top.
+// Beta off, the during node is 0 and max() returns the official node
+// exactly.
+const a1BetaDuring_critRate_ = prod(
+  beta7350.ifOn(1),
+  GuideToAfterlifeVoyage.ifOn(1),
+  cmpGE(ascension, 1, percent(dm.passive1.critRateInc))
+)
+const a1Others_critRate_ = max(
+  a1_critRate_,
+  prod(a1BetaDuring_critRate_, cmpGE(target.common.enlightened, 1, 1))
+)
+// Beta 7.3.50 A4 (CHS: 胡桃的生命值低于50%时，获得44%火元素伤害加成；低于或等于75%时，
+// 改为获得33%火元素伤害加成。胡桃的生命值低于或等于50%时，若生命值恢复至50%以上，
+// 上述获得44%火元素伤害加成的效果依然会保留8秒。): below 50% HP 44% Pyro DMG
+// Bonus, at or below 75% 33% instead (EN drops the "or equal" on 75%; CHS
+// decides), and the 44% is kept for 8s after healing back above 50%.
+// Official 7.3.0 is a single 33% tier at or below 50% (低于或等于50%), so
+// 'mid' is 0 there and disables itself. The tiers replace each other
+// (改为), never stack.
+// BETA ASSUMPTION: CHS contradicts itself at exactly 50% HP — the first
+// clause grants 44% only below 50% (低于50%), leaving exactly 50% in the
+// 33% tier, while the retention clause speaks of keeping the 44% from at
+// or below 50% (低于或等于50%). The tier is a manual tick with no combat
+// timeline, so the user picks 'low'/'mid' (including the 8s retention
+// window, whose duration never enters the numbers) and no HP threshold is
+// guessed here.
+const a4_pyro_dmg_ = cmpGE(
+  ascension,
+  4,
+  percent(
+    beta7350.ifOn(
+      SanguineRouge.map({ low: 0.44, mid: dm.passive2.pyroDmgInc }),
+      SanguineRouge.map({ low: dm.passive2.pyroDmgInc, mid: 0 })
+    )
+  )
 )
 const c2_skill_dmgInc = cmpGE(
   constellation,
@@ -147,12 +196,42 @@ const c6_res_ = ButterflysEmbrace.ifOn(
 // Umbra Papilionis stacks after 3 Charged Attacks in one Papilio, the C6
 // enhanced activation threshold (HP at or below 50%, 30s ICD; the live
 // ButterflysEmbrace conditional is the state tick) and its 40% Max HP
-// fatal-hit heal, and the Burst single-target Accord heal (CHS states only
-// an unspecified ratio, 一定比例, so no heal node is invented from EN).
+// fatal-hit heal. The Burst single-target Accord heal is modeled below:
+// the CHS description alone says 一定比例, but the CHS talent table gives
+// the number (命中单目标时技能额外治疗量 100%).
 // BETA ASSUMPTION: Umbra stacks consumed, the enemy being under Blood
 // Blossom, and Grand Accord being active are manual conditionals because
 // the sheet has no combat timeline.
-const { bloodBlossomHit, grandAccordActive } = allBoolConditionals(info.key)
+const { bloodBlossomHit, grandAccordActive, burstSingleTarget } =
+  allBoolConditionals(info.key)
+// Beta 7.3.50 C4 addition (CHS: 此外，元素爆发安神秘法造成的伤害提升，提升值
+// 相当于胡桃攻击力的450%。): flat Base DMG on the Burst, unconditional
+// besides C4 — no Accord prefix, no kill/HP condition (that condition
+// belongs to the separate 12% CRIT Rate sentence above it). CHS wins over
+// EN "deals an additional 450% of ATK as AoE Pyro DMG", which would be a
+// separate hit; 造成的伤害提升，提升值相当于 is the flat-increase template,
+// so formula.base.burst (both burst and burst_lowHp), reading current
+// final ATK (Paramita ATK included when its tick is on).
+const c4Beta_burst_dmgInc = prod(
+  beta7350.ifOn(1),
+  cmpGE(constellation, 4, 1, 0),
+  percent(4.5),
+  final.atk
+)
+// Accord Burst heal (CHS: 小合仪：只命中一名敌人时，造成原本一定比例的治疗量。
+// Talent table: 命中单目标时技能额外治疗量 100% at every level, param 1.0;
+// EN "heals for 200% of the original amount when it hits only 1 target"
+// agrees: +100% additional = 200% total, not 100% total). Single target
+// only; the existing regen formulas are the per-enemy amount, so with
+// exactly one enemy hit the total is twice that amount. accordActive
+// already includes the beta gate.
+// BETA ASSUMPTION: `burstSingleTarget` = the Burst hit exactly one enemy;
+// the sheet has no enemy count, so this is a manual conditional. Leave it
+// off for multi-target (per-enemy regen unchanged).
+const burstHealMulti = sum(
+  1,
+  prod(accordActive, burstSingleTarget.ifOn(1))
+)
 const { umbraStacks } = allNumConditionals(info.key, true, 0, 4)
 const papilio = GuideToAfterlifeVoyage.ifOn(1)
 // P4 Accord is 造成原本175%/110%的伤害 ("of their original DMG") during
@@ -235,8 +314,12 @@ export default register(
   ownBuff.reaction.infusionIndex.add(
     GuideToAfterlifeVoyage.ifOn(infusionPrio.nonOverridable.pyro)
   ),
-  // WR A1/C4 dest ≠ Hu Tao
-  notOwnBuff.premod.critRate_.add(a1_critRate_),
+  // WR A1/C4 dest ≠ Hu Tao; beta A1 during-Paramita also reaches Hu Tao
+  // herself (所有启玄角色), hence the separate ownBuff node. She is in the
+  // Enlightened list, so no recipient gate is needed on her own node.
+  notOwnBuff.premod.critRate_.add(a1Others_critRate_),
+  ownBuff.premod.critRate_.add(a1BetaDuring_critRate_),
+  ownBuff.formula.base.burst.add(c4Beta_burst_dmgInc),
   ownBuff.premod.dmg_.pyro.add(a4_pyro_dmg_),
   ownBuff.formula.base.skill.add(c2_skill_dmgInc),
   notOwnBuff.premod.critRate_.add(c4_critRate_),
@@ -269,10 +352,18 @@ export default register(
   dmg('burst_lowHp', info, 'atk', dm.burst.lowHpDmg, 'burst'),
   customHeal(
     'burst_regen',
-    prod(percent(talentSubscript(burst, dm.burst.regen)), final.hp)
+    prod(
+      percent(talentSubscript(burst, dm.burst.regen)),
+      final.hp,
+      burstHealMulti
+    )
   ),
   customHeal(
     'burst_lowHpRegen',
-    prod(percent(talentSubscript(burst, dm.burst.lowHpRegen)), final.hp)
+    prod(
+      percent(talentSubscript(burst, dm.burst.lowHpRegen)),
+      final.hp,
+      burstHealMulti
+    )
   )
 )

@@ -19,6 +19,8 @@ import BalladOfTheBoundlessBlue from './BalladOfTheBoundlessBlue'
 import BalladOfTheFjords from './BalladOfTheFjords'
 import BeaconOfTheReedSea from './BeaconOfTheReedSea'
 import BeginnersProtector from './BeginnersProtector'
+import BetaPoleCarpio from './BetaPoleCarpio'
+import BetaPoleJiegui from './BetaPoleJiegui'
 import BeyondTheChrysalis from './BeyondTheChrysalis'
 import BlackcliffAgate from './BlackcliffAgate'
 import BlackcliffLongsword from './BlackcliffLongsword'
@@ -361,6 +363,8 @@ const data: TagMapNodeEntries[] = [
   WolfsGravestone,
   BalladOfTheFjords,
   BeginnersProtector,
+  BetaPoleCarpio,
+  BetaPoleJiegui,
   BlackcliffPole,
   BlackTassel,
   BloodsoakedRuins,

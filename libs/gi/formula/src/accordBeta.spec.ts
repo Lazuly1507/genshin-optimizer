@@ -2,6 +2,7 @@ import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import { conditionalEntries, enemy, own, ownBuff, team } from './data/util'
 import { genshinCalculatorWithEntries } from './index'
+import { beta7350Entry } from './data/common/conds'
 import {
   charData,
   pandoContextEntries,
@@ -40,6 +41,7 @@ function calc(
       )
     ),
     ownBuff.common.critMode.add('avg'),
+    beta7350Entry(), // beta 7.3.50 gate on; engine default 0 = official
     ...conds.map(([sheet, i, key, value]) =>
       conditionalEntries(sheet as never, `${i}` as '0' | '1' | '2' | '3', null)(key, value)
     ),

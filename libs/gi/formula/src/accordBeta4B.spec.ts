@@ -1,6 +1,7 @@
 import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import { conditionalEntries, enemy, own, ownBuff } from './data/util'
 import { genshinCalculatorWithEntries } from './index'
+import { beta7350Entry } from './data/common/conds'
 import { charData, pandoContextEntries, teamData, weaponData, withMember } from './util'
 
 const char = (key: string, constellation = 0) =>
@@ -12,6 +13,7 @@ function calc(chars: { key: string; constellation?: number }[], conds: [string, 
     ...teamData(members), ...pandoContextEntries({ memberKeys: members, activeMember: members[activeMemberIndex] }),
     ...chars.flatMap(({ key, constellation = 0 }, i) => withMember(`${i}` as '0' | '1' | '2' | '3', ...charData(char(key, constellation)), ...weaponData(weapon()))),
     ownBuff.common.critMode.add('avg'),
+    beta7350Entry(), // beta 7.3.50 gate on; engine default 0 = official
     ...conds.map(([sheet, i, key, value]) => conditionalEntries(sheet as never, `${i}` as '0' | '1' | '2' | '3', null)(key, value)),
   ])
 }
@@ -120,7 +122,9 @@ describe('Yanfei 7.3.50 Accord', () => {
     const t = off.withTag({ src: '0', dst: '0' })
     expect(t.compute(ownBuff.premod.dmg_.charged).val).toBe(0)
     expect(t.compute(ownBuff.premod.dmg_.pyro).val).toBeCloseTo(0.24)
-    expect(t.compute(ownBuff.premod.critRate_.charged).val).toBeCloseTo(0.05)
+    // C6 seal CRIT Rate is a beta delta without an Accord prefix: solo
+    // (no Accord) it still applies while beta7350 is on, 5% base + 4*5%.
+    expect(t.compute(ownBuff.premod.critRate_.charged).val).toBeCloseTo(0.25)
 
     const missingGrand = calc([{ key: 'Yanfei' }, { key: 'Amber' }], [['Yanfei', 0, 'grandAccordActive', 1]])
     expect(missingGrand.withTag({ src: '0', dst: '0' }).compute(ownBuff.premod.dmg_.pyro).val).toBeCloseTo(0.24)
@@ -132,9 +136,9 @@ describe('Yanfei 7.3.50 Accord', () => {
       ['Yanfei', 0, 'sealedVerdict', 1], ['Yanfei', 0, 'accordSealsConsumed', 4], ['Yanfei', 0, 'grandAccordActive', 1],
     ])
     const t = on.withTag({ src: '0', dst: '0' })
-    expect(t.compute(ownBuff.premod.dmg_.charged).val).toBeCloseTo(1.6)
+    expect(t.compute(ownBuff.premod.dmg_.charged).val).toBeCloseTo(0.2) // Sealed Verdict only; the 240% is baseMulti now (accordBeta6)
     expect(t.compute(ownBuff.premod.dmg_.pyro).val).toBeCloseTo(0.54)
-    expect(sealedOnly.withTag({ src: '0', dst: '0' }).compute(ownBuff.premod.dmg_.charged).val).toBeCloseTo(1.6)
+    expect(sealedOnly.withTag({ src: '0', dst: '0' }).compute(ownBuff.premod.dmg_.charged).val).toBeCloseTo(0.2) // Sealed Verdict only; the 240% is baseMulti now (accordBeta6)
     expect(sealedOnly.withTag({ src: '0', dst: '0' }).compute(ownBuff.premod.dmg_.pyro).val).toBeCloseTo(0.24)
     expect(grandOnly.withTag({ src: '0', dst: '0' }).compute(ownBuff.premod.dmg_.pyro).val).toBeCloseTo(0.54)
     expect(t.compute(ownBuff.premod.critRate_.charged).val).toBeCloseTo(0.25)

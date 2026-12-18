@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { cmpGE, cmpLT, prod } from '@genshin-optimizer/pando/engine'
+import { beta7350 } from '../common/conds'
 import {
   allBoolConditionals,
   allListConditionals,
@@ -11,7 +12,6 @@ import {
   ownBuff,
   percent,
   register,
-  teamBuff,
 } from '../util'
 import { accordActive, dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
 
@@ -130,6 +130,23 @@ const c4_def_ = cmpGE(
   4,
   percent(c4BelowHP.map({ c4BelowHP: dm.constellation4.def_ }))
 )
+// Beta 7.3.50 A4 addition (no Accord prefix in the CHS text): the Skill
+// deals 150% of its original DMG, so it multiplies the hit base through
+// dmg()'s baseMulti; it is not folded into the DMG Bonus bucket.
+// BETA ASSUMPTION: gi-formula has no independent-multiplier bucket, so
+// baseMulti scales the talent base only; flat formula.base additions
+// from teammates are added once, not multiplied by 150%.
+const a4_skill_baseMulti = beta7350.ifOn(
+  cmpGE(ascension, 4, percent(1.5), 1),
+  1
+)
+// Accord: the ground impact (坠地冲击, low/high landing only, not the
+// mid-air hit) of Xiao's own Plunging Attacks deals 120% of its original
+// DMG. accordActive already includes the beta7350 gate.
+// BETA ASSUMPTION: gi-formula has no independent-multiplier bucket, so
+// baseMulti scales the talent base only; flat formula.base additions
+// from teammates are added once, not multiplied by 120%.
+const accord_plunging_baseMulti = cmpGE(accordActive, 1, percent(1.2), 1)
 
 export default register(
   info.key,
@@ -146,10 +163,18 @@ export default register(
   ownBuff.premod.enerRech_.add(c2_enerRech_),
   ownBuff.premod.def_.add(c4_def_),
   // Accord: Xiao restores 50 Energy on entering combat with Grand Accord; this is utility, not a combat stat node.
-  ownBuff.premod.dmg_.plunging.add(prod(accordActive, percent(0.2))),
-  teamBuff.premod.dmg_.plunging.add(prod(accordActive, percent(0.2))),
-  ownBuff.premod.dmg_.skill.add(prod(accordActive, percent(0.5))),
-  ownBuff.premod.critDMG_.add(prod(cmpGE(constellation, 2, 1, 0), percent(0.25), c2DamageTaken)),
+  // The 120% Accord ground impact and 150% A4 Skill are baseMulti on
+  // their formulas below, not DMG Bonus buffs.
+  // Beta 7.3.50 C2 addition (live C2 is only the off-field ER above):
+  // on field, taking DMG grants 25% CRIT DMG per stack, max 3.
+  ownBuff.premod.critDMG_.add(
+    prod(
+      beta7350.ifOn(1),
+      cmpGE(constellation, 2, 1, 0),
+      percent(0.25),
+      c2DamageTaken
+    )
+  ),
 
   dm.normal.hitArr.flatMap((arr, i) => [
     ...dmg(`normal_${i}`, info, 'atk', arr, 'normal'),
@@ -163,16 +188,53 @@ export default register(
     ele: 'anemo',
     cond: infusionOn,
   }),
-  Object.entries(dm.plunging).flatMap(([k, v]) => [
-    ...dmg(`plunging_${k}`, info, 'atk', v, 'plunging'),
-    ...dmg(`plunging_${k}_anemo`, info, 'atk', v, 'plunging', {
-      ele: 'anemo',
-      cond: infusionOn,
-    }),
-  ]),
-  dmg('skill', info, 'atk', dm.skill.press, 'skill'),
-  customDmg('accord_feathered_fight', 'anemo', 'plunging', prod(accordActive, percent(4.5), accordFeatheredFight, own.final.atk), { cond: 'infer' }),
-  customDmg('accord_c6_feathered_fight', 'anemo', 'plunging', prod(accordActive, cmpGE(constellation, 6, 1, 0), percent(1.8), accordFeatheredFight, own.final.atk), { cond: 'infer' }),
+  Object.entries(dm.plunging).flatMap(([k, v]) => {
+    // 'dmg' is the mid-air hit; only the low/high ground impact gets 120%.
+    const arg =
+      k === 'dmg' ? {} : { baseMulti: accord_plunging_baseMulti }
+    return [
+      ...dmg(`plunging_${k}`, info, 'atk', v, 'plunging', arg),
+      ...dmg(`plunging_${k}_anemo`, info, 'atk', v, 'plunging', {
+        ele: 'anemo',
+        cond: infusionOn,
+        ...arg,
+      }),
+    ]
+  }),
+  dmg('skill', info, 'atk', dm.skill.press, 'skill', {
+    baseMulti: a4_skill_baseMulti,
+  }),
+  // Accord Feathered Fight below C6: an Anemo ground impact consumes
+  // exactly 1 stack for one 450% ATK hit, however many stacks are held.
+  customDmg(
+    'accord_feathered_fight',
+    'anemo',
+    'plunging',
+    prod(
+      accordActive,
+      cmpLT(constellation, 6, 1, 0),
+      cmpGE(accordFeatheredFight, 1, 1, 0),
+      percent(4.5),
+      own.final.atk
+    ),
+    { cond: 'infer' }
+  ),
+  // C6 replaces that consumption (改为): all stacks are consumed, one
+  // 180% ATK hit per stack. This formula is the total of n stacks
+  // (n x 180% ATK), and is mutually exclusive with the 450% one above.
+  customDmg(
+    'accord_c6_feathered_fight',
+    'anemo',
+    'plunging',
+    prod(
+      accordActive,
+      cmpGE(constellation, 6, 1, 0),
+      percent(1.8),
+      accordFeatheredFight,
+      own.final.atk
+    ),
+    { cond: 'infer' }
+  ),
 
   customParam('charged_stamina', dm.charged.stamina),
   customParam('skill_cd', dm.skill.cd),

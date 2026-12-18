@@ -3,6 +3,7 @@ import { allStats } from '@genshin-optimizer/gi/stats'
 import { accordActive, grandAccordBase } from './data/char/util'
 import { conditionalEntries, enemy, own, ownBuff, team } from './data/util'
 import { genshinCalculatorWithEntries } from './index'
+import { beta7350Entry } from './data/common/conds'
 import { charData, pandoContextEntries, teamData, weaponData, withMember } from './util'
 
 // Phase 5-0 scaffold: Pingmo (10000142) and Qingping (10000144) formula
@@ -26,6 +27,7 @@ function calc(keys: string[]) {
       withMember(`${i}` as '0' | '1' | '2' | '3', ...charData(char(key)))
     ),
     ownBuff.common.critMode.add('avg'),
+    beta7350Entry(), // beta 7.3.50 gate on; engine default 0 = official
   ])
 }
 type Calc = ReturnType<typeof calc>
@@ -162,6 +164,7 @@ function kitCalc(chars: { key: string; constellation?: number; ascension?: numbe
     ...teamData(members), ...pandoContextEntries({ memberKeys: members, activeMember: members[activeMemberIndex] }),
     ...chars.flatMap(({ key, constellation = 0, ascension = 6 }, i) => withMember(`${i}` as '0' | '1' | '2' | '3', ...charData(kitChar(key, constellation, ascension)), ...weaponData(kitWeapon()))),
     ownBuff.common.critMode.add('avg'),
+    beta7350Entry(), // beta 7.3.50 gate on; engine default 0 = official
     ...conds.map(([sheet, i, key, value]) => conditionalEntries(sheet as never, `${i}` as '0' | '1' | '2' | '3', null)(key, value)),
     ...(extra as never[]),
   ])

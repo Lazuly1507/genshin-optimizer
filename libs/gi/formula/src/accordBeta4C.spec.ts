@@ -1,6 +1,7 @@
 import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import { conditionalEntries, own, ownBuff, percent } from './data/util'
 import { genshinCalculatorWithEntries } from './index'
+import { beta7350Entry } from './data/common/conds'
 import { charData, pandoContextEntries, teamData, weaponData, withMember } from './util'
 
 const char = (key: string, constellation = 0) =>
@@ -12,6 +13,7 @@ function calc(chars: { key: string; constellation?: number }[], conds: [string, 
     ...teamData(members), ...pandoContextEntries({ memberKeys: members, activeMember: members[activeMemberIndex] }),
     ...chars.flatMap(({ key, constellation = 0 }, i) => withMember(`${i}` as '0' | '1' | '2' | '3', ...charData(char(key, constellation)), ...weaponData(weapon()))),
     ownBuff.common.critMode.add('avg'),
+    beta7350Entry(), // beta 7.3.50 gate on; engine default 0 = official
     ...conds.map(([sheet, i, key, value]) => conditionalEntries(sheet as never, `${i}` as '0' | '1' | '2' | '3', null)(key, value)),
     ...(extra as never[]),
   ])
@@ -265,7 +267,7 @@ describe('Keqing 7.3.50 Accord', () => {
       kTagged(c4Off, 'accord_sublime_starslash', 'skill').compute(own.premod.dmg_).val).toBeCloseTo(0.2, 6)
   })
 
-  it('gives C4 Accord +20% Skill/Burst DMG to all Enlightened members including Keqing', () => {
+  it('gives C4 Accord +20% Skill/Burst DMG to all Enlightened members, plus Keqing-only +20% Normal/Charged', () => {
     const team = [{ key: 'Keqing', constellation: 4 }, { key: 'Yelan' }, { key: 'Amber' }]
     const cond: [string, number, string, number][] = [['Keqing', 0, 'c4MarkedHit', 1]]
     const on = calc(team, cond)
@@ -273,9 +275,14 @@ describe('Keqing 7.3.50 Accord', () => {
     for (const m of ['0', '1'] as const) {
       expect(moveDmg_(on, m, 'skill') - moveDmg_(off, m, 'skill')).toBeCloseTo(0.2, 6)
       expect(moveDmg_(on, m, 'burst') - moveDmg_(off, m, 'burst')).toBeCloseTo(0.2, 6)
-      expect(moveDmg_(on, m, 'normal') - moveDmg_(off, m, 'normal')).toBe(0)
-      expect(moveDmg_(on, m, 'charged') - moveDmg_(off, m, 'charged')).toBe(0)
     }
+    // The same marked-hit window also carries the non-Accord C4 base
+    // clause (6-2): Keqing's own Normal/Charged +20%, nobody else's.
+    // Its no-Accord and beta-off cases are in accordBeta6.spec.ts.
+    expect(moveDmg_(on, '0', 'normal') - moveDmg_(off, '0', 'normal')).toBeCloseTo(0.2, 6)
+    expect(moveDmg_(on, '0', 'charged') - moveDmg_(off, '0', 'charged')).toBeCloseTo(0.2, 6)
+    expect(moveDmg_(on, '1', 'normal') - moveDmg_(off, '1', 'normal')).toBe(0)
+    expect(moveDmg_(on, '1', 'charged') - moveDmg_(off, '1', 'charged')).toBe(0)
     expect(moveDmg_(on, '2', 'skill') - moveDmg_(off, '2', 'skill')).toBe(0)
     const c3 = [{ key: 'Keqing', constellation: 3 }, { key: 'Yelan' }]
     expect(moveDmg_(calc(c3, cond), '1', 'skill') - moveDmg_(calc(c3), '1', 'skill')).toBe(0)

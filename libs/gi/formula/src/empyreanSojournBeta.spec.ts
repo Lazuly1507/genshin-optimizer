@@ -18,6 +18,10 @@ import {
 // gain 30% All Elemental DMG Bonus for 10s on Skill/Burst hit (manual
 // tick, default off), same-name sets do not stack. Xiao (Enlightened)
 // equips the set, Ganyu is an Enlightened recipient, Amber is not.
+// Runs with the global beta7350 gate OFF (engine default): the set is a
+// pure-beta entity with a manual tick and is not gated, and Ganyu's beta
+// A4 permanent +20% Elemental DMG must not leak in, so the 0.3 oracle
+// stays 0.3. Beta-on Ganyu A4 is covered in accordBeta6.spec.ts.
 const char = (key: string) =>
   ({
     key,

@@ -1,6 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { beta7350 } from '../common/conds'
 import {
   allBoolConditionals,
   allNumConditionals,
@@ -115,6 +116,16 @@ const c2EnemyHp_critRate_ = c2EnemyHp.ifOn(
 const c4Shield = prod(percent(dm.c4.hpShield_), final.hp)
 // BETA ASSUMPTION: Seal count and next-Charged Sealed Verdict are manual conditionals because combat-state tracking is unavailable.
 const accordGrandPyro = prod(grandAccordBase, grandAccordActive.ifOn(percent(0.3)))
+// Accord: Charged Attacks deal 240% of their original DMG, so it
+// multiplies the charged_0..4 hit bases through dmg()'s baseMulti; it is
+// not folded into the DMG Bonus bucket. accordActive already includes
+// the beta7350 gate.
+// BETA ASSUMPTION: gi-formula has no independent-multiplier bucket, so
+// baseMulti scales the talent base only; flat formula.base additions
+// from teammates are added once, not multiplied by 240%. The separate
+// A4 80% ATK extra hit ('a4', merely considered Charged DMG) is not the
+// Charged Attack itself and is not scaled.
+const accord_charged_baseMulti = cmpGE(accordActive, 1, percent(2.4), 1)
 
 export default register(
   info.key,
@@ -126,11 +137,25 @@ export default register(
   ownBuff.premod.dmg_.charged.add(afterBurst_charged_dmg_),
   ownBuff.premod.critRate_.charged.add(c2EnemyHp_critRate_),
   ownBuff.premod.dmg_.pyro.add(p1_pyro_dmg_),
-  // BETA ASSUMPTION: 240% of original Charged DMG is represented as +140% DMG Bonus over its 100% base multiplier.
-  ownBuff.premod.dmg_.charged.add(prod(accordActive, percent(1.4))),
+  // The Accord 240% Charged Attack is baseMulti on charged_0..4 below,
+  // not a DMG Bonus buff.
+  // Sealed Verdict (盖印论定, CHS p4: 下一次重击造成的伤害获得20%火元素
+  // 伤害加成): the 20% Pyro DMG Bonus applies to the next Charged Attack
+  // only, not to Pyro DMG in general, so it stays on dmg_.charged (all of
+  // Yanfei's Charged hits are Pyro); dmg_.pyro would leak it into Normal,
+  // Skill, Burst and Plunging. accordActive already includes beta7350.
   ownBuff.premod.dmg_.charged.add(prod(accordActive, sealedVerdict.ifOn(percent(0.2)))),
   ownBuff.premod.dmg_.pyro.add(accordGrandPyro),
-  ownBuff.premod.critRate_.charged.add(prod(accordActive, cmpGE(constellation, 6, 1, 0), percent(0.05), accordSealsConsumed)),
+  // Beta 7.3.50 C6 addition (no Accord prefix in the CHS text; live C6
+  // is only the extra seal): +5% Charged CRIT Rate per seal consumed.
+  ownBuff.premod.critRate_.charged.add(
+    prod(
+      beta7350.ifOn(1),
+      cmpGE(constellation, 6, 1, 0),
+      percent(0.05),
+      accordSealsConsumed
+    )
+  ),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')
@@ -138,6 +163,7 @@ export default register(
   dm.charged.dmgArr.flatMap((arr, i) =>
     dmg(`charged_${i}`, info, 'atk', arr, 'charged', {
       cond: i < 4 ? 'infer' : cmpGE(constellation, 6, 'infer', ''),
+      baseMulti: accord_charged_baseMulti,
     })
   ),
   Object.entries(dm.plunging).flatMap(([k, v]) =>

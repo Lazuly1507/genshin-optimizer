@@ -9,7 +9,7 @@ import {
   subscript,
   sum,
 } from '@genshin-optimizer/pando/engine'
-import { destIsActive } from '../common/conds'
+import { beta7350, destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
   allNumConditionals,
@@ -133,10 +133,36 @@ const a4Dmg_ = cmpGE(
     )
   )
 )
+// Beta 7.3.50 C4 (CHS: 每次标记将在爆发时使队伍中所有角色的生命值上限提升15%，
+// 持续25秒。通过这种方式，生命值上限至多获得60%提升。): 15% Max HP per Lifeline
+// mark instead of the official 10%. c4Stacks is already capped at 4 marks,
+// so the cap follows on its own (60% beta / 40% official) with no extra
+// clamp. Beta params keep the live 0.10 and add 0.05; the description's
+// 15% is the modeled value. Duration stays out of the numbers (manual
+// stacks), and the whole party still receives it through teamBuff below.
 const c4_hp_ = cmpGE(
   constellation,
   4,
-  prod(c4Stacks, percent(dm.constellation4.bonusHp_))
+  prod(
+    c4Stacks,
+    percent(beta7350.ifOn(0.15, dm.constellation4.bonusHp_))
+  )
+)
+
+// Beta 7.3.50 C1 (raw CHS): 夜兰施放的元素战技命中敌人后，还会使队伍中附近
+// 所有角色的元素精通提升80点，持续15秒。Flat 80 EM, not a percent, for all
+// nearby party members including Yelan (teamBuff covers the source); the
+// extra Skill charge in the same constellation is utility with no stat.
+// Not Accord-gated: the clause carries no 小合仪 label.
+// BETA ASSUMPTION: the Skill having hit an enemy, the 15s window and
+// "nearby" (附近) are one manual conditional, c1AfterSkillHit, because the
+// sheet has no combat timeline or positions; turning it on states the
+// party is nearby. It is its own trigger, not a sub-tick of another buff.
+const { c1AfterSkillHit } = allBoolConditionals(info.key)
+const c1_eleMas = prod(
+  beta7350.ifOn(1),
+  cmpGE(constellation, 1, 1, 0),
+  c1AfterSkillHit.ifOn(80)
 )
 
 // Beta 7.3.50 Accord (A4/P4/C2/C6). Utility only, no stat nodes: the
@@ -201,6 +227,7 @@ export default register(
   teamBuff.premod.dmg_.add(cmpNE(destIsActive, 0, a4TotalDmg_)),
   teamBuff.premod.dmg_.add(cmpEq(destIsActive, 0, a4OffFieldDmg_, 0)),
   teamBuff.premod.hp_.add(c4_hp_),
+  teamBuff.premod.eleMas.add(c1_eleMas),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')

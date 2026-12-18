@@ -1,7 +1,7 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { allElementKeys, type CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpEq, cmpGE, prod } from '@genshin-optimizer/pando/engine'
-import { destIsActive } from '../common/conds'
+import { cmpEq, cmpGE, prod, subscript } from '@genshin-optimizer/pando/engine'
+import { beta7350, destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
   allNumConditionals,
@@ -11,6 +11,7 @@ import {
   ownBuff,
   percent,
   register,
+  target,
   team,
   teamBuff,
 } from '../util'
@@ -83,7 +84,7 @@ const dm = {
 const info = dataGenToCharInfo(data_gen)
 const {
   final,
-  char: { skill, ascension, constellation },
+  char: { skill, burst, ascension, constellation },
 } = own
 const { A1, A4, C1 } = allBoolConditionals(info.key)
 const { C4 } = allNumConditionals(info.key, true, 0, 5)
@@ -91,14 +92,47 @@ const { C4 } = allNumConditionals(info.key, true, 0, 5)
 const a1_frostflake_critRate_ = A1.ifOn(
   cmpGE(ascension, 1, percent(dm.passive1.critRateInc))
 )
-const a4_cryo_dmg_ = prod(
-  destIsActive,
-  A4.ifOn(cmpGE(ascension, 4, percent(dm.passive2.cryoDmgBonus)))
+// Beta 7.3.50 A4 (CHS decisive): 降众天华领域内的队伍中所有角色获得20%冰元素
+// 伤害加成。此外，队伍中所有启玄角色获得20%元素伤害加成 — the field bonus
+// drops official's 当前场上角色 (current on-field character) scope, so the
+// beta branch has no destIsActive and every party member in the field,
+// Ganyu and off-field members included, gets it under the existing A4
+// field tick. Official 7.3.0 keeps destIsActive exactly as before.
+const a4Field_cryo_dmg_ = A4.ifOn(
+  cmpGE(ascension, 4, percent(dm.passive2.cryoDmgBonus))
+)
+const a4_cryo_dmg_ = beta7350.ifOn(
+  a4Field_cryo_dmg_,
+  prod(destIsActive, a4Field_cryo_dmg_)
+)
+// The second sentence is unscoped and unconditional (此外，队伍中所有启玄
+// 角色): a permanent 20% Elemental DMG Bonus for Enlightened party
+// members, Ganyu included (teamBuff covers the source). No field tick,
+// no accordActive — the text states neither a field nor an Accord
+// requirement. Recipient gate target.common.enlightened, as in
+// EmpyreanSojourn / Keqing C4 Accord. All seven elements, not Physical.
+const a4BetaEnlightened_dmg_ = beta7350.ifOn(
+  prod(
+    cmpGE(ascension, 4, percent(0.2)),
+    cmpGE(target.common.enlightened, 1, 1)
+  )
 )
 const c1_cryo_enemyRes_ = C1.ifOn(
   cmpGE(constellation, 1, percent(dm.constellation1.opCryoRes))
 )
-const c4_all_dmg_ = cmpGE(constellation, 4, prod(C4, percent(0.05)))
+// C4: official 受伤害加成初始为5%，每3秒提升5%，至多提升至25% (5% per stack,
+// conditional 0-5). Beta 7.3.50: 受伤害加成初始为5%，每3秒提升15%，至多
+// 提升至50%, i.e. 5/20/35/50% — stack 5 stays at the 50% cap so the
+// existing 0-5 conditional is kept. Bucket and recipients unchanged:
+// enemy takes increased DMG, modeled as teamBuff premod dmg_ as before.
+const c4_all_dmg_ = cmpGE(
+  constellation,
+  4,
+  beta7350.ifOn(
+    percent(subscript(C4, [0, 0.05, 0.2, 0.35, 0.5, 0.5])),
+    prod(C4, percent(0.05))
+  )
+)
 
 // Beta 7.3.50 Accord (P4/C2/C6). Utility only, no stat nodes: Accord
 // grants Trail of the Qilin 1 extra usage; Sagefrost Codex holds at most
@@ -142,6 +176,60 @@ const grandAccordCritDMG_ = prod(
   grandAccordActive.ifOn(percent(0.4))
 )
 
+// Beta 7.3.50 non-Accord deltas (raw CHS, 6-2). Burst: 队伍中仅编入一名
+// 元素类型为冰元素的角色时，冰灵珠将会改为降下更为巨大的冰棱：降下冰凌
+// 的频率降低，造成的伤害提升。改为 is a replacement, so the giant icicle
+// is a parallel formula and the user reads whichever hit their team
+// composition produces; the live icicle formula is never edited.
+// PENDING (no coefficient): the reduced drop frequency states no number,
+// so no hit count / DPS adjustment is modeled. 巨大冰棱伤害 below is the
+// full CHS Lv1-15 table verbatim (421.6% -> 1001.3% ATK), not interpolated
+// and not derived from the live icicle table. Not Accord-gated: the clause
+// sits in the Burst text itself, outside 小合仪.
+const burstGiantIcicleTable = [
+  4.216, 4.5322, 4.8484, 5.27, 5.5862, 5.9024, 6.324, 6.7456, 7.1672,
+  7.5888, 8.0104, 8.432, 8.959, 9.486, 10.013,
+]
+const burstGiantIcicleGate = prod(beta7350.ifOn(1), cmpEq(cryoCount, 1, 1, 0))
+// 队伍中编入至少两名元素类型为冰元素的角色时，冰灵珠持续期间，每3秒都会
+// 使冰凌造成的伤害提升, with 冰棱提升伤害 1%-15% by Burst level (CHS-only
+// table). 造成的伤害提升 with no "of original DMG" is DMG Bonus, local to
+// the ordinary icicle hit only -- the giant icicle is the solo-Cryo branch
+// and can never coexist with this one.
+// BETA ASSUMPTION: each 3s tick adds the table value cumulatively and the
+// 15s duration allows at most 5 ticks, so burstRampStacks is a manual
+// 0-5 conditional (default 0); the text states no cap and no first-tick
+// timing, so whether the tick at 15s lands before the orb expires is the
+// user's stack choice, not an invented cap below 5.
+const { burstRampStacks } = allNumConditionals(info.key, true, 0, 5)
+const burstRamp_dmg_ = prod(
+  beta7350.ifOn(1),
+  cmpGE(cryoCount, 2, 1, 0),
+  burstRampStacks,
+  percent(
+    talentSubscript(burst, [
+      0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12,
+      0.13, 0.14, 0.15,
+    ])
+  )
+)
+// C1: 霜华绽发对降众天华领域内的敌人造成的伤害提升60%. The condition is
+// the ENEMY standing in the field, which is neither the A4 tick (领域内的
+// 队伍中所有角色, the characters in the field) nor the C4 stacks (C4+ only,
+// and 离开领域后，效果至多持续3秒 -- the C4 effect lingers up to 3s after
+// the enemy leaves, when this clause no longer applies). Enemy position is
+// a genuinely independent input the sheet cannot infer, so it gets its own
+// bool instead of being forced onto either tick.
+// BETA ASSUMPTION: c1EnemyInBurstField is manual (no combat timeline).
+// 造成的伤害提升60% is DMG Bonus, formula-local to every Frostflake Bloom
+// hit (live, Accord 300%, Codex 200%): the text excludes none of them.
+const { c1EnemyInBurstField } = allBoolConditionals(info.key)
+const c1Bloom_dmg_ = prod(
+  beta7350.ifOn(1),
+  cmpGE(constellation, 1, 1, 0),
+  c1EnemyInBurstField.ifOn(percent(0.6))
+)
+
 export default register(
   info.key,
   entriesForChar(info, data_gen),
@@ -152,6 +240,9 @@ export default register(
   ownBuff.premod.atk_.add(c2DiscernmentAtk_),
   ownBuff.premod.critDMG_.add(grandAccordCritDMG_),
   teamBuff.premod.dmg_.cryo.add(a4_cryo_dmg_),
+  ...allElementKeys.map((ele) =>
+    teamBuff.premod.dmg_[ele].add(a4BetaEnlightened_dmg_)
+  ),
   teamBuff.premod.dmg_.add(c4_all_dmg_),
   // WR teamBuff.premod.cryo_enemyRes_; Pando enemy preRes. Keep WR sign.
   enemyDebuff.common.preRes.cryo.add(c1_cryo_enemyRes_),
@@ -185,7 +276,8 @@ export default register(
     'charged',
     { ele: 'cryo' },
     ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
-    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_),
+    ownBuff.premod.dmg_.add(c1Bloom_dmg_)
   ),
   // "300%/200% of original DMG" (原本300%/200%的伤害) multiplies the hit
   // base through dmg()'s baseMulti; it is not folded into the DMG Bonus
@@ -203,7 +295,8 @@ export default register(
     'charged',
     { ele: 'cryo', baseMulti: singleCryoBloom },
     ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
-    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_),
+    ownBuff.premod.dmg_.add(c1Bloom_dmg_)
   ),
   dmg(
     'accord_bloom_codex',
@@ -213,7 +306,8 @@ export default register(
     'charged',
     { ele: 'cryo', baseMulti: codexBloom },
     ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
-    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_),
+    ownBuff.premod.dmg_.add(c1Bloom_dmg_)
   ),
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
@@ -223,7 +317,21 @@ export default register(
     prod(talentSubscript(skill, dm.skill.inheritedHp), final.hp)
   ),
   dmg('skill', info, 'atk', dm.skill.dmg, 'skill'),
-  dmg('burst', info, 'atk', dm.burst.dmg, 'burst'),
+  dmg(
+    'burst',
+    info,
+    'atk',
+    dm.burst.dmg,
+    'burst',
+    {},
+    ownBuff.premod.dmg_.add(burstRamp_dmg_)
+  ),
+  // Solo-Cryo replacement hit (see burstGiantIcicleTable); base is 0
+  // whenever beta is off or the team is not exactly one Cryo.
+  dmg('burst_giant_icicle', info, 'atk', burstGiantIcicleTable, 'burst', {
+    ele: 'cryo',
+    baseMulti: burstGiantIcicleGate,
+  }),
 
   customParam('skill_duration', dm.skill.duration),
   customParam('skill_cd', dm.skill.cd),

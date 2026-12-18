@@ -12,6 +12,7 @@ import type { CharacterDataGen } from '@genshin-optimizer/gi/stats'
 import type { NumNode } from '@genshin-optimizer/pando/engine'
 import { cmpGE, prod, subscript, sum } from '@genshin-optimizer/pando/engine'
 import type { FormulaArg, Stat, TagMapNodeEntries } from '../util'
+import { beta7350 } from '../common/conds'
 import {
   allStatics,
   customDmg,
@@ -209,7 +210,11 @@ const enlightenedYin = new Set<CharacterKey>([
   'Pingmo',
 ])
 
+// Gated by the global beta flag: every Accord/Grand Accord node flows
+// through accordActive (grandAccordBase inherits it), so beta7350 = 0
+// restores official 7.3.0 exactly, even with both factions in the team.
 export const accordActive = prod(
+  beta7350.ifOn(1),
   cmpGE(team.common.enlightenedYang.sum, 1, 1, 0),
   cmpGE(team.common.enlightenedYin.sum, 1, 1, 0)
 )
