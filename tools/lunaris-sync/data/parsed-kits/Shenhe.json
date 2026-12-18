@@ -119,6 +119,23 @@
         "Shenhe:effect:c6_accord_crit_dmg"
       ],
       "evidence": []
+    },
+    {
+      "id": "Shenhe:state:icy_quill",
+      "localeNames": {
+        "en": "Icy Quill",
+        "chs": "冰翎"
+      },
+      "durationSec": 10,
+      "triggerQuota": 5,
+      "quotaPerAlly": true,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:icy_quill_flat"
+      ],
+      "evidence": []
     }
   ],
   "effects": [
@@ -406,6 +423,31 @@
       "audit": {
         "ambiguityFlag": "NONE",
         "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:icy_quill_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "party",
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ]
+      },
+      "value": 82.1808,
+      "durationSec": 10,
+      "triggerQuota": 5,
+      "sourceQuote": {
+        "en": "Grants Icy Quill for 10s with 5 trigger quotas per ally, increasing Cryo DMG by 82.1808% of Shenhe ATK.",
+        "zh": "施加冰翎，持续10秒，每名角色至多触发5次，提高相当于申鹤攻击力82.1808%的冰元素伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Official Lv10 Icy Quill parity fixture for pando-compiler.spec.ts; keep when regenerating the beta kit."
       },
       "evidence": []
     }

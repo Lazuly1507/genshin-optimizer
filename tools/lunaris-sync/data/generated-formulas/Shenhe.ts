@@ -16,7 +16,7 @@ import {
   teamBuff,
 } from '../../../../libs/gi/formula/src/data/util'
 
-const { p2_press_scope, p2_hold_scope, c4_ten_skyfrost_stacks_consumed, c6_tap_quill_unlimited, c6_hold_quill_unlimited, accord_active, grand_accord_active, c6_quill_triggered } = allBoolConditionals('Shenhe')
+const { p2_press_scope, p2_hold_scope, c4_ten_skyfrost_stacks_consumed, c6_tap_quill_unlimited, c6_hold_quill_unlimited, accord_active, grand_accord_active, c6_quill_triggered, icy_quill } = allBoolConditionals('Shenhe')
 const { shenhe_skill_variant } = allListConditionals('Shenhe', ['tap', 'hold'])
 
 export const ShenheSubFaction = 'yin' as const
@@ -55,4 +55,5 @@ export const ShenheCompiledEntries: TagMapNodeEntries = [
   teamBuff.premod.critDMG_.add(cmpGE(own.char.constellation, 6, prod(prod(accord_active.ifOn(1), c6_quill_triggered.ifOn(1)), percent(0.7)), 0)),
   teamBuff.premod.dmg_.skill.add(cmpEq(shenhe_skill_variant.map({ 'hold': 1 }), 1, prod(prod(p2_hold_scope.ifOn(1)), percent(0.15)), 0)),
   teamBuff.premod.dmg_.burst.add(cmpEq(shenhe_skill_variant.map({ 'hold': 1 }), 1, prod(prod(p2_hold_scope.ifOn(1)), percent(0.15)), 0)),
+  teamBuff.formula.base.cryo.add(prod(prod(icy_quill.ifOn(1)), prod(own.final.atk.withTag({ ele: null }), percent(0.821808)))),
 ]
