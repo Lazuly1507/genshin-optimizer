@@ -1,11 +1,12 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { cmpGE, min, prod, sum } from '@genshin-optimizer/pando/engine'
 import {
   allBoolConditionals,
   allNumConditionals,
   customHeal,
+  customDmg,
   customParam,
   enemyDebuff,
   own,
@@ -14,7 +15,7 @@ import {
   register,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, shield } from './util'
+import { accordActive, grandAccordBase, dataGenToCharInfo, dmg, entriesForChar, shield } from './util'
 
 const key: CharacterKey = 'Zhongli'
 const data_gen = allStats.char.data[key]
@@ -85,6 +86,7 @@ const {
 } = own
 // WR cond(key, 'skill' | 'p1')
 const { skill } = allBoolConditionals(info.key)
+const { lithicUnity, empyrean_resonance_icd, c1_two_steles, jade_shielded, splendorous_heavens } = allBoolConditionals(info.key)
 const { p1: p1Stacks } = allNumConditionals(info.key, true, 0, 5)
 
 const skill_enemyRes_ = skill.ifOn(percent(dm.skill.enemyRes_))
@@ -109,6 +111,11 @@ const p4BurstDmgInc = cmpGE(
   4,
   prod(percent(dm.passive2.burst_), own.premod.hp.sheet('agg'))
 )
+const resonanceActive = prod(accordActive, lithicUnity.ifOn(1), empyrean_resonance_icd.ifOn(1))
+const resonanceDmg = prod(final.hp, percent(0.259), resonanceActive,
+  sum(1, prod(cmpGE(constellation, 1, prod(lithicUnity.ifOn(1), c1_two_steles.ifOn(1)), 0), percent(0.3)))
+)
+const resonanceShred = prod(resonanceActive, -1, min(prod(final.hp, 0.001, percent(0.0025)), percent(0.1)))
 
 export default register(
   info.key,
@@ -123,6 +130,9 @@ export default register(
   ),
   // WR teamBuff.premod.shield_ (whole-party, not dest-gated)
   teamBuff.premod.shield_.add(p1_shield_),
+  teamBuff.premod.shield_.add(prod(grandAccordBase, lithicUnity.ifOn(1), percent(0.25))),
+  teamBuff.premod.dmg_.add(cmpGE(constellation, 2, prod(accordActive, jade_shielded.ifOn(1), percent(0.5)), 0)),
+  allElementWithPhyKeys.map((ele) => enemyDebuff.common.preRes[ele].add(resonanceShred)),
   ownBuff.formula.base.normal.add(p4AutoDmgInc),
   ownBuff.formula.base.charged.add(p4AutoDmgInc),
   ownBuff.formula.base.plunging.add(p4AutoDmgInc),
@@ -139,6 +149,8 @@ export default register(
   ),
   dmg('skill_stele', info, 'atk', dm.skill.stele, 'skill'),
   dmg('skill_resonance', info, 'atk', dm.skill.resonance, 'skill'),
+  customDmg('accord_empyrean_resonance', 'geo', 'elemental', resonanceDmg, { cond: 'infer' }),
+  customDmg('accord_c6_splendorous_spear', 'geo', 'elemental', prod(final.hp, percent(0.59), accordActive, cmpGE(constellation, 6, 1, 0), splendorous_heavens.ifOn(1)), { cond: 'infer' }),
   dmg('skill_holdDMG', info, 'atk', dm.skill.holdDMG, 'skill'),
   shield('skill_shield', 'hp', dm.skill.shield_, dm.skill.shield, 'skill', {
     ele: 'geo',

@@ -10,7 +10,7 @@ import { locCharKeyToCharKey } from '@genshin-optimizer/gi/consts'
 import type { StatKey } from '@genshin-optimizer/gi/dm'
 import type { CharacterDataGen } from '@genshin-optimizer/gi/stats'
 import type { NumNode } from '@genshin-optimizer/pando/engine'
-import { prod, subscript, sum } from '@genshin-optimizer/pando/engine'
+import { cmpGE, prod, subscript, sum } from '@genshin-optimizer/pando/engine'
 import type { FormulaArg, Stat, TagMapNodeEntries } from '../util'
 import {
   allStatics,
@@ -20,6 +20,7 @@ import {
   own,
   ownBuff,
   percent,
+  team,
   readStat,
 } from '../util'
 
@@ -189,6 +190,31 @@ const enlightenedCharKeys = new Set<CharacterKey>([
   'Pingmo',
   'Qingping',
 ])
+const enlightenedYang = new Set<CharacterKey>([
+  'Chongyun',
+  'Ganyu',
+  'HuTao',
+  'Keqing',
+  'Xiao',
+  'Yanfei',
+  'Zhongli',
+  'Pingmo',
+])
+const enlightenedYin = new Set<CharacterKey>([
+  'Qingping',
+  'Shenhe',
+  'Xianyun',
+  'Yelan',
+  'Zhongli',
+  'Pingmo',
+])
+
+export const accordActive = prod(
+  cmpGE(team.common.enlightenedYang.sum, 1, 1, 0),
+  cmpGE(team.common.enlightenedYin.sum, 1, 1, 0)
+)
+
+export const grandAccordBase = prod(accordActive, cmpGE(team.common.enlightened.sum, 2, 1, 0))
 
 /** WR `flags.isMoonsign`. Written as `own.common.moonsign`; read `team.common.moonsign`. */
 const moonsignCharKeys = new Set<CharacterKey>([
@@ -247,6 +273,8 @@ export function entriesForChar(
     ...(enlightenedCharKeys.has(key)
       ? [ownBuff.common.enlightened.add(1)]
       : []),
+    ...(enlightenedYang.has(key) ? [ownBuff.common.enlightenedYang.add(1)] : []),
+    ...(enlightenedYin.has(key) ? [ownBuff.common.enlightenedYin.add(1)] : []),
 
     // Listing (formulas)
     ownBuff.listing.formulas.add(listingItem(own.final.hp)),

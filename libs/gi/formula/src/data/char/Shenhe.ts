@@ -1,10 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { cmpEq, cmpGE, prod } from '@genshin-optimizer/pando/engine'
 import { destIsActive } from '../common/conds'
 import {
   allListConditionals,
   allNumConditionals,
+  allBoolConditionals,
   customParam,
   enemyDebuff,
   own,
@@ -12,8 +13,16 @@ import {
   percent,
   register,
   teamBuff,
+  target,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import {
+  accordActive,
+  dataGenToCharInfo,
+  dmg,
+  entriesForChar,
+  grandAccordBase,
+  talentSubscript,
+} from './util'
 
 const key: CharacterKey = 'Shenhe'
 const data_gen = allStats.char.data[key]
@@ -89,6 +98,8 @@ const {
   char: { skill, burst, ascension, constellation },
 } = own
 const { quill } = allListConditionals(info.key, ['quill'])
+const { accord_active, grand_accord_active, c6_quill_triggered } = allBoolConditionals(info.key)
+const { shenhe_skill_variant } = allListConditionals(info.key, ['tap', 'hold'])
 const { burst: burstCond } = allListConditionals(info.key, ['burst'])
 const { asc1 } = allListConditionals(info.key, ['field'])
 const { asc4 } = allListConditionals(info.key, ['press'])
@@ -134,6 +145,13 @@ const c2_cryo_critDMG_ = prod(
   cmpGE(constellation, 2, percent(asc1.map({ field: dm.passive1.cryo_dmg_ })))
 )
 const c4Inc = cmpGE(constellation, 4, prod(c4, percent(dm.constellation4.dmg_)))
+const c2Accord = cmpGE(constellation, 2, accordActive)
+const grandAccordAtk = prod(grandAccordBase, grand_accord_active.ifOn(percent(0.3)))
+const c6AccordCrit = cmpGE(
+  constellation,
+  6,
+  prod(accordActive, c6_quill_triggered.ifOn(percent(0.7)))
+)
 
 export default register(
   info.key,
@@ -143,8 +161,24 @@ export default register(
   ownBuff.char.burst.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.dmg_.skill.add(c4Inc),
+  ownBuff.premod.atk_.add(grandAccordAtk),
+  teamBuff.premod.critDMG_.add(c6AccordCrit),
+  ...(['normal', 'charged', 'plunging', 'skill', 'burst'] as const).flatMap(
+    (move) =>
+      teamBuff.premod.dmg_[move].addOnce(
+        key,
+        cmpEq(
+          shenhe_skill_variant.map({ tap: 1, hold: 1 }),
+          1,
+          prod(c2Accord, percent(0.6))
+        )
+      )
+  ),
   // WR teamBuff.premod.cryo_dmgInc → formula.base.cryo
   teamBuff.formula.base.cryo.add(quillDmgInc),
+  teamBuff.formula.base.hydro.add(
+    prod(quillDmgInc, accordActive, cmpGE(target.common.enlightened, 1, 1))
+  ),
   enemyDebuff.common.preRes.cryo.add(burstRes_),
   enemyDebuff.common.preRes.physical.add(burstRes_),
   teamBuff.premod.dmg_.cryo.add(a1_cryo_dmg_),

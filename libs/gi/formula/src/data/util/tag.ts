@@ -132,6 +132,8 @@ export const ownTag = {
     hexerei: isoSum,
     /** 1 for Enlightened (启玄, beta 7.3.50) characters. */
     enlightened: isoSum,
+    enlightenedYang: isoSum,
+    enlightenedYin: isoSum,
     /** 1 when WR `flags.radiance` is `'sc'`. */
     radianceSc: isoSum,
     /** 1 when this member is on-field and has `ele`. Team max is `active.charEle`. */

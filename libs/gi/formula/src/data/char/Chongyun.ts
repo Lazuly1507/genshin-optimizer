@@ -14,7 +14,7 @@ import {
   register,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import { accordActive, grandAccordBase, dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
 
 const key: CharacterKey = 'Chongyun'
 const data_gen = allStats.char.data[key]
@@ -84,6 +84,7 @@ const {
   char: { skill, ascension, constellation },
 } = own
 const { c6 } = allBoolConditionals(info.key)
+const { accordC6, grandAccord } = allBoolConditionals(info.key)
 const { skill: skillField } = allListConditionals(info.key, ['activeInArea'])
 const { asc4 } = allListConditionals(info.key, ['hit'])
 
@@ -103,6 +104,15 @@ const a4_cryo_enemyRes_ = cmpGE(ascension, 4, asc4.map({ hit: -0.1 }))
 const c6_burst_dmg_ = c6.ifOn(
   cmpGE(constellation, 6, percent(dm.constellation6.burst_dmg_))
 )
+const accordC6Crit = prod(
+  accordActive,
+  accordC6.ifOn(cmpGE(constellation, 6, percent(0.6)))
+)
+const grandSkill = prod(
+  grandAccordBase,
+  grandAccord.ifOn(inArea),
+  percent(1)
+)
 
 export default register(
   info.key,
@@ -112,6 +122,8 @@ export default register(
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.dmg_.burst.add(c6_burst_dmg_),
+  ownBuff.premod.critDMG_.add(accordC6Crit),
+  ownBuff.premod.dmg_.skill.add(grandSkill),
   teamBuff.premod.atkSPD_.add(a1_atkSPD_),
   // WR teamBuff.premod.cryo_enemyRes_ (attacker tag); Pando enemy preRes. Keep WR sign.
   enemyDebuff.common.preRes.cryo.add(a4_cryo_enemyRes_),
@@ -145,6 +157,26 @@ export default register(
   dmg('a4', info, 'atk', dm.skill.dmg, 'skill', {
     cond: cmpGE(ascension, 4, 'infer', ''),
   }),
+  // BETA ASSUMPTION: Lunaris maps Cryo explosion DMG to the Skill Lv.1–15 table.
+  customDmg(
+    'accord_coordinated_blade',
+    'cryo',
+    'elemental',
+    prod(
+      accordActive,
+      cmpGE(ascension, 4, 1, 0),
+      inArea,
+      final.atk,
+      percent(
+        talentSubscript(skill, [
+          1.7204, 1.8494, 1.9785, 2.1505, 2.2795, 2.4086, 2.5806, 2.7526,
+          2.9247, 3.0967, 3.2688, 3.4408, 3.6558, 3.8709, 4.0859,
+        ])
+      ),
+      percent(0.4)
+    ),
+    { cond: 'infer' }
+  ),
   customDmg(
     'c1',
     info.ele,
