@@ -101,10 +101,17 @@ describe('Accord beta numeric behavior', () => {
     const solo = calc([{ key: 'Zhongli' }], [['Zhongli', 0, 'skill', 1]])
     const duo = calc([{ key: 'Zhongli' }, { key: 'Chongyun' }], [
       ['Zhongli', 0, 'lithicUnity', 1], ['Zhongli', 0, 'jade_shielded', 1],
-      ['Zhongli', 0, 'splendorous_heavens', 1],
+      ['Zhongli', 0, 'splendorous_heavens', 1], ['Zhongli', 0, 'grandAccordActive', 1],
     ])
     expect(premod(solo, '0', 'shield_')).toBe(0)
     expect(premod(duo, '0', 'shield_')).toBeCloseTo(0.25)
+    // Grand Accord is a triggered 30s window (8s trigger, 18s ICD), not a
+    // party-composition passive: base satisfied + Lithic Unity up, but the
+    // trigger tick off, still grants no shield strength.
+    const untriggered = calc([{ key: 'Zhongli' }, { key: 'Chongyun' }], [
+      ['Zhongli', 0, 'lithicUnity', 1],
+    ])
+    expect(premod(untriggered, '0', 'shield_')).toBe(0)
     expect(premod(calc([{ key: 'Zhongli', constellation: 1 }, { key: 'Chongyun' }], [['Zhongli', 0, 'jade_shielded', 1]]), '1', 'dmg_')).toBe(0)
     expect(premod(calc([{ key: 'Zhongli', constellation: 2 }, { key: 'Chongyun' }], [['Zhongli', 0, 'jade_shielded', 1]]), '1', 'dmg_')).toBeCloseTo(0.5)
     expect(formula(duo, '0', 'accord_c6_splendorous_spear')).toBe(0)

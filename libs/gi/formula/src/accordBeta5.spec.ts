@@ -134,6 +134,14 @@ describe('Phase 5-0 Pingmo/Qingping scaffold', () => {
       ['Pingmo', 'Yelan'],
       { yang: 1, yin: 2, enlightened: 2, accordActive: 1, grandAccordBase: 1 },
     ],
+    // BETA ASSUMPTION (see data/char/util.ts): CHS only requires another
+    // character with the opposite trait, so two dual-faction characters
+    // satisfy each other; no single-faction character is required.
+    [
+      'Pingmo + Zhongli (both dual-faction) turns Accord and Grand on',
+      ['Pingmo', 'Zhongli'],
+      { yang: 2, yin: 2, enlightened: 2, accordActive: 1, grandAccordBase: 1 },
+    ],
   ])('%s', (_name, keys, expected) => {
     expect(counters(calc(keys as string[]))).toEqual(expected)
   })

@@ -214,6 +214,10 @@ export const accordActive = prod(
   cmpGE(team.common.enlightenedYin.sum, 1, 1, 0)
 )
 
+// BETA ASSUMPTION: two dual-faction characters (Pingmo + Zhongli) satisfy
+// Grand Accord. The CHS text only requires 另一名拥有与之相反的启玄特性的角色
+// (another character with the opposite trait) and never excludes
+// dual-faction characters or requires a single-faction one.
 export const grandAccordBase = prod(accordActive, cmpGE(team.common.enlightened.sum, 2, 1, 0))
 
 /** WR `flags.isMoonsign`. Written as `own.common.moonsign`; read `team.common.moonsign`. */

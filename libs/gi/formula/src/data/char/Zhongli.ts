@@ -86,7 +86,11 @@ const {
 } = own
 // WR cond(key, 'skill' | 'p1')
 const { skill } = allBoolConditionals(info.key)
-const { lithicUnity, empyrean_resonance_icd, c1_two_steles, jade_shielded, splendorous_heavens } = allBoolConditionals(info.key)
+// BETA ASSUMPTION: `grandAccordActive` = Grand Accord triggered (another
+// opposite-faction character used Skill/Burst within the prior 8s; 30s
+// duration, 18s ICD). The sheet has no combat timeline, so the window is a
+// manual conditional, separate from `lithicUnity` (the recipient condition).
+const { lithicUnity, empyrean_resonance_icd, c1_two_steles, jade_shielded, splendorous_heavens, grandAccordActive } = allBoolConditionals(info.key)
 const { p1: p1Stacks } = allNumConditionals(info.key, true, 0, 5)
 
 const skill_enemyRes_ = skill.ifOn(percent(dm.skill.enemyRes_))
@@ -130,7 +134,7 @@ export default register(
   ),
   // WR teamBuff.premod.shield_ (whole-party, not dest-gated)
   teamBuff.premod.shield_.add(p1_shield_),
-  teamBuff.premod.shield_.add(prod(grandAccordBase, lithicUnity.ifOn(1), percent(0.25))),
+  teamBuff.premod.shield_.add(prod(grandAccordBase, grandAccordActive.ifOn(1), lithicUnity.ifOn(1), percent(0.25))),
   teamBuff.premod.dmg_.add(cmpGE(constellation, 2, prod(accordActive, jade_shielded.ifOn(1), percent(0.5)), 0)),
   allElementWithPhyKeys.map((ele) => enemyDebuff.common.preRes[ele].add(resonanceShred)),
   ownBuff.formula.base.normal.add(p4AutoDmgInc),
