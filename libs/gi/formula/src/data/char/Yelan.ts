@@ -1,14 +1,17 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import {
+  cmpEq,
   cmpGE,
   cmpNE,
+  min,
   prod,
   subscript,
   sum,
 } from '@genshin-optimizer/pando/engine'
 import { destIsActive } from '../common/conds'
 import {
+  allBoolConditionals,
   allNumConditionals,
   customDmg,
   customParam,
@@ -18,7 +21,14 @@ import {
   register,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import {
+  accordActive,
+  dataGenToCharInfo,
+  dmg,
+  entriesForChar,
+  grandAccordBase,
+  talentSubscript,
+} from './util'
 
 const key: CharacterKey = 'Yelan'
 const data_gen = allStats.char.data[key]
@@ -129,6 +139,55 @@ const c4_hp_ = cmpGE(
   prod(c4Stacks, percent(dm.constellation4.bonusHp_))
 )
 
+// Beta 7.3.50 Accord (A4/P4/C2/C6). Utility only, no stat nodes: the
+// C2 water arrow counting as an Exquisite Breakthrough Barb (modeled
+// only through the barb-scoped Grand/C6 nodes below) and its 1.8s ICD.
+// BETA ASSUMPTION: Breakthrough consumption, C2 barb-hit stacks, and
+// Grand Accord being active are manual conditionals because the sheet
+// has no combat timeline; off-field recipients follow the destination
+// active flag.
+const { breakthroughConsumed, grandAccordActive } = allBoolConditionals(
+  info.key
+)
+const { c2AccordStacks } = allNumConditionals(info.key, true, 0, 10)
+// C2 Accord raises both the Adapt With Ease bonus and its cap by 4% per
+// barb hit, up to +40% (10 stacks), so the live 50% cap becomes 90%.
+// Gated on the dice ramp being up, so stacks alone grant nothing.
+const c2AccordBonus_ = prod(
+  accordActive,
+  cmpGE(ascension, 4, 1, 0),
+  cmpGE(constellation, 2, 1, 0),
+  cmpGE(a4Stacks, 1, 1, 0),
+  c2AccordStacks,
+  percent(0.04)
+)
+const a4TotalDmg_ = min(
+  sum(a4Dmg_, c2AccordBonus_),
+  sum(percent(0.5), c2AccordBonus_)
+)
+// A4 Accord: off-field characters receive the above DMG increase at 60%
+// effectiveness, C2 portion included; the active character keeps the
+// full live value, never 160%.
+const a4OffFieldDmg_ = prod(accordActive, a4TotalDmg_, percent(0.6))
+// C6 Accord is barb-only, so this stays formula-local below.
+// BETA ASSUMPTION: the C6 Mastermind barbs and the C2 water arrow (which
+// Accord counts as an Exquisite Breakthrough Barb) share the barb scope.
+const c6BarbCritDMG_ = prod(
+  accordActive,
+  cmpGE(constellation, 6, 1, 0),
+  percent(1.0)
+)
+// Grand Accord wording is 造成的伤害提升60% with no "of original DMG",
+// so it is DMG Bonus in the dmg_ bucket, not a base multiplier.
+const grandAccordBarbDmg_ = prod(
+  grandAccordBase,
+  grandAccordActive.ifOn(percent(0.6))
+)
+const barbBuffs = () => [
+  ownBuff.premod.critDMG_.add(c6BarbCritDMG_),
+  ownBuff.premod.dmg_.add(grandAccordBarbDmg_),
+]
+
 export default register(
   info.key,
   entriesForChar(info, data_gen),
@@ -137,8 +196,10 @@ export default register(
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.hp_.add(a1_hp_),
-  // WR teamBuff.premod.all_dmg_ dest-gated to active.
-  teamBuff.premod.dmg_.add(cmpNE(destIsActive, 0, a4Dmg_)),
+  // WR teamBuff.premod.all_dmg_ dest-gated to active; Accord adds the
+  // off-field 60% share, and C2 stacks raise bonus and cap together.
+  teamBuff.premod.dmg_.add(cmpNE(destIsActive, 0, a4TotalDmg_)),
+  teamBuff.premod.dmg_.add(cmpEq(destIsActive, 0, a4OffFieldDmg_, 0)),
   teamBuff.premod.hp_.add(c4_hp_),
 
   dm.normal.hitArr.flatMap((arr, i) =>
@@ -150,7 +211,15 @@ export default register(
   dmg('charged_aimedCharged', info, 'atk', dm.charged.aimedCharged, 'charged', {
     ele: 'hydro',
   }),
-  dmg('charged_barb', info, 'hp', dm.charged.barb, 'charged', { ele: 'hydro' }),
+  dmg(
+    'charged_barb',
+    info,
+    'hp',
+    dm.charged.barb,
+    'charged',
+    { ele: 'hydro' },
+    ...barbBuffs()
+  ),
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
   ),
@@ -162,7 +231,18 @@ export default register(
     'hydro',
     'burst',
     prod(percent(dm.constellation2.arrowDmg_), final.hp),
-    { cond: cmpGE(constellation, 2, 'infer', '') }
+    { cond: cmpGE(constellation, 2, 'infer', '') },
+    ...barbBuffs()
+  ),
+  // P4 Accord: coordinated attack consumes Breakthrough and fires an
+  // Exquisite Breakthrough Barb, 8% Max HP AoE Hydro, Burst DMG.
+  customDmg(
+    'accord_exquisite_barb',
+    'hydro',
+    'burst',
+    prod(accordActive, breakthroughConsumed.ifOn(percent(0.08)), final.hp),
+    {},
+    ...barbBuffs()
   ),
   customDmg(
     'c6',
@@ -173,7 +253,8 @@ export default register(
       percent(dm.constellation6.dmg_),
       final.hp
     ),
-    { cond: cmpGE(constellation, 6, 'infer', '') }
+    { cond: cmpGE(constellation, 6, 'infer', '') },
+    ...barbBuffs()
   ),
 
   customParam('skill_cd', dm.skill.cd),

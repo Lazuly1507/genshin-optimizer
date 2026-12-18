@@ -1,10 +1,11 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpGE, min, prod } from '@genshin-optimizer/pando/engine'
+import { cmpGE, max, min, prod, sum } from '@genshin-optimizer/pando/engine'
 import { infusionPrio } from '../common/dmg'
 import {
   allBoolConditionals,
+  allNumConditionals,
   customHeal,
   customParam,
   notOwnBuff,
@@ -13,7 +14,14 @@ import {
   percent,
   register,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import {
+  accordActive,
+  dataGenToCharInfo,
+  dmg,
+  entriesForChar,
+  grandAccordBase,
+  talentSubscript,
+} from './util'
 
 const key: CharacterKey = 'HuTao'
 const data_gen = allStats.char.data[key]
@@ -134,6 +142,88 @@ const c6_res_ = ButterflysEmbrace.ifOn(
   cmpGE(constellation, 6, percent(dm.constellation6.elePhysResInc))
 )
 
+// Beta 7.3.50 Accord (P4/C1/C2/C6/Grand). Utility only, no stat nodes:
+// Normal Attacks applying Blood Blossom in Paramita Papilio (C2), no new
+// Umbra Papilionis stacks after 3 Charged Attacks in one Papilio, the C6
+// enhanced activation threshold (HP at or below 50%, 30s ICD; the live
+// ButterflysEmbrace conditional is the state tick) and its 40% Max HP
+// fatal-hit heal, and the Burst single-target Accord heal (CHS states only
+// an unspecified ratio, 一定比例, so no heal node is invented from EN).
+// BETA ASSUMPTION: Umbra stacks consumed, the enemy being under Blood
+// Blossom, and Grand Accord being active are manual conditionals because
+// the sheet has no combat timeline.
+const { bloodBlossomHit, grandAccordActive } = allBoolConditionals(info.key)
+const { umbraStacks } = allNumConditionals(info.key, true, 0, 4)
+const papilio = GuideToAfterlifeVoyage.ifOn(1)
+// P4 Accord is 造成原本175%/110%的伤害 ("of their original DMG") during
+// Paramita Papilio, so it multiplies the hit base through baseMulti, not
+// the DMG Bonus bucket.
+// BETA ASSUMPTION: gi-formula has no independent-multiplier bucket, so
+// baseMulti scales the talent base only; flat formula.base additions
+// (C1 Umbra, C2 Blood Blossom, teammates) are added once, not multiplied.
+const p4NormalMulti = sum(
+  1,
+  prod(accordActive, papilio, percent(0.75))
+)
+const p4ChargedMulti = sum(
+  1,
+  prod(accordActive, papilio, percent(0.1))
+)
+// Grand Accord text is unscoped ("Hu Tao's CRIT DMG"), so it is global.
+const grandAccordCritDMG_ = prod(
+  grandAccordBase,
+  grandAccordActive.ifOn(percent(0.4))
+)
+// C1 Accord: Normal/Charged DMG +33% in Papilio is 造成的伤害提升33%
+// with no "of original DMG", so it is DMG Bonus. Umbra Papilionis is flat
+// Base DMG on the consuming Charged Attack, not a separate hit: 30% ATK
+// per stack, and consuming at least 4 stacks further adds 380% ATK
+// (进一步), so 4 stacks total 500% ATK, not a 380% replacement.
+const c1AccordNormalChargedDmg_ = prod(
+  accordActive,
+  cmpGE(constellation, 1, 1, 0),
+  papilio,
+  percent(0.33)
+)
+const c1Umbra_charged_dmgInc = prod(
+  accordActive,
+  cmpGE(constellation, 1, 1, 0),
+  papilio,
+  sum(
+    prod(umbraStacks, percent(0.3)),
+    cmpGE(umbraStacks, 4, percent(3.8), 0)
+  ),
+  final.atk
+)
+// C2 Accord: CHS canonical values are Normal +3% / Charged +3.33% of
+// current Max HP on Blood Blossom opponents (EN reverses the order and
+// snapshots HP at application). Flat Base DMG, separate from the live C2
+// Blood Blossom skill dmgInc above. The clause states no Papilio gate.
+const c2AccordGate = prod(
+  accordActive,
+  cmpGE(constellation, 2, 1, 0),
+  bloodBlossomHit.ifOn(1)
+)
+const c2Accord_normal_dmgInc = prod(c2AccordGate, percent(0.03), final.hp)
+const c2Accord_charged_dmgInc = prod(
+  c2AccordGate,
+  percent(0.0333),
+  final.hp
+)
+// C6 Accord: during the enhanced window, each 1% CRIT Rate over 100%
+// grants 1.5% CRIT DMG, capped at 150% (CHS; EN "grant her 150% CRIT DMG"
+// per 1% is a typo). Reads total CRIT Rate, live C6 +100% included; the
+// live +100% CRIT Rate / +200% RES nodes above are untouched.
+const c6AccordOverflowCritDMG_ = prod(
+  accordActive,
+  cmpGE(constellation, 6, 1, 0),
+  ButterflysEmbrace.ifOn(1),
+  min(
+    percent(1.5),
+    prod(percent(1.5), max(sum(own.premod.critRate_, -1), 0))
+  )
+)
+
 export default register(
   info.key,
   entriesForChar(info, data_gen),
@@ -151,13 +241,24 @@ export default register(
   ownBuff.formula.base.skill.add(c2_skill_dmgInc),
   notOwnBuff.premod.critRate_.add(c4_critRate_),
   ownBuff.premod.critRate_.add(c6_critRate_),
+  ownBuff.premod.critDMG_.add(grandAccordCritDMG_),
+  ownBuff.premod.critDMG_.add(c6AccordOverflowCritDMG_),
+  ownBuff.premod.dmg_.normal.add(c1AccordNormalChargedDmg_),
+  ownBuff.premod.dmg_.charged.add(c1AccordNormalChargedDmg_),
+  ownBuff.formula.base.charged.add(c1Umbra_charged_dmgInc),
+  ownBuff.formula.base.normal.add(c2Accord_normal_dmgInc),
+  ownBuff.formula.base.charged.add(c2Accord_charged_dmgInc),
   allElementWithPhyKeys.map((ele) => ownBuff.premod.res_[ele].add(c6_res_)),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
-    dmg(`normal_${i}`, info, 'atk', arr, 'normal')
+    dmg(`normal_${i}`, info, 'atk', arr, 'normal', {
+      baseMulti: p4NormalMulti,
+    })
   ),
-  dmg('charged', info, 'atk', dm.charged.dmg, 'charged'),
+  dmg('charged', info, 'atk', dm.charged.dmg, 'charged', {
+    baseMulti: p4ChargedMulti,
+  }),
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
   ),

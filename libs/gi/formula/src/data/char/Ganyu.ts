@@ -1,6 +1,6 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { cmpEq, cmpGE, prod } from '@genshin-optimizer/pando/engine'
 import { destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
@@ -11,9 +11,17 @@ import {
   ownBuff,
   percent,
   register,
+  team,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import {
+  accordActive,
+  dataGenToCharInfo,
+  dmg,
+  entriesForChar,
+  grandAccordBase,
+  talentSubscript,
+} from './util'
 
 const key: CharacterKey = 'Ganyu'
 const data_gen = allStats.char.data[key]
@@ -92,6 +100,48 @@ const c1_cryo_enemyRes_ = C1.ifOn(
 )
 const c4_all_dmg_ = cmpGE(constellation, 4, prod(C4, percent(0.05)))
 
+// Beta 7.3.50 Accord (P4/C2/C6). Utility only, no stat nodes: Accord
+// grants Trail of the Qilin 1 extra usage; Sagefrost Codex holds at most
+// 2 stacks (3 at C2). One Codex stack is consumed per qualifying arrow.
+// BETA ASSUMPTION: Ice Lotus proximity, Codex consumption, the C2
+// Discernment window, the C6 first-arrow window, and Grand Accord being
+// active are manual conditionals because the sheet has no combat timeline.
+const {
+  iceLotusNearby,
+  codexConsumed,
+  c2Discernment,
+  c6FirstArrow,
+  grandAccordActive,
+} = allBoolConditionals(info.key)
+const cryoCount = team.common.count.cryo
+const singleCryoBloom = prod(
+  accordActive,
+  cmpEq(cryoCount, 1, 1, 0),
+  iceLotusNearby.ifOn(percent(3))
+)
+const codexBloom = prod(
+  accordActive,
+  cmpGE(cryoCount, 2, 1, 0),
+  codexConsumed.ifOn(percent(2))
+)
+const c2DiscernmentAtk_ = prod(
+  accordActive,
+  cmpGE(constellation, 2, 1, 0),
+  c2Discernment.ifOn(percent(0.5))
+)
+// C6 Accord: only the first Frostflake Arrow after the Skill and the
+// Bloom it triggers, so this is formula-local below, not a global buff.
+const c6FirstArrowCritDMG_ = prod(
+  accordActive,
+  cmpGE(constellation, 6, 1, 0),
+  c6FirstArrow.ifOn(percent(0.6))
+)
+// Grand Accord text is unscoped ("Ganyu's CRIT DMG"), so it is global.
+const grandAccordCritDMG_ = prod(
+  grandAccordBase,
+  grandAccordActive.ifOn(percent(0.4))
+)
+
 export default register(
   info.key,
   entriesForChar(info, data_gen),
@@ -99,6 +149,8 @@ export default register(
   ownBuff.char.burst.add(cmpGE(constellation, 3, 3)),
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
+  ownBuff.premod.atk_.add(c2DiscernmentAtk_),
+  ownBuff.premod.critDMG_.add(grandAccordCritDMG_),
   teamBuff.premod.dmg_.cryo.add(a4_cryo_dmg_),
   teamBuff.premod.dmg_.add(c4_all_dmg_),
   // WR teamBuff.premod.cryo_enemyRes_; Pando enemy preRes. Keep WR sign.
@@ -122,7 +174,8 @@ export default register(
     {
       ele: 'cryo',
     },
-    ownBuff.premod.critRate_.add(a1_frostflake_critRate_)
+    ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
   ),
   dmg(
     'charged_frostflakeBloom',
@@ -131,7 +184,36 @@ export default register(
     dm.charged.frostflakeBloom,
     'charged',
     { ele: 'cryo' },
-    ownBuff.premod.critRate_.add(a1_frostflake_critRate_)
+    ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
+  ),
+  // "300%/200% of original DMG" (原本300%/200%的伤害) multiplies the hit
+  // base through dmg()'s baseMulti; it is not folded into the DMG Bonus
+  // bucket. Separate formulas keep the live Bloom untouched when the
+  // condition is off: the 300% formula is that arrow's Bloom, the 200%
+  // formula is the extra Codex-triggered Bloom.
+  // BETA ASSUMPTION: gi-formula has no independent-multiplier bucket, so
+  // baseMulti scales the talent base only; flat formula.base additions
+  // from teammates are added once, not multiplied by 300%/200%.
+  dmg(
+    'accord_bloom_single_cryo',
+    info,
+    'atk',
+    dm.charged.frostflakeBloom,
+    'charged',
+    { ele: 'cryo', baseMulti: singleCryoBloom },
+    ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
+  ),
+  dmg(
+    'accord_bloom_codex',
+    info,
+    'atk',
+    dm.charged.frostflakeBloom,
+    'charged',
+    { ele: 'cryo', baseMulti: codexBloom },
+    ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
+    ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_)
   ),
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')

@@ -1,7 +1,8 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
-import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { cmpGE, prod, sum } from '@genshin-optimizer/pando/engine'
 import {
+  allBoolConditionals,
   allListConditionals,
   allNumConditionals,
   customDmg,
@@ -10,8 +11,16 @@ import {
   ownBuff,
   percent,
   register,
+  target,
+  teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar } from './util'
+import {
+  accordActive,
+  dataGenToCharInfo,
+  dmg,
+  entriesForChar,
+  grandAccordBase,
+} from './util'
 
 const key: CharacterKey = 'Keqing'
 const data_gen = allStats.char.data[key]
@@ -108,6 +117,39 @@ const c6_electro_dmg_ = cmpGE(
   prod(c6Stack, percent(dm.constellation6.electroInc))
 )
 
+// Beta 7.3.50 Accord (charged/P4/C4/Grand). Utility only, no stat nodes:
+// the stiletto applies Thunderbrand for 10s, and a Burst final hit on an
+// unmarked opponent applies it instead of firing the Starslash. The
+// Charged Attack Accord Starslash (in the normal-attack text, not C1) and
+// the C2 first-strike Starslash state no coefficient; 280% is specific to
+// the P4 final-hit clause, so no hit node is invented for either.
+// BETA ASSUMPTION: the enemy being Thunderbranded, the C4 marked-hit
+// window, and Grand Accord being active are manual conditionals because
+// the sheet has no combat timeline.
+const { thunderbranded, c4MarkedHit, grandAccordActive } =
+  allBoolConditionals(info.key)
+// C4 Accord: during the marked-hit window, all Enlightened party members
+// (Keqing included, 所有启玄角色) gain 20% Skill and Burst DMG.
+const c4AccordSkillBurstDmg_ = prod(
+  accordActive,
+  cmpGE(constellation, 4, 1, 0),
+  c4MarkedHit.ifOn(percent(0.2)),
+  cmpGE(target.common.enlightened, 1, 1)
+)
+// Grand Accord is 造成原本115%/125%的伤害 ("of original DMG"), so it
+// multiplies the hit base through baseMulti, not the DMG Bonus bucket.
+// BETA ASSUMPTION: gi-formula has no independent-multiplier bucket, so
+// baseMulti scales the talent base only; flat formula.base additions
+// from teammates are added once, not multiplied.
+const grandNormalChargedMulti = sum(
+  1,
+  prod(grandAccordBase, grandAccordActive.ifOn(percent(0.15)))
+)
+const grandSkillBurstMulti = sum(
+  1,
+  prod(grandAccordBase, grandAccordActive.ifOn(percent(0.25)))
+)
+
 export default register(
   info.key,
   entriesForChar(info, data_gen),
@@ -119,23 +161,34 @@ export default register(
   ownBuff.premod.enerRech_.add(afterBurst_enerRech_),
   ownBuff.premod.atk_.add(afterReact_atk_),
   ownBuff.premod.dmg_.electro.add(c6_electro_dmg_),
+  teamBuff.premod.dmg_.skill.add(c4AccordSkillBurstDmg_),
+  teamBuff.premod.dmg_.burst.add(c4AccordSkillBurstDmg_),
 
   dm.normal.hitArr.flatMap((arr, i) => [
-    ...dmg(`normal_${i}`, info, 'atk', arr, 'normal'),
+    ...dmg(`normal_${i}`, info, 'atk', arr, 'normal', {
+      baseMulti: grandNormalChargedMulti,
+    }),
     ...dmg(`normal_${i}_electro`, info, 'atk', arr, 'normal', {
       ele: 'electro',
       cond: infusionOn,
+      baseMulti: grandNormalChargedMulti,
     }),
   ]),
-  dmg('charged_1', info, 'atk', dm.charged.dmg1, 'charged'),
-  dmg('charged_2', info, 'atk', dm.charged.dmg2, 'charged'),
+  dmg('charged_1', info, 'atk', dm.charged.dmg1, 'charged', {
+    baseMulti: grandNormalChargedMulti,
+  }),
+  dmg('charged_2', info, 'atk', dm.charged.dmg2, 'charged', {
+    baseMulti: grandNormalChargedMulti,
+  }),
   dmg('charged_1_electro', info, 'atk', dm.charged.dmg1, 'charged', {
     ele: 'electro',
     cond: infusionOn,
+    baseMulti: grandNormalChargedMulti,
   }),
   dmg('charged_2_electro', info, 'atk', dm.charged.dmg2, 'charged', {
     ele: 'electro',
     cond: infusionOn,
+    baseMulti: grandNormalChargedMulti,
   }),
   Object.entries(dm.plunging).flatMap(([k, v]) => [
     ...dmg(`plunging_${k}`, info, 'atk', v, 'plunging'),
@@ -144,18 +197,46 @@ export default register(
       cond: infusionOn,
     }),
   ]),
-  dmg('skill_stiletto', info, 'atk', dm.skill.stiletto, 'skill'),
-  dmg('skill_slash', info, 'atk', dm.skill.slash, 'skill'),
-  dmg('skill_thunderclap', info, 'atk', dm.skill.thunderclap, 'skill'),
-  dmg('burst_initial', info, 'atk', dm.burst.initial, 'burst'),
-  dmg('burst_slash', info, 'atk', dm.burst.slash, 'burst'),
-  dmg('burst_final', info, 'atk', dm.burst.final, 'burst'),
+  dmg('skill_stiletto', info, 'atk', dm.skill.stiletto, 'skill', {
+    baseMulti: grandSkillBurstMulti,
+  }),
+  dmg('skill_slash', info, 'atk', dm.skill.slash, 'skill', {
+    baseMulti: grandSkillBurstMulti,
+  }),
+  dmg('skill_thunderclap', info, 'atk', dm.skill.thunderclap, 'skill', {
+    baseMulti: grandSkillBurstMulti,
+  }),
+  dmg('burst_initial', info, 'atk', dm.burst.initial, 'burst', {
+    baseMulti: grandSkillBurstMulti,
+  }),
+  dmg('burst_slash', info, 'atk', dm.burst.slash, 'burst', {
+    baseMulti: grandSkillBurstMulti,
+  }),
+  dmg('burst_final', info, 'atk', dm.burst.final, 'burst', {
+    baseMulti: grandSkillBurstMulti,
+  }),
   customDmg(
     'c1',
     info.ele,
     'elemental',
     prod(percent(dm.constellation1.dmg), final.atk),
     { cond: cmpGE(constellation, 1, 'infer', '') }
+  ),
+
+  // P4 Accord: Burst final hit on a Thunderbranded opponent fires a
+  // Sublime Starslash, 280% ATK Electro, considered Elemental Skill DMG,
+  // so Grand Accord's Skill multiplier applies to it as well.
+  customDmg(
+    'accord_sublime_starslash',
+    'electro',
+    'skill',
+    prod(
+      accordActive,
+      thunderbranded.ifOn(percent(2.8)),
+      grandSkillBurstMulti,
+      final.atk
+    ),
+    {}
   ),
 
   customParam('charged_stamina', dm.charged.stamina),
