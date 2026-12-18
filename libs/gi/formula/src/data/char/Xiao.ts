@@ -6,12 +6,14 @@ import {
   allListConditionals,
   allNumConditionals,
   customParam,
+  customDmg,
   own,
   ownBuff,
   percent,
   register,
+  teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import { accordActive, dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
 
 const key: CharacterKey = 'Xiao'
 const data_gen = allStats.char.data[key]
@@ -93,6 +95,10 @@ const { a4SkillStack } = allNumConditionals(
   0,
   dm.passive2.maxStacks
 )
+// BETA ASSUMPTION: Feathered Fight consumption is represented by a manual stack count.
+const { accordFeatheredFight } = allNumConditionals(info.key, true, 0, 3)
+// BETA ASSUMPTION: Taking damage is a manual conditional; C2 can stack up to three times.
+const { c2DamageTaken } = allNumConditionals(info.key, true, 0, 3)
 
 const inBurstOn = inBurst.map({ inBurst: 1 })
 const infusionOn = cmpGE(inBurstOn, 1, 'infer', '')
@@ -139,6 +145,11 @@ export default register(
   ownBuff.premod.dmg_.skill.add(a4_skill_dmg_),
   ownBuff.premod.enerRech_.add(c2_enerRech_),
   ownBuff.premod.def_.add(c4_def_),
+  // Accord: Xiao restores 50 Energy on entering combat with Grand Accord; this is utility, not a combat stat node.
+  ownBuff.premod.dmg_.plunging.add(prod(accordActive, percent(0.2))),
+  teamBuff.premod.dmg_.plunging.add(prod(accordActive, percent(0.2))),
+  ownBuff.premod.dmg_.skill.add(prod(accordActive, percent(0.5))),
+  ownBuff.premod.critDMG_.add(prod(cmpGE(constellation, 2, 1, 0), percent(0.25), c2DamageTaken)),
 
   dm.normal.hitArr.flatMap((arr, i) => [
     ...dmg(`normal_${i}`, info, 'atk', arr, 'normal'),
@@ -160,6 +171,8 @@ export default register(
     }),
   ]),
   dmg('skill', info, 'atk', dm.skill.press, 'skill'),
+  customDmg('accord_feathered_fight', 'anemo', 'plunging', prod(accordActive, percent(4.5), accordFeatheredFight, own.final.atk), { cond: 'infer' }),
+  customDmg('accord_c6_feathered_fight', 'anemo', 'plunging', prod(accordActive, cmpGE(constellation, 6, 1, 0), percent(1.8), accordFeatheredFight, own.final.atk), { cond: 'infer' }),
 
   customParam('charged_stamina', dm.charged.stamina),
   customParam('skill_cd', dm.skill.cd),

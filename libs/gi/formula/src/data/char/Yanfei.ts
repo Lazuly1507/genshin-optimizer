@@ -11,8 +11,9 @@ import {
   ownBuff,
   percent,
   register,
+  teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import { accordActive, dataGenToCharInfo, dmg, entriesForChar, grandAccordBase, talentSubscript } from './util'
 
 const key: CharacterKey = 'Yanfei'
 const data_gen = allStats.char.data[key]
@@ -97,6 +98,8 @@ const {
 } = own
 const { afterBurst, c2EnemyHp } = allBoolConditionals(info.key)
 const { p1Seals } = allNumConditionals(info.key, true, 0, 4)
+const { grandAccordActive, sealedVerdict } = allBoolConditionals(info.key)
+const { accordSealsConsumed } = allNumConditionals(info.key, true, 0, 4)
 
 const afterBurst_charged_dmg_ = afterBurst.ifOn(
   percent(talentSubscript(burst, dm.burst.charged_dmg_))
@@ -110,6 +113,8 @@ const c2EnemyHp_critRate_ = c2EnemyHp.ifOn(
   cmpGE(constellation, 2, percent(dm.c2.charged_critRate_))
 )
 const c4Shield = prod(percent(dm.c4.hpShield_), final.hp)
+// BETA ASSUMPTION: Seal count and next-Charged Sealed Verdict are manual conditionals because combat-state tracking is unavailable.
+const accordGrandPyro = prod(grandAccordBase, grandAccordActive.ifOn(percent(0.3)))
 
 export default register(
   info.key,
@@ -121,6 +126,11 @@ export default register(
   ownBuff.premod.dmg_.charged.add(afterBurst_charged_dmg_),
   ownBuff.premod.critRate_.charged.add(c2EnemyHp_critRate_),
   ownBuff.premod.dmg_.pyro.add(p1_pyro_dmg_),
+  // BETA ASSUMPTION: 240% of original Charged DMG is represented as +140% DMG Bonus over its 100% base multiplier.
+  ownBuff.premod.dmg_.charged.add(prod(accordActive, percent(1.4))),
+  ownBuff.premod.dmg_.charged.add(prod(accordActive, sealedVerdict.ifOn(percent(0.2)))),
+  ownBuff.premod.dmg_.pyro.add(accordGrandPyro),
+  ownBuff.premod.critRate_.charged.add(prod(accordActive, cmpGE(constellation, 6, 1, 0), percent(0.05), accordSealsConsumed)),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')

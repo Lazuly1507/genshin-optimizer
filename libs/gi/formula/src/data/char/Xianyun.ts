@@ -9,17 +9,21 @@ import {
 } from '@genshin-optimizer/pando/engine'
 import {
   allBoolConditionals,
+  allListConditionals,
   allNumConditionals,
   customDmg,
   customHeal,
   customParam,
+  notOwnBuff,
   own,
   ownBuff,
   percent,
   register,
+  target,
   teamBuff,
+  enemyDebuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
+import { accordActive, dataGenToCharInfo, dmg, entriesForChar, grandAccordBase, talentSubscript } from './util'
 
 const key: CharacterKey = 'Xianyun'
 const data_gen = allStats.char.data[key]
@@ -109,6 +113,21 @@ const {
 const { a4HasStacks, c2AfterSkill } = allBoolConditionals(info.key)
 const { a1Stacks } = allNumConditionals(info.key, true, 0, 4)
 const { c6SkyladderUses } = allNumConditionals(info.key, true, 0, 3)
+const { grandAccordActive, c2AccordAtk, c6DefShred } = allBoolConditionals(info.key)
+const { activeElement } = allListConditionals(info.key, ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'])
+
+// BETA ASSUMPTION: these event windows are manual because the formula sheet has no action timeline.
+const accordC2Atk = prod(
+  accordActive,
+  cmpGE(constellation, 2, 1),
+  c2AccordAtk.ifOn(percent(0.5))
+)
+const grandAccordRes = prod(grandAccordBase, grandAccordActive.ifOn(1))
+const c6AccordDefShred = prod(
+  accordActive,
+  cmpGE(constellation, 6, percent(0.3)),
+  c6DefShred.ifOn(1)
+)
 
 const a1_plunging_critRate_ = cmpGE(
   ascension,
@@ -167,6 +186,17 @@ export default register(
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.atk_.add(c2AfterSkill_atk_),
+  // Burst duration is a pure +4s utility effect; it does not change a formula node.
+  // Accord C2: other Enlightened party members gain 50% ATK while active.
+  notOwnBuff.premod.atk_.add(
+    prod(accordC2Atk, cmpGE(target.common.enlightened, 1, 1))
+  ),
+  // Grand Accord RES reduction follows the active character's Element.
+  ...(['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] as const).map((ele) =>
+    enemyDebuff.common.preRes[ele].add(prod(grandAccordRes, activeElement.map({ [ele]: -0.4 }, 0)))
+  ),
+  // Accord C6 Driftcloud Wave DEF reduction.
+  enemyDebuff.common.defRed_.add(c6AccordDefShred),
   // WR teamBuff.premod.plunging_critRate_
   teamBuff.premod.critRate_.plunging.add(a1_plunging_critRate_),
 
