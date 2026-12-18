@@ -4137,6 +4137,11 @@ export const conditionals = {
       name: 'empyrean_resonance_icd',
       type: 'bool',
     },
+    grandAccordActive: {
+      sheet: 'Zhongli',
+      name: 'grandAccordActive',
+      type: 'bool',
+    },
     jade_shielded: { sheet: 'Zhongli', name: 'jade_shielded', type: 'bool' },
     lithicUnity: { sheet: 'Zhongli', name: 'lithicUnity', type: 'bool' },
     p1: {
