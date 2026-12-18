@@ -331,6 +331,21 @@ export const conditionals = {
   Berserker: {
     hp: { sheet: 'Berserker', name: 'hp', type: 'list', list: ['70'] },
   },
+  BetaPoleCarpio: {
+    adeptalCadence: {
+      sheet: 'BetaPoleCarpio',
+      name: 'adeptalCadence',
+      type: 'bool',
+    },
+    adeptalMelody: {
+      sheet: 'BetaPoleCarpio',
+      name: 'adeptalMelody',
+      type: 'bool',
+    },
+  },
+  BetaPoleJiegui: {
+    geoContract: { sheet: 'BetaPoleJiegui', name: 'geoContract', type: 'bool' },
+  },
   BeyondTheChrysalis: {
     defiance: { sheet: 'BeyondTheChrysalis', name: 'defiance', type: 'bool' },
     devotion: { sheet: 'BeyondTheChrysalis', name: 'devotion', type: 'bool' },
@@ -1175,6 +1190,19 @@ export const conditionals = {
       min: 0,
       max: 5,
     },
+    burstRampStacks: {
+      sheet: 'Ganyu',
+      name: 'burstRampStacks',
+      type: 'num',
+      int_only: true,
+      min: 0,
+      max: 5,
+    },
+    c1EnemyInBurstField: {
+      sheet: 'Ganyu',
+      name: 'c1EnemyInBurstField',
+      type: 'bool',
+    },
     c2Discernment: { sheet: 'Ganyu', name: 'c2Discernment', type: 'bool' },
     c6FirstArrow: { sheet: 'Ganyu', name: 'c6FirstArrow', type: 'bool' },
     codexConsumed: { sheet: 'Ganyu', name: 'codexConsumed', type: 'bool' },
@@ -1302,8 +1330,18 @@ export const conditionals = {
       name: 'GuideToAfterlifeVoyage',
       type: 'bool',
     },
-    SanguineRouge: { sheet: 'HuTao', name: 'SanguineRouge', type: 'bool' },
+    SanguineRouge: {
+      sheet: 'HuTao',
+      name: 'SanguineRouge',
+      type: 'list',
+      list: ['low', 'mid'],
+    },
     bloodBlossomHit: { sheet: 'HuTao', name: 'bloodBlossomHit', type: 'bool' },
+    burstSingleTarget: {
+      sheet: 'HuTao',
+      name: 'burstSingleTarget',
+      type: 'bool',
+    },
     grandAccordActive: {
       sheet: 'HuTao',
       name: 'grandAccordActive',
@@ -1584,6 +1622,11 @@ export const conditionals = {
       name: 'afterRecast',
       type: 'list',
       list: ['afterRecast'],
+    },
+    c1ThunderbrandBuff: {
+      sheet: 'Keqing',
+      name: 'c1ThunderbrandBuff',
+      type: 'bool',
     },
     c4MarkedHit: { sheet: 'Keqing', name: 'c4MarkedHit', type: 'bool' },
     c6Stack: {
@@ -2838,6 +2881,7 @@ export const conditionals = {
       name: 'c6_quill_triggered',
       type: 'bool',
     },
+    c6_quill_window: { sheet: 'Shenhe', name: 'c6_quill_window', type: 'bool' },
     grand_accord_active: {
       sheet: 'Shenhe',
       name: 'grand_accord_active',
@@ -4074,6 +4118,7 @@ export const conditionals = {
       name: 'breakthroughConsumed',
       type: 'bool',
     },
+    c1AfterSkillHit: { sheet: 'Yelan', name: 'c1AfterSkillHit', type: 'bool' },
     c2AccordStacks: {
       sheet: 'Yelan',
       name: 'c2AccordStacks',
@@ -4132,6 +4177,7 @@ export const conditionals = {
   },
   Zhongli: {
     c1_two_steles: { sheet: 'Zhongli', name: 'c1_two_steles', type: 'bool' },
+    c4AfterBurst: { sheet: 'Zhongli', name: 'c4AfterBurst', type: 'bool' },
     empyrean_resonance_icd: {
       sheet: 'Zhongli',
       name: 'empyrean_resonance_icd',
@@ -4179,6 +4225,7 @@ export const conditionals = {
     nearbyDendro2: { sheet: 'reso', name: 'nearbyDendro2', type: 'bool' },
   },
   static: {
+    beta7350: { sheet: 'static', name: 'beta7350', type: 'bool' },
     enemyFrozen: { sheet: 'static', name: 'enemyFrozen', type: 'bool' },
     hasShield: { sheet: 'static', name: 'hasShield', type: 'bool' },
   },
@@ -16067,6 +16114,19 @@ export const formulas = {
         move: 'burst',
         ele: 'cryo',
         name: 'burst',
+      },
+    },
+    burst_giant_icicle: {
+      sheet: 'Ganyu',
+      name: 'burst_giant_icicle',
+      tag: {
+        et: 'own',
+        qt: 'formula',
+        q: 'dmg',
+        sheet: 'Ganyu',
+        move: 'burst',
+        ele: 'cryo',
+        name: 'burst_giant_icicle',
       },
     },
     skill_duration: {

@@ -15903,6 +15903,23 @@ export const formulaCatalog = {
       exposeInProd: true,
       category: 'burst',
     },
+    burst_giant_icicle: {
+      sheet: 'Ganyu',
+      name: 'burst_giant_icicle',
+      dims: {
+        dmg: {
+          et: 'own',
+          qt: 'formula',
+          q: 'dmg',
+          sheet: 'Ganyu',
+          move: 'burst',
+          ele: 'cryo',
+          name: 'burst_giant_icicle',
+        },
+      },
+      exposeInProd: true,
+      category: 'burst',
+    },
     skill_duration: {
       sheet: 'Ganyu',
       name: 'skill_duration',
