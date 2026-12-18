@@ -81,7 +81,9 @@ import Ningguang from './Ningguang'
 import Noelle from './Noelle'
 import Odette from './Odette'
 import Ororon from './Ororon'
+import Pingmo from './Pingmo'
 import Prune from './Prune'
+import Qingping from './Qingping'
 import Qiqi from './Qiqi'
 import RaidenShogun from './RaidenShogun'
 import Razor from './Razor'
@@ -213,7 +215,9 @@ const data: TagMapNodeEntries[] = [
   Noelle,
   Odette,
   Ororon,
+  Pingmo,
   Prune,
+  Qingping,
   Qiqi,
   RaidenShogun,
   Razor,
