@@ -96,6 +96,21 @@ function mapTargetStatKey(targetStat: string | undefined): string {
   }
 }
 
+const FLAT_TARGET_STATS = new Set(['atk', 'hp', 'def', 'eleMas'])
+
+function sanitizeCommentText(text: string): string {
+  return text.replace(/[\r\n\u2028\u2029]+/g, ' ').trim()
+}
+
+function isFlatTargetStat(ef: EffectDefinition): boolean {
+  return (
+    ef.kind === 'stat-modifier' &&
+    !ef.statSource &&
+    ef.targetStat !== undefined &&
+    FLAT_TARGET_STATS.has(mapTargetStatKey(ef.targetStat))
+  )
+}
+
 function cleanPct(val: number): number {
   return Number((val / 100).toPrecision(12))
 }
@@ -104,7 +119,88 @@ function refinementTable(values: readonly number[]): string {
   return `[-1, ${values.map((v) => cleanPct(v)).join(', ')}]`
 }
 
-function buildValueExpression(ef: EffectDefinition): string {
+function getTargetEffectIds(ef: EffectDefinition): readonly string[] {
+  const ids: string[] = []
+  if (ef.targetEffectId) ids.push(ef.targetEffectId)
+  if (ef.targetEffectIds) {
+    for (const id of ef.targetEffectIds) {
+      if (!ids.includes(id)) ids.push(id)
+    }
+  }
+  return ids
+}
+
+const INFUSION_PRIO_ELEMENTS: Record<
+  'overridable' | 'team' | 'nonOverridable',
+  ReadonlySet<string>
+> = {
+  overridable: new Set([
+    'physical',
+    'hydro',
+    'pyro',
+    'cryo',
+    'electro',
+    'anemo',
+    'dendro',
+    'geo',
+  ]),
+  team: new Set(['hydro', 'pyro', 'cryo', 'electro', 'anemo', 'dendro']),
+  nonOverridable: new Set([
+    'hydro',
+    'pyro',
+    'geo',
+    'cryo',
+    'electro',
+    'anemo',
+    'dendro',
+  ]),
+}
+
+function resolveInfusionPrioExpr(ef: EffectDefinition): string | undefined {
+  const ele = ef.targetFilter?.elements?.[0]
+  if (!ele) return undefined
+  const tier: 'overridable' | 'team' | 'nonOverridable' = ef.unoverridable
+    ? ele === 'physical'
+      ? 'overridable'
+      : 'nonOverridable'
+    : ef.recipient !== 'self' && INFUSION_PRIO_ELEMENTS.team.has(ele)
+      ? 'team'
+      : 'overridable'
+  if (!INFUSION_PRIO_ELEMENTS[tier].has(ele)) return undefined
+  return `infusionPrio.${tier}.${ele}`
+}
+
+function buildElementTargetFilter(ef: EffectDefinition): string[] {
+  if (ef.kind !== 'stat-modifier') return []
+  const rawElements = ef.targetFilter?.elements ?? []
+  const includeEles: string[] = []
+  const excludeEles: string[] = [...(ef.targetFilter?.excludeElements ?? [])]
+  for (const raw of rawElements) {
+    if (raw.startsWith('!')) {
+      const stripped = raw.slice(1)
+      if (stripped) excludeEles.push(stripped)
+    } else if (raw) {
+      includeEles.push(raw)
+    }
+  }
+  const checks: string[] = []
+  if (includeEles.length === 1) {
+    checks.push(`cmpEq(target.char.ele, '${includeEles[0]}', 1)`)
+  } else if (includeEles.length > 1) {
+    const clauses = includeEles.map((e) => `cmpEq(target.char.ele, '${e}', 1)`)
+    checks.push(`cmpGE(sum(${clauses.join(', ')}), 1, 1)`)
+  }
+  for (const ele of excludeEles) {
+    checks.push(`cmpNE(target.char.ele, '${ele}', 1)`)
+  }
+  return checks
+}
+
+function buildValueExpression(ef: EffectDefinition, stackValue?: string): string {
+  if (ef.kind === 'infusion') {
+    return resolveInfusionPrioExpr(ef) ?? '0'
+  }
+
   if (ef.damageHit?.talentScaling) {
     const talent = ef.damageHit.talent ?? 'skill'
     const stat = mapStatSource(ef.statSource ?? 'total-atk')
@@ -114,39 +210,96 @@ function buildValueExpression(ef: EffectDefinition): string {
   }
 
   const val = ef.value ?? 0
+  const isResShred = ef.kind === 'res-shred'
   const isFlatStat = ef.kind === 'flat-dmg' || ef.statSource !== undefined
-  const valueNode = ef.refinementValues
-    ? `percent(subscript(own.weapon.refinement, ${refinementTable(ef.refinementValues)}))`
-    : `percent(${cleanPct(val)})`
 
   if (!ef.statSource) {
-    let result = ef.kind === 'stat-modifier' && ef.targetStat === 'atk'
-      ? `constant(${val})`
-      : valueNode
+    if (ef.commonFlag === 'radianceSc') {
+      return '1'
+    }
+    const talentIdx = `sum(own.char.${ef.talent ?? 'skill'}, -1)`
+    const formatSubscript = (
+      idxExpr: string,
+      vals: readonly number[],
+      isRefinement = false
+    ): string => {
+      const makeTable = (nums: readonly number[]) =>
+        isRefinement
+          ? refinementTable(nums)
+          : `[${nums.map((v) => cleanPct(v)).join(', ')}]`
+      if (isResShred) {
+        if (vals.every((v) => v <= 0)) {
+          return `percent(subscript(${idxExpr}, ${makeTable(vals)}))`
+        }
+        return `prod(-1, percent(subscript(${idxExpr}, ${makeTable(vals.map((v) => Math.abs(v)))})))`
+      }
+      return `percent(subscript(${idxExpr}, ${makeTable(vals)}))`
+    }
+
+    let result: string
+    if (isFlatTargetStat(ef)) {
+      if (ef.stackValues && stackValue) {
+        result = `subscript(sum(${stackValue}, -1), [${ef.stackValues.join(', ')}])`
+      } else if (ef.refinementValues) {
+        result = `subscript(own.weapon.refinement, [-1, ${ef.refinementValues.join(', ')}])`
+      } else if (ef.talentScaling) {
+        result = `subscript(${talentIdx}, [${ef.talentScaling.join(', ')}])`
+      } else {
+        result = `constant(${val})`
+      }
+    } else if (ef.stackValues && stackValue) {
+      result = formatSubscript(`sum(${stackValue}, -1)`, ef.stackValues)
+    } else if (ef.refinementValues) {
+      result = formatSubscript('own.weapon.refinement', ef.refinementValues, true)
+    } else if (ef.talentScaling) {
+      result = formatSubscript(talentIdx, ef.talentScaling)
+    } else {
+      const signedVal = isResShred ? (val === 0 ? 0 : -Math.abs(val)) : val
+      result = `percent(${cleanPct(signedVal)})`
+    }
+
     if (ef.copyRatio !== undefined) {
       result = `prod(${result}, percent(${cleanPct(ef.copyRatio)}))`
     }
     return result
   }
 
+  const unsignedVal = isResShred ? Math.abs(val) : val
+  const valueNode = ef.talentScaling
+    ? `percent(subscript(sum(own.char.${ef.talent ?? 'skill'}, -1), [${ef.talentScaling.map((v) => cleanPct(isResShred ? Math.abs(v) : v)).join(', ')}]))`
+    : ef.stackValues && stackValue
+      ? `percent(subscript(sum(${stackValue}, -1), [${ef.stackValues.map((v) => cleanPct(isResShred ? Math.abs(v) : v)).join(', ')}]))`
+      : ef.refinementValues
+        ? `percent(subscript(own.weapon.refinement, ${refinementTable(ef.refinementValues.map((v) => (isResShred ? Math.abs(v) : v)))}))`
+        : `percent(${cleanPct(unsignedVal)})`
+
   const statNode = mapStatSource(ef.statSource)
   const isPctStat = PERCENT_SCALING_STATS.has(ef.statSource)
   const threshold = isPctStat ? (ef.threshold ?? 0) / 100 : (ef.threshold ?? 0)
   const step = isPctStat ? (ef.step ?? 1) / 100 : (ef.step ?? 1)
 
-  const effectiveStat =
+  let effectiveStat =
     threshold > 0 ? `max(sum(${statNode}, -${threshold}), 0)` : statNode
+  if (ef.statCap !== undefined) {
+    const statCapVal = isPctStat ? cleanPct(ef.statCap) : ef.statCap
+    effectiveStat = `min(${effectiveStat}, ${statCapVal})`
+  }
 
   const rawBonus =
     step !== 1
       ? `prod(${effectiveStat}, ${Number((1 / step).toPrecision(12))}, ${valueNode})`
       : `prod(${effectiveStat}, ${valueNode})`
 
+  const isFlatCap = ef.capUnit === 'flat'
   const refinementCapValues = ef.refinementCapValues ?? ef.refinementCaps
   const capNode = refinementCapValues
-    ? `percent(subscript(own.weapon.refinement, ${refinementTable(refinementCapValues)}))`
+    ? isFlatCap
+      ? `subscript(own.weapon.refinement, [-1, ${refinementCapValues.map((v) => (isResShred ? Math.abs(v) : v)).join(', ')}])`
+      : `percent(subscript(own.weapon.refinement, ${refinementTable(refinementCapValues.map((v) => (isResShred ? Math.abs(v) : v)))}))`
     : ef.cap !== undefined
-      ? `percent(${cleanPct(ef.cap)})`
+      ? isFlatCap
+        ? `constant(${isResShred ? Math.abs(ef.cap) : ef.cap})`
+        : `percent(${cleanPct(isResShred ? Math.abs(ef.cap) : ef.cap)})`
       : undefined
   let finalBonus = capNode ? `min(${rawBonus}, ${capNode})` : rawBonus
 
@@ -157,6 +310,10 @@ function buildValueExpression(ef: EffectDefinition): string {
 
   if (ef.copyRatio !== undefined) {
     finalBonus = `prod(${finalBonus}, percent(${cleanPct(ef.copyRatio)}))`
+  }
+
+  if (isResShred) {
+    finalBonus = `prod(-1, ${finalBonus})`
   }
 
   return isFlatStat ? finalBonus : finalBonus
@@ -181,6 +338,10 @@ function wrapConditions(
 
   if (ef.minimumConstellation !== undefined) {
     out = `cmpGE(own.char.constellation, ${ef.minimumConstellation}, ${out}, 0)`
+  }
+
+  if (ef.maximumConstellation !== undefined) {
+    out = `cmpGE(own.char.constellation, ${ef.maximumConstellation + 1}, 0, ${out})`
   }
 
   if (ef.casterFaction) {
@@ -210,9 +371,14 @@ function wrapConditions(
 
   if (ef.targetFilter?.factions && ef.targetFilter.factions.length > 0) {
     const checks = ef.targetFilter.factions.map(
-      (f) => `cmpGE(own.common.${f.toLowerCase()}, 1, 1)`
+      (f) => `cmpGE(target.common.${f.toLowerCase()}, 1, 1)`
     )
     out = `prod(${checks.join(', ')}, ${out})`
+  }
+
+  const eleChecks = buildElementTargetFilter(ef)
+  if (eleChecks.length > 0) {
+    out = `prod(${eleChecks.join(', ')}, ${out})`
   }
 
   return out
@@ -229,6 +395,30 @@ function wrapPartyTagCondition(
   const capped =
     cond.maxCount !== null ? `min(${tagNode}, ${cond.maxCount})` : tagNode
   return `prod(${capped}, ${expr})`
+}
+
+function buildTargetFilterTags(
+  baseKey: string,
+  filter?: EffectDefinition['targetFilter'],
+  allowMovesAndElements = true
+): string[] {
+  if (filter?.reactions?.length) {
+    if (allowMovesAndElements && filter.elements?.length) {
+      return filter.reactions.flatMap((reaction) =>
+        filter.elements!.map((ele) => `${baseKey}.${reaction}.${ele}`)
+      )
+    }
+    return filter.reactions.map((reaction) => `${baseKey}.${reaction}`)
+  }
+  if (allowMovesAndElements) {
+    if (filter?.moves?.length) {
+      return filter.moves.map((move) => `${baseKey}.${move}`)
+    }
+    if (filter?.elements?.length) {
+      return filter.elements.map((ele) => `${baseKey}.${ele}`)
+    }
+  }
+  return [baseKey]
 }
 
 function buildTargetEntry(ef: EffectDefinition, expr: string): string {
@@ -253,6 +443,11 @@ function buildTargetEntry(ef: EffectDefinition, expr: string): string {
       return add(`${buff}.${tier}.${statKey}`)
     }
     case 'flat-dmg': {
+      if (ef.targetFilter?.moves?.length) {
+        return ef.targetFilter.moves
+          .map((move) => add(`${buff}.formula.base.${move}`))
+          .join(',\n  ')
+      }
       if (eles && eles.length > 0) {
         return eles
           .map((e) => add(`${buff}.formula.base.${e}`))
@@ -262,11 +457,7 @@ function buildTargetEntry(ef: EffectDefinition, expr: string): string {
     }
     case 'dmg-bonus': {
       if (ef.recipient === 'self-or-active') {
-        const tags = ef.targetFilter?.moves?.length
-          ? ef.targetFilter.moves.map((move) => `dmg_.${move}`)
-          : eles?.length
-            ? eles.map((e) => `dmg_.${e}`)
-            : ['dmg_']
+        const tags = buildTargetFilterTags('dmg_', ef.targetFilter)
         return tags
           .flatMap((tag) => [
             `ownBuff.premod.${tag}.add(${expr})`,
@@ -274,21 +465,24 @@ function buildTargetEntry(ef: EffectDefinition, expr: string): string {
           ])
           .join(',\n  ')
       }
-      const tags = ef.targetFilter?.moves?.length
-        ? ef.targetFilter.moves.map((m) => `premod.dmg_.${m}`)
-        : eles?.length
-          ? eles.map((e) => `premod.dmg_.${e}`)
-          : ['premod.dmg_']
+      const tags = buildTargetFilterTags('premod.dmg_', ef.targetFilter)
       return tags.map((tag) => add(`${buff}.${tag}`)).join(',\n  ')
     }
     case 'crit': {
       const critKey = ef.targetStat === 'critDmg' ? 'critDMG_' : 'critRate_'
-      return add(`${buff}.premod.${critKey}`)
+      const tags = buildTargetFilterTags(
+        `premod.${critKey}`,
+        ef.targetFilter,
+        false
+      )
+      return tags.map((tag) => add(`${buff}.${tag}`)).join(',\n  ')
     }
-    case 'independent-multi':
-      return ef.targetEffectId
-        ? `// linked independent-multi ${ef.id} -> ${ef.targetEffectId}: ${expr}`
-        : `// independent-multi: multiply hit base by sum(1, ${expr})`
+    case 'independent-multi': {
+      const targetIds = getTargetEffectIds(ef)
+      return targetIds.length > 0
+        ? `// linked independent-multi ${ef.id} -> ${targetIds.join(', ')}: ${expr}`
+        : `// independent-multi${ef.targetFilter?.moves?.length ? ` [${ef.targetFilter.moves.join(', ')}]` : ''}: multiply hit base by ${expr}`
+    }
     case 'reaction-bonus':
       return `${buff}.reaction.bonus.add(${expr})`
     case 'def-shred':
@@ -311,17 +505,30 @@ function buildTargetEntry(ef: EffectDefinition, expr: string): string {
       }
       return `// post-dmg-record (canCrit=${meta.canCrit}, inheritsDmgBonus=${meta.inheritsDmgBonus}): ${expr}`
     }
-    case 'infusion':
+    case 'infusion': {
+      const prioExpr = resolveInfusionPrioExpr(ef)
+      if (!prioExpr) return `// infusion: ${ef.id}`
+      return add(`${buff}.reaction.infusionIndex`)
+    }
     case 'utility':
+      if (ef.commonFlag === 'radianceSc') {
+        return add('ownBuff.common.radianceSc')
+      }
       return `// ${ef.kind}: ${ef.id}`
   }
 }
 
 function linkedMultiplierExpression(
   effect: EffectDefinition,
-  stateCondition: string | undefined
+  stateCondition: string | undefined,
+  stackValue?: string
 ): string {
-  const value = `percent(${cleanPct(effect.value ?? 0)})`
+  const value =
+    effect.stackValues && stackValue
+      ? `percent(subscript(sum(${stackValue}, -1), [${effect.stackValues.map((v) => cleanPct(v)).join(', ')}]))`
+      : effect.refinementValues
+        ? `percent(subscript(own.weapon.refinement, ${refinementTable(effect.refinementValues)}))`
+        : `percent(${cleanPct(effect.value ?? 0)})`
   const factor =
     effect.kind === 'independent-multi' ? value : `sum(1, ${value})`
   const condition = wrapConditions('1', effect, stateCondition)
@@ -407,9 +614,28 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
       effectStateMap.set(efId, conditions)
     }
   }
-  const stateConditionFor = (effectId: string) => {
+  const stateConditionFor = (effectId: EffectDefinition['id']) => {
     const conditions = effectStateMap.get(effectId) ?? []
-    return conditions.length ? `prod(${conditions.join(', ')})` : undefined
+    const usesStackValues = data.effects.some(
+      (effect) => effect.id === effectId && effect.stackValues !== undefined
+    )
+    const stackState = usesStackValues
+      ? states.find((state) => state.maxStacks > 1 && state.effectIds.includes(effectId))
+      : undefined
+    const stackStateVar = stackState ? toSafeIdentifier(stackState.id) : undefined
+    const gated = conditions.map((condition) =>
+      stackStateVar && condition === stackStateVar
+        ? `cmpGE(${stackStateVar}, 1, 1, 0)`
+        : condition
+    )
+    return gated.length ? `prod(${gated.join(', ')})` : undefined
+  }
+  const stackValueFor = (effectId: EffectDefinition['id']) => {
+    if (!data.effects.some((effect) => effect.id === effectId && effect.stackValues)) return undefined
+    const state = states.find(
+      (candidate) => candidate.maxStacks > 1 && candidate.effectIds.includes(effectId)
+    )
+    return state ? toSafeIdentifier(state.id) : undefined
   }
 
   const warnings: string[] = []
@@ -420,10 +646,13 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
   let skippedNonCalcCount = 0
   const linkedMultipliers = new Map<string, EffectDefinition[]>()
   for (const ef of data.effects) {
-    if (ef.skipFormula || !ef.targetEffectId) continue
-    const list = linkedMultipliers.get(ef.targetEffectId) ?? []
-    list.push(ef)
-    linkedMultipliers.set(ef.targetEffectId, list)
+    const targetIds = getTargetEffectIds(ef)
+    if (ef.skipFormula || targetIds.length === 0) continue
+    for (const targetId of targetIds) {
+      const list = linkedMultipliers.get(targetId) ?? []
+      list.push(ef)
+      linkedMultipliers.set(targetId, list)
+    }
   }
 
   for (const ef of data.effects) {
@@ -432,14 +661,15 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
       entries.push(
         [
           `// NON-CALC skipFormula: ${ef.id}`,
-          `// sourceQuote.en: ${ef.sourceQuote.en}`,
-          `// sourceQuote.zh: ${ef.sourceQuote.zh}`,
+          `// sourceQuote.en: ${sanitizeCommentText(ef.sourceQuote.en)}`,
+          `// sourceQuote.zh: ${sanitizeCommentText(ef.sourceQuote.zh)}`,
         ].join('\n  ')
       )
       continue
     }
 
-    if (ef.targetEffectId) {
+    const targetIds = getTargetEffectIds(ef)
+    if (targetIds.length > 0) {
       if (ef.audit.ambiguityFlag === 'NEEDS_REVIEW' && !ef.audit.betaAssumption) {
         skippedNeedsReviewCount++
         warnings.push(`[NEEDS_REVIEW] ${ef.id}: ${ef.audit.reason ?? 'Flagged for manual review'}`)
@@ -450,54 +680,77 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
           warnings.push(`[BETA_ASSUMPTION] ${ef.id}: ${ef.audit.reason ?? 'Assumption requires beta confirmation'}`)
         }
       }
-      entries.push(`// Linked modifier ${ef.id} -> ${ef.targetEffectId}`)
+      entries.push(`// Linked modifier ${ef.id} -> ${targetIds.join(', ')}`)
       continue
     }
 
     if (ef.audit.ambiguityFlag === 'NEEDS_REVIEW' && !ef.audit.betaAssumption) {
       skippedNeedsReviewCount++
-      const reason = ef.audit.reason ?? 'Flagged for manual review'
+      const reason = sanitizeCommentText(ef.audit.reason ?? 'Flagged for manual review')
       warnings.push(`[NEEDS_REVIEW] ${ef.id}: ${reason}`)
       entries.push(
         [
           `// TODO [NEEDS_REVIEW]: ${reason}`,
-          `// sourceQuote.en: ${ef.sourceQuote.en}`,
-          `// sourceQuote.zh: ${ef.sourceQuote.zh}`,
+          `// sourceQuote.en: ${sanitizeCommentText(ef.sourceQuote.en)}`,
+          `// sourceQuote.zh: ${sanitizeCommentText(ef.sourceQuote.zh)}`,
         ].join('\n  ')
       )
       continue
     }
 
-    const baseExpr = buildValueExpression(ef)
+    const stackVar = stackValueFor(ef.id)
+    const baseExpr = buildValueExpression(ef, stackVar)
     const condExpr = stateConditionFor(ef.id)
     let entry: string
     if (ef.damageHit) {
       let hitBase = `prod(${baseExpr}, ${wrapConditions('1', ef, condExpr)})`
       for (const linked of linkedMultipliers.get(ef.id) ?? []) {
         if (linked.audit.ambiguityFlag === 'NEEDS_REVIEW' && !linked.audit.betaAssumption) continue
-        hitBase = `prod(${hitBase}, ${linkedMultiplierExpression(linked, stateConditionFor(linked.id))})`
+        hitBase = `prod(${hitBase}, ${linkedMultiplierExpression(linked, stateConditionFor(linked.id), stackValueFor(linked.id))})`
       }
       entry = `customDmg('${ef.damageHit.formulaName}', '${ef.damageHit.element}', '${ef.damageHit.move}', ${hitBase}, { cond: 'infer' })`
+    } else if (ef.kind === 'independent-multi') {
+      const multiExpr = linkedMultiplierExpression(ef, condExpr, stackVar)
+      entry = buildTargetEntry(ef, multiExpr)
     } else {
-      let effectExpr = wrapConditions(baseExpr, ef, stateConditionFor(ef.id))
+      let effectExpr = wrapConditions(baseExpr, ef, condExpr)
       for (const linked of linkedMultipliers.get(ef.id) ?? []) {
         if (linked.audit.ambiguityFlag === 'NEEDS_REVIEW' && !linked.audit.betaAssumption) continue
-        effectExpr = `prod(${effectExpr}, ${linkedMultiplierExpression(linked, stateConditionFor(linked.id))})`
+        effectExpr = `prod(${effectExpr}, ${linkedMultiplierExpression(linked, stateConditionFor(linked.id), stackValueFor(linked.id))})`
       }
       entry = buildTargetEntry(ef, effectExpr)
     }
     if (ef.audit.betaAssumption) {
       betaAssumptionCount++
-      warnings.push(`[BETA_ASSUMPTION] ${ef.id}: ${ef.audit.reason ?? 'Assumption requires beta confirmation'}`)
-      entries.push(`// BETA ASSUMPTION: ${ef.audit.reason ?? 'Confirm against beta parameter data'}`)
+      const reason = sanitizeCommentText(ef.audit.reason ?? 'Confirm against beta parameter data')
+      warnings.push(`[BETA_ASSUMPTION] ${ef.id}: ${reason}`)
+      entries.push(`// BETA ASSUMPTION: ${reason}`)
     }
     entries.push(entry)
     compiledEffectsCount++
   }
 
+  const usesTarget = data.effects.some(
+    (ef) =>
+      !ef.skipFormula &&
+      !(ef.audit.ambiguityFlag === 'NEEDS_REVIEW' && !ef.audit.betaAssumption) &&
+      (Boolean(ef.targetFilter?.factions?.length) ||
+        buildElementTargetFilter(ef).length > 0)
+  )
+  const usesInfusionPrio = data.effects.some(
+    (ef) =>
+      !ef.skipFormula &&
+      !(ef.audit.ambiguityFlag === 'NEEDS_REVIEW' && !ef.audit.betaAssumption) &&
+      ef.kind === 'infusion' &&
+      Boolean(resolveInfusionPrioExpr(ef))
+  )
+
   const code = [
     `// AUTO-GENERATED by lunaris-sync pando-compiler.ts — DO NOT EDIT BY HAND`,
-    `import { cmpEq, cmpGE, constant, max, min, prod, subscript, sum } from '@genshin-optimizer/pando/engine'`,
+    `import { cmpEq, cmpGE, cmpNE, constant, max, min, prod, subscript, sum } from '@genshin-optimizer/pando/engine'`,
+    ...(usesInfusionPrio
+      ? [`import { infusionPrio } from '../../../../libs/gi/formula/src/data/common/dmg'`]
+      : []),
     `import { customDmg } from '../../../../libs/gi/formula/src/data/util'`,
     `import { destIsActive, isActive } from '../../../../libs/gi/formula/src/data/common/conds'`,
     `import type { TagMapNodeEntries } from '../../../../libs/gi/formula/src/data/util'`,
@@ -509,6 +762,7 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
     `  notOwnBuff,`,
     `  own,`,
     `  ownBuff,`,
+    ...(usesTarget ? [`  target,`] : []),
     `  percent,`,
     `  team,`,
     `  teamBuff,`,

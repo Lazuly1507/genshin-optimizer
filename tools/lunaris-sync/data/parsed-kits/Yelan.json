@@ -1,0 +1,346 @@
+{
+  "characterKey": "Yelan",
+  "version": "7.3.50",
+  "id": 10000060,
+  "subFaction": "yin",
+  "sourceDescriptions": {
+    "en": "Yelan will enter a Breakthrough state after 4 seconds of not being affected by Breakthrough. Accord: Characters will receive the above DMG increase while off-field at 60% effectiveness. After Yelan's Elemental Skill hits an opponent, all nearby party members' Elemental Mastery is increased by 80 for 15s. Accord: The water arrow fired is considered an Exquisite Breakthrough Barb from the Enhancement Talent Enlightened: Jadecaster. Each time Breakthrough Barbs and Exquisite Breakthrough Barbs deal DMG to opponents, both the DMG bonus granted by the Ascension Talent Adapt With Ease and its cap increase by 4%. Both can be increased to a max of 40%. Increases all party members' Max HP by 15% for 25s for every opponent marked by Lifeline when the Lifeline explodes. A maximum increase of 60% Max HP can be attained in this manner. Accord: The CRIT DMG of Breakthrough Barb and Exquisite Breakthrough Barb increases by 100%. Accord: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals AoE Hydro DMG equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG. Grand Accord: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%.",
+    "zh": "夜兰不处于「破局」状态影响下4秒后，将获得「破局」状态，使下一次满蓄力瞄准射击所需的蓄力时间减少80%，并将在满蓄力时转为发射「破局矢」。破局矢将基于夜兰的生命值上限造成水元素范围伤害。 小合仪：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。 夜兰施放的元素战技命中敌人后，还会使队伍中附近所有角色的元素精通提升80点，持续15秒。 发射的水箭视为强化天赋启玄·掷玉中的「玲珑破局矢」； 「破局矢」与「玲珑破局矢」每次对敌人造成伤害时，都会使突破天赋妙转随心中的伤害提升效果与伤害提升上限提升4%，至多提升40%。 依照「络命丝」标记敌人的数量，每次标记将在爆发时使队伍中所有角色的生命值上限提升15%，持续25秒。通过这种方式，生命值上限至多获得60%提升。 小合仪：「破局矢」与「玲珑破局矢」的暴击伤害提升100%。 小合仪：「玄掷玲珑」进行协同攻击时，若夜兰拥有「破局」效果，则会消耗「破局」，并向敌人发射一枚「玲珑破局矢」，对敌人造成相当于夜兰生命值上限8%的水元素范围伤害，该伤害视为元素爆发伤害。 大合仪：「破局矢」与「玲珑破局矢」造成的伤害提升60%。"
+  },
+  "states": [
+    {
+      "id": "Yelan:state:accord_active",
+      "localeNames": {
+        "en": "Accord active",
+        "chs": "小合仪"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Yelan:effect:p2_accord_off_field_base_dmg",
+        "Yelan:effect:p2_accord_off_field_ramp",
+        "Yelan:effect:c2_accord_arrow_is_enhanced_barb",
+        "Yelan:effect:c2_accord_ramp_bonus_cap",
+        "Yelan:effect:c6_accord_barb_crit_dmg",
+        "Yelan:effect:p4_accord_exquisite_breakthrough_barb"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yelan:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord active",
+        "chs": "大合仪"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Yelan:effect:p4_grand_accord_barb_dmg_bonus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yelan:state:p2_accord_off_field_ramp",
+      "localeNames": {
+        "en": "Accord off-field ramp",
+        "chs": "妙转随心伤害提升"
+      },
+      "stackPolicy": "cap",
+      "maxStacks": 14,
+      "durationSec": 15,
+      "effectIds": [
+        "Yelan:effect:p2_accord_off_field_ramp"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yelan:state:c4_lifeline_mark_count",
+      "localeNames": {
+        "en": "C4 Lifeline marked opponents",
+        "chs": "络命丝标记敌人数"
+      },
+      "stackPolicy": "cap",
+      "maxStacks": 4,
+      "durationSec": 25,
+      "effectIds": [
+        "Yelan:effect:c4_lifeline_hp_per_mark"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yelan:state:mastermind",
+      "localeNames": {
+        "en": "Mastermind",
+        "chs": "运筹帷幄"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 20,
+      "triggerQuota": 5,
+      "effectIds": [],
+      "evidence": []
+    },
+    {
+      "id": "Yelan:state:breakthrough_ready",
+      "localeNames": {
+        "en": "Breakthrough ready",
+        "chs": "破局"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Yelan:effect:p4_accord_exquisite_breakthrough_barb"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yelan:state:c2_accord_ramp_bonus_stacks",
+      "localeNames": {
+        "en": "C2 Accord bonus-cap stacks",
+        "chs": "小合仪增益叠层"
+      },
+      "stackPolicy": "cap",
+      "maxStacks": 10,
+      "effectIds": [
+        "Yelan:effect:c2_accord_ramp_bonus_cap"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Yelan:effect:breakthrough_recovery_interval",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Yelan will enter a Breakthrough state after 4 seconds of not being affected by Breakthrough.",
+        "zh": "夜兰不处于「破局」状态影响下4秒后，将获得「破局」状态，使下一次满蓄力瞄准射击所需的蓄力时间减少80%，并将在满蓄力时转为发射「破局矢」。破局矢将基于夜兰的生命值上限造成<color=#80C0FFFF>水元素范围伤害</color>。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:p2_accord_off_field_base_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "value": 1,
+      "copyRatio": 60,
+      "targetOnField": "OFF_FIELD",
+      "sourceQuote": {
+        "en": "Accord: Characters will receive the above DMG increase while off-field at 60% effectiveness.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:p2_accord_off_field_ramp",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "value": 3.5,
+      "copyRatio": 60,
+      "stackValues": [
+        3.5,
+        7,
+        10.5,
+        14,
+        17.5,
+        21,
+        24.5,
+        28,
+        31.5,
+        35,
+        38.5,
+        42,
+        45.5,
+        49
+      ],
+      "targetOnField": "OFF_FIELD",
+      "sourceQuote": {
+        "en": "Accord: Characters will receive the above DMG increase while off-field at 60% effectiveness.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：角色处于队伍后台时，同样会获得相当于上述伤害提升效果60%的效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:c1_party_em_after_skill",
+      "kind": "stat-modifier",
+      "recipient": "party",
+      "targetStat": "eleMas",
+      "value": 80,
+      "durationSec": 15,
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "After Yelan's Elemental Skill hits an opponent, all nearby party members' Elemental Mastery is increased by 80 for 15s.",
+        "zh": "夜兰施放的元素战技命中敌人后，还会使队伍中附近所有角色的元素精通提升80点，持续15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:c2_accord_arrow_is_enhanced_barb",
+      "kind": "utility",
+      "recipient": "self",
+      "minimumConstellation": 2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: The water arrow fired is considered an Exquisite Breakthrough Barb from the Enhancement Talent Enlightened: Jadecaster.",
+        "zh": "发射的水箭视为强化天赋<color=#FFD780FF>启玄·掷玉</color>中的「玲珑破局矢」；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:c2_accord_ramp_bonus_cap",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 4,
+      "cap": 40,
+      "minimumConstellation": 2,
+      "targetFilter": {
+        "moves": [
+          "charged",
+          "burst"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Each time Breakthrough Barbs and Exquisite Breakthrough Barbs deal DMG to opponents, both the DMG bonus granted by the Ascension Talent Adapt With Ease and its cap increase by 4%. Both can be increased to a max of 40%.",
+        "zh": "「破局矢」与「玲珑破局矢」每次对敌人造成伤害时，都会使突破天赋<color=#FFD780FF>妙转随心</color>中的伤害提升效果与伤害提升上限提升4%，至多提升40%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "betaAssumption": true,
+        "reason": "Beta assumption: each triggering barb adds 4 percentage points to both Adapt With Ease bonus and cap; cap rises from live 50% to 90%."
+      },
+      "evidence": [],
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        28,
+        32,
+        36,
+        40
+      ]
+    },
+    {
+      "id": "Yelan:effect:c4_lifeline_hp_per_mark",
+      "kind": "stat-modifier",
+      "recipient": "party",
+      "targetStat": "hpPct",
+      "value": 15,
+      "stackValues": [
+        15,
+        30,
+        45,
+        60
+      ],
+      "cap": 60,
+      "durationSec": 25,
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Increases all party members' Max HP by 15% for 25s for every opponent marked by Lifeline when the Lifeline explodes. A maximum increase of 60% Max HP can be attained in this manner.",
+        "zh": "依照<color=#FFD780FF>「络命丝」</color>标记敌人的数量，每次标记将在爆发时使队伍中所有角色的生命值上限提升15%，持续25秒。通过这种方式，生命值上限至多获得60%提升。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "replaces live C4"
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:c6_accord_barb_crit_dmg",
+      "kind": "crit",
+      "recipient": "self",
+      "targetStat": "critDmg",
+      "value": 100,
+      "minimumConstellation": 6,
+      "targetFilter": {
+        "moves": [
+          "charged",
+          "burst"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Accord: The CRIT DMG of Breakthrough Barb and Exquisite Breakthrough Barb increases by 100%.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：「破局矢」与「玲珑破局矢」的暴击伤害提升100%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "barb-only (not all Burst/Charged hits)"
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:p4_accord_exquisite_breakthrough_barb",
+      "kind": "flat-dmg",
+      "recipient": "self",
+      "value": 8,
+      "statSource": "hp",
+      "targetFilter": {
+        "elements": [
+          "hydro"
+        ],
+        "moves": [
+          "burst"
+        ]
+      },
+      "damageHit": {
+        "formulaName": "yelan_accord_p4_exquisite_breakthrough_barb",
+        "element": "hydro",
+        "move": "burst"
+      },
+      "sourceQuote": {
+        "en": "Accord: An Exquisite Breakthrough Barb is fired at an opponent and Yelan's Breakthrough is consumed when Exquisite Throw performs a coordinated attack while Yelan has Breakthrough. This barb deals AoE Hydro DMG equal to 8% of Yelan's Max HP and is considered Elemental Burst DMG.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：「玄掷玲珑」进行协同攻击时，若夜兰拥有「破局」效果，则会消耗「破局」，并向敌人发射一枚「玲珑破局矢」，对敌人造成相当于夜兰生命值上限8%的<color=#80C0FFFF>水元素范围伤害</color>，该伤害视为元素爆发伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yelan:effect:p4_grand_accord_barb_dmg_bonus",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 60,
+      "targetFilter": {
+        "moves": [
+          "charged",
+          "burst"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: DMG dealt by Breakthrough Barb and Exquisite Breakthrough Barb increases by 60%.",
+        "zh": "{LINK#N11420002}<color=#FFD780FF>大合仪</color>{/LINK}：「破局矢」与「玲珑破局矢」造成的伤害提升60%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "barb-only (not all Burst/Charged hits)"
+      },
+      "evidence": []
+    }
+  ]
+}

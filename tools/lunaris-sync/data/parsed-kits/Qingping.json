@@ -1,0 +1,1554 @@
+{
+  "characterKey": "Qingping",
+  "version": "7.3.50",
+  "id": 10000144,
+  "subFaction": "yin",
+  "sourceDescriptions": {
+    "en": "Carves a pattern of nineteen rows and columns along the ground, dealing AoE Cryo DMG, designating the nearby area as a Game Board.\n\nBlackstone DMG Bonus: 403.2%. Active Character Whitestone Drop Interval: 1.5s. Off-Field Character Whitestone Drop Interval: 1s. Duration: 15s. CD: 15s.\n\nMakes a play akin to a phoenix spreading its wings, culling the black stones and dealing AoE Cryo DMG. If there is a Game Board nearby, it will also let fall a number of White Stones upon said board.\n\nWhite Stones Dropped: 4. CD: 18s. Energy Cost: 60.\n\nWhen Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires:\n· DMG dealt increased by 4%.\n· CRIT Rate increased by 4%.\n· Energy Recharge increased by 4%.\nEach of the 3 types have a maximum of 4 stacks. A buff that has already reached 4 stacks cannot be gained on White Stone drop.\n\nAfter using the Elemental Burst Phoenix-Wing Formation, the next time the Capture effect of the White Stones is used, this attack will deal increased DMG equal to 444% of Qingping's ATK.\n\nWhen Qingping crafts Character Talent Materials, she has a 10% chance to receive double the product.\n\nAfter completing \"Annals of Enlightenment: Seeking a Match,\" Qingping will be considered an Enlightened: Profound Yin character.\n\nAccord: The Ascension Talent Subtle Foresight's various buffs now have a maximum of 6 stacks each.\n\nGrand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.\n\nWhen using the Elemental Skill Battle for the Throne, Game Board's duration is extended by 6s.\nAdditionally, while Game Board is active, Qingping will drop 1 additional White Stone on the field every 3s.\n\nWhen triggering the Capture effect of White Stones, the DMG dealt is increased by 25% until the Game Board expires. This effect can gain a maximum of 3 stacks after a Game Board is created.\n\nIncreases the Level of Battle for the Throne by 3.\nMaximum upgrade level is 15.\n\nDropping a White Stone will also restore 5 Energy for Qingping. This effect can trigger once every 6s.\n\nIncreases the Level of Phoenix-Wing Formation by 3.\nMaximum upgrade level is 15.\n\nThe Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.\nYou must first unlock the Ascension Talent Subtle Foresight.\n\nAccord: Enlightened characters in the party gain Accord when the party includes at least one Radiant Yang character and at least one Profound Yin character. This effect further enhances certain skills and talents.\n\nGrand Accord: All party members gain Grand Accord for 30s when a Radiant Yang character and a Profound Yin character each use an Elemental Skill or Elemental Burst within Xs of each other. This effect further enhances certain skills and talents and can be triggered once every 18s.\n\nWhite Stone: When nearby active party members hit opponents who are inside the Game Board, or when off-field party members' attacks hit opponents in the aforementioned state, Qingping will drop a White Stone into the Game Board. The two different methods of dropping White Stones have indepedently calculated CDs.\nWhen t least 4 White Stones have been dropped inside the Game Board, Qingping will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG.\n\nBlack Stone: When opponents enter the Game Board, Qingping will apply this special effect to them.\nWhen a Capture attack hits opponents affected by Black Stone, Black Stone will be dispelled to increase the DMG dealt by said attack. Each opponent can only gain 1 Black Stone effect per Game Board instance.\n\nGame Board: A unique field created by Qingping after she uses the Elemental Skill Battle for the Throne.\nQingping will drop White Stones or Black Stones into the field based on the circumstances.\nAfter she has dropped at least 4 White Stones in, she will trigger the Capture attack, dealing AoE Cryo DMG. If the opponent is affected by Black Stone, this attack will deal increased DMG.\nOnly 1 Game Board created by Qingping herself can exist at any one time.",
+    "zh": "在地面刻下纵横十九路的纹路，造成冰元素范围伤害，并将附近的区域划定为楸枰。\n\n黑子伤害增加：403.2%。 白子落子间隔（场上）：1.5秒。 白子落子间隔（后台）：1秒。 持续时间：15秒。 冷却时间：15秒。\n\n以凤鸟振翅之势行棋，扑杀黑子，并造成冰元素范围伤害。若附近存在楸枰，则还会在其中落下数枚白子。\n\n落下白子：4个。 冷却时间：18秒。 元素能量：60。\n\n青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束：\n·造成的伤害提升4%；\n·暴击率提升4%；\n·元素充能效率提升4%。\n上述三种增益效果分别至多叠加4层；每次落下白子时，不会获得已叠加至上限的增益效果。\n\n施放元素爆发凤翼势后，下一次触发白子的提子效果时，将提升本次攻击造成的伤害，提升至相当于青枰攻击力的444%。\n\n合成角色天赋素材时，有10%概率获得2倍产出。\n\n完成「启玄存秘录·寻弈」后，青枰将成为启玄·洞阴角色。\n\n小合仪：突破天赋知几的每种效果的叠加上限提升至6层。\n\n大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。\n\n施放元素战技逐鹿合战时，楸枰的持续时间延长6秒。\n此外，楸枰持续期间，青枰每3秒还会额外在其中落下一枚白子。\n\n触发白子的提子效果时，造成的伤害提升25%，持续至楸枰结束。每次创造楸枰后，该效果至多叠加3层。\n\n元素战技逐鹿合战的技能等级提高3级。\n至多提升至15级。\n\n落下白子时，还会为青枰恢复5点元素能量。该效果每6秒至多触发一次。\n\n元素爆发凤翼势的技能等级提高3级。\n至多提升至15级。\n\n突破天赋知几获得强化：所有增益效果改为原本的150%。\n需要解锁突破天赋「知几」。\n\n小合仪：队伍中同时编入至少一名显阳与至少一名洞阴角色时，队伍中的启玄角色将获得小合仪效果，使部分技能与天赋得到进一步强化。\n\n大合仪：显阳或洞阴角色施放元素战技或元素爆发时，若此前8秒内，另一名拥有与之相反的启玄特性的角色也施放过元素战技或元素爆发，则会使队伍中的角色获得持续30秒的大合仪效果，使部分技能与天赋得到进一步强化；该效果每18秒至多触发一次。\n\n白子：队伍中附近的当前场上角色的攻击命中处于楸枰内的敌人时，或处于队伍后台的角色的攻击命中上述敌人时，青枰会在楸枰内落下一枚白子。两种落下白子的方式分别计算冷却时间。\n楸枰内落有至少4枚白子时，青枰将消耗4枚白子，触发一次提子攻击，造成冰元素范围伤害。\n\n黑子：敌人进入楸枰时，青枰会为其施加的特殊效果。\n提子的攻击命中处于该效果影响下的敌人时，将移除黑子，并提升本次攻击造成的伤害。每次楸枰持续期间，每名敌人至多获得一次黑子效果。\n\n楸枰：青枰施放元素战技逐鹿合战后，创造出的特殊领域。\n依据不同条件，青枰将在其中分别落下白子或黑子。\n落下至少4枚白子后，青枰将消耗4枚白子，触发提子攻击以造成冰元素范围伤害；若敌人处于黑子影响下，还会提升本次攻击造成的伤害。\n场上至多存在一个青枰自己创造的楸枰领域。"
+  },
+  "states": [
+    {
+      "id": "Qingping:state:game_board",
+      "localeNames": {
+        "en": "Game Board",
+        "chs": "楸枰"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Qingping:effect:e_game_board_utility",
+        "Qingping:effect:e_white_stone_active_drop_utility",
+        "Qingping:effect:e_white_stone_offfield_drop_utility",
+        "Qingping:effect:e_white_stone_capture_trigger_utility",
+        "Qingping:effect:e_black_stone_capture_flat",
+        "Qingping:effect:c1_game_board_duration_extend",
+        "Qingping:effect:c1_periodic_white_stone_drop",
+        "Qingping:effect:p1_dmg_standard_c0_c5",
+        "Qingping:effect:p1_dmg_standard_c6",
+        "Qingping:effect:p1_dmg_accord_c0_c5",
+        "Qingping:effect:p1_dmg_accord_c6",
+        "Qingping:effect:p1_crit_rate_standard_c0_c5",
+        "Qingping:effect:p1_crit_rate_standard_c6",
+        "Qingping:effect:p1_crit_rate_accord_c0_c5",
+        "Qingping:effect:p1_crit_rate_accord_c6",
+        "Qingping:effect:p1_er_standard_c0_c5",
+        "Qingping:effect:p1_er_standard_c6",
+        "Qingping:effect:p1_er_accord_c0_c5",
+        "Qingping:effect:p1_er_accord_c6",
+        "Qingping:effect:p4_grand_accord_dmg_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_standard_c6",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_standard_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c6",
+        "Qingping:effect:p4_grand_accord_er_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_standard_c6",
+        "Qingping:effect:p4_grand_accord_er_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_accord_c6",
+        "Qingping:effect:c2_capture_dmg_bonus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:black_stone_applied",
+      "localeNames": {
+        "en": "Black Stone",
+        "chs": "黑子"
+      },
+      "triggerQuota": 1,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Qingping:effect:e_black_stone_capture_flat"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p1_dmg_standard",
+      "localeNames": {
+        "en": "Subtle Foresight (DMG Bonus, Base)",
+        "chs": "知几（伤害提升·基础）"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 4,
+      "effectIds": [
+        "Qingping:effect:p1_dmg_standard_c0_c5",
+        "Qingping:effect:p1_dmg_standard_c6",
+        "Qingping:effect:p4_grand_accord_dmg_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_standard_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p1_crit_rate_standard",
+      "localeNames": {
+        "en": "Subtle Foresight (CRIT Rate, Base)",
+        "chs": "知几（暴击率·基础）"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 4,
+      "effectIds": [
+        "Qingping:effect:p1_crit_rate_standard_c0_c5",
+        "Qingping:effect:p1_crit_rate_standard_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_standard_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p1_er_standard",
+      "localeNames": {
+        "en": "Subtle Foresight (Energy Recharge, Base)",
+        "chs": "知几（元素充能效率·基础）"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 4,
+      "effectIds": [
+        "Qingping:effect:p1_er_standard_c0_c5",
+        "Qingping:effect:p1_er_standard_c6",
+        "Qingping:effect:p4_grand_accord_er_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_standard_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p1_dmg_accord",
+      "localeNames": {
+        "en": "Subtle Foresight (DMG Bonus, Accord)",
+        "chs": "知几（伤害提升·小合仪）"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 6,
+      "effectIds": [
+        "Qingping:effect:p1_dmg_accord_c0_c5",
+        "Qingping:effect:p1_dmg_accord_c6",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p1_crit_rate_accord",
+      "localeNames": {
+        "en": "Subtle Foresight (CRIT Rate, Accord)",
+        "chs": "知几（暴击率·小合仪）"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 6,
+      "effectIds": [
+        "Qingping:effect:p1_crit_rate_accord_c0_c5",
+        "Qingping:effect:p1_crit_rate_accord_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p1_er_accord",
+      "localeNames": {
+        "en": "Subtle Foresight (Energy Recharge, Accord)",
+        "chs": "知几（元素充能效率·小合仪）"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 6,
+      "effectIds": [
+        "Qingping:effect:p1_er_accord_c0_c5",
+        "Qingping:effect:p1_er_accord_c6",
+        "Qingping:effect:p4_grand_accord_er_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_accord_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:p2_wake_up_call_ready",
+      "localeNames": {
+        "en": "Wake-Up Call",
+        "chs": "击蒙"
+      },
+      "triggerQuota": 1,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Qingping:effect:p2_next_capture_flat_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:accord_active",
+      "localeNames": {
+        "en": "Accord",
+        "chs": "小合仪"
+      },
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Qingping:effect:p4_accord_cap_upgrade_utility",
+        "Qingping:effect:p1_dmg_accord_c0_c5",
+        "Qingping:effect:p1_dmg_accord_c6",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c6",
+        "Qingping:effect:p1_crit_rate_accord_c0_c5",
+        "Qingping:effect:p1_crit_rate_accord_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c6",
+        "Qingping:effect:p1_er_accord_c0_c5",
+        "Qingping:effect:p1_er_accord_c6",
+        "Qingping:effect:p4_grand_accord_er_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_accord_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord",
+        "chs": "大合仪"
+      },
+      "durationSec": 30,
+      "icdSec": 18,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Qingping:effect:p4_grand_accord_window_utility",
+        "Qingping:effect:p4_grand_accord_dmg_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_standard_c6",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_dmg_accord_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_standard_c6",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_crit_rate_accord_c6",
+        "Qingping:effect:p4_grand_accord_er_standard_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_standard_c6",
+        "Qingping:effect:p4_grand_accord_er_accord_c0_c5",
+        "Qingping:effect:p4_grand_accord_er_accord_c6"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Qingping:state:c2_capture_dmg_stacks",
+      "localeNames": {
+        "en": "Strategic Superiority",
+        "chs": "得算"
+      },
+      "durationSec": 15,
+      "triggerQuota": null,
+      "quotaPerAlly": false,
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "cap",
+      "maxStacks": 3,
+      "effectIds": [
+        "Qingping:effect:c2_capture_dmg_bonus"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Qingping:effect:e_game_board_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 15,
+      "durationSec": 15,
+      "triggerQuota": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Carves a pattern of nineteen rows and columns along the ground, dealing AoE Cryo DMG, designating the nearby area as a Game Board. Duration: 15s. CD: 15s. Only 1 Game Board created by Qingping herself can exist at any one time.",
+        "zh": "在地面刻下纵横十九路的纹路，造成冰元素范围伤害，并将附近的区域划定为楸枰。 持续时间：15秒。冷却时间：15秒。场上至多存在一个青枰自己创造的楸枰领域。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:e_white_stone_active_drop_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1.5,
+      "icdSec": 1.5,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When nearby active party members hit opponents who are inside the Game Board, or when off-field party members' attacks hit opponents in the aforementioned state, Qingping will drop a White Stone into the Game Board. The two different methods of dropping White Stones have indepedently calculated CDs. Active Character Whitestone Drop Interval: 1.5s.",
+        "zh": "队伍中附近的当前场上角色的攻击命中处于楸枰内的敌人时，或处于队伍后台的角色的攻击命中上述敌人时，青枰会在楸枰内落下一枚白子。两种落下白子的方式分别计算冷却时间。 白子落子间隔（场上）：1.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:e_white_stone_offfield_drop_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "icdSec": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When nearby active party members hit opponents who are inside the Game Board, or when off-field party members' attacks hit opponents in the aforementioned state, Qingping will drop a White Stone into the Game Board. The two different methods of dropping White Stones have indepedently calculated CDs. Off-Field Character Whitestone Drop Interval: 1s.",
+        "zh": "队伍中附近的当前场上角色的攻击命中处于楸枰内的敌人时，或处于队伍后台的角色的攻击命中上述敌人时，青枰会在楸枰内落下一枚白子。两种落下白子的方式分别计算冷却时间。 白子落子间隔（后台）：1秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:e_white_stone_capture_trigger_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 4,
+      "triggerQuota": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When t least 4 White Stones have been dropped inside the Game Board, Qingping will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG.",
+        "zh": "楸枰内落有至少4枚白子时，青枰将消耗4枚白子，触发一次提子攻击，造成冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Note EN E multiplier table labels Capture DMG (提子伤害) as Invigorate DMG; EN hyperlink N11440001 also contains typos (indepedently, t least, 4White Stones)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:e_black_stone_capture_flat",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "skill"
+        ]
+      },
+      "value": 403.2,
+      "triggerQuota": 1,
+      "sourceQuote": {
+        "en": "Blackstone DMG Bonus: 403.2%. When a Capture attack hits opponents affected by Black Stone, Black Stone will be dispelled to increase the DMG dealt by said attack. Each opponent can only gain 1 Black Stone effect per Game Board instance.",
+        "zh": "黑子伤害增加：403.2%。提子的攻击命中处于该效果影响下的敌人时，将移除黑子，并提升本次攻击造成的伤害。每次楸枰持续期间，每名敌人至多获得一次黑子效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Lv.10 value is 403.2% (Lv.1-15: 224%-532%, params[2]=2.24). (1) Missing stat unit: neither EN (\"Blackstone DMG Bonus: 403.2%\") nor CHS (\"黑子伤害增加: 403.2%\") specifies \"% ATK\" / \"% HP\" / \"% DEF\". (2) Plausible mathematical readings: (A) flat-dmg equal to 403.2% of Qingping ATK added to Capture base ((216% + 403.2%) * ATK at Lv.10); (B) additive Capture talent multiplier scaled by ATK/HP/DEF; (C) literal +403.2% DMG Bonus on Capture hit matching EN label \"DMG Bonus\"; (D) independent multiplier (unlikely without 原本 wording). (3) EN/CHS notes: EN table uses \"Invigorate DMG\" for 提子伤害 and \"Blackstone DMG Bonus\" for 黑子伤害增加, and EN N11440003 omits \"consume 4 White Stones\". (4) Compiler gaps: pando-compiler lacks 15-level talentScaling on non-damageHit flat-dmg and targetFilter.moves:[\"skill\"] leaks onto E initial Skill DMG (138.24%) instead of isolating Capture only."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:q_white_stones_dropped_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Makes a play akin to a phoenix spreading its wings, culling the black stones and dealing AoE Cryo DMG. If there is a Game Board nearby, it will also let fall a number of White Stones upon said board. White Stones Dropped: 4.",
+        "zh": "以凤鸟振翅之势行棋，扑杀黑子，并造成冰元素范围伤害。若附近存在楸枰，则还会在其中落下数枚白子。 落下白子：4个。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Lv.10 White Stones Dropped is 4 (Lv.1-15: 1/1/1/2/2/2/3/3/3/4/4/4/4/4/4; params[1]=1 matches Lv.1)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:q_burst_cd_energy_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 60,
+      "icdSec": 18,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "CD: 18s. Energy Cost: 60.",
+        "zh": "冷却时间：18秒。元素能量：60。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_subtle_foresight_rule_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "triggerQuota": 3,
+      "cap": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: Each of the 3 types have a maximum of 4 stacks. A buff that has already reached 4 stacks cannot be gained on White Stone drop.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： 上述三种增益效果分别至多叠加4层；每次落下白子时，不会获得已叠加至上限的增益效果。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_dmg_standard_c0_c5",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "durationSec": 15,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · DMG dealt increased by 4%.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·造成的伤害提升4%；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 base 4-stack branch; replaced at C6 (改为原本的150% / now perform at 150% of their original effect)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_dmg_standard_c6",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "copyRatio": 150,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · DMG dealt increased by 4%. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·造成的伤害提升4%； 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 enhances Subtle Foresight to 150% of original effect (4% * 150% = 6%/stack); note C6 params[0]=0.5 encodes +50% bonus delta."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_dmg_accord_c0_c5",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "durationSec": 15,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · DMG dealt increased by 4%.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·造成的伤害提升4%；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Accord 6-stack branch; replaced at C6 (改为原本的150% / now perform at 150% of their original effect)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_dmg_accord_c6",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "copyRatio": 150,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · DMG dealt increased by 4%. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·造成的伤害提升4%； 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 enhances Subtle Foresight to 150% of original effect (4% * 150% = 6%/stack); note C6 params[0]=0.5 encodes +50% bonus delta."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_crit_rate_standard_c0_c5",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "durationSec": 15,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · CRIT Rate increased by 4%.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·暴击率提升4%；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 base 4-stack branch; replaced at C6 (改为原本的150% / now perform at 150% of their original effect)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_crit_rate_standard_c6",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "copyRatio": 150,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · CRIT Rate increased by 4%. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·暴击率提升4%； 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 enhances Subtle Foresight to 150% of original effect (4% * 150% = 6%/stack); note C6 params[0]=0.5 encodes +50% bonus delta."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_crit_rate_accord_c0_c5",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "durationSec": 15,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · CRIT Rate increased by 4%.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·暴击率提升4%；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Accord 6-stack branch; replaced at C6 (改为原本的150% / now perform at 150% of their original effect)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_crit_rate_accord_c6",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "copyRatio": 150,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · CRIT Rate increased by 4%. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·暴击率提升4%； 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 enhances Subtle Foresight to 150% of original effect (4% * 150% = 6%/stack); note C6 params[0]=0.5 encodes +50% bonus delta."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_er_standard_c0_c5",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "durationSec": 15,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · Energy Recharge increased by 4%.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·元素充能效率提升4%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 base 4-stack branch; replaced at C6 (改为原本的150% / now perform at 150% of their original effect)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_er_standard_c6",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "copyRatio": 150,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · Energy Recharge increased by 4%. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·元素充能效率提升4%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 enhances Subtle Foresight to 150% of original effect (4% * 150% = 6%/stack); note C6 params[0]=0.5 encodes +50% bonus delta."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_er_accord_c0_c5",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "durationSec": 15,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · Energy Recharge increased by 4%.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·元素充能效率提升4%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Accord 6-stack branch; replaced at C6 (改为原本的150% / now perform at 150% of their original effect)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p1_er_accord_c6",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "copyRatio": 150,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When Qingping drops White Stones, she will randomly gain 1 of the following 3 buff types until the Game Board expires: · Energy Recharge increased by 4%. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "青枰落下白子时，将随机获得以下三种增益效果之一，持续至楸枰结束： ·元素充能效率提升4%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 enhances Subtle Foresight to 150% of original effect (4% * 150% = 6%/stack); note C6 params[0]=0.5 encodes +50% bonus delta."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_dmg_standard_c0_c5",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Grand Accord shares 75% of Qingping Subtle Foresight (3%/stack) to other Enlightened allies; replaced at C6."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_dmg_standard_c6",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 6,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 Grand Accord shares 75% of C6-enhanced Subtle Foresight (6%/stack * 75% = 4.5%/stack, max 27% at 6 stacks)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_dmg_accord_c0_c5",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Grand Accord shares 75% of Qingping Subtle Foresight (3%/stack) to other Enlightened allies; replaced at C6."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_dmg_accord_c6",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 6,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24,
+        30,
+        36
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 Grand Accord shares 75% of C6-enhanced Subtle Foresight (6%/stack * 75% = 4.5%/stack, max 27% at 6 stacks)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_crit_rate_standard_c0_c5",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Grand Accord shares 75% of Qingping Subtle Foresight (3%/stack) to other Enlightened allies; replaced at C6."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_crit_rate_standard_c6",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 6,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 Grand Accord shares 75% of C6-enhanced Subtle Foresight (6%/stack * 75% = 4.5%/stack, max 27% at 6 stacks)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_crit_rate_accord_c0_c5",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Grand Accord shares 75% of Qingping Subtle Foresight (3%/stack) to other Enlightened allies; replaced at C6."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_crit_rate_accord_c6",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 6,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24,
+        30,
+        36
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 Grand Accord shares 75% of C6-enhanced Subtle Foresight (6%/stack * 75% = 4.5%/stack, max 27% at 6 stacks)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_er_standard_c0_c5",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Grand Accord shares 75% of Qingping Subtle Foresight (3%/stack) to other Enlightened allies; replaced at C6."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_er_standard_c6",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 6,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "standard",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 Grand Accord shares 75% of C6-enhanced Subtle Foresight (6%/stack * 75% = 4.5%/stack, max 27% at 6 stacks)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_er_accord_c0_c5",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 4,
+      "stackValues": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "maximumConstellation": 5,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C0-C5 Grand Accord shares 75% of Qingping Subtle Foresight (3%/stack) to other Enlightened allies; replaced at C6."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_er_accord_c6",
+      "kind": "stat-modifier",
+      "targetStat": "enerRech_",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 6,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24,
+        30,
+        36
+      ],
+      "copyRatio": 75,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "modeCondition": {
+        "group": "qingping_subtle_foresight_cap",
+        "value": "accord",
+        "options": [
+          "standard",
+          "accord"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects. The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect.",
+        "zh": "大合仪：持续期间，队伍中所有其他启玄角色会获得青枰拥有的突破天赋知几的增益效果的75%。 突破天赋知几获得强化：所有增益效果改为原本的150%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "C6 Grand Accord shares 75% of C6-enhanced Subtle Foresight (6%/stack * 75% = 4.5%/stack, max 27% at 6 stacks)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p2_next_capture_flat_dmg",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "skill"
+        ]
+      },
+      "value": 444,
+      "triggerQuota": 1,
+      "sourceQuote": {
+        "en": "After using the Elemental Burst Phoenix-Wing Formation, the next time the Capture effect of the White Stones is used, this attack will deal increased DMG equal to 444% of Qingping's ATK.",
+        "zh": "施放元素爆发凤翼势后，下一次触发白子的提子效果时，将提升本次攻击造成的伤害，提升至相当于青枰攻击力的444%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "(1) EN/CHS wording conflict: CHS says \"提升至相当于青枰攻击力的444%\" (\"increased TO an amount equal to 444% of Qingping's ATK\", using 提升至 rather than standard 提升值相当于), whereas EN says \"deal increased DMG equal to 444% of Qingping's ATK\" (additive flat DMG). (2) Plausible mathematical readings: (A) additive flat-dmg +444% ATK added to Capture base ((216% + 444%) * ATK at Lv.10); (B) multiplier override raising Capture base multiplier from 216% TO 444% ATK (net +228% ATK, or max(Capture%, 444%)). (3) Compiler gap: targetFilter.moves:[\"skill\"] routes flat-dmg to ownBuff.formula.base.skill, leaking onto E initial Skill DMG (138.24%) instead of isolating only the next Capture hit."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p3_talent_material_craft_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 10,
+      "cap": 2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When Qingping crafts Character Talent Materials, she has a 10% chance to receive double the product.",
+        "zh": "合成角色天赋素材时，有10%概率获得2倍产出。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Non-combat crafting utility; note snapshot EN/CHS descriptions state 10% chance for 2x product while params[0] is 0.2 (20%)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_subfaction_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "After completing \"Annals of Enlightenment: Seeking a Match,\" Qingping will be considered an Enlightened: Profound Yin character.",
+        "zh": "完成「启玄存秘录·寻弈」后，青枰将成为启玄·洞阴角色。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_accord_cap_upgrade_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 6,
+      "cap": 6,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: The Ascension Talent Subtle Foresight's various buffs now have a maximum of 6 stacks each.",
+        "zh": "小合仪：突破天赋知几的每种效果的叠加上限提升至6层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:p4_grand_accord_window_utility",
+      "kind": "utility",
+      "recipient": "party",
+      "value": 8,
+      "durationSec": 30,
+      "icdSec": 18,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "All party members gain Grand Accord for 30s when a Radiant Yang character and a Profound Yin character each use an Elemental Skill or Elemental Burst within Xs of each other. This effect further enhances certain skills and talents and can be triggered once every 18s.",
+        "zh": "显阳或洞阴角色施放元素战技或元素爆发时，若此前8秒内，另一名拥有与之相反的启玄特性的角色也施放过元素战技或元素爆发，则会使队伍中的角色获得持续30秒的大合仪效果，使部分技能与天赋得到进一步强化；该效果每18秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "EN hyperlink N11420002 has placeholder \"within Xs of each other\" while CHS specifies 8s (\"此前8秒内\")."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:c1_game_board_duration_extend",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 6,
+      "durationSec": 6,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When using the Elemental Skill Battle for the Throne, Game Board's duration is extended by 6s.",
+        "zh": "施放元素战技逐鹿合战时，楸枰的持续时间延长6秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:c1_periodic_white_stone_drop",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "icdSec": 3,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Additionally, while Game Board is active, Qingping will drop 1 additional White Stone on the field every 3s.",
+        "zh": "此外，楸枰持续期间，青枰每3秒还会额外在其中落下一枚白子。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:c2_capture_dmg_bonus",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 25,
+      "stackValues": [
+        25,
+        50,
+        75
+      ],
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "When triggering the Capture effect of White Stones, the DMG dealt is increased by 25% until the Game Board expires. This effect can gain a maximum of 3 stacks after a Game Board is created.",
+        "zh": "触发白子的提子效果时，造成的伤害提升25%，持续至楸枰结束。每次创造楸枰后，该效果至多叠加3层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Standard 造成的伤害提升25% DMG Bonus template lasting until Game Board expires (max 3 stacks = 75%)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:c3_skill_level_upgrade",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "cap": 15,
+      "minimumConstellation": 3,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Increases the Level of Battle for the Throne by 3. Maximum upgrade level is 15.",
+        "zh": "元素战技逐鹿合战的技能等级提高3级。 至多提升至15级。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:c4_white_stone_energy_restore",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 5,
+      "icdSec": 6,
+      "minimumConstellation": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Dropping a White Stone will also restore 5 Energy for Qingping. This effect can trigger once every 6s.",
+        "zh": "落下白子时，还会为青枰恢复5点元素能量。该效果每6秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Qingping:effect:c5_burst_level_upgrade",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "cap": 15,
+      "minimumConstellation": 5,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Increases the Level of Phoenix-Wing Formation by 3. Maximum upgrade level is 15.",
+        "zh": "元素爆发凤翼势的技能等级提高3级。 至多提升至15级。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

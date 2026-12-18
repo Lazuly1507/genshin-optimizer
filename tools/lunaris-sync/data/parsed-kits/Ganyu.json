@@ -1,0 +1,478 @@
+{
+  "characterKey": "Ganyu",
+  "version": "7.3.50",
+  "id": 10000037,
+  "subFaction": "yang",
+  "sourceDescriptions": {
+    "en": "Additionally, when the party contains only 1 Cryo character, the Sacred Cryo Pearl will rain giant ice shards down instead: The ice shard rain rate is decreased and ice shard DMG is increased. When the party contains at least 2 Cryo characters, the Sacred Cryo Pearl's ice shard DMG will increase every 3s it is active. Celestial Shower grants a 20% Cryo DMG Bonus to all party members in the AoE. All party members who have activated the Liyue Passive Contract also gain a 20% Elemental DMG Bonus. Frost-flake bursts deal 60% increased DMG to opponents within the Celestial Shower. Accord: The Elemental Skill Trail of the Qilin gains 1 usage. When the party has at least 2 Cryo characters in it, each use of Trail of the Qilin will also grant Ganyu 1 Sagefrost Codex stack. Max 2 stacks. Additionally, the Sagefrost Codex effect of the enhanced Talent Enlightenment: Dawnhorn can have a maximum of 3 stacks. The next time she fires a Frostflake Arrow and hits an opponent with it, she will consume 1 Sagefrost Codex stack and trigger another effect identical to her frost-flake burst, dealing 200% of its original DMG. When the party has only 1 Cryo character, if an Ice Lotus created by Trail of the Qilin is nearby when she fires a Frostflake Arrow, then the frost-flake burst of the Frostflake Arrow fired this time deals 300% of its original DMG. Increased DMG taken begins at 5% and increases by 15% every 3s, up to a maximum of 50%. The effect lingers for 3s after the opponent leaves the AoE. Accord: The CRIT DMG of the first aforementioned Frostflake Arrow and the frost-flake burst it triggers is increased by 60%. Grand Accord: Ganyu's CRIT DMG increases by 40%.",
+    "zh": "此外，队伍中仅编入一名元素类型为冰元素的角色时，冰灵珠将会改为降下更为巨大的冰棱：降下冰凌的频率降低，造成的伤害提升。 队伍中编入至少两名元素类型为冰元素的角色时，冰灵珠持续期间，每3秒都会使冰凌造成的伤害提升。 降众天华领域内的队伍中所有角色获得20%冰元素伤害加成。此外，队伍中所有启玄角色获得20%元素伤害加成? 此外，队伍中所有启玄角色获得20%元素伤害加成 霜华绽发对降众天华领域内的敌人造成的伤害提升60%。 小合仪：元素战技山泽麟迹的可使用次数增加1次。 队伍中编入至少2名元素类型为冰元素的角色时，每次施放元素战技山泽麟迹时，还会使甘雨获得一层玄霜章典，至多叠加2层。 此外，强化天赋启玄·晓角中的玄霜章典至多可以叠加3层。 下一次发射霜华矢命中敌人时，会消耗一层玄霜章典，额外触发一次等同于霜华绽放的效果，造成原本200%的伤害。 队伍中仅编入一名元素类型为冰元素的角色时，发射霜华矢时，如果附近存在元素战技山泽麟迹创造的冰莲，则会消耗一朵冰莲，使本次发射霜华矢触发的霜华绽放造成原本300%的伤害。 受伤害加成初始为5%，每3秒提升15%，至多提升至50%。 小合仪：上述第一次霜华矢及其触发的霜华绽放的暴击伤害提升60%。 大合仪：甘雨的暴击伤害提升40%。"
+  },
+  "states": [
+    {
+      "id": "Ganyu:state:celestial_shower_field",
+      "localeNames": {
+        "en": "Celestial Shower field",
+        "chs": "降众天华领域"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 15,
+      "effectIds": [
+        "Ganyu:effect:p2_cryo_dmg_all_party",
+        "Ganyu:effect:p2_enlightened_elemental_dmg",
+        "Ganyu:effect:c1_bloom_field_dmg_bonus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:state:accord_active",
+      "localeNames": {
+        "en": "Accord active",
+        "chs": "小合仪"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Ganyu:effect:p4_accord_skill_charge",
+        "Ganyu:effect:p4_codex_stack_gain",
+        "Ganyu:effect:p4_codex_bloom_multi_base",
+        "Ganyu:effect:c2_codex_cap_three",
+        "Ganyu:effect:c2_codex_bloom_multi",
+        "Ganyu:effect:c6_accord_first_arrow_crit_dmg",
+        "Ganyu:effect:p4_single_cryo_lotus_bloom_multi"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord active",
+        "chs": "大合仪"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Ganyu:effect:p4_grand_accord_crit_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:state:sagefrost_codex_base",
+      "localeNames": {
+        "en": "Sagefrost Codex (C0-C1)",
+        "chs": "玄霜章典"
+      },
+      "stackPolicy": "cap",
+      "maxStacks": 2,
+      "effectIds": [
+        "Ganyu:effect:p4_codex_stack_gain",
+        "Ganyu:effect:p4_codex_bloom_multi_base"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:state:sagefrost_codex_c2",
+      "localeNames": {
+        "en": "Sagefrost Codex (C2+)",
+        "chs": "玄霜章典"
+      },
+      "stackPolicy": "cap",
+      "maxStacks": 3,
+      "effectIds": [
+        "Ganyu:effect:c2_codex_cap_three",
+        "Ganyu:effect:c2_codex_bloom_multi"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:state:c4_shower_ramp",
+      "localeNames": {
+        "en": "Celestial Shower DMG-taken ramp",
+        "chs": "降众天华伤害提升"
+      },
+      "stackPolicy": "stack-independent",
+      "maxStacks": 4,
+      "durationSec": 3,
+      "effectIds": [
+        "Ganyu:effect:c4_dmg_taken_ramp"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:state:c6_first_arrow_window",
+      "localeNames": {
+        "en": "C6 first Frostflake Arrow window",
+        "chs": "履虫首次霜华矢窗口"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 30,
+      "triggerQuota": 1,
+      "effectIds": [
+        "Ganyu:effect:c6_accord_first_arrow_crit_dmg"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Ganyu:effect:burst_single_cryo_damage_review",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "modeCondition": {
+        "group": "ganyu_cryo_party_mode",
+        "value": "single_cryo",
+        "options": [
+          "single_cryo",
+          "two_plus_cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Additionally, when the party contains only 1 Cryo character, the Sacred Cryo Pearl will rain giant ice shards down instead: The ice shard rain rate is decreased and ice shard DMG is increased.",
+        "zh": "此外，队伍中仅编入一名元素类型为<color=#99FFFFFF>冰元素</color>的角色时，冰灵珠将会改为降下更为巨大的冰棱：降下冰凌的频率降低，造成的伤害提升。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "beta-missing-param: beta specifies lower shard rate and higher damage but provides no coefficient."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Ganyu:effect:burst_two_cryo_ramp_review",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "step": 3,
+      "modeCondition": {
+        "group": "ganyu_cryo_party_mode",
+        "value": "two_plus_cryo",
+        "options": [
+          "single_cryo",
+          "two_plus_cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When the party contains at least 2 Cryo characters, the Sacred Cryo Pearl's ice shard DMG will increase every 3s it is active.",
+        "zh": "队伍中编入至少两名元素类型为<color=#99FFFFFF>冰元素</color>的角色时，冰灵珠持续期间，每3秒都会使冰凌造成的伤害提升。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "beta-missing-param: beta specifies 3s ramp interval but provides no increment or cap."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Ganyu:effect:p2_cryo_dmg_all_party",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "value": 20,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ]
+      },
+      "minimumConstellation": 0,
+      "sourceQuote": {
+        "en": "Celestial Shower grants a 20% Cryo DMG Bonus to all party members in the AoE.",
+        "zh": "<color=#FFD780FF>降众天华</color>领域内的队伍中所有角色获得20%<color=#99FFFFFF>冰元素伤害加成</color>。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "targetOnField": "OFF_FIELD"
+    },
+    {
+      "id": "Ganyu:effect:p2_enlightened_elemental_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "party-filtered",
+      "value": 20,
+      "targetFilter": {
+        "elements": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ],
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "sourceQuote": {
+        "en": "All party members who have activated the Liyue Passive Contract also gain a 20% Elemental DMG Bonus.",
+        "zh": "此外，队伍中所有<color=#FFD780FF>启玄</color>角色获得20%元素伤害加成"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:c1_bloom_field_dmg_bonus",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 60,
+      "minimumConstellation": 1,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "charged"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Frost-flake bursts deal 60% increased DMG to opponents within the Celestial Shower.",
+        "zh": "霜华绽发对<color=#FFD780FF>降众天华</color>领域内的敌人造成的伤害提升60%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:p4_accord_skill_charge",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: The Elemental Skill Trail of the Qilin gains 1 usage.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：元素战技<color=#FFD780FF>山泽麟迹</color>的可使用次数增加1次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:p4_codex_stack_gain",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "triggerQuota": 2,
+      "maximumConstellation": 1,
+      "partyTagCondition": {
+        "tag": "cryo",
+        "mode": "THRESHOLD",
+        "minCount": 2,
+        "maxCount": null
+      },
+      "modeCondition": {
+        "group": "ganyu_cryo_party_mode",
+        "value": "two_plus_cryo",
+        "options": [
+          "single_cryo",
+          "two_plus_cryo"
+        ]
+      },
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When the party has at least 2 Cryo characters in it, each use of Trail of the Qilin will also grant Ganyu 1 Sagefrost Codex stack. Max 2 stacks.",
+        "zh": "队伍中编入至少2名元素类型为<color=#99FFFFFF>冰元素</color>的角色时，每次施放元素战技<color=#FFD780FF>山泽麟迹</color>时，还会使甘雨获得一层<color=#FFD780FF>玄霜章典</color>，至多叠加2层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:c2_codex_cap_three",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "minimumConstellation": 2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Additionally, the Sagefrost Codex effect of the enhanced Talent Enlightenment: Dawnhorn can have a maximum of 3 stacks.",
+        "zh": "此外，强化天赋<color=#FFD780FF>启玄·晓角</color>中的<color=#FFD780FF>玄霜章典</color>至多可以叠加3层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:p4_codex_bloom_multi_base",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 200,
+      "maximumConstellation": 1,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "charged"
+        ]
+      },
+      "stackValues": [
+        200,
+        200
+      ],
+      "modeCondition": {
+        "group": "ganyu_cryo_party_mode",
+        "value": "two_plus_cryo",
+        "options": [
+          "single_cryo",
+          "two_plus_cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "The next time she fires a Frostflake Arrow and hits an opponent with it, she will consume 1 Sagefrost Codex stack and trigger another effect identical to her frost-flake burst, dealing 200% of its original DMG.",
+        "zh": "下一次发射霜华矢命中敌人时，会消耗一层<color=#FFD780FF>玄霜章典</color>，额外触发一次等同于<color=#FFD780FF>霜华绽放</color>的效果，造成原本200%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Consumes exactly one Sagefrost Codex stack per arrow: one 200% extra trigger, not 200% multiplied by all held stacks."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:c2_codex_bloom_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 200,
+      "minimumConstellation": 2,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "charged"
+        ]
+      },
+      "stackValues": [
+        200,
+        200,
+        200
+      ],
+      "modeCondition": {
+        "group": "ganyu_cryo_party_mode",
+        "value": "two_plus_cryo",
+        "options": [
+          "single_cryo",
+          "two_plus_cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "The next time she fires a Frostflake Arrow and hits an opponent with it, she will consume 1 Sagefrost Codex stack and trigger another effect identical to her frost-flake burst, dealing 200% of its original DMG.",
+        "zh": "下一次发射霜华矢命中敌人时，会消耗一层<color=#FFD780FF>玄霜章典</color>，额外触发一次等同于<color=#FFD780FF>霜华绽放</color>的效果，造成原本200%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Consumes exactly one Sagefrost Codex stack per arrow: one 200% extra trigger, not 200% multiplied by all held stacks."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:p4_single_cryo_lotus_bloom_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 300,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "charged"
+        ]
+      },
+      "modeCondition": {
+        "group": "ganyu_cryo_party_mode",
+        "value": "single_cryo",
+        "options": [
+          "single_cryo",
+          "two_plus_cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When the party has only 1 Cryo character, if an Ice Lotus created by Trail of the Qilin is nearby when she fires a Frostflake Arrow, then the frost-flake burst of the Frostflake Arrow fired this time deals 300% of its original DMG.",
+        "zh": "队伍中仅编入一名元素类型为<color=#99FFFFFF>冰元素</color>的角色时，发射霜华矢时，如果附近存在元素战技<color=#FFD780FF>山泽麟迹</color>创造的冰莲，则会消耗一朵冰莲，使本次发射霜华矢触发的<color=#FFD780FF>霜华绽放</color>造成原本300%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:c4_dmg_taken_ramp",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "value": 5,
+      "stackValues": [
+        5,
+        20,
+        35,
+        50
+      ],
+      "minimumConstellation": 4,
+      "durationSec": 3,
+      "step": 3,
+      "cap": 50,
+      "sourceQuote": {
+        "en": "Increased DMG taken begins at 5% and increases by 15% every 3s, up to a maximum of 50%. The effect lingers for 3s after the opponent leaves the AoE.",
+        "zh": "受伤害加成初始为5%，每3秒提升15%，至多提升至50%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "replaces live C4"
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:c6_accord_first_arrow_crit_dmg",
+      "kind": "crit",
+      "recipient": "self",
+      "targetStat": "critDmg",
+      "value": 60,
+      "minimumConstellation": 6,
+      "durationSec": 30,
+      "triggerQuota": 1,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "charged"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Accord: The CRIT DMG of the first aforementioned Frostflake Arrow and the frost-flake burst it triggers is increased by 60%.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：上述第一次霜华矢及其触发的霜华绽放的暴击伤害提升60%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Ganyu:effect:p4_grand_accord_crit_dmg",
+      "kind": "crit",
+      "recipient": "self",
+      "targetStat": "critDmg",
+      "value": 40,
+      "sourceQuote": {
+        "en": "Grand Accord: Ganyu's CRIT DMG increases by 40%.",
+        "zh": "{LINK#N11420002}<color=#FFD780FF>大合仪</color>{/LINK}：甘雨的暴击伤害提升40%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

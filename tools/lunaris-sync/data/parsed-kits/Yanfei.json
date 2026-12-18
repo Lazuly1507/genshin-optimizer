@@ -1,0 +1,185 @@
+{
+  "characterKey": "Yanfei",
+  "version": "7.3.50",
+  "subFaction": "yang",
+  "sourceDescriptions": {
+    "en": "Liyue Passive Contract: Charged Attacks deal 240% of their original DMG. Additionally, Yanfei gains the Sealed Verdict effect when she reaches the maximum number of Scarlet Seals: Her next Charged Attack gains a 20% Pyro DMG Bonus. Grand Accord: Gain a 30% Pyro DMG Bonus. If she does not have any Scarlet Seals, when she hits an opponent with a Normal Attack or when the Brilliance effect grants her a Scarlet Seal, she will gain an additional Scarlet Seal. Additionally, each Scarlet Seal consumed will increase this Charged Attack's CRIT Rate by 5%.",
+    "zh": "完成「启玄存秘录·启雾」后，烟绯将成为启玄·显阳角色。小合仪：重击造成原本240%的伤害。此外，持有的丹火印达到上限时，烟绯将获得盖印论定效果：下一次重击造成的伤害获得20%火元素伤害加成。大合仪：获得30%火元素伤害加成。烟绯未持有丹火印时，进行普通攻击命中敌人时，或灼灼效果为烟绯赋予丹火印时，会额外赋予烟绯一枚丹火印。此外，每消耗一枚丹火印，都会使当次重击的暴击率提升5%。"
+  },
+  "states": [
+    {
+      "id": "Yanfei:state:small_accord_active",
+      "localeNames": {
+        "en": "Small Accord Active",
+        "chs": "小合仪生效中"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Yanfei:effect:p4_charged_independent_multi",
+        "Yanfei:effect:p4_sealed_verdict_pyro_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord Active",
+        "chs": "大合仪生效中"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Yanfei:effect:grand_accord_pyro_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:state:sealed_verdict_next_charged",
+      "localeNames": {
+        "en": "Sealed Verdict — next Charged Attack",
+        "chs": "盖印论定·下一次重击"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Yanfei:effect:p4_sealed_verdict_pyro_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:state:c6_seals_consumed",
+      "localeNames": {
+        "en": "C6 Scarlet Seals consumed",
+        "chs": "C6消耗丹火印"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 4,
+      "effectIds": [
+        "Yanfei:effect:c6_charged_crit_rate_per_seal"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Yanfei:effect:p4_charged_independent_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "charged"
+        ]
+      },
+      "value": 240,
+      "sourceQuote": {
+        "en": "Liyue Passive Contract: Charged Attacks deal 240% of their original DMG.",
+        "zh": "小合仪：重击造成原本240%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:effect:p4_sealed_verdict_pyro_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "pyro"
+        ],
+        "moves": [
+          "charged"
+        ]
+      },
+      "value": 20,
+      "sourceQuote": {
+        "en": "Additionally, Yanfei gains the Sealed Verdict effect when she reaches the maximum number of Scarlet Seals: Her next Charged Attack gains a 20% Pyro DMG Bonus.",
+        "zh": "此外，持有的丹火印达到上限时，烟绯将获得盖印论定效果：下一次重击造成的伤害获得20%火元素伤害加成。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:effect:grand_accord_pyro_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "pyro"
+        ]
+      },
+      "value": 30,
+      "sourceQuote": {
+        "en": "Grand Accord: Gain a 30% Pyro DMG Bonus.",
+        "zh": "大合仪：获得30%火元素伤害加成。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:effect:c6_extra_seal_when_empty",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "minimumConstellation": 6,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "If she does not have any Scarlet Seals, when she hits an opponent with a Normal Attack or when the Brilliance effect grants her a Scarlet Seal, she will gain an additional Scarlet Seal.",
+        "zh": "烟绯未持有丹火印时，进行普通攻击命中敌人时，或灼灼效果为烟绯赋予丹火印时，会额外赋予烟绯一枚丹火印。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:effect:c6_charged_crit_rate_per_seal",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "charged"
+        ]
+      },
+      "value": 5,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "Additionally, each Scarlet Seal consumed will increase this Charged Attack's CRIT Rate by 5%.",
+        "zh": "此外，每消耗一枚丹火印，都会使当次重击的暴击率提升5%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Yanfei:effect:c6_additional_seal_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "minimumConstellation": 6,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "If she does not have any Scarlet Seals, when she hits an opponent with a Normal Attack or when the Brilliance effect grants her a Scarlet Seal, she will gain an additional Scarlet Seal.",
+        "zh": "烟绯未持有丹火印时，进行普通攻击命中敌人时，或灼灼效果为烟绯赋予丹火印时，会额外赋予烟绯一枚丹火印。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

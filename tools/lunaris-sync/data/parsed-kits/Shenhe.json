@@ -1,42 +1,407 @@
 {
   "characterKey": "Shenhe",
   "version": "7.3.50",
+  "subFaction": "yin",
   "sourceDescriptions": {
-    "en": "Grants Icy Quill for 10s with 5 trigger quotas per ally, increasing Cryo DMG by 82.1808% of Shenhe ATK.",
-    "zh": "施加冰翎，持续10秒，每名角色至多触发5次，提高相当于申鹤攻击力82.1808%的冰元素伤害。"
+    "en": "Press: Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 10s. Accord: Enlightened characters also trigger Icy Quills when their Normal Attack, Charged Attack, Elemental Skill, or Elemental Burst deals Hydro DMG to an opponent, increases the DMG dealt and counting towards the trigger quota. Grand Accord: Shenhe's ATK is increased by 30%. In addition, Icy Quills created by Tapping/Holding Spring Spirit Summoning can be triggered an additional 2/3 times respectively. Accord: The Ascension Talent Spirit Communion Seal is enhanced: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively. Her Elemental Skill Spring Spirit Summoning gains 100% increased CRIT Rate for that usage if at least 10 Skyfrost Mantra stacks are consumed. When characters trigger Icy Quill's effects using Normal and Charged Attack DMG, it does not count toward the Trigger Quota.",
+    "zh": "点按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续10秒。完成「启玄存秘录·捻绳」后，申鹤将成为启玄·洞阴角色。小合仪：启玄角色的普通攻击、重击、下落攻击、元素战技与元素爆发对敌人造成水元素伤害时，也会消耗「冰翎」的生效次数，提升造成的伤害。大合仪：申鹤的攻击力提升30%。此外，仰灵威召将役咒点按/长按施加的「冰翎」，生效次数分别提高2/3次。小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。若当次清除的「霜霄诀」层数至少为10层，还会使本次元素战技仰灵威召将役咒的暴击率提升100%。施放元素战技仰灵威召将役咒后，依据点按/长按，队伍中附近的所有角色分别获得持续10/15秒的「（test）效果」：无论是否持有「冰翎」，进行普通攻击与重击时，都能触发「冰翎」的效果，且不会减少「冰翎」的生效次数。小合仪：触发「冰翎」的效果时，还会使本次攻击的暴击伤害提升70%。"
   },
   "states": [
     {
-      "id": "Shenhe:state:icy_quill",
+      "id": "Shenhe:state:p2_press_scope",
       "localeNames": {
-        "en": "Icy Quill",
-        "chs": "冰翎"
+        "en": "Spirit Communion Seal — Press",
+        "chs": "缚灵通真法印·点按"
       },
       "durationSec": 10,
-      "triggerQuota": 5,
-      "quotaPerAlly": true,
-      "snapshotMode": "DYNAMIC",
       "stackPolicy": "replace",
       "maxStacks": 1,
-      "effectIds": ["Shenhe:effect:icy_quill_flat"],
+      "effectIds": [
+        "Shenhe:effect:p2_press_added_moves",
+        "Shenhe:effect:c2_accord_tap_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:p2_hold_scope",
+      "localeNames": {
+        "en": "Spirit Communion Seal — Hold",
+        "chs": "缚灵通真法印·长按"
+      },
+      "durationSec": 15,
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:p2_hold_added_moves",
+        "Shenhe:effect:c2_accord_hold_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:c4_ten_skyfrost_stacks_consumed",
+      "localeNames": {
+        "en": "At least 10 Skyfrost Mantra stacks consumed",
+        "chs": "消耗至少10层霜霄诀"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:c4_skill_crit_rate_threshold"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:c6_tap_quill_unlimited",
+      "localeNames": {
+        "en": "C6 Tap Quill trigger window (review)",
+        "chs": "C6点按冰翎触发窗口（待审）"
+      },
+      "durationSec": 10,
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:c6_tap_quill_nonconsuming_review"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:c6_hold_quill_unlimited",
+      "localeNames": {
+        "en": "C6 Hold Quill trigger window (review)",
+        "chs": "C6长按冰翎触发窗口（待审）"
+      },
+      "durationSec": 15,
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:c6_hold_quill_nonconsuming_review"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:accord_active",
+      "localeNames": {
+        "en": "Accord Active",
+        "chs": "小合仪生效中"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:accord_p4_hydro_quill",
+        "Shenhe:effect:c2_accord_tap_dmg",
+        "Shenhe:effect:c2_accord_hold_dmg",
+        "Shenhe:effect:c6_accord_crit_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord Active",
+        "chs": "大合仪生效中"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:grand_accord_atk"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:state:c6_quill_triggered",
+      "localeNames": {
+        "chs": "C6冰翎触发",
+        "en": "C6 Icy Quill triggered"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Shenhe:effect:c6_accord_crit_dmg"
+      ],
       "evidence": []
     }
   ],
   "effects": [
     {
-      "id": "Shenhe:effect:icy_quill_flat",
-      "kind": "flat-dmg",
-      "statSource": "total-atk",
-      "casterOnField": "ANY",
-      "targetOnField": "ANY",
+      "id": "Shenhe:effect:p2_press_added_moves",
+      "kind": "dmg-bonus",
       "recipient": "party",
-      "targetFilter": { "elements": ["cryo"] },
-      "value": 82.1808,
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged",
+          "plunging"
+        ]
+      },
+      "value": 15,
       "durationSec": 10,
-      "triggerQuota": 5,
       "sourceQuote": {
-        "en": "Grants Icy Quill for 10s with 5 trigger quotas per ally, increasing Cryo DMG by 82.1808% of Shenhe ATK.",
-        "zh": "施加冰翎，持续10秒，每名角色至多触发5次，提高相当于申鹤攻击力82.1808%的冰元素伤害。"
+        "en": "Press: Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 10s.",
+        "zh": "点按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续10秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "modeCondition": {
+        "group": "shenhe_skill_variant",
+        "value": "tap",
+        "options": [
+          "tap",
+          "hold"
+        ]
+      }
+    },
+    {
+      "id": "Shenhe:effect:accord_p4_hydro_quill",
+      "kind": "flat-dmg",
+      "recipient": "party-filtered",
+      "sourceQuote": {
+        "en": "Accord: Enlightened characters also trigger Icy Quills when their Normal Attack, Charged Attack, Elemental Skill, or Elemental Burst deals Hydro DMG to an opponent, increases the DMG dealt and counting towards the trigger quota.",
+        "zh": "小合仪：启玄角色的普通攻击、重击、下落攻击、元素战技与元素爆发对敌人造成水元素伤害时，也会消耗「冰翎」的生效次数，提升造成的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Metadata gate for existing Icy Quill flat-DMG formula; E talent multiplier is inherited, not duplicated."
+      },
+      "evidence": [],
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ],
+        "elements": [
+          "hydro"
+        ],
+        "moves": [
+          "normal",
+          "charged",
+          "plunging",
+          "skill",
+          "burst"
+        ]
+      },
+      "skipFormula": true
+    },
+    {
+      "id": "Shenhe:effect:grand_accord_atk",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "recipient": "self",
+      "value": 30,
+      "sourceQuote": {
+        "en": "Grand Accord: Shenhe's ATK is increased by 30%.",
+        "zh": "大合仪：申鹤的攻击力提升30%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:c1_press_quill_quota",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 2,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Icy Quills created by Tapping Spring Spirit Summoning can be triggered an additional 2 times.",
+        "zh": "仰灵威召将役咒点按施加的「冰翎」，生效次数提高2次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:c1_hold_quill_quota",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 3,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Icy Quills created by Holding Spring Spirit Summoning can be triggered an additional 3 times.",
+        "zh": "仰灵威召将役咒长按施加的「冰翎」，生效次数提高3次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:c2_accord_tap_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged",
+          "plunging",
+          "skill",
+          "burst"
+        ]
+      },
+      "value": 60,
+      "durationSec": 10,
+      "minimumConstellation": 2,
+      "modeCondition": {
+        "group": "shenhe_skill_variant",
+        "value": "tap",
+        "options": [
+          "tap",
+          "hold"
+        ]
+      },
+      "addOnce": "shenhe_c2_accord_tap",
+      "sourceQuote": {
+        "en": "Accord: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
+        "zh": "小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:c2_accord_hold_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged",
+          "plunging",
+          "skill",
+          "burst"
+        ]
+      },
+      "value": 60,
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "modeCondition": {
+        "group": "shenhe_skill_variant",
+        "value": "hold",
+        "options": [
+          "tap",
+          "hold"
+        ]
+      },
+      "addOnce": "shenhe_c2_accord_hold",
+      "sourceQuote": {
+        "en": "Accord: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
+        "zh": "小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:c4_skill_crit_rate_threshold",
+      "kind": "crit",
+      "targetStat": "critRate",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "skill"
+        ]
+      },
+      "value": 100,
+      "threshold": 10,
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Her Elemental Skill Spring Spirit Summoning gains 100% increased CRIT Rate for that usage if at least 10 Skyfrost Mantra stacks are consumed.",
+        "zh": "若当次清除的「霜霄诀」层数至少为10层，还会使本次元素战技仰灵威召将役咒的暴击率提升100%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:c6_tap_quill_nonconsuming_review",
+      "kind": "utility",
+      "recipient": "party",
+      "value": 10,
+      "durationSec": 10,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "When characters trigger Icy Quill's effects using Normal and Charged Attack DMG, it does not count toward the Trigger Quota.",
+        "zh": "施放元素战技仰灵威召将役咒后，依据点按，队伍中附近的所有角色获得持续10秒的「（test）效果」：无论是否持有「冰翎」，进行普通攻击与重击时，都能触发「冰翎」的效果，且不会减少「冰翎」的生效次数。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Retained as CHS-defined 10s/15s trigger-window metadata; does not alter Icy Quill quota."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Shenhe:effect:c6_hold_quill_nonconsuming_review",
+      "kind": "utility",
+      "recipient": "party",
+      "value": 15,
+      "durationSec": 15,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "When characters trigger Icy Quill's effects using Normal and Charged Attack DMG, it does not count toward the Trigger Quota.",
+        "zh": "施放元素战技仰灵威召将役咒后，依据长按，队伍中附近的所有角色获得持续15秒的「（test）效果」：无论是否持有「冰翎」，进行普通攻击与重击时，都能触发「冰翎」的效果，且不会减少「冰翎」的生效次数。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Retained as CHS-defined 10s/15s trigger-window metadata; does not alter Icy Quill quota."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Shenhe:effect:c6_accord_crit_dmg",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "recipient": "party",
+      "value": 70,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "When characters trigger Icy Quill's effects using Normal and Charged Attack DMG, it does not count toward the Trigger Quota.",
+        "zh": "小合仪：触发「冰翎」的效果时，还会使本次攻击的暴击伤害提升70%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Shenhe:effect:p2_hold_added_moves",
+      "kind": "dmg-bonus",
+      "recipient": "party",
+      "targetFilter": {
+        "moves": [
+          "skill",
+          "burst"
+        ]
+      },
+      "value": 15,
+      "durationSec": 15,
+      "modeCondition": {
+        "group": "shenhe_skill_variant",
+        "value": "hold",
+        "options": [
+          "tap",
+          "hold"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Hold: Normal, Charged, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 15s.",
+        "zh": "长按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续15秒。"
       },
       "audit": {
         "ambiguityFlag": "NONE",

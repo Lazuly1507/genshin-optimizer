@@ -37,6 +37,15 @@ export type HitRole =
   | 'reaction'
   | 'utility'
 
+export type MoveTag =
+  | 'normal'
+  | 'charged'
+  | 'plunging'
+  | 'plunging_impact'
+  | 'skill'
+  | 'burst'
+  | (string & {})
+
 export type StackPolicy = 'replace' | 'refresh' | 'stack-independent' | 'cap'
 
 export type FieldPresence = 'ON_FIELD' | 'OFF_FIELD' | 'ANY'
@@ -63,10 +72,28 @@ export interface PartyTagCondition {
   readonly maxCount: number | null
 }
 
+export type ReactionTag =
+  | 'overloaded'
+  | 'shattered'
+  | 'electrocharged'
+  | 'lunarcharged'
+  | 'superconduct'
+  | 'swirl'
+  | 'burning'
+  | 'bloom'
+  | 'burgeon'
+  | 'hyperbloom'
+  | 'lunarbloom'
+  | 'lunarcrystallize'
+  | 'stellarconduct'
+  | 'stellarswirl'
+
 export interface TargetFilter {
   readonly elements?: readonly string[]
+  readonly excludeElements?: readonly string[]
   readonly factions?: readonly string[]
-  readonly moves?: readonly string[]
+  readonly moves?: readonly MoveTag[]
+  readonly reactions?: readonly ReactionTag[]
 }
 
 export interface CasterFactionCondition {
@@ -194,15 +221,33 @@ export interface EffectDefinition {
   readonly refinementValues?: readonly number[]
   readonly refinementCapValues?: readonly number[]
   readonly refinementCaps?: readonly number[]
+  /** Per-stack percentage values selected from the linked numeric state. */
+  readonly stackValues?: readonly number[]
   /** Percent of the source buff copied to other recipients. */
   readonly copyRatio?: number
   readonly addOnce?: string
   /** Gate a character effect at the minimum constellation. */
   readonly minimumConstellation?: number
+  /** Highest constellation where this effect remains active, inclusive. */
+  readonly maximumConstellation?: number
   /** Emit a distinct damage formula instead of changing a shared damage bucket. */
   readonly damageHit?: DamageHitSpec
   /** Apply an independent multiplier to a separate damageHit effect. */
   readonly targetEffectId?: EffectId
+  /** Apply an independent multiplier to multiple target effects. */
+  readonly targetEffectIds?: readonly EffectId[]
+  /** Whether an infusion cannot be overridden by other infusions. */
+  readonly unoverridable?: boolean
+  /** Talent source for non-damageHit talentScaling (auto | skill | burst). */
+  readonly talent?: 'auto' | 'skill' | 'burst'
+  /** Lv.1–15 multiplier table for non-damageHit scaling effects (e.g. flat-dmg). */
+  readonly talentScaling?: readonly number[]
+  /** Write to a non-stat Pando common flag node (currently 'radianceSc'). */
+  readonly commonFlag?: 'radianceSc'
+  /** Optional input stat cap applied before multiplying (e.g. min(ATK, 2500)). */
+  readonly statCap?: number
+  /** Unit of cap / refinementCaps ('percent' default preserves existing % caps; 'flat' keeps raw value). */
+  readonly capUnit?: 'percent' | 'flat'
   readonly step?: number
   readonly threshold?: number
   readonly cap?: number

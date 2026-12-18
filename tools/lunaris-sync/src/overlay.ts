@@ -144,9 +144,16 @@ function collectExtractedNumbers(
     pushIfFinite(ef.casterFaction?.bonusPercent)
     for (const value of ef.refinementValues ?? []) pushIfFinite(value)
     for (const value of ef.refinementCapValues ?? ef.refinementCaps ?? []) pushIfFinite(value)
+    for (const value of ef.stackValues ?? []) pushIfFinite(value)
     pushIfFinite(ef.step)
     pushIfFinite(ef.threshold)
     pushIfFinite(ef.cap)
+    pushIfFinite(ef.statCap)
+    if (ef.modeCondition) {
+      for (const value of extractNumericTokens(ef.modeCondition.options.join(' '))) {
+        pushIfFinite(value)
+      }
+    }
     if (ef.dynamicCap) {
       pushIfFinite(ef.dynamicCap.multiplier)
       pushIfFinite(ef.dynamicCap.multiplier * 100)
@@ -160,6 +167,7 @@ function collectExtractedNumbers(
     }
   }
   for (const st of states) {
+    pushIfFinite(st.maxStacks)
     pushIfFinite(st.durationSec)
     pushIfFinite(st.icdSec)
     pushIfFinite(st.triggerQuota)

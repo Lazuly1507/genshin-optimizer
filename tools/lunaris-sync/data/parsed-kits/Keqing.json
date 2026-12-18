@@ -1,0 +1,350 @@
+{
+  "characterKey": "Keqing",
+  "version": "7.3.50",
+  "id": 10000042,
+  "subFaction": "yang",
+  "sourceDescriptions": {
+    "en": "When casting Starward Sword, her Elemental Mastery is increased by 80. This effect lasts for 8s. After Keqing applies Thunderbrand to an opponent, she gains 15% Electro DMG Bonus for 10s. When Keqing's Normal and Charged Attacks hit an opponent affected by Electro, there is a 100% chance of generating an Elemental Particle. This effect can trigger once every 5s. Accord: If an opponent affected by Stormscar is nearby, Keqing will dispel the Stormscar on her target and unleash 1 Sublime Starslash against said opponent, dealing Electro DMG. When the first strike of Starward Sword hits an opponent, if that opponent is affected by Thunderbrand, Keqing will use 1 instance of Sublime Starslash on this opponent. If the opponent is not affected by Thunderbrand, she will instead apply Thunderbrand to them. After an off-field character's attacks hit an opponent affected by Thunderbrand, Keqing's Normal and Charged Attack DMG increases by 20% for 10s. Accord: All Enlightened party members' Elemental Skill and Elemental Burst DMG is increased by 20%. Accord: The Lightning Stiletto from Keqing's Elemental Skill Stellar Restoration also applies Thunderbrand for 10s to opponents it hits. When the final strike of Starward Sword hits an opponent affected by Thunderbrand, she unleashes a Sublime Starslash attack against them, dealing Electro DMG equal to 280% of her ATK. This DMG is considered Elemental Skill DMG. Greater Accord: Keqing's Normal and Charged Attacks deal 115% of their original DMG. Greater Accord: Her Elemental Skill and Elemental Burst deal 125% of their original DMG. When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains 6% CRIT DMG increase for 8s. Effects triggered by Normal Attacks, Charged Attacks, Elemental Skills and Elemental Bursts are considered independent entities.",
+    "zh": "施放天街巡游时，刻晴的暴击率提升15%，元素充能效率提升15%，元素精通提升80点，持续8秒。 刻晴为敌人施加雷痕后，获得15%雷元素伤害加成，持续10秒。 刻晴的普通攻击与重击命中受到雷元素影响的敌人时，有100%几率产生一个元素微粒，该效果每5秒只能触发一次。 小合仪：若附近存在处于雷痕影响下的敌人，刻晴还会消除目标的雷痕，并向对应敌人进行一次玄恩星斩，造成雷元素伤害。 此外，元素爆发天街巡游的第一段攻击命中敌人时，若敌人处于雷痕影响下，则会对敌人进行一次玄恩星斩； 若敌人不处于雷痕影响下，会为敌人施加雷痕。 队伍中的角色处于后台时，其攻击命中处于雷痕影响下的敌人后，还会使刻晴的普通攻击与重击造成的伤害提升20%，持续10秒。 小合仪：刻晴普通攻击和重击造成伤害提升的持续时间内，队伍中所有启玄角色的元素战技与元素爆发伤害提升20%。 小合仪：元素战技星斗归位的雷楔命中敌人时，还会为敌人施加雷痕，持续10秒。 元素爆发天街巡游的最后一击命中敌人时，若敌人处于雷痕影响下，则会对敌人进行一次玄恩星斩，造成攻击力280%的雷元素伤害，该伤害视为元素战技伤害； 大合仪：刻晴的普通攻击与重击造成原本115%的伤害，元素战技与元素爆发造成原本125%的伤害。 进行普通攻击、重击、施放元素战技或元素爆发时，刻晴获得6%雷元素伤害加成与6%暴击伤害提升，持续8秒。由普通攻击、重击、元素战技或元素爆发引起的效果分别独立存在。"
+  },
+  "states": [
+    {
+      "id": "Keqing:state:accord_active",
+      "localeNames": {
+        "en": "Accord active",
+        "chs": "小合仪"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Keqing:effect:c1_accord_charged_starslash_review",
+        "Keqing:effect:c4_accord_enlightened_skill_burst_bonus",
+        "Keqing:effect:p4_accord_stiletto_thunderbrand",
+        "Keqing:effect:p4_accord_burst_final_starslash"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Keqing:state:greater_accord_active",
+      "localeNames": {
+        "en": "Greater Accord active",
+        "chs": "大合仪"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Keqing:effect:greater_accord_normal_charged_multi",
+        "Keqing:effect:greater_accord_skill_burst_multi"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Keqing:state:c4_marked_off_field_hit_window",
+      "localeNames": {
+        "en": "C4 marked-hit DMG window",
+        "chs": "雷痕命中效果"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 10,
+      "effectIds": [
+        "Keqing:effect:c4_off_field_hit_normal_charged_bonus",
+        "Keqing:effect:c4_accord_enlightened_skill_burst_bonus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Keqing:state:thunderbrand_active",
+      "localeNames": {
+        "en": "Thunderbrand active",
+        "chs": "雷痕"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 10,
+      "effectIds": [
+        "Keqing:effect:c1_thunderbrand_electro_dmg",
+        "Keqing:effect:c2_burst_starslash_review",
+        "Keqing:effect:c2_unmarked_enemy_thunderbrand",
+        "Keqing:effect:p4_accord_burst_final_starslash"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Keqing:state:c6_independent_trigger_stacks",
+      "localeNames": {
+        "en": "C6 independent trigger stacks",
+        "chs": "廉贞独立触发层数"
+      },
+      "stackPolicy": "stack-independent",
+      "maxStacks": 4,
+      "durationSec": 8,
+      "effectIds": [
+        "Keqing:effect:c6_crit_dmg_per_trigger"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Keqing:effect:p2_burst_elemental_mastery",
+      "kind": "stat-modifier",
+      "recipient": "self",
+      "targetStat": "eleMas",
+      "value": 80,
+      "durationSec": 8,
+      "sourceQuote": {
+        "en": "When casting Starward Sword, her Elemental Mastery is increased by 80. This effect lasts for 8s.",
+        "zh": "施放<color=#FFD780FF>天街巡游</color>时，刻晴的暴击率提升15%，元素充能效率提升15%，元素精通提升80点，持续8秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c1_thunderbrand_electro_dmg",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 15,
+      "durationSec": 10,
+      "targetFilter": {
+        "elements": [
+          "electro"
+        ]
+      },
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "After Keqing applies Thunderbrand to an opponent, she gains 15% Electro DMG Bonus for 10s.",
+        "zh": "刻晴为敌人施加<color=#FFD780FF>雷痕</color>后，获得15%<color=#FFACFFFF>雷元素伤害加成</color>，持续10秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c2_particle_chance_review",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 100,
+      "icdSec": 5,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "When Keqing's Normal and Charged Attacks hit an opponent affected by Electro, there is a 100% chance of generating an Elemental Particle. This effect can trigger once every 5s.",
+        "zh": "刻晴的普通攻击与重击命中受到<color=#FFACFFFF>雷元素</color>影响的敌人时，有100%几率产生一个元素微粒，该效果每5秒只能触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Text says 100%; beta params remain 0.5. Preserve the discrepancy as non-calculation metadata."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Keqing:effect:c1_accord_charged_starslash_review",
+      "kind": "flat-dmg",
+      "recipient": "self",
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "Accord: If an opponent affected by Stormscar is nearby, Keqing will dispel the Stormscar on her target and unleash 1 Sublime Starslash against said opponent, dealing Electro DMG.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：若附近存在处于雷痕影响下的敌人，刻晴还会消除目标的雷痕，并向对应敌人进行一次<color=#FFD780FF>玄恩星斩</color>，造成<color=#FFACFFFF>雷元素伤害</color>。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Keqing hyperlinks define Accord and Grand Accord only; no shared Sublime Starslash coefficient appears. P4 280% is specific to the Burst final-hit clause."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c2_burst_starslash_review",
+      "kind": "flat-dmg",
+      "recipient": "self",
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "When the first strike of Starward Sword hits an opponent, if that opponent is affected by Thunderbrand, Keqing will use 1 instance of Sublime Starslash on this opponent.",
+        "zh": "此外，元素爆发<color=#FFD780FF>天街巡游</color>的第一段攻击命中敌人时，若敌人处于<color=#FFD780FF>雷痕</color>影响下，则会对敌人进行一次<color=#FFD780FF>玄恩星斩</color>；"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Keqing hyperlinks define Accord and Grand Accord only; no shared Sublime Starslash coefficient appears. P4 280% is specific to the Burst final-hit clause."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c2_unmarked_enemy_thunderbrand",
+      "kind": "utility",
+      "recipient": "self",
+      "minimumConstellation": 2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "If the opponent is not affected by Thunderbrand, she will instead apply Thunderbrand to them.",
+        "zh": "若敌人不处于<color=#FFD780FF>雷痕</color>影响下，会为敌人施加<color=#FFD780FF>雷痕</color>。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c4_off_field_hit_normal_charged_bonus",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 20,
+      "durationSec": 10,
+      "minimumConstellation": 4,
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged"
+        ]
+      },
+      "sourceQuote": {
+        "en": "After an off-field character's attacks hit an opponent affected by Thunderbrand, Keqing's Normal and Charged Attack DMG increases by 20% for 10s.",
+        "zh": "队伍中的角色处于后台时，其攻击命中处于<color=#FFD780FF>雷痕</color>影响下的敌人后，还会使刻晴的普通攻击与重击造成的伤害提升20%，持续10秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c4_accord_enlightened_skill_burst_bonus",
+      "kind": "dmg-bonus",
+      "recipient": "party-filtered",
+      "value": 20,
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ],
+        "moves": [
+          "skill",
+          "burst"
+        ]
+      },
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Accord: All Enlightened party members' Elemental Skill and Elemental Burst DMG is increased by 20%.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：刻晴普通攻击和重击造成伤害提升的持续时间内，队伍中所有启玄角色的元素战技与元素爆发伤害提升20%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:p4_accord_stiletto_thunderbrand",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 10,
+      "durationSec": 10,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: The Lightning Stiletto from Keqing's Elemental Skill Stellar Restoration also applies Thunderbrand for 10s to opponents it hits.",
+        "zh": "{LINK#N11420001}<color=#FFD780FF>小合仪</color>{/LINK}：元素战技<color=#FFD780FF>星斗归位</color>的雷楔命中敌人时，还会为敌人施加<color=#FFD780FF>雷痕</color>，持续10秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:p4_accord_burst_final_starslash",
+      "kind": "flat-dmg",
+      "recipient": "self",
+      "value": 280,
+      "statSource": "total-atk",
+      "damageHit": {
+        "formulaName": "keqing_accord_p4_starslash",
+        "element": "electro",
+        "move": "skill"
+      },
+      "targetFilter": {
+        "elements": [
+          "electro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "When the final strike of Starward Sword hits an opponent affected by Thunderbrand, she unleashes a Sublime Starslash attack against them, dealing Electro DMG equal to 280% of her ATK. This DMG is considered Elemental Skill DMG.",
+        "zh": "元素爆发<color=#FFD780FF>天街巡游</color>的最后一击命中敌人时，若敌人处于雷痕影响下，则会对敌人进行一次<color=#FFD780FF>玄恩星斩</color>，造成攻击力280%的<color=#FFACFFFF>雷元素伤害</color>，该伤害视为元素战技伤害；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:greater_accord_normal_charged_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 115,
+      "targetFilter": {
+        "moves": [
+          "normal",
+          "charged"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Greater Accord: Keqing's Normal and Charged Attacks deal 115% of their original DMG.",
+        "zh": "{LINK#N11420002}<color=#FFD780FF>大合仪</color>{/LINK}：刻晴的普通攻击与重击造成原本115%的伤害，元素战技与元素爆发造成原本125%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:greater_accord_skill_burst_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 125,
+      "targetFilter": {
+        "moves": [
+          "skill",
+          "burst"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Greater Accord: Her Elemental Skill and Elemental Burst deal 125% of their original DMG.",
+        "zh": "{LINK#N11420002}<color=#FFD780FF>大合仪</color>{/LINK}：刻晴的普通攻击与重击造成原本115%的伤害，元素战技与元素爆发造成原本125%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Keqing:effect:c6_crit_dmg_per_trigger",
+      "kind": "crit",
+      "recipient": "self",
+      "targetStat": "critDmg",
+      "value": 6,
+      "minimumConstellation": 6,
+      "durationSec": 8,
+      "stackValues": [
+        6,
+        12,
+        18,
+        24
+      ],
+      "sourceQuote": {
+        "en": "When initiating a Normal Attack, a Charged Attack, Elemental Skill or Elemental Burst, Keqing gains 6% CRIT DMG increase for 8s. Effects triggered by Normal Attacks, Charged Attacks, Elemental Skills and Elemental Bursts are considered independent entities.",
+        "zh": "进行普通攻击、重击、施放元素战技或元素爆发时，刻晴获得6%<color=#FFACFFFF>雷元素伤害加成</color>与6%暴击伤害提升，持续8秒。由普通攻击、重击、元素战技或元素爆发引起的效果分别独立存在。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

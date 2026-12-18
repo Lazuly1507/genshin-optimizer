@@ -147,6 +147,9 @@ function validateSchema(data: ParsedKitFile): string[] {
     if (ef.refinementCapValues && ef.refinementCapValues.length !== 5) {
       errors.push(`${prefix}: refinementCapValues must contain exactly 5 entries (R1-R5)`)
     }
+    if (ef.stackValues && ef.stackValues.some((value: number) => !Number.isFinite(value))) {
+      errors.push(`${prefix}: stackValues must contain only finite numbers`)
+    }
     const refinementArrays: readonly (readonly [string, readonly number[] | undefined])[] = [
       ['refinementValues', ef.refinementValues],
       ['refinementCapValues', ef.refinementCapValues],
@@ -175,21 +178,123 @@ function validateSchema(data: ParsedKitFile): string[] {
     if (ef.minimumConstellation !== undefined && (ef.minimumConstellation < 0 || ef.minimumConstellation > 6)) {
       errors.push(`${prefix}: minimumConstellation must be between 0 and 6`)
     }
+    if (ef.maximumConstellation !== undefined && (ef.maximumConstellation < 0 || ef.maximumConstellation > 6)) {
+      errors.push(`${prefix}: maximumConstellation must be between 0 and 6`)
+    }
+    if (
+      ef.minimumConstellation !== undefined &&
+      ef.maximumConstellation !== undefined &&
+      ef.minimumConstellation > ef.maximumConstellation
+    ) {
+      errors.push(`${prefix}: minimumConstellation cannot exceed maximumConstellation`)
+    }
     if (ef.casterFaction && !ef.casterFaction.faction.trim()) {
       errors.push(`${prefix}: casterFaction.faction must be non-empty`)
     }
     if (ef.casterFaction?.bonusPercent !== undefined && !Number.isFinite(ef.casterFaction.bonusPercent)) {
       errors.push(`${prefix}: casterFaction.bonusPercent must be finite`)
     }
+    if (ef.targetFilter?.elements?.some((ele: string) => typeof ele !== 'string')) {
+      errors.push(`${prefix}: targetFilter.elements must contain strings`)
+    }
+    if (
+      ef.targetFilter?.excludeElements?.some((ele: string) => typeof ele !== 'string')
+    ) {
+      errors.push(`${prefix}: targetFilter.excludeElements must contain strings`)
+    }
     if (ef.targetFilter?.moves?.some((move: string) => typeof move !== 'string')) {
       errors.push(`${prefix}: targetFilter.moves must contain strings`)
+    }
+    if (ef.targetFilter?.reactions !== undefined) {
+      if (!Array.isArray(ef.targetFilter.reactions)) {
+        errors.push(`${prefix}: targetFilter.reactions must be an array`)
+      } else if (
+        ef.targetFilter.reactions.some(
+          (rxn: unknown) => !isValidReactionTag(rxn)
+        )
+      ) {
+        errors.push(
+          `${prefix}: targetFilter.reactions contains invalid reaction tag`
+        )
+      }
+    }
+    if (ef.commonFlag !== undefined) {
+      if (ef.commonFlag !== 'radianceSc') {
+        errors.push(`${prefix}: unsupported commonFlag "${String(ef.commonFlag)}"`)
+      } else if (ef.recipient !== 'self') {
+        errors.push(`${prefix}: commonFlag "radianceSc" requires recipient "self"`)
+      }
+    }
+    if (ef.unoverridable !== undefined && typeof ef.unoverridable !== 'boolean') {
+      errors.push(`${prefix}: unoverridable must be a boolean`)
+    }
+    if (ef.talent !== undefined && !['auto', 'skill', 'burst'].includes(ef.talent)) {
+      errors.push(`${prefix}: invalid talent "${String(ef.talent)}"`)
+    }
+    if (ef.talentScaling !== undefined) {
+      if (!Array.isArray(ef.talentScaling) || ef.talentScaling.length !== 15) {
+        errors.push(`${prefix}: talentScaling must contain 15 levels`)
+      } else if (ef.talentScaling.some((value: number) => !Number.isFinite(value))) {
+        errors.push(`${prefix}: talentScaling must contain only finite numbers`)
+      }
+    }
+    if (ef.statCap !== undefined && (!Number.isFinite(ef.statCap) || ef.statCap < 0)) {
+      errors.push(`${prefix}: statCap must be a finite non-negative number`)
+    }
+    if (ef.capUnit !== undefined && !['percent', 'flat'].includes(ef.capUnit)) {
+      errors.push(`${prefix}: capUnit must be 'percent' or 'flat'`)
+    }
+    if (ef.targetEffectIds !== undefined) {
+      if (
+        !Array.isArray(ef.targetEffectIds) ||
+        ef.targetEffectIds.some((id: string) => typeof id !== 'string' || !id.trim())
+      ) {
+        errors.push(`${prefix}: targetEffectIds must be an array of non-empty strings`)
+      }
     }
   }
 
   const effectIds = new Set(data.effects.map((ef) => ef.id))
+  const targetGraph = new Map<string, string[]>()
   for (const ef of data.effects) {
-    if (ef.targetEffectId && !effectIds.has(ef.targetEffectId)) {
-      errors.push(`effects (${ef.id}): targetEffectId ${ef.targetEffectId} does not exist`)
+    if (ef.stackValues) {
+      const stackStates = (data.states ?? []).filter(
+        (state) => state.maxStacks > 1 && state.effectIds.includes(ef.id)
+      )
+      if (stackStates.length !== 1 || ef.stackValues.length !== stackStates[0].maxStacks) {
+        errors.push(`effects (${ef.id}): stackValues must match exactly one linked multi-stack state`)
+      }
+    }
+    const targetIds = [
+      ...(ef.targetEffectId ? [ef.targetEffectId] : []),
+      ...(ef.targetEffectIds ?? []),
+    ]
+    targetGraph.set(ef.id, targetIds)
+    for (const targetId of targetIds) {
+      if (targetId === ef.id) {
+        errors.push(`effects (${ef.id}): targetEffectId(s) cannot reference itself`)
+      } else if (!effectIds.has(targetId)) {
+        errors.push(`effects (${ef.id}): targetEffectId ${targetId} does not exist`)
+      }
+    }
+  }
+
+  // Detect cycles in targetEffectId / targetEffectIds references
+  const visitState = new Map<string, 'visiting' | 'done'>()
+  const hasCycle = (nodeId: string): boolean => {
+    const st = visitState.get(nodeId)
+    if (st === 'visiting') return true
+    if (st === 'done') return false
+    visitState.set(nodeId, 'visiting')
+    for (const nextId of targetGraph.get(nodeId) ?? []) {
+      if (effectIds.has(nextId) && hasCycle(nextId)) return true
+    }
+    visitState.set(nodeId, 'done')
+    return false
+  }
+  for (const ef of data.effects) {
+    if (visitState.get(ef.id) !== 'done' && hasCycle(ef.id)) {
+      errors.push(`effects (${ef.id}): cyclic targetEffectId(s) reference detected`)
     }
   }
 
@@ -219,6 +324,28 @@ function validateSchema(data: ParsedKitFile): string[] {
   return errors
 }
 
+function isValidReactionTag(tag: unknown): boolean {
+  return (
+    typeof tag === 'string' &&
+    [
+      'overloaded',
+      'shattered',
+      'electrocharged',
+      'lunarcharged',
+      'superconduct',
+      'swirl',
+      'burning',
+      'bloom',
+      'burgeon',
+      'hyperbloom',
+      'lunarbloom',
+      'lunarcrystallize',
+      'stellarconduct',
+      'stellarswirl',
+    ].includes(tag)
+  )
+}
+
 /** Runs all 3 offline validation gates on one parsed kit payload. */
 export function validateParsedKitData(
   file: string,
@@ -242,7 +369,16 @@ export function validateParsedKitData(
   const crossCheckWarnings: string[] = []
   const finalEffects = parity.auditedEffects.map((ef) => {
     const cls = classifyDescription(ef.sourceQuote?.zh, ef.sourceQuote?.en)
-    if (!ef.skipFormula && ef.kind === 'dmg-bonus' && CROSS_CHECK_CONFLICT_TYPES.has(cls.type)) {
+    const allowReactionDmgBonus =
+      ef.kind === 'dmg-bonus' &&
+      Boolean(ef.targetFilter?.reactions?.length) &&
+      cls.type === 'reaction-bonus'
+    if (
+      !ef.skipFormula &&
+      !allowReactionDmgBonus &&
+      ef.kind === 'dmg-bonus' &&
+      CROSS_CHECK_CONFLICT_TYPES.has(cls.type)
+    ) {
       const reason = `Regex cross-check conflict in ${ef.id}: parsed as 'dmg-bonus' but classify.ts detected '${cls.type}' (${cls.matchedTemplate})`
       crossCheckWarnings.push(reason)
       return {

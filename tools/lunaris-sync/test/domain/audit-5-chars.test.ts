@@ -468,4 +468,30 @@ describe('Phase 1 Upgrade: 6-character schema, partyTagCondition, and numeric pa
     expect(parity.auditedEffects[0].audit.reason).toContain('200')
     expect(parity.warnings[0]).toContain('200')
   })
+
+  it('8. Numeric Parity Validator counts numeric thresholds encoded by mode options', () => {
+    const hpBandEffect: EffectDefinition = {
+      id: effectId('HuTao', 'hpBand'),
+      kind: 'crit',
+      recipient: 'self',
+      targetStat: 'critRate',
+      value: 100,
+      modeCondition: {
+        group: 'hutao_c6_hp_band',
+        value: 'over_25_to_50',
+        options: ['over_25_to_50', 'at_or_below_25'],
+      },
+      sourceQuote: { en: 'At 50% HP, but not at 25% HP.', zh: '50%生命值但不低于25%。' },
+      audit: { ambiguityFlag: 'NONE', reason: null },
+      evidence: [ev('HuTao', 'constellations.6', 'text')],
+    }
+
+    const parity = validateNumericParity(
+      'HuTao C6 HP band',
+      { en: hpBandEffect.sourceQuote.en, zh: hpBandEffect.sourceQuote.zh },
+      [hpBandEffect]
+    )
+    expect(parity.passed).toBe(true)
+    expect(parity.missingNumbers).toEqual([])
+  })
 })

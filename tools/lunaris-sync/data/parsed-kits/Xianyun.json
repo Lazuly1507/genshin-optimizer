@@ -1,0 +1,568 @@
+{
+  "characterKey": "Xianyun",
+  "version": "7.3.50",
+  "subFaction": "yin",
+  "sourceDescriptions": {
+    "en": "Storm Pinion: Plunging Attack CRIT DMG also increases by 28%/32%/36%/40% respectively. Each character can trigger the Plunging Attack shockwave DMG increase up to 2 times every 0.4s. In addition, if the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance to deal an additional instance of Anemo DMG. Accord: Extends the duration of Stars Gather at Dusk by 4s. Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type. White Clouds at Dawn gains 1 additional charge. Enhances the Ascension Talent Galefeather Pursuit: All nearby party members gain 1 additional stack of Storm Pinion when a Driftcloud Wave hits an opponent and generates a stack. This effect can be triggered once every 0.5s. You must first unlock the Ascension Talent Galefeather Pursuit. Accord: The ATK of other Enlightened party members increases by 50% for the duration. When Driftcloud Waves hit at least one opponent, Starwicker will recover 1 stack of Adeptal Assistance. Each Starwicker can recover up to 2 stacks of Adeptal Assistance this way. Accord: Driftcloud Waves will also decrease opponents' DEF by 30% for 16s.",
+    "zh": "「风翎」效果使角色的下落攻击暴击伤害提升28%/32%/36%/40%。一次下落攻击坠地冲击伤害中，每名角色每0.4秒至多触发2次。此外，当前场上角色进行下落攻击结束时，如果触发了2次上述效果，竹星还会额外消耗1层仙力助推，额外造成一次风元素伤害。完成「启玄存秘录·招云」后，闲云将成为启玄·洞阴角色。小合仪：暮集竹星的持续时间延长4秒。大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。元素战技朝起鹤云的可用次数增加1次。突破天赋霜翎高逐祥风势的效果获得强化：闲云冲击波命中敌人产生「风翎」时，还会使队伍中附近的所有角色额外获得一层「风翎」。该效果每0.5秒至多触发一次，需要解锁突破天赋霜翎高逐祥风势。小合仪：持续期间，队伍中其他启玄角色的攻击力提升50%。闲云冲击波命中至少一名敌人时，会为竹星恢复1层仙力助推，每个竹星至多通过这种方式恢复2层仙力助推。小合仪：闲云冲击波还会使敌人防御力降低30%，持续16秒。"
+  },
+  "states": [
+    {
+      "id": "Xianyun:state:storm_pinion",
+      "localeNames": {
+        "en": "Storm Pinion",
+        "chs": "风翎"
+      },
+      "durationSec": 20,
+      "stackPolicy": "stack-independent",
+      "maxStacks": 4,
+      "effectIds": [
+        "Xianyun:effect:p1_storm_pinion_crit_dmg_self",
+        "Xianyun:effect:p1_storm_pinion_crit_dmg_allies",
+        "Xianyun:effect:c1_extra_storm_pinion_utility"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:state:p4_grand_accord_window",
+      "localeNames": {
+        "en": "Grand Accord — Starwicker RES shred window",
+        "chs": "大合仪·竹星减抗窗口"
+      },
+      "durationSec": 30,
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xianyun:effect:grand_accord_res_shred_pyro",
+        "Xianyun:effect:grand_accord_res_shred_hydro",
+        "Xianyun:effect:grand_accord_res_shred_electro",
+        "Xianyun:effect:grand_accord_res_shred_cryo",
+        "Xianyun:effect:grand_accord_res_shred_anemo",
+        "Xianyun:effect:grand_accord_res_shred_geo",
+        "Xianyun:effect:grand_accord_res_shred_dendro"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:state:c2_accord_after_skill",
+      "localeNames": {
+        "en": "C2 Accord — after Skyladder",
+        "chs": "C2小合仪·步天梯后"
+      },
+      "durationSec": 15,
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xianyun:effect:c2_accord_enlightened_atk"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:state:c6_driftcloud_def_shred_window",
+      "localeNames": {
+        "en": "C6 Driftcloud Waves DEF shred window",
+        "chs": "C6闲云冲击波减防窗口"
+      },
+      "durationSec": 16,
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xianyun:effect:c6_accord_driftcloud_def_shred"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:state:c2_p2_enhanced_shockwave_active",
+      "localeNames": {
+        "en": "C2 P2 upgrade — replaces 200% / 9,000",
+        "chs": "C2强化P2（替换200%/9000）"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xianyun:effect:c2_p2_enhanced_shockwave_review"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Xianyun:effect:c1_extra_skill_charge_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "White Clouds at Dawn gains 1 additional charge.",
+        "zh": "元素战技朝起鹤云的可用次数增加1次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:p1_storm_pinion_crit_dmg_self",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "plunging"
+        ]
+      },
+      "stackValues": [
+        28,
+        32,
+        36,
+        40
+      ],
+      "sourceQuote": {
+        "en": "Storm Pinion: Plunging Attack CRIT DMG also increases by 28%/32%/36%/40% respectively.",
+        "zh": "「风翎」效果使角色的下落攻击暴击伤害提升28%/32%/36%/40%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:p1_storm_pinion_crit_dmg_allies",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "moves": [
+          "plunging"
+        ]
+      },
+      "stackValues": [
+        28,
+        32,
+        36,
+        40
+      ],
+      "addOnce": "xianyun_storm_pinion_crit_dmg",
+      "sourceQuote": {
+        "en": "Storm Pinion: Plunging Attack CRIT DMG also increases by 28%/32%/36%/40% respectively.",
+        "zh": "「风翎」效果使角色的下落攻击暴击伤害提升28%/32%/36%/40%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:p2_extra_shockwave_anemo_review",
+      "kind": "utility",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "In addition, if the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance to deal an additional instance of Anemo DMG.",
+        "zh": "此外，当前场上角色进行下落攻击结束时，如果触发了2次上述效果，竹星还会额外消耗1层仙力助推，额外造成一次风元素伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "No coefficient in the snapshot; retain as metadata pending datamine."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Xianyun:effect:p2_extra_assistance_stack_quota",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "triggerQuota": 2,
+      "icdSec": 0.4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Each character can trigger the Plunging Attack shockwave DMG increase up to 2 times every 0.4s.",
+        "zh": "一次下落攻击坠地冲击伤害中，每名角色每0.4秒至多触发2次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:p4_accord_burst_duration",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Accord: Extends the duration of Stars Gather at Dusk by 4s.",
+        "zh": "小合仪：暮集竹星的持续时间延长4秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_pyro",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "pyro"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "pyro",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_hydro",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "hydro"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "hydro",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_electro",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "electro"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "electro",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_cryo",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "cryo",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_anemo",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "anemo"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "anemo",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_geo",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "geo"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "geo",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:grand_accord_res_shred_dendro",
+      "kind": "res-shred",
+      "recipient": "self",
+      "targetFilter": {
+        "elements": [
+          "dendro"
+        ]
+      },
+      "value": 40,
+      "durationSec": 4.5,
+      "modeCondition": {
+        "group": "xianyun_active_element",
+        "value": "dendro",
+        "options": [
+          "pyro",
+          "hydro",
+          "electro",
+          "cryo",
+          "anemo",
+          "geo",
+          "dendro"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Grand Accord: For 30s after the effect is gained, Starwicker attacks decrease the Elemental RES of opponents by 40% for 4.5s when they hit. The type of RES decreased matches the current active party member's Elemental Type.",
+        "zh": "大合仪：获得该效果的30秒内，竹星的攻击命中敌人时，会依据队伍中当前场上角色的元素类型，降低敌人40%的对应元素抗性，持续4.5秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:c1_extra_storm_pinion_utility",
+      "kind": "utility",
+      "recipient": "other-allies",
+      "value": 1,
+      "icdSec": 0.5,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Enhances the Ascension Talent Galefeather Pursuit: All nearby party members gain 1 additional stack of Storm Pinion when a Driftcloud Wave hits an opponent and generates a stack. This effect can be triggered once every 0.5s. You must first unlock the Ascension Talent Galefeather Pursuit.",
+        "zh": "突破天赋霜翎高逐祥风势的效果获得强化：闲云冲击波命中敌人产生「风翎」时，还会使队伍中附近的所有角色额外获得一层「风翎」。该效果每0.5秒至多触发一次，需要解锁突破天赋霜翎高逐祥风势。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:c2_accord_enlightened_atk",
+      "kind": "stat-modifier",
+      "targetStat": "atkPct",
+      "recipient": "other-allies",
+      "targetFilter": {
+        "factions": [
+          "enlightened"
+        ]
+      },
+      "value": 50,
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "addOnce": "xianyun_c2_accord_enlightened_atk",
+      "sourceQuote": {
+        "en": "Accord: The ATK of other Enlightened party members increases by 50% for the duration.",
+        "zh": "小合仪：持续期间，队伍中其他启玄角色的攻击力提升50%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:c2_extra_assistance_stack_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "triggerQuota": 2,
+      "icdSec": 0.4,
+      "minimumConstellation": 2,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "If the above effect was triggered twice when the current active character finishes performing a Plunging Attack, Starwicker will consume an extra stack of Adeptal Assistance.",
+        "zh": "当前场上角色进行下落攻击结束时，如果触发了2次上述效果，竹星还会额外消耗1层仙力助推。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:c4_starwicker_stack_restore_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "cap": 2,
+      "minimumConstellation": 4,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "When Driftcloud Waves hit at least one opponent, Starwicker will recover 1 stack of Adeptal Assistance. Each Starwicker can recover up to 2 stacks of Adeptal Assistance this way.",
+        "zh": "闲云冲击波命中至少一名敌人时，会为竹星恢复1层仙力助推，每个竹星至多通过这种方式恢复2层仙力助推。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:c6_accord_driftcloud_def_shred",
+      "kind": "def-shred",
+      "recipient": "self",
+      "value": 30,
+      "durationSec": 16,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "Accord: Driftcloud Waves will also decrease opponents' DEF by 30% for 16s.",
+        "zh": "小合仪：闲云冲击波还会使敌人防御力降低30%，持续16秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xianyun:effect:c2_p2_enhanced_shockwave_review",
+      "kind": "flat-dmg",
+      "recipient": "active",
+      "targetOnField": "ON_FIELD",
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "Additionally, the effects of the Ascension Talent \"Consider, the Adeptus in Her Realm\" will be enhanced: When the Starwicker created by Stars Gather at Dusk has Adeptal Assistance stacks, nearby active characters' Plunging Attack shockwave DMG will be increased by 400% of Xianyun's ATK. The maximum DMG increase that can be achieved this way is 18,000.",
+        "zh": "此外，突破天赋「细想应是洞中仙」的效果获得提升：暮集竹星的竹星拥有仙力助推时，附近的当前场上角色的下落攻击坠地冲击造成的伤害提升，提升值相当于闲云的攻击力的400%。通过这种方式，至多使附近的当前场上角色的下落攻击坠地冲击伤害提升至18000。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Already implemented in live Xianyun.ts as 400% ATK with 18,000 cap at C2; not a delta."
+      },
+      "evidence": [],
+      "statSource": "total-atk",
+      "value": 400,
+      "cap": 18000,
+      "targetFilter": {
+        "moves": [
+          "plunging"
+        ]
+      },
+      "skipFormula": true
+    }
+  ]
+}

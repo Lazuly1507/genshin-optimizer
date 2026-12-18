@@ -1,0 +1,360 @@
+{
+  "characterKey": "Xiao",
+  "version": "7.3.50",
+  "subFaction": "yang",
+  "sourceDescriptions": {
+    "en": "While Bane of All Evil is active, when Xiao hits an opponent with a Plunging Attack or his Elemental Skill Lemniscatic Wind Cycling, his DMG increases by an additional 5%. This effect can be triggered once every 0.1s. The maximum DMG Bonus that can be gained through the aforementioned effect is 25%. Additionally, the Elemental Skill Lemniscatic Wind Cycling deals 150% of its original DMG. Seal of Accord: The ground impact of Xiao's Plunging Attacks deal 120% of their original DMG. After using his Elemental Skill Lemniscatic Wind Cycling or Elemental Burst Bane of All Evil, Xiao will obtain 1 Feathered Fight stack for 12s. Max 3 stacks. When the ground impact of Xiao's Anemo DMG-dealing Plunging Attacks hits an opponent, 1 Feathered Fight stack will be consumed to additionally deal 450% ATK as AoE Anemo DMG. This DMG is considered DMG dealt by a Plunging Attack. Grand Accord: Xiao will restore 50 Energy upon obtaining this effect. This can trigger once every time he enters a Combat state. Additionally, Xiao will also restore 30 Energy when consuming Feathered Fight stacks from the enhanced Talent Enlightenment: Lazuli. This effect can be triggered once every 15s. When on the field, Xiao will gain 25% CRIT DMG for 15s every time he takes DMG. Max 3 stacks. Additionally, Xiao takes 50% decreased DMG when he is in the Bane of All Evil state; In this state, Xiao's DMG taken is further decreased by 20% when his HP is less than 50%. While under the effects of Bane of All Evil, hitting at least 2 opponents with Xiao's Plunging Attack or upon triggering the consumption of Feathered Fight from his enhanced Talent Enlightenment: Lazuli will immediately grant him 1 charge of Lemniscatic Wind Cycling, and for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD. Additionally, the enhanced Talent Enlightenment: Lazuli is further enhanced: Plunging Attack ground impacts will consume all Feathered Fight stacks upon hitting an opponent instead. Each stack consumed will deal an additional 180% of ATK as AoE Anemo DMG.",
+    "zh": "在靖妖傩舞状态持续期间，魈进行下落攻击或施放元素战技风轮两立命中敌人时，还会使魈造成的伤害再额外提高5%，该效果每0.1秒至多触发一次。通过上述效果，至多使魈获得25%伤害加成。此外，元素战技风轮两立会造成原本150%的伤害。小合仪：魈的下落攻击坠地冲击会造成原本120%的伤害。施放元素战技风轮两立或元素爆发靖妖傩舞后，魈会获得一层奋羽，持续12秒，至多叠加3层。魈元素类型为风元素的坠地冲击命中敌人时，将会消耗一层奋羽，额外造成一次攻击力450%的风元素范围伤害，该伤害视为下落攻击造成的伤害。大合仪：获得该效果时，还会为魈恢复50点元素能量；每次进入战斗状态后，该效果至多触发一次。此外，消耗强化天赋启玄·青金中的奋羽时，还会为魈恢复30点元素能量，该效果每15秒至多触发一次。处于场上时，魈每次受到伤害时，都会使自身的暴击伤害提升25%，持续15秒，至多叠加3层。此外，在靖妖傩舞状态下，魈受到的伤害降低50%；该状态下，当魈的生命值低于50%时，魈受到的伤害再降低20%。在靖妖傩舞状态下，下落攻击命中至少2个敌人时，或触发强化天赋启玄·青金中消耗奋羽的效果时，元素战技风轮两立立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。强化天赋启玄·青金的效果获得提升：坠地冲击命中敌人时，将改为消耗所有的奋羽，每消耗一层，都会额外造成一次攻击力180%的风元素范围伤害。完成「启玄存秘录·听风」后，魈将成为启玄·显阳角色。"
+  },
+  "states": [
+    {
+      "id": "Xiao:state:small_accord_active",
+      "localeNames": {
+        "en": "Seal of Accord Active",
+        "chs": "小合仪生效中"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xiao:effect:p4_plunge_ground_impact_multi",
+        "Xiao:effect:p4_feathered_fight_stack_utility",
+        "Xiao:effect:p4_feathered_fight_hit",
+        "Xiao:effect:c6_feathered_fight_damage_per_stack"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xiao:state:grand_accord_active",
+      "localeNames": {
+        "en": "Grand Accord Active",
+        "chs": "大合仪生效中"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xiao:effect:grand_accord_combat_energy"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xiao:state:feathered_fight",
+      "localeNames": {
+        "en": "Feathered Fight",
+        "chs": "奋羽"
+      },
+      "durationSec": 12,
+      "stackPolicy": "replace",
+      "maxStacks": 3,
+      "effectIds": [
+        "Xiao:effect:p4_feathered_fight_stack_utility",
+        "Xiao:effect:p4_feathered_fight_hit"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xiao:state:p4_feathered_fight_consumed",
+      "localeNames": {
+        "en": "Feathered Fight consumed",
+        "chs": "奋羽消耗触发"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "effectIds": [
+        "Xiao:effect:p4_feathered_fight_hit"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xiao:state:c2_damage_taken_stacks",
+      "localeNames": {
+        "en": "C2 CRIT DMG stacks",
+        "chs": "C2暴击伤害层数"
+      },
+      "durationSec": 15,
+      "stackPolicy": "stack-independent",
+      "maxStacks": 3,
+      "effectIds": [
+        "Xiao:effect:c2_onfield_crit_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xiao:state:c6_consumed_feathered_fight",
+      "localeNames": {
+        "en": "C6 consumed Feathered Fight",
+        "chs": "C6消耗奋羽"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 3,
+      "effectIds": [
+        "Xiao:effect:c6_feathered_fight_damage_per_stack"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Xiao:state:p1_hit_bonus_stacks",
+      "localeNames": {
+        "en": "P1 Hit-triggered DMG Bonus stacks",
+        "chs": "P1命中触发伤害加成层数"
+      },
+      "stackPolicy": "replace",
+      "maxStacks": 5,
+      "effectIds": [
+        "Xiao:effect:p1_hit_bonus_cap_review"
+      ],
+      "evidence": []
+    }
+  ],
+  "effects": [
+    {
+      "id": "Xiao:effect:p1_hit_bonus_cap_review",
+      "kind": "dmg-bonus",
+      "recipient": "self",
+      "value": 5,
+      "cap": 25,
+      "icdSec": 0.1,
+      "sourceQuote": {
+        "en": "While Bane of All Evil is active, when Xiao hits an opponent with a Plunging Attack or his Elemental Skill Lemniscatic Wind Cycling, his DMG increases by an additional 5%. This effect can be triggered once every 0.1s. The maximum DMG Bonus that can be gained through the aforementioned effect is 25%.",
+        "zh": "在靖妖傩舞状态持续期间，魈进行下落攻击或施放元素战技风轮两立命中敌人时，还会使魈造成的伤害再额外提高5%，该效果每0.1秒至多触发一次。通过上述效果，至多使魈获得25%伤害加成。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Metadata only; CHS cap wording refers to the hit-triggered effect."
+      },
+      "evidence": [],
+      "stackValues": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "skipFormula": true
+    },
+    {
+      "id": "Xiao:effect:p2_skill_independent_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "targetFilter": {
+        "moves": [
+          "skill"
+        ]
+      },
+      "value": 150,
+      "sourceQuote": {
+        "en": "Additionally, the Elemental Skill Lemniscatic Wind Cycling deals 150% of its original DMG.",
+        "zh": "此外，元素战技风轮两立会造成原本150%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:p4_plunge_ground_impact_multi",
+      "kind": "independent-multi",
+      "recipient": "self",
+      "value": 120,
+      "sourceQuote": {
+        "en": "Seal of Accord: The ground impact of Xiao's Plunging Attacks deal 120% of their original DMG.",
+        "zh": "小合仪：魈的下落攻击坠地冲击会造成原本120%的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": [],
+      "targetFilter": {
+        "moves": [
+          "plunging_impact"
+        ]
+      }
+    },
+    {
+      "id": "Xiao:effect:p4_feathered_fight_stack_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "durationSec": 12,
+      "triggerQuota": 3,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "After using his Elemental Skill Lemniscatic Wind Cycling or Elemental Burst Bane of All Evil, Xiao will obtain 1 Feathered Fight stack for 12s. Max 3 stacks.",
+        "zh": "施放元素战技风轮两立或元素爆发靖妖傩舞后，魈会获得一层奋羽，持续12秒，至多叠加3层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:p4_feathered_fight_hit",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "recipient": "self",
+      "value": 450,
+      "maximumConstellation": 5,
+      "targetFilter": {
+        "elements": [
+          "anemo"
+        ],
+        "moves": [
+          "plunging"
+        ]
+      },
+      "damageHit": {
+        "formulaName": "xiao_accord_p4_feathered_fight",
+        "element": "anemo",
+        "move": "plunging"
+      },
+      "sourceQuote": {
+        "en": "When the ground impact of Xiao's Anemo DMG-dealing Plunging Attacks hits an opponent, 1 Feathered Fight stack will be consumed to additionally deal 450% ATK as AoE Anemo DMG. This DMG is considered DMG dealt by a Plunging Attack.",
+        "zh": "魈元素类型为风元素的坠地冲击命中敌人时，将会消耗一层奋羽，额外造成一次攻击力450%的风元素范围伤害，该伤害视为下落攻击造成的伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:grand_accord_combat_energy",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 50,
+      "triggerQuota": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Grand Accord: Xiao will restore 50 Energy upon obtaining this effect. This can trigger once every time he enters a Combat state.",
+        "zh": "大合仪：获得该效果时，还会为魈恢复50点元素能量；每次进入战斗状态后，该效果至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:c1_feathered_energy",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 30,
+      "icdSec": 15,
+      "minimumConstellation": 1,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Additionally, Xiao will also restore 30 Energy when consuming Feathered Fight stacks from the enhanced Talent Enlightenment: Lazuli. This effect can be triggered once every 15s.",
+        "zh": "此外，消耗强化天赋启玄·青金中的奋羽时，还会为魈恢复30点元素能量，该效果每15秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:c2_onfield_crit_dmg",
+      "kind": "crit",
+      "targetStat": "critDmg",
+      "recipient": "self",
+      "value": 25,
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "When on the field, Xiao will gain 25% CRIT DMG for 15s every time he takes DMG. Max 3 stacks.",
+        "zh": "处于场上时，魈每次受到伤害时，都会使自身的暴击伤害提升25%，持续15秒，至多叠加3层。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:c4_damage_taken_base_review",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 50,
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Additionally, Xiao takes 50% decreased DMG when he is in the Bane of All Evil state; In this state, Xiao's DMG taken is further decreased by 20% when his HP is less than 50%.",
+        "zh": "此外，在靖妖傩舞状态下，魈受到的伤害降低50%；该状态下，当魈的生命值低于50%时，魈受到的伤害再降低20%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Defensive effect retained as metadata; excluded from DPS formulas."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Xiao:effect:c4_damage_taken_low_hp_review",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 20,
+      "threshold": 50,
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "In this state, Xiao's DMG taken is further decreased by 20% when his HP is less than 50%.",
+        "zh": "该状态下，当魈的生命值低于50%时，魈受到的伤害再降低20%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": "Defensive effect retained as metadata; excluded from DPS formulas."
+      },
+      "evidence": [],
+      "skipFormula": true
+    },
+    {
+      "id": "Xiao:effect:c6_extra_skill_charge_utility",
+      "kind": "utility",
+      "recipient": "self",
+      "value": 1,
+      "threshold": 2,
+      "durationSec": 1,
+      "minimumConstellation": 6,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "While under the effects of Bane of All Evil, hitting at least 2 opponents with Xiao's Plunging Attack or upon triggering the consumption of Feathered Fight from his enhanced Talent Enlightenment: Lazuli will immediately grant him 1 charge of Lemniscatic Wind Cycling, and for the next 1s, he may use Lemniscatic Wind Cycling while ignoring its CD.",
+        "zh": "在靖妖傩舞状态下，下落攻击命中至少2个敌人时，或触发强化天赋启玄·青金中消耗奋羽的效果时，元素战技风轮两立立刻获得1次可使用次数，并且在接下来1秒内，可以无视冷却时间施放风轮两立。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Xiao:effect:c6_feathered_fight_damage_per_stack",
+      "kind": "flat-dmg",
+      "statSource": "total-atk",
+      "recipient": "self",
+      "value": 180,
+      "minimumConstellation": 6,
+      "targetFilter": {
+        "elements": [
+          "anemo"
+        ],
+        "moves": [
+          "plunging"
+        ]
+      },
+      "damageHit": {
+        "formulaName": "xiao_c6_feathered_fight_stack",
+        "element": "anemo",
+        "move": "plunging"
+      },
+      "sourceQuote": {
+        "en": "Plunging Attack ground impacts will consume all Feathered Fight stacks upon hitting an opponent instead. Each stack consumed will deal an additional 180% of ATK as AoE Anemo DMG.",
+        "zh": "坠地冲击命中敌人时，将改为消耗所有的奋羽，每消耗一层，都会额外造成一次攻击力180%的风元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    }
+  ]
+}

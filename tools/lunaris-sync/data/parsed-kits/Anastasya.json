@@ -1,29 +1,1249 @@
 {
   "characterKey": "Anastasya",
-  "version": "7.3.50",
+  "entityId": "10000149",
   "sourceDescriptions": {
-    "en": "Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.",
-    "zh": "基于安娜丝塔夏的攻击力，每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。"
+    "en": "Normal Attack\nPerforms up to 5 consecutive shots with a bow.\n\nCharged Attack\nPerforms a more precise Aimed Shot with increased DMG.\nWhile aiming, Cryo will accumulate on the arrowhead. A fully charged Cryo arrow will deal Cryo DMG.\n\nPlunging Attack\nFires off a shower of arrows in mid-air before falling and striking the ground, hitting opponents along the path and dealing AoE DMG upon impact.\n\nReveals the true nature of Transcendence, dealing AoE Cryo DMG and unleashing her power in different ways and gaining different Blessings depending on whether the skill is tapped or held.\n\nTap\nGains the Blessing of Love and summons the Palestar Crown, an heirloom of the imperial court.\nThe Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s.\nRadiance: Stellar Glimmer: The second instance of DMG dealt by each Palestar Crown attack becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.\n\nHold\nGains the Blessing of Honor and demonstrates the consummate skill at arms passed down by the imperial court.\nIn this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water.\nRadiance: Stellar Glimmer: The final instance of DMG from each Normal Attack performed with the Blessed Spear becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.\n\nPalestar Crown Duration: 20s. Blessing of Honor Duration: 15s. CD: 15s.\n\nAnastasya's current Blessing determines which Elemental Burst she can use and how she wields the power of Sealing.\n\nTo the New World\nCan be used while Anastasya holds the Blessing of Love. Deals AoE Cryo DMG and pauses the Palestar Crown's duration timer.\nDuring this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack. Anastasya also Seals herself when she switches off-field during this time. When her Sealed state ends, she can use the special Unsealing Elemental Skill Palestar Edict: Triumph.\n\nThe Evernight Yields to Dawn\nCan be used while Anastasya holds the Blessing of Honor. Unleashes the power of the Blessed Spear, dealing AoE Cryo DMG considered Stellar-Conduct reaction DMG, and pauses the Blessing's duration timer.\nAnastasya also Seals up to 3 other party members. When the Sealed state ends, Anastasya can use the special Unsealing Elemental Skill Palestar Edict: Doom.\n\nRadiance: Stellar Glimmer: All Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.\n\nTo the New World Stellar Glimmer Reaction DMG Increase: 30%. To the New World Duration: 20s. The Evernight Yields to Dawn Duration: 14s. CD: 18s. Energy Cost: 50.\n\nAll party members gain Accolades for 20s after Anastasya uses her Elemental Skill Polestar's Divine Judgment, increasing their CRIT DMG by 12%.\nWhen a party member is Sealed, their Accolades are temporarily divided equally among party members who are not Sealed until 8s after that character's Sealed state ends.\n\nWhile Anastasya is in the party, Stellar Glimmer reactions triggered by any party member gain the following effects:\n·Stellar-Conduct: The Polestar Field will be further enhanced each time it grants a buff, and creating a Starlight Prism will cause the Field to generate a buff instantly;\n·Stellar Swirl: Newly created Stellar Vortices and Drifting Vortices are also immediately raised to Level 2. This level increase can trigger once every 1s. Stellar Swirl's base reaction multiplier is increased by 10%.\n\nAnastasya will be in the Radiance: Stellar-Conduct state while within a Polestar Field, and in the Radiance: Stellar Swirl state for 8s after a party member triggers a Stellar Swirl reaction nearby.\nParty members trigger Stellar-Conduct/Stellar Swirl reactions instead of Superconduct/Cryo Swirl reactions, respectively. Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.\n\nParty members gradually restore HP while out of combat in Snezhnaya (excluding Nod-Krai). This does not take effect in Domains, Trounce Domains, or the Spiral Abyss.\nAdditionally, while Anastasya is in the party, the Eye of Graeae does not lose energy, and its energy is immediately replenished to 30% if it is below 30%.\n\nThe Ascension Passive The Radiant Reign of Night is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.\nAdditionally, when a character is Sealed, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses.\n\nAfter Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by all nearby party members is increased by 50% for 30s;\n·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.\n\nAdditionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 5%.\n\nIncreases the Level of the Elemental Burst To the New World by 3.\nMaximum upgrade level is 15.\n\nEnhances Accolades, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.\n\nIncreases the Level of Polestar's Divine Judgment by 3.\nMaximum upgrade level is 15.\n\nAfter Anastasya uses her Elemental Skill, Polestar's Divine Judgment, the following effects apply based on her current Blessing:\n·Love: The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%;\n·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of Palestar Edict: Doom will be triggered, dealing 250% of its original DMG. If the other party members are not Sealed, Anastasya is considered to possess the Accolades of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is Elevated by 20%.\n\nThe above effects last for 30s and can be triggered once every 15s.\n\nElevation: Special DMG Boost effect. It is calculated independently of other DMG Boost effects.\n\nPolestar Field: When Stellar-Conduct is triggered, the surrounding area will transform into a Polestar Field for a short period of time, and when inside a Polestar Field, certain characters will enter the Radiance: Stellar-Conduct state, which grants various skill buffs.\n\nRadiance: Stellar Glimmer: Radiance: Stellar-Conduct and Radiance: Stellar Swirl are both considered Radiance: Stellar Glimmer states.\nCharacters can only be affected by one Radiance state at any one time, and where more than one state can be triggered, Radiance: Stellar-Conduct shall apply first.\n\nBlessed: When Anastasya uses her Elemental Skill Polestar's Divine Judgment, she unleashes her power in different ways and gains a different Blessing depending on whether the skill is tapped or held.\n·Tap: Gains the Blessing of Love;\n·Hold: Gains the Blessing of Honor.\n\nEach Blessing allows Anastasya to use a different Elemental Burst and wield the power of Sealing differently.\nAnastasya always holds the Blessing of Love when she does not hold the Blessing of Honor.\n\nSeal: A special state applied to characters when Anastasya uses her Elemental Burst. Characters in the Sealed state cannot be actively switched in.\nThe initial Sealing duration matches the duration of the corresponding Elemental Burst. Its remaining duration can be reduced through specific means.\n\nAnastasya's Blessing determines which Elemental Burst she uses and how she wields the power of Sealing:\n·Love: Anastasya Seals herself when she switches off-field. Stellar Glimmer reaction DMG dealt by any nearby party member can reduce the remaining duration of her Sealed state. For a limited time after her Sealed state ends, actively switching Anastasya in triggers the special Unsealing Elemental Skill Palestar Edict: Triumph;\n·Honor: Anastasya Seals up to 3 other party members. Anastasya can reduce the remaining duration of Sealing by using Normal Attacks. For a limited time after a character's Sealed state ends, selecting that character for the first time triggers the special Unsealing Elemental Skill Palestar Edict: Doom instead of switching them in.\n\nPalestar Edict: Triumph: A special Elemental Skill triggered by switching Anastasya in after her own Sealed state ends. Deals AoE Cryo DMG to nearby opponents. This DMG is considered Stellar-Conduct reaction DMG.\nRadiance: Stellar Glimmer: The aforementioned DMG is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.\n\nPalestar Edict: Doom: For a limited time after another party member's Sealed state ends, selecting that character for the first time triggers this special Elemental Skill instead of switching them in.\nPalestar Edict: Doom has 3 stages, performed in sequence by selecting the corresponding characters for the first time or pressing the Elemental Skill.\n·Stage 1: Performs a series of slashes with the Blessed Spear: Dolgomernoye, dealing multiple instances of AoE Cryo DMG that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 2: Performs a slash, dealing AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;\n·Stage 3: Fires the Blessed Spear as an arrow, dealing greater AoE Cryo DMG considered Stellar-Conduct reaction DMG and ending the temporary freeze on Blessed's duration.\n\nRadiance: Stellar Glimmer: The Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG considered DMG from the corresponding Stellar Glimmer reaction.",
+    "zh": "普通攻击\n进行至多五段的连续弓箭射击。\n\n重击\n进行伤害更高、更为精准的瞄准射击。\n瞄准时，冰元素会在箭矢上持续积聚。聚满了冰元素之力的箭矢会造成冰元素伤害。\n\n下落攻击\n从空中射出箭雨，并迅速下坠冲击地面，攻击下落路径上的敌人，在落地时造成范围伤害。\n\n揭示「超越」的实质，造成冰元素范围伤害，依据点按、长按，以不同的方式解放权能，并获得不同的加护。\n\n点按\n赐予「慈爱」的加护，并掷出王廷传承的苍星圣冕。\n苍星圣冕会跟随当前场上角色，每2秒对附近的敌人造成两次冰元素范围伤害。\n辉映·星烁：苍星圣冕每次攻击时造成的第二次伤害，改为造成视为对应星烁反应伤害的冰元素范围伤害。\n\n长按\n赐予「荣耀」的加护，并展现王廷传承的精湛枪技。\n处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。\n辉映·星烁：以圣佑之枪进行普通攻击时，每段攻击造成的最后一次伤害，改为造成视为对应星烁反应伤害的冰元素范围伤害。\n\n苍星圣冕持续时间：20秒。「荣耀」的加护持续时间：15秒。冷却时间：15秒。\n\n依据安娜丝塔夏持有的加护，可以施放对应的元素爆发，并以不同的方式运用封存的权能。\n\n致新世界\n持有「慈爱」的加护时可以施放。造成冰元素范围伤害，并暂停苍星圣冕的持续时间计时。\n期间，队伍中附近的所有角色造成的星烁反应伤害提升，且苍星圣冕在攻击时会额外造成一次视为星超导反应伤害的冰元素范围伤害；安娜丝塔夏切换至队伍后台时，还会将自身封存，并在封存结束时，可以施放特殊的解封元素战技苍星圣敕·凯旋。\n\n永夜将明\n持有「荣耀」的加护时可以施放。解放圣佑之枪的力量，造成视为星超导反应伤害的冰元素范围伤害，并暂停加护的持续时间计时。\n此外，安娜丝塔夏还会封存队伍中至多三名其他角色，并在封存结束时，可以施放特殊的解封元素战技苍星圣敕·裁灭。\n\n辉映·星烁：上述所有星超导反应伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。\n\n致新世界星烁反应伤害提升：30%。致新世界持续时间：20秒。永夜将明持续时间：14秒。冷却时间：18秒。元素能量：50。\n\n安娜丝塔夏施放元素战技极星圣裁后，队伍中所有角色获得持续20秒的荣勋：暴击伤害提升12%。\n队伍中的角色被封存时，直至封存结束的8秒后，其所拥有的荣勋将会暂时均分给未被封存的角色。\n\n安娜丝塔夏在队伍中时，队伍中所有角色触发的星烁反应将分别获得以下效果：\n·星超导反应：极星辉域每次给予增益效果时，使其进一步提升；且创造星辉棱晶时，也会使极星辉域立即产生一次增益效果；\n·星扩散反应：星辉风旋与流荡风旋在创造时便会提升至二级，该效果每1秒至多触发一次；此外，星扩散反应的基础反应系数提升10%。\n\n处于极星辉域中时/队伍中的角色在附近触发星扩散反应后的8秒内，安娜丝塔夏将分别进入辉映·星超导/辉映·星扩散状态。\n队伍中的角色触发超导/冰元素扩散反应时，将转为触发星超导/星扩散反应，且基于安娜丝塔夏的攻击力，提升队伍中角色造成的上述反应的基础伤害：每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。\n\n在至冬地区（挪德卡莱除外），队伍中的角色不处于战斗状态下时，将逐渐恢复生命值。该效果在秘境、征讨领域、深境螺旋中无效。\n此外，安娜丝塔夏在队伍中时，「灰眸」的能量不会下降；若其能量低于30%，还会立刻恢复至30%。\n\n突破天赋煌夜的明威获得强化：荣勋还会使元素类型为冰元素的角色的攻击力提升15%，使其他元素类型的角色的元素精通提升60点。\n此外，角色被封存时，均分荣勋不再会使分享者的荣勋消失；安娜丝塔夏通过施放元素爆发致新世界封存自己时，均分至其他每名角色的荣勋将改为原本的300%。\n\n施放元素战技极星圣裁后，依据安娜丝塔夏持有的加护，将分别获得以下效果：\n·「慈爱」：队伍中附近的所有角色造成的星烁反应伤害的暴击伤害提升50%，持续30秒；\n·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。\n\n此外，队伍中附近的所有角色造成的星烁反应伤害擢升5%。\n\n元素爆发致新世界的技能等级提高3级。\n至多提升至15级。\n\n荣勋获得强化：暴击伤害、攻击力与元素精通提升的效果改为原本的130%。\n\n元素战技极星圣裁的技能等级提高3级。\n至多提升至15级。\n\n施放元素战技极星圣裁后，依据安娜丝塔夏持有的加护，将分别获得以下效果：\n·「慈爱」：下一次将其他角色切换至场上时，会触发一次等同于苍星圣敕·凯旋的效果，造成原本200%的伤害；此外，队伍中附近所有角色造成的星烁反应伤害擢升10%；\n·「荣耀」：下一次点按元素战技时，会触发一次等同于苍星圣敕·裁灭第三段攻击的效果，造成原本250%的伤害。若其他角色未被封存，则安娜丝塔夏的本次攻击视为拥有队伍中所有角色的荣勋。队伍中其他角色的封存状态结束时，上述效果将移除。此外，安娜丝塔夏造成的星烁反应伤害擢升20%。\n\n上述效果持续30秒，每15秒至多触发一次。\n\n擢升：特殊的伤害提升效果，与其他的伤害提升效果分别独立计算。\n\n极星辉域：触发星超导反应时，附近的区域会短暂变化为极星辉域；处于极星辉域中时，特定角色将会进入辉映·星超导状态，使其不同技能分别获得对应的强化效果。\n\n辉映·星烁：辉映·星超导与辉映·星扩散统称为辉映·星烁状态。\n角色同时只能受到一种辉映状态影响，且优先被辉映·星超导影响。\n\n加护：施放元素战技极星圣裁时，依据点按、长按，安娜丝塔夏将以不同的方式解放权能，并获得不同的加护。\n·点按：赐予「慈爱」的加护；\n·长按：赐予「荣耀」的加护。\n\n在两种加护下，安娜丝塔夏可以分别施放对应的元素爆发，并对封存的权能有着不同的运用方式。\n未赐予「荣耀」的加护时，安娜丝塔夏总是拥有「慈爱」的加护。\n\n封存：安娜丝塔夏施放元素爆发时，赋予角色的特殊状态。角色处于封存状态时，无法主动切换至场上。\n封存的初始持续时间与对应元素爆发的持续时间相同。通过特定方式，可以减少封存的剩余持续时间。\n\n依据安娜丝塔夏持有的加护，安娜丝塔夏将施放对应的元素爆发，并以不同的方式运用封存的权能。若安娜丝塔夏持有的加护为：\n·「慈爱」：安娜丝塔夏切换至队伍后台时，会封存自身。队伍中附近的所有角色造成星烁反应伤害时，可以减少封存的剩余持续时间。封存结束后的一段时间内，将安娜丝塔夏主动切换至场上时，将施放特殊的解封元素战技苍星圣敕·凯旋；\n·「荣耀」：安娜丝塔夏会封存队伍中至多三名其他角色。安娜丝塔夏进行普通攻击时，可以减少封存的剩余持续时间。封存结束后的一段时间内，初次点击对应角色时不会将其切换至场上，而是改为施放特殊的解封元素战技苍星圣敕·裁灭。\n\n苍星圣敕·凯旋：安娜丝塔夏自身的封存结束时，切换至场上施放的特殊元素战技。对附近的敌人造成视为星超导反应伤害的冰元素范围伤害。\n辉映·星烁：上述伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。\n\n苍星圣敕·裁灭：队伍中其他角色的封存结束后的一段时间内，初次点击对应角色时，不会将其切换至场上，而是改为施放该特殊元素战技。\n苍星圣敕·裁灭共有三段，初次点击对应角色时，或是点按元素战技时，将依次施放三段攻击。\n·一段：以圣佑之枪·德戈梅诺进行连续斩击，造成数次无法被附魔覆盖的、视为元素战技伤害的冰元素范围伤害，并在最后造成一次视为星超导反应伤害的冰元素范围伤害；\n·二段：进行一次斩击，造成视为星超导反应伤害的冰元素范围伤害；\n·三段：将圣佑之枪作为箭矢射出，造成伤害更高的、视为星超导反应伤害的冰元素范围伤害，并结束对加护持续时间的暂停效果。\n\n辉映·星烁：上述星超导反应伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。"
   },
-  "states": [],
+  "states": [
+    {
+      "id": "Anastasya:state:palestar_crown",
+      "name": "Palestar Crown",
+      "kind": "DURATION",
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 20,
+      "effectIds": [
+        "Anastasya:effect:e_palestar_crown_cryo_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:state:blessing_of_honor",
+      "name": "Blessing of Honor (Blessed Spear: Dolgomernoye)",
+      "kind": "DURATION",
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 15,
+      "effectIds": [
+        "Anastasya:effect:e_hold_cryo_infusion",
+        "Anastasya:effect:e_blessed_spear_na1_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na2_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na3_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na4_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na5_cryo_dmg"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:state:accolades",
+      "name": "Accolades",
+      "kind": "DURATION",
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 20,
+      "effectIds": [
+        "Anastasya:effect:p1_accolades_crit_dmg_c0_3",
+        "Anastasya:effect:c4_accolades_crit_dmg_c4_plus",
+        "Anastasya:effect:c1_accolades_cryo_atk_self_c1_3",
+        "Anastasya:effect:c4_accolades_cryo_atk_self_c4_plus",
+        "Anastasya:effect:c1_accolades_cryo_allies_atk",
+        "Anastasya:effect:c4_accolades_cryo_allies_atk_c4_plus",
+        "Anastasya:effect:c1_accolades_non_cryo_elemas",
+        "Anastasya:effect:c4_accolades_non_cryo_elemas_c4_plus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:state:c2_honor_buff",
+      "name": "C2 Blessing of Honor DMG Multiplier",
+      "kind": "DURATION",
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 15,
+      "effectIds": [
+        "Anastasya:effect:c2_honor_normal_dmg_multi",
+        "Anastasya:effect:c2_honor_doom_1hit_cryo_multi"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:state:to_the_new_world",
+      "name": "To the New World (Blessing of Love)",
+      "kind": "DURATION",
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 20,
+      "effectIds": [
+        "Anastasya:effect:q_stellar_glimmer_dmg_bonus"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:state:c2_love_buff",
+      "name": "C2 Blessing of Love CRIT DMG",
+      "kind": "DURATION",
+      "snapshotMode": "DYNAMIC",
+      "stackPolicy": "replace",
+      "maxStacks": 1,
+      "durationSec": 30,
+      "effectIds": [
+        "Anastasya:effect:c2_love_stellar_crit_dmg"
+      ],
+      "evidence": []
+    }
+  ],
   "effects": [
     {
-      "id": "Anastasya:effect:stellar_base_dmg",
-      "kind": "flat-dmg",
+      "id": "Anastasya:effect:e_palestar_crown_cryo_dmg",
+      "kind": "dmg-bonus",
       "statSource": "total-atk",
       "casterOnField": "ANY",
-      "targetOnField": "ANY",
+      "recipient": "self",
+      "value": 100,
+      "icdSec": 2,
+      "triggerQuota": 2,
+      "conditionStateId": "Anastasya:state:palestar_crown",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "love"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_palestar_crown_cryo_dmg",
+        "element": "cryo",
+        "move": "skill",
+        "talent": "skill",
+        "talentScaling": [
+          64,
+          68.8,
+          73.6,
+          80,
+          84.8,
+          89.6,
+          96,
+          102.4,
+          108.8,
+          115.2,
+          121.6,
+          128,
+          136,
+          144,
+          152
+        ]
+      },
+      "sourceQuote": {
+        "en": "Gains the Blessing of Love and summons the Palestar Crown, an heirloom of the imperial court. The Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s. Palestar Crown Duration: 20s. CD: 15s.",
+        "zh": "赐予「慈爱」的加护，并掷出王廷传承的苍星圣冕。 苍星圣冕会跟随当前场上角色，每2秒对附近的敌人造成两次冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_hold_cryo_infusion",
+      "kind": "infusion",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "durationSec": 15,
+      "unoverridable": true,
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ],
+        "moves": [
+          "normal"
+        ]
+      },
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water.",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_blessed_spear_na1_cryo_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 100,
+      "conditionStateId": "Anastasya:state:blessing_of_honor",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_blessed_spear_na1_cryo",
+        "element": "cryo",
+        "move": "normal",
+        "talent": "skill",
+        "talentScaling": [
+          62.7,
+          67.4,
+          72.1,
+          78.37,
+          83.08,
+          87.78,
+          94.05,
+          100.32,
+          106.59,
+          112.86,
+          119.13,
+          125.4,
+          133.23,
+          141.07,
+          148.91
+        ]
+      },
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water. (1-Hit Cryo DMG, 1 instance; under Radiance the final instance converts to Stellar Glimmer reaction DMG).",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_blessed_spear_na2_cryo_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 100,
+      "conditionStateId": "Anastasya:state:blessing_of_honor",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_blessed_spear_na2_cryo",
+        "element": "cryo",
+        "move": "normal",
+        "talent": "skill",
+        "talentScaling": [
+          32.85,
+          35.31,
+          37.78,
+          41.06,
+          43.52,
+          45.99,
+          49.27,
+          52.56,
+          55.84,
+          59.13,
+          62.41,
+          65.7,
+          69.8,
+          73.91,
+          78.02
+        ]
+      },
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water. (2-Hit Cryo DMG, 2 instances per hit; under Radiance the final instance converts to Stellar Glimmer reaction DMG).",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_blessed_spear_na3_cryo_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 100,
+      "conditionStateId": "Anastasya:state:blessing_of_honor",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_blessed_spear_na3_cryo",
+        "element": "cryo",
+        "move": "normal",
+        "talent": "skill",
+        "talentScaling": [
+          79.75,
+          85.73,
+          91.71,
+          99.69,
+          105.67,
+          111.65,
+          119.62,
+          127.6,
+          135.57,
+          143.55,
+          151.52,
+          159.5,
+          169.47,
+          179.44,
+          189.41
+        ]
+      },
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water. (3-Hit Cryo DMG, 1 instance; under Radiance the final instance converts to Stellar Glimmer reaction DMG).",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_blessed_spear_na4_cryo_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 100,
+      "conditionStateId": "Anastasya:state:blessing_of_honor",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_blessed_spear_na4_cryo",
+        "element": "cryo",
+        "move": "normal",
+        "talent": "skill",
+        "talentScaling": [
+          29.42,
+          31.62,
+          33.83,
+          36.77,
+          38.98,
+          41.18,
+          44.13,
+          47.07,
+          50.01,
+          52.95,
+          55.89,
+          58.84,
+          62.51,
+          66.19,
+          69.87
+        ]
+      },
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water. (4-Hit Cryo DMG, 3 instances per hit; under Radiance the final instance converts to Stellar Glimmer reaction DMG).",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_blessed_spear_na5_cryo_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 100,
+      "conditionStateId": "Anastasya:state:blessing_of_honor",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_blessed_spear_na5_cryo",
+        "element": "cryo",
+        "move": "normal",
+        "talent": "skill",
+        "talentScaling": [
+          35.43,
+          38.09,
+          40.75,
+          44.29,
+          46.95,
+          49.61,
+          53.15,
+          56.69,
+          60.24,
+          63.78,
+          67.32,
+          70.87,
+          75.29,
+          79.72,
+          84.15
+        ]
+      },
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water. (5-Hit Cryo DMG, 3 instances per hit; under Radiance the final instance converts to Stellar Glimmer reaction DMG).",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_doom_1hit_cryo_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 100,
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "damageHit": {
+        "formulaName": "anastasya_doom_1hit_cryo_dmg",
+        "element": "cryo",
+        "move": "skill",
+        "talent": "burst",
+        "talentScaling": [
+          26.72,
+          28.72,
+          30.73,
+          33.4,
+          35.4,
+          37.41,
+          40.08,
+          42.75,
+          45.42,
+          48.1,
+          50.77,
+          53.44,
+          56.78,
+          60.12,
+          63.46
+        ]
+      },
+      "sourceQuote": {
+        "en": "·Stage 1: Performs a series of slashes with the Blessed Spear: Dolgomernoye, dealing multiple instances of AoE Cryo DMG that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG;",
+        "zh": "·一段：以圣佑之枪·德戈梅诺进行连续斩击，造成数次无法被附魔覆盖的、视为元素战技伤害的冰元素范围伤害，并在最后造成一次视为星超导反应伤害的冰元素范围伤害；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c2_honor_normal_dmg_multi",
+      "kind": "independent-multi",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 130,
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "conditionStateId": "Anastasya:state:c2_honor_buff",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "targetEffectIds": [
+        "Anastasya:effect:e_blessed_spear_na1_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na2_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na3_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na4_cryo_dmg",
+        "Anastasya:effect:e_blessed_spear_na5_cryo_dmg"
+      ],
+      "targetFilter": {
+        "moves": [
+          "normal"
+        ]
+      },
+      "sourceQuote": {
+        "en": "·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.",
+        "zh": "·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c2_honor_doom_1hit_cryo_multi",
+      "kind": "independent-multi",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 130,
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "conditionStateId": "Anastasya:state:c2_honor_buff",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "honor"
+      },
+      "targetEffectId": "Anastasya:effect:q_doom_1hit_cryo_dmg",
+      "sourceQuote": {
+        "en": "·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.",
+        "zh": "·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:p1_accolades_crit_dmg_c0_3",
+      "kind": "crit",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "targetStat": "critDmg",
+      "value": 12,
+      "durationSec": 20,
+      "conditionStateId": "Anastasya:state:accolades",
+      "maximumConstellation": 3,
+      "sourceQuote": {
+        "en": "All party members gain Accolades for 20s after Anastasya uses her Elemental Skill Polestar's Divine Judgment, increasing their CRIT DMG by 12%.",
+        "zh": "安娜丝塔夏施放元素战技极星圣裁后，队伍中所有角色获得持续20秒的荣勋：暴击伤害提升12%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c4_accolades_crit_dmg_c4_plus",
+      "kind": "crit",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "targetStat": "critDmg",
+      "value": 12,
+      "copyRatio": 130,
+      "durationSec": 20,
+      "conditionStateId": "Anastasya:state:accolades",
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Enhances Accolades, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.",
+        "zh": "荣勋获得强化：暴击伤害、攻击力与元素精通提升的效果改为原本的130%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c1_accolades_cryo_atk_self_c1_3",
+      "kind": "stat-modifier",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "targetStat": "atkPct",
+      "value": 15,
+      "conditionStateId": "Anastasya:state:accolades",
+      "minimumConstellation": 1,
+      "maximumConstellation": 3,
+      "sourceQuote": {
+        "en": "The Ascension Passive The Radiant Reign of Night is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.",
+        "zh": "突破天赋煌夜的明威获得强化：荣勋还会使元素类型为冰元素的角色的攻击力提升15%，使其他元素类型的角色的元素精通提升60点。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c4_accolades_cryo_atk_self_c4_plus",
+      "kind": "stat-modifier",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "targetStat": "atkPct",
+      "value": 15,
+      "copyRatio": 130,
+      "conditionStateId": "Anastasya:state:accolades",
+      "minimumConstellation": 4,
+      "sourceQuote": {
+        "en": "Enhances Accolades, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.",
+        "zh": "荣勋获得强化：暴击伤害、攻击力与元素精通提升的效果改为原本的130%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_skill_modes_and_timing_utility",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "durationSec": 20,
+      "icdSec": 15,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Gains the Blessing of Love and summons the Palestar Crown, an heirloom of the imperial court. The Palestar Crown follows the active character and deals 2 instances of AoE Cryo DMG to nearby opponents every 2s. Palestar Crown Duration: 20s. Blessing of Honor Duration: 15s. CD: 15s.",
+        "zh": "赐予「慈爱」的加护，并掷出王廷传承的苍星圣冕。 苍星圣冕会跟随当前场上角色，每2秒对附近的敌人造成两次冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_hold_spear_stance_utility",
+      "kind": "utility",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 5,
+      "durationSec": 15,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "In this mode, Anastasya's Normal Attacks are replaced by a sequence of up to 5 attacks with the Blessed Spear: Dolgomernoye, dealing AoE Cryo DMG that cannot be overridden by other Elemental Infusions. She cannot perform Charged Attacks in this mode, and gains increased interruption resistance along with the ability to move over water.",
+        "zh": "处于该模式下时，安娜丝塔夏的普通攻击将转为以圣佑之枪·德戈梅诺进行至多五段的连续攻击，造成无法被附魔覆盖的冰元素范围伤害，无法进行重击；此外，安娜丝塔夏的抗打断能力提升，并且可以在水面上移动。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_burst_love_sealing_utility",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 50,
+      "durationSec": 20,
+      "icdSec": 18,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Can be used while Anastasya holds the Blessing of Love. Deals AoE Cryo DMG and pauses the Palestar Crown's duration timer. During this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack. Anastasya also Seals herself when she switches off-field during this time. When her Sealed state ends, she can use the special Unsealing Elemental Skill Palestar Edict: Triumph. To the New World Duration: 20s. CD: 18s. Energy Cost: 50.",
+        "zh": "持有「慈爱」的加护时可以施放。造成冰元素范围伤害，并暂停苍星圣冕的持续时间计时。 期间，队伍中附近的所有角色造成的星烁反应伤害提升，且苍星圣冕在攻击时会额外造成一次视为星超导反应伤害的冰元素范围伤害；安娜丝塔夏切换至队伍后台时，还会将自身封存，并在封存结束时，可以施放特殊的解封元素战技苍星圣敕·凯旋。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_burst_honor_sealing_utility",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 3,
+      "durationSec": 14,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Can be used while Anastasya holds the Blessing of Honor. Unleashes the power of the Blessed Spear, dealing AoE Cryo DMG considered Stellar-Conduct reaction DMG, and pauses the Blessing's duration timer. Anastasya also Seals up to 3 other party members. When the Sealed state ends, Anastasya can use the special Unsealing Elemental Skill Palestar Edict: Doom. The Evernight Yields to Dawn Duration: 14s.",
+        "zh": "持有「荣耀」的加护时可以施放。解放圣佑之枪的力量，造成视为星超导反应伤害的冰元素范围伤害，并暂停加护的持续时间计时。 此外，安娜丝塔夏还会封存队伍中至多三名其他角色，并在封存结束时，可以施放特殊的解封元素战技苍星圣敕·裁灭。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:p4_snezhnaya_exploration_utility",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 30,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Party members gradually restore HP while out of combat in Snezhnaya (excluding Nod-Krai). This does not take effect in Domains, Trounce Domains, or the Spiral Abyss. Additionally, while Anastasya is in the party, the Eye of Graeae does not lose energy, and its energy is immediately replenished to 30% if it is below 30%.",
+        "zh": "在至冬地区（挪德卡莱除外），队伍中的角色不处于战斗状态下时，将逐渐恢复生命值。该效果在秘境、征讨领域、深境螺旋中无效。 此外，安娜丝塔夏在队伍中时，「灰眸」的能量不会下降；若其能量低于30%，还会立刻恢复至30%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c3_burst_level_up_utility",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 3,
+      "cap": 15,
+      "minimumConstellation": 3,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Increases the Level of the Elemental Burst To the New World by 3. Maximum upgrade level is 15.",
+        "zh": "元素爆发致新世界的技能等级提高3级。 至多提升至15级。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c5_skill_level_up_utility",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 3,
+      "cap": 15,
+      "minimumConstellation": 5,
+      "skipFormula": true,
+      "sourceQuote": {
+        "en": "Increases the Level of Polestar's Divine Judgment by 3. Maximum upgrade level is 15.",
+        "zh": "元素战技极星圣裁的技能等级提高3级。 至多提升至15级。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_palestar_crown_stellar_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "Radiance: Stellar Glimmer: The second instance of DMG dealt by each Palestar Crown attack becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+        "zh": "辉映·星烁：苍星圣冕每次攻击时造成的第二次伤害，改为造成视为对应星烁反应伤害的冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Tap E Palestar Crown under Radiance: Stellar Glimmer converts the 2nd instance of each Crown attack into direct AoE Cryo DMG considered Stellar-Conduct (Lv.1/10/15: 33.6%/60.48%/79.8%) or Stellar Swirl (50.4%/90.72%/119.7%) reaction DMG. Interpretations: (A) Direct transformative-style Stellar reaction DMG formula scaled by Anastasya ATK * Skill talent * Stellar reaction multipliers (Base + P2 + P3, C2 Love CRIT DMG, C2/C6 Elevation); (B) Hybrid Skill-move reaction formula inheriting Skill DMG%. Missing compiler primitives: direct Stellar-Conduct / Stellar Swirl reaction hit formula and prioritized Radiance state switcher."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_palestar_crown_additional_stellar_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "triggerQuota": 1,
+      "sourceQuote": {
+        "en": "During this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack. Anastasya also Seals herself when she switches off-field during this time. When her Sealed state ends, she can use the special Unsealing Elemental Skill Palestar Edict: Triumph. Radiance: Stellar Glimmer: All Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+        "zh": "期间，队伍中附近的所有角色造成的星烁反应伤害提升，且苍星圣冕在攻击时会额外造成一次视为星超导反应伤害的冰元素范围伤害；安娜丝塔夏切换至队伍后台时，还会将自身封存，并在封存结束时，可以施放特殊的解封元素战技苍星圣敕·凯旋。 辉映·星烁：上述所有星超导反应伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Q To the New World (Blessing of Love) makes Palestar Crown deal 1 additional AoE Cryo DMG instance considered Stellar-Conduct (Lv.1/10/15: 11.2%/20.16%/26.6%) or under Radiance: Stellar Swirl (16.8%/30.24%/39.9%, params[2..3]) with each attack. Missing compiler primitives: direct Stellar-Conduct / Stellar Swirl reaction hit formula scaled by Burst talent and Radiance state routing."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:e_blessed_spear_stellar_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "Radiance: Stellar Glimmer: The final instance of DMG from each Normal Attack performed with the Blessed Spear becomes AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+        "zh": "辉映·星烁：以圣佑之枪进行普通攻击时，每段攻击造成的最后一次伤害，改为造成视为对应星烁反应伤害的冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Hold E Blessed Spear NA 1-5 under Radiance: Stellar Glimmer converts each attack's final instance into direct Stellar-Conduct (Lv.10: 78.01%/81.74%/99.22%/113.4%/138.37%) or Stellar Swirl (Lv.10: 117.01%/122.61%/148.83%/170.11%/207.55%) reaction DMG (params[10..19]). Interpretations: (A) Direct Stellar reaction DMG receiving P2 +10% (Swirl), P3 +0.7%/100 ATK base, Q +16.5..39%, C2 Honor 130% (if treated as Normal Attack hit), C2 Love CRIT DMG, and C2/C6 Elevation; (B) Pure Stellar reaction DMG excluding C2 Honor 130% if converted instances lose Normal Attack independent-multi inheritance (note snapshot attacks[] attaches C2_DescenderDamageRatio to Anastasya_Descender_NormalAttack). Missing compiler primitives: direct Stellar reaction hit formula + Radiance state priority."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_stellar_glimmer_dmg_bonus",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 30,
+      "durationSec": 20,
+      "talent": "burst",
+      "talentScaling": [
+        16.5,
+        18,
+        19.5,
+        21,
+        22.5,
+        24,
+        25.5,
+        27,
+        28.5,
+        30,
+        31.8,
+        33.6,
+        35.4,
+        37.2,
+        39
+      ],
+      "conditionStateId": "Anastasya:state:to_the_new_world",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "love"
+      },
+      "targetFilter": {
+        "reactions": [
+          "stellarconduct",
+          "stellarswirl"
+        ]
+      },
+      "sourceQuote": {
+        "en": "During this time, all nearby party members deal increased Stellar Glimmer reaction DMG, and the Palestar Crown deals 1 additional instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG with each attack. Anastasya also Seals herself when she switches off-field during this time. When her Sealed state ends, she can use the special Unsealing Elemental Skill Palestar Edict: Triumph. To the New World Stellar Glimmer Reaction DMG Increase: 30%.",
+        "zh": "期间，队伍中附近的所有角色造成的星烁反应伤害提升，且苍星圣冕在攻击时会额外造成一次视为星超导反应伤害的冰元素范围伤害；安娜丝塔夏切换至队伍后台时，还会将自身封存，并在封存结束时，可以施放特殊的解封元素战技苍星圣敕·凯旋。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_palestar_edict_triumph_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "A special Elemental Skill triggered by switching Anastasya in after her own Sealed state ends. Deals AoE Cryo DMG to nearby opponents. This DMG is considered Stellar-Conduct reaction DMG. Radiance: Stellar Glimmer: The aforementioned DMG is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+        "zh": "安娜丝塔夏自身的封存结束时，切换至场上施放的特殊元素战技。对附近的敌人造成视为星超导反应伤害的冰元素范围伤害。 辉映·星烁：上述伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Love Unsealing E Palestar Edict: Triumph deals direct AoE Cryo DMG considered Stellar-Conduct (Lv.1/10/15: 222.67%/400.8%/528.83%) or under Radiance: Stellar Swirl (334%/601.2%/793.25%, params[4..5]). Interpretations: (A) Direct Stellar reaction DMG formula scaled by Burst talent & Anastasya ATK; (B) Whether \"special Elemental Skill\" also exposes a skill-move tag or only direct Stellar reaction DMG formula. Missing compiler primitive: Stellar-Conduct / Stellar Swirl direct reaction hit formula and Radiance reaction switcher."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_evernight_yields_to_dawn_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "Can be used while Anastasya holds the Blessing of Honor. Unleashes the power of the Blessed Spear, dealing AoE Cryo DMG considered Stellar-Conduct reaction DMG, and pauses the Blessing's duration timer. Radiance: Stellar Glimmer: All Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG that is considered DMG from the corresponding Stellar Glimmer reaction.",
+        "zh": "持有「荣耀」的加护时可以施放。解放圣佑之枪的力量，造成视为星超导反应伤害的冰元素范围伤害，并暂停加护的持续时间计时。 辉映·星烁：上述所有星超导反应伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Honor Burst The Evernight Yields to Dawn deals direct AoE Cryo DMG considered Stellar-Conduct (Lv.1/10/15: 311.73%/561.12%/740.37%) or under Radiance: Stellar Swirl (467.6%/841.68%/1110.55%, params[6..7]), boosted to 130% by C2 Honor. Missing compiler primitive: Stellar-Conduct / Stellar Swirl direct reaction hit formula."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:q_doom_stellar_hits_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "sourceQuote": {
+        "en": "For a limited time after another party member's Sealed state ends, selecting that character for the first time triggers this special Elemental Skill instead of switching them in. Palestar Edict: Doom has 3 stages, performed in sequence by selecting the corresponding characters for the first time or pressing the Elemental Skill. ·Stage 1: Performs a series of slashes with the Blessed Spear: Dolgomernoye, dealing multiple instances of AoE Cryo DMG that cannot be overridden by other Elemental Infusions and are considered Elemental Skill DMG, followed by a final instance of AoE Cryo DMG that is considered Stellar-Conduct reaction DMG; ·Stage 2: Performs a slash, dealing AoE Cryo DMG that is considered Stellar-Conduct reaction DMG; ·Stage 3: Fires the Blessed Spear as an arrow, dealing greater AoE Cryo DMG considered Stellar-Conduct reaction DMG and ending the temporary freeze on Blessed's duration. Radiance: Stellar Glimmer: The Stellar-Conduct reaction DMG described above is instead dealt as AoE Cryo DMG considered DMG from the corresponding Stellar Glimmer reaction.",
+        "zh": "队伍中其他角色的封存结束后的一段时间内，初次点击对应角色时，不会将其切换至场上，而是改为施放该特殊元素战技。 苍星圣敕·裁灭共有三段，初次点击对应角色时，或是点按元素战技时，将依次施放三段攻击。 ·一段：以圣佑之枪·德戈梅诺进行连续斩击，造成数次无法被附魔覆盖的、视为元素战技伤害的冰元素范围伤害，并在最后造成一次视为星超导反应伤害的冰元素范围伤害； ·二段：进行一次斩击，造成视为星超导反应伤害的冰元素范围伤害； ·三段：将圣佑之枪作为箭矢射出，造成伤害更高的、视为星超导反应伤害的冰元素范围伤害，并结束对加护持续时间的暂停效果。 辉映·星烁：上述星超导反应伤害改为造成视为对应星烁反应伤害的冰元素范围伤害。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "Honor Unsealing E Palestar Edict: Doom deals 3 stages of Stellar-Conduct / Stellar Swirl reaction DMG (Stage 1 Final: Lv.10 120.24%/180.36%, Stage 2: Lv.10 200.4%/300.6%, Stage 3: Lv.10 280.56%/420.84%, params[9..14]), boosted to 130% by C2 Honor. Missing compiler primitive: direct Stellar-Conduct / Stellar Swirl reaction hit formulas for Stage 1 Final, Stage 2, and Stage 3."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:p1_accolades_sealed_sharing",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "durationSec": 8,
+      "sourceQuote": {
+        "en": "When a party member is Sealed, their Accolades are temporarily divided equally among party members who are not Sealed until 8s after that character's Sealed state ends. Additionally, when a character is Sealed, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses.",
+        "zh": "队伍中的角色被封存时，直至封存结束的8秒后，其所拥有的荣勋将会暂时均分给未被封存的角色。 此外，角色被封存时，均分荣勋不再会使分享者的荣勋消失；安娜丝塔夏通过施放元素爆发致新世界封存自己时，均分至其他每名角色的荣勋将改为原本的300%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "P1 Sealed sharing divides each Sealed ally's Accolades equally among (4 - k) un-Sealed party members until 8s after Sealed ends; C1 stops sharing characters' Accolades from being dispelled. Interpretations: (A) At C0, Sealed character loses Accolades during Seal + 8s linger while each un-Sealed teammate gains +12%/N (+30% at C4) per Sealed member; (B) Unclear whether Sealed member regains baseline Accolades immediately when Seal ends before the 8s shared linger expires, and how C1 Cryo ATK / non-Cryo EM are evaluated across different teammate elements during equal division. Missing compiler primitives: dynamic team Sealed-count divisor (1/(4-k)), 8s post-Seal state linger, and element-conditional buff sharing."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:p2_stellar_conduct_field_enhance",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "sourceQuote": {
+        "en": "While Anastasya is in the party, Stellar Glimmer reactions triggered by any party member gain the following effects: ·Stellar-Conduct: The Polestar Field will be further enhanced each time it grants a buff, and creating a Starlight Prism will cause the Field to generate a buff instantly;",
+        "zh": "安娜丝塔夏在队伍中时，队伍中所有角色触发的星烁反应将分别获得以下效果： ·星超导反应：极星辉域每次给予增益效果时，使其进一步提升；且创造星辉棱晶时，也会使极星辉域立即产生一次增益效果；"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "P2 Stellar-Conduct enhances Polestar Field each time it grants a buff and triggers an immediate Field buff upon creating a Starlight Prism (no numeric parameter in 10000149). Missing compiler/system primitives: cross-character Polestar Field enhancement stack & Starlight Prism trigger definitions (10000133)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:p2_stellar_swirl_lv2_and_base_multi",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 10,
+      "icdSec": 1,
+      "sourceQuote": {
+        "en": "·Stellar Swirl: Newly created Stellar Vortices and Drifting Vortices are also immediately raised to Level 2. This level increase can trigger once every 1s. Stellar Swirl's base reaction multiplier is increased by 10%.",
+        "zh": "·星扩散反应：星辉风旋与流荡风旋在创造时便会提升至二级，该效果每1秒至多触发一次；此外，星扩散反应的基础反应系数提升10%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "P2 Stellar Swirl immediately upgrades newly created Stellar Vortices and Drifting Vortices to Level 2 (1s CD) and increases Stellar Swirl's base reaction multiplier by 10% (基础反应系数提升10%, params=[1, 0.1]). Interpretations for +10% base reaction multiplier: (A) Multiplicative factor (1 + 0.10 = 1.10x) on Stellar Swirl reaction base multiplier before EM/reactionDmg%/Elevation; (B) Additive (+0.10) into Stellar Swirl reaction multiplier alongside P3 ATK-based base DMG bonus (+up to 14%); (C) Additive into standard reactionDmg_. Level 2 upgrade multiplier depends on external Stellar Swirl Vortex mechanics. Missing compiler primitives: Stellar Swirl Lv.2 vortex state and Stellar base reaction multiplier bucket."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:p3_radiance_conversion_and_states",
+      "kind": "utility",
+      "commonFlag": "radianceSc",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "durationSec": 8,
+      "modeCondition": {
+        "group": "anastasya_radiance",
+        "options": [
+          "sc",
+          "ss"
+        ],
+        "value": "sc"
+      },
+      "sourceQuote": {
+        "en": "Anastasya will be in the Radiance: Stellar-Conduct state while within a Polestar Field, and in the Radiance: Stellar Swirl state for 8s after a party member triggers a Stellar Swirl reaction nearby. Radiance: Stellar-Conduct and Radiance: Stellar Swirl are both considered Radiance: Stellar Glimmer states. Characters can only be affected by one Radiance state at any one time, and where more than one state can be triggered, Radiance: Stellar-Conduct shall apply first.",
+        "zh": "处于极星辉域中时/队伍中的角色在附近触发星扩散反应后的8秒内，安娜丝塔夏将分别进入辉映·星超导/辉映·星扩散状态。 辉映·星超导与辉映·星扩散统称为辉映·星烁状态。 角色同时只能受到一种辉映状态影响，且优先被辉映·星超导影响。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:stellar_base_dmg",
+      "kind": "dmg-bonus",
+      "statSource": "total-atk",
+      "casterOnField": "ANY",
       "recipient": "party",
       "value": 0.7,
       "step": 100,
       "cap": 14,
       "sourceQuote": {
-        "en": "Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.",
-        "zh": "基于安娜丝塔夏的攻击力，每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。"
+        "en": "Party members trigger Stellar-Conduct/Stellar Swirl reactions instead of Superconduct/Cryo Swirl reactions, respectively. Anastasya also increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% for every 100 ATK she has, up to a maximum increase of 14%.",
+        "zh": "队伍中的角色触发超导/冰元素扩散反应时，将转为触发星超导/星扩散反应，且基于安娜丝塔夏的攻击力，提升队伍中角色造成的上述反应的基础伤害：每100点攻击力都将提升0.7%上述反应的基础伤害，至多通过这种方式提升14%伤害。"
       },
       "audit": {
         "ambiguityFlag": "NEEDS_REVIEW",
-        "reason": "New transformative/lunar-adjacent reaction base DMG multiplier (Stellar-Conduct / Stellar Swirl) and Elevation mechanic not yet mapped in DamagePipeline"
+        "reason": "P3 increases party members' Stellar-Conduct and Stellar Swirl base DMG by 0.7% per 100 ATK of Anastasya, up to 14% (reached at 2000 ATK; params=[8, 0.007, 0.14]). Interpretations: (A) Continuous proportional scaling min(0.14, prod(0.007, own.final.atk, 1/100)) into Stellar base reaction multiplier bucket (1 + baseDmg_, matching Nod-Krai/Lunar lunarBase_ convention); (B) Discrete floor(own.final.atk / 100) * 0.7% step function capped at 14%; (C) Additive with vs multiplicative to P2 Stellar Swirl +10% base reaction multiplier. Missing compiler primitives: stellarBase_ / Stellar reaction base DMG node and target reaction scope."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c1_accolades_cryo_allies_atk",
+      "kind": "stat-modifier",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "targetStat": "atkPct",
+      "value": 15,
+      "minimumConstellation": 1,
+      "maximumConstellation": 3,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "The Ascension Passive The Radiant Reign of Night is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.",
+        "zh": "突破天赋煌夜的明威获得强化：荣勋还会使元素类型为冰元素的角色的攻击力提升15%，使其他元素类型的角色的元素精通提升60点。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c4_accolades_cryo_allies_atk_c4_plus",
+      "kind": "stat-modifier",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "targetStat": "atkPct",
+      "value": 15,
+      "copyRatio": 130,
+      "minimumConstellation": 4,
+      "targetFilter": {
+        "elements": [
+          "cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Enhances Accolades, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.",
+        "zh": "荣勋获得强化：暴击伤害、攻击力与元素精通提升的效果改为原本的130%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c1_accolades_non_cryo_elemas",
+      "kind": "stat-modifier",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "targetStat": "eleMas",
+      "value": 60,
+      "minimumConstellation": 1,
+      "maximumConstellation": 3,
+      "targetFilter": {
+        "excludeElements": [
+          "cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "The Ascension Passive The Radiant Reign of Night is enhanced: Accolades also increase the ATK of Cryo characters by 15% and the Elemental Mastery of characters of other Elemental Types by 60.",
+        "zh": "突破天赋煌夜的明威获得强化：荣勋还会使元素类型为冰元素的角色的攻击力提升15%，使其他元素类型的角色的元素精通提升60点。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c4_accolades_non_cryo_elemas_c4_plus",
+      "kind": "stat-modifier",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "targetStat": "eleMas",
+      "value": 60,
+      "copyRatio": 130,
+      "minimumConstellation": 4,
+      "targetFilter": {
+        "excludeElements": [
+          "cryo"
+        ]
+      },
+      "sourceQuote": {
+        "en": "Enhances Accolades, increasing CRIT DMG, ATK, and Elemental Mastery bonuses to 130% of their original values.",
+        "zh": "荣勋获得强化：暴击伤害、攻击力与元素精通提升的效果改为原本的130%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c1_accolades_self_sealed_300_split",
+      "kind": "utility",
+      "casterOnField": "ANY",
+      "recipient": "other-allies",
+      "value": 300,
+      "minimumConstellation": 1,
+      "sourceQuote": {
+        "en": "Additionally, when a character is Sealed, the equal division of Accolades will not cause the sharing characters' Accolades to be dispelled. When Anastasya is Sealed, the Accolades split equally between each of the other characters will provide 300% of their original bonuses.",
+        "zh": "此外，角色被封存时，均分荣勋不再会使分享者的荣勋消失；安娜丝塔夏通过施放元素爆发致新世界封存自己时，均分至其他每名角色的荣勋将改为原本的300%。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C1: When Anastasya Seals herself via Elemental Burst To the New World (explicit in CHS 致新世界, omitted in EN), the Accolades split equally among the other characters provide 300% of their original bonuses. Interpretations (with N=3 un-Sealed teammates): (A) Each un-Sealed teammate receives 300% * (base / 3) = +12% CRIT DMG / +15% Cryo ATK / +60 non-Cryo EM (on top of their own Accolades -> 2x total at C1, or 2.6x at C4); (B) Each split portion is 300% of whole Accolades per teammate; (C) C4 130% stacks multiplicatively (130% * 300% = 390% of base). Missing compiler primitives: self-Sealed trigger state, dynamic un-Sealed ally count divisor, and element-scoped stat sharing."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c2_love_stellar_crit_dmg",
+      "kind": "crit",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "targetStat": "critDmg",
+      "value": 50,
+      "durationSec": 30,
+      "minimumConstellation": 2,
+      "conditionStateId": "Anastasya:state:c2_love_buff",
+      "modeCondition": {
+        "group": "anastasya_blessing",
+        "options": [
+          "love",
+          "honor"
+        ],
+        "value": "love"
+      },
+      "targetFilter": {
+        "reactions": [
+          "stellarconduct",
+          "stellarswirl"
+        ]
+      },
+      "sourceQuote": {
+        "en": "·Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by all nearby party members is increased by 50% for 30s;",
+        "zh": "·「慈爱」：队伍中附近的所有角色造成的星烁反应伤害的暴击伤害提升50%，持续30秒；"
+      },
+      "audit": {
+        "ambiguityFlag": "NONE",
+        "reason": null
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c2_honor_stellar_dmg_multi",
+      "kind": "independent-multi",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 130,
+      "durationSec": 15,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "·Honor: DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and special Unsealing Elemental Skill Palestar Edict: Doom is increased to 130% of the original for 15s.",
+        "zh": "·「荣耀」：安娜丝塔夏的普通攻击、元素爆发永夜将明、解封元素战技苍星圣敕·裁灭会造成原本130%的伤害，持续15秒。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C2 Honor increases DMG dealt by Anastasya's Normal Attacks, Elemental Burst The Evernight Yields to Dawn, and Palestar Edict: Doom to 130% of the original for 15s. Blessed Spear NA 1-5 Cryo customDmg hits are linked via targetEffectIds and Doom 1-Hit Cryo DMG via targetEffectId; standard Bow Normal Attacks and The Evernight Yields to Dawn / Palestar Edict: Doom Stellar reaction hits await Stellar reaction damageHit primitives in Stage 3B (plus clarification of C6 250% Doom Stage 3 interaction: multiplicative 250% * 130% = 325% vs base only)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c2_stellar_elevation",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 5,
+      "minimumConstellation": 2,
+      "sourceQuote": {
+        "en": "Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 5%. Special DMG Boost effect. It is calculated independently of other DMG Boost effects.",
+        "zh": "此外，队伍中附近的所有角色造成的星烁反应伤害擢升5%。 特殊的伤害提升效果，与其他的伤害提升效果分别独立计算。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C2 Elevates Stellar Glimmer Reaction DMG dealt by all nearby party members by 5%. Per 11190007 (\"special DMG Boost effect calculated independently of other DMG Boost effects\"), Elevation multiplies separately from standard dmg_/reactionDmg_. Interpretations: (A) Additive within shared elevated_ bucket across C2/C6 sources: *(1 + 0.05 + 0.10 + ...); (B) Multiplicative per source: *(1.05)*(1.10). Missing compiler primitive: Stellar reaction elevated_ independent multiplier."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c6_love_triumph_200_proc",
+      "kind": "independent-multi",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 200,
+      "durationSec": 30,
+      "icdSec": 15,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "·Love: The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%; The above effects last for 30s and can be triggered once every 15s.",
+        "zh": "·「慈爱」：下一次将其他角色切换至场上时，会触发一次等同于苍星圣敕·凯旋的效果，造成原本200%的伤害；此外，队伍中附近所有角色造成的星烁反应伤害擢升10%； 上述效果持续30秒，每15秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C6 Love: switching another party member in triggers Palestar Edict: Triumph dealing 200% of its original DMG (30s window, 15s CD). Missing compiler primitive: Stellar-Conduct / Stellar Swirl reaction hit formula for Palestar Edict: Triumph (`2.0x` multiplier on Triumph reaction base under current Radiance state)."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c6_love_stellar_elevation",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "party",
+      "value": 10,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "·Love: The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph will be triggered, dealing 200% of its original DMG. Additionally, Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10%; The above effects last for 30s and can be triggered once every 15s.",
+        "zh": "·「慈爱」：下一次将其他角色切换至场上时，会触发一次等同于苍星圣敕·凯旋的效果，造成原本200%的伤害；此外，队伍中附近所有角色造成的星烁反应伤害擢升10%； 上述效果持续30秒，每15秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C6 Love: Stellar Glimmer Reaction DMG dealt by all nearby party members is Elevated by 10% (30s window after Skill cast). Interpretations: *(1 + sum(elevated_)) with C2 5% (= 1.15x) vs multiplicative (1.05 * 1.10 = 1.155x); also clarify whether 15s CD gates the Elevation refresh or only the Triumph switch-in proc. Missing compiler primitive: Stellar reaction elevated_ independent multiplier."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c6_honor_doom_stage3_proc",
+      "kind": "independent-multi",
+      "casterOnField": "ON_FIELD",
+      "recipient": "self",
+      "value": 250,
+      "durationSec": 30,
+      "icdSec": 15,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of Palestar Edict: Doom will be triggered, dealing 250% of its original DMG. If the other party members are not Sealed, Anastasya is considered to possess the Accolades of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is Elevated by 20%. The above effects last for 30s and can be triggered once every 15s.",
+        "zh": "·「荣耀」：下一次点按元素战技时，会触发一次等同于苍星圣敕·裁灭第三段攻击的效果，造成原本250%的伤害。若其他角色未被封存，则安娜丝塔夏的本次攻击视为拥有队伍中所有角色的荣勋。队伍中其他角色的封存状态结束时，上述效果将移除。此外，安娜丝塔夏造成的星烁反应伤害擢升20%。 上述效果持续30秒，每15秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C6 Honor: next Elemental Skill tap triggers Palestar Edict: Doom Stage 3 dealing 250% of its original DMG; if other party members are un-Sealed, Anastasya is considered to possess all party members' Accolades for this attack (removed when others' Seal ends; 30s window, 15s CD). Note internal attacks[] metadata also lists C6_BreakingDescenderDamageRatio under Breaking_Descender01_IceAttack despite text specifying Stage 3 only. Ambiguities: (1) Multiplicative with C2 Honor 130% (250% * 130% = 325%?) vs base Stage 3 * 250%; (2) Exact Accolades aggregation when un-Sealed allies are non-Cryo (4x CRIT DMG + Cryo ATK, or also +60 EM from non-Cryo allies?). Missing compiler primitives: Doom Stage 3 Stellar reaction hit and virtual full-party Accolades aggregator."
+      },
+      "evidence": []
+    },
+    {
+      "id": "Anastasya:effect:c6_honor_stellar_elevation",
+      "kind": "dmg-bonus",
+      "casterOnField": "ANY",
+      "recipient": "self",
+      "value": 20,
+      "durationSec": 30,
+      "minimumConstellation": 6,
+      "sourceQuote": {
+        "en": "·Honor: The next time the Elemental Skill is tapped, an effect equivalent to the third attack of Palestar Edict: Doom will be triggered, dealing 250% of its original DMG. If the other party members are not Sealed, Anastasya is considered to possess the Accolades of all party members for this attack. The above effects are removed when other party members' Sealed status ends. Additionally, Stellar Glimmer Reaction DMG dealt by Anastasya is Elevated by 20%. The above effects last for 30s and can be triggered once every 15s.",
+        "zh": "·「荣耀」：下一次点按元素战技时，会触发一次等同于苍星圣敕·裁灭第三段攻击的效果，造成原本250%的伤害。若其他角色未被封存，则安娜丝塔夏的本次攻击视为拥有队伍中所有角色的荣勋。队伍中其他角色的封存状态结束时，上述效果将移除。此外，安娜丝塔夏造成的星烁反应伤害擢升20%。 上述效果持续30秒，每15秒至多触发一次。"
+      },
+      "audit": {
+        "ambiguityFlag": "NEEDS_REVIEW",
+        "reason": "C6 Honor: Stellar Glimmer Reaction DMG dealt by Anastasya (self only, unlike C6 Love's party scope) is Elevated by 20% for 30s. Interpretations: (A) Elevated 20% persists for full 30s regardless of Seal end (\"Additionally...\" follows removal clause); (B) Removed early when other party members' Seal status ends; (C) Additive with C2 5% in elevated_ (1.25x) vs multiplicative (1.05 * 1.20 = 1.26x). Missing compiler primitive: Stellar reaction elevated_ independent multiplier."
       },
       "evidence": []
     }
