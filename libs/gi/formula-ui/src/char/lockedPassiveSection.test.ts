@@ -107,11 +107,15 @@ describe('lockedPassive (Accord) sheet section', () => {
         rows.map((r) => r.entry.name),
       ])
     )
+    // Only the category-less Zhongli hits route to lockedPassive. Chongyun's
+    // coordinated blade is Skill DMG (`move: 'skill'`), so the optimizer
+    // listing keeps it under Skill; his character sheet still shows it in
+    // the lockedPassive section via an explicit fieldRef.
     expect(byCategory.lockedPassive).toEqual([
-      'accord_coordinated_blade',
       'accord_empyrean_resonance',
       'accord_c6_splendorous_spear',
     ])
+    expect(byCategory.skill).toEqual(['accord_coordinated_blade'])
     expect(byCategory.auto).toEqual([
       'accord_bloom_codex',
       'accord_feathered_fight',

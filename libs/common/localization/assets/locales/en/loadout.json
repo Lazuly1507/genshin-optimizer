@@ -58,7 +58,7 @@
     "mltTargets": "Custom multi-targets"
   },
   "loadoutDelModal": {
-    "title": "Delete Loadout: <1>{{name}}</１>?",
+    "title": "Delete Loadout: <1>{{name}}</1>?",
     "desc": "Deleting the Loadout will also delete the following data:",
     "mTargets": "All Custom Multi-targets: ",
     "bonus": "Bonus stats: ",
