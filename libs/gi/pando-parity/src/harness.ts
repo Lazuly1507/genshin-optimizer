@@ -408,18 +408,28 @@ export function buildWrSolo(fixture: ParityFixture) {
     hitMode: constant(hitMode),
   } as Data['hit']
 
-  const conditionalLayer: Data = fixture.wrConditionals
-    ? ({
-        conditional: Object.fromEntries(
-          Object.entries(fixture.wrConditionals).map(([sheet, names]) => [
-            sheet,
-            Object.fromEntries(
-              Object.entries(names).map(([name, val]) => [name, constant(val)])
-            ),
-          ])
+  // Parity is an Official WR ↔ Pando oracle. WR sheets default the 7.3.50
+  // `beta` conditional ON (beta.ts: on unless 'official'), while buildPando
+  // never injects `beta7350`, so pin the WR side to Official too. Sheets
+  // without a `beta` conditional never read this entry, so it is harmless
+  // for them; an explicit fixture value still wins.
+  const wrConditionals: WrConditionalBag = {
+    ...fixture.wrConditionals,
+    [member.char.key]: {
+      beta: 'official',
+      ...fixture.wrConditionals?.[member.char.key],
+    },
+  }
+  const conditionalLayer: Data = {
+    conditional: Object.fromEntries(
+      Object.entries(wrConditionals).map(([sheet, names]) => [
+        sheet,
+        Object.fromEntries(
+          Object.entries(names).map(([name, val]) => [name, constant(val)])
         ),
-      } as Data)
-    : {}
+      ])
+    ),
+  } as Data
 
   const tallyLayer: Data | undefined = fixture.wrTally
     ? ({
