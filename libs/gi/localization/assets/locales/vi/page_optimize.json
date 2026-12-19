@@ -105,5 +105,9 @@
   "resoHasShield": "Đang có khiên bảo hộ (nhân vật ra trận): Sát thương gây ra +15%",
   "resoGeoResShred": "Đã gây sát thương khi có khiên: Kháng Nham của địch -20% (15s)",
   "resoDendro1": "Sau khi kích hoạt Thiêu Đốt, Sinh Trưởng hoặc Sum Suê: Tinh Thông Nguyên Tố +30 (6s)",
-  "resoDendro2": "Sau khi kích hoạt Tăng Cường, Lan Tràn, Nở Rộ hoặc Bung Tỏa: Tinh Thông Nguyên Tố +20 (6s)"
+  "resoDendro2": "Sau khi kích hoạt Tăng Cường, Lan Tràn, Nở Rộ hoặc Bung Tỏa: Tinh Thông Nguyên Tố +20 (6s)",
+  "forceOnField": "Đứng sân (mục tiêu này)",
+  "forceOnFieldTooltip": "Chỉ tính mục tiêu này như khi nhân vật đứng sân để nhận các buff chỉ dành cho nhân vật ra trận (vd. Nộ của Bennett). Đội đã lưu, bảng chỉ số và bộ lọc chỉ số giữ nguyên. Các tick thủ công khi rời sân như Đoàn Kịch Hoàng Kim 4 món không tự tắt — tự bỏ tick nếu cần.",
+  "forceOnFieldAlready": "Nhân vật này đã đứng sân trong đội đã lưu nên mục tiêu đã nhận các buff chỉ dành cho nhân vật ra trận.",
+  "forceOnFieldPreview": "Đang mặc: {{value}}"
 }

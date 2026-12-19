@@ -2,6 +2,7 @@ import { Box } from '@mui/material'
 import { Beta7350Selector } from './Beta7350Selector'
 import { CritModeSelector } from './CritModeSelector'
 import { DimensionSelector } from './DimensionSelector'
+import { ForceOnFieldToggle } from './ForceOnFieldToggle'
 import { OptSelector } from './OptSelector'
 
 export function OptTargetRow() {
@@ -18,6 +19,7 @@ export function OptTargetRow() {
       <DimensionSelector />
       <CritModeSelector />
       <Beta7350Selector />
+      <ForceOnFieldToggle />
     </Box>
   )
 }

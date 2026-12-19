@@ -24,7 +24,7 @@ import type {
   PandoStatFilterTag,
 } from '@genshin-optimizer/gi/db'
 import type { Calculator, Tag } from '@genshin-optimizer/gi/formula'
-import { Read, tagToStat } from '@genshin-optimizer/gi/formula'
+import { Read, TEAM_PRESET, tagToStat } from '@genshin-optimizer/gi/formula'
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
 import {
   constant,
@@ -40,7 +40,15 @@ const EPSILON = 1e-7
 const artSetKeys = new Set<string>(allArtifactSetKeys)
 const weaponKeys = new Set<string>(allWeaponKeys)
 
-type Frames = Array<{ tag: Tag; multiplier: number }>
+/**
+ * One objective term. `preset` selects the active-member context the tag
+ * is read in (see `TEAM_PRESET` in gi/formula): omitted = team context.
+ * A non-`preset0` value is only meaningful when `calc` was built with
+ * `pandoContextEntries({ presetActives: true })`; without it `isActive`
+ * is unscoped and every preset reads the same team. Frames may mix
+ * presets in one config — each read pins its own.
+ */
+type Frames = Array<{ tag: Tag; multiplier: number; preset?: Preset }>
 
 export type CreateSolverConfigArgs = {
   calc: Calculator
@@ -86,7 +94,7 @@ function buildDetachedSolverBase({
 >): DetachedSolverBase {
   const undetachedNodes = [
     sum(
-      ...frames.map((frame, i) =>
+      ...frames.map((frame) =>
         prod(
           frame.multiplier,
           new Read(
@@ -95,15 +103,18 @@ function buildDetachedSolverBase({
               ...frame.tag,
             },
             undefined
-          ).with('preset', `preset${i}` as Preset)
+          ).with('preset', frame.preset ?? TEAM_PRESET)
         )
       )
     ),
+    // Stat filters deliberately stay in the team context even when a
+    // frame is forced on-field: constraints describe the saved build/team
+    // the stats table shows, only the objective node moves.
     ...statFilters.map(({ tag, isMax }) => {
       const newTag: Tag = {
         ...StatFilterTagToTag(tag),
         src: '0',
-        preset: 'preset0',
+        preset: TEAM_PRESET,
       }
       return isMax
         ? prod(-1, new Read(newTag, undefined))

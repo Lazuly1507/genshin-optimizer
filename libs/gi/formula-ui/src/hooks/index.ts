@@ -1,3 +1,4 @@
+export * from './forceOnField'
 export * from './useCharCatalogRows'
 export * from './useEquippedOptTargetValue'
 export * from './useGiCalcContext'

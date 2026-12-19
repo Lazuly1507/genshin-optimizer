@@ -12,8 +12,10 @@ import {
   CharacterContext,
   PandoOptConfigContext,
   useDatabase,
+  useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import {
+  pandoTeamForceOnFieldPreset,
   useGiCalcContext,
   useResolvedOptTarget,
 } from '@genshin-optimizer/gi/formula-ui'
@@ -61,6 +63,10 @@ function OptimizeWrapper() {
   const database = useDatabase()
   const calc = useGiCalcContext()
   const { tag: optTag } = useResolvedOptTarget()
+  const pandoTeam = useRequiredPandoTeam()
+  // Only the objective frame follows forceOnField; stat filters stay in
+  // the team context inside createOptimizeConfig.
+  const targetPreset = pandoTeamForceOnFieldPreset(pandoTeam)
   const { character } = useContext(CharacterContext)
   const characterKey = character.key
   const locKey = charKeyToLocCharKey(characterKey)
@@ -145,7 +151,7 @@ function OptimizeWrapper() {
     if (!calc || !optTag) return
     return createOptimizeConfig({
       calc,
-      frames: [{ tag: optTag, multiplier: 1 }],
+      frames: [{ tag: optTag, multiplier: 1, preset: targetPreset }],
       statFilters: (optConfig.statFilters ?? []).filter((s) => !s.disabled),
       setFilter2: optConfig.setFilter2,
       setFilter4: optConfig.setFilter4,
@@ -159,6 +165,7 @@ function OptimizeWrapper() {
   }, [
     calc,
     optTag,
+    targetPreset,
     optConfig.statFilters,
     optConfig.setFilter2,
     optConfig.setFilter4,

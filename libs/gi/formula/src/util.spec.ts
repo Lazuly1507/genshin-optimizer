@@ -2,9 +2,12 @@ import { allTravelerKeys } from '@genshin-optimizer/gi/consts'
 import { isActive } from './data/common/conds'
 import { genshinCalculatorWithEntries } from './index'
 import {
+  activePreset,
   dynIsActiveEntry,
+  forceOnFieldPreset,
   pandoContextEntries,
   resolveActiveMember,
+  TEAM_PRESET,
   teamData,
   travelerEleCondEntries,
   travelerEleCondName,
@@ -120,5 +123,80 @@ describe('pandoContextEntries', () => {
       ...pandoContextEntries({ memberKeys: ['2'], activeMember: '0' }),
     ])
     expect(calc.withTag({ src: '2' }).compute(isActive.ifOn(1)).val).toBe(1)
+  })
+})
+
+describe('preset active contexts', () => {
+  test('preset names: team is preset0, member m is preset m+1', () => {
+    expect(TEAM_PRESET).toBe('preset0')
+    expect((['0', '1', '2', '3'] as const).map(activePreset)).toEqual([
+      'preset1',
+      'preset2',
+      'preset3',
+      'preset4',
+    ])
+  })
+
+  test('presetActives scopes the team entry and adds one context per member', () => {
+    const entries = pandoContextEntries({
+      memberKeys: ['0', '1', '3'],
+      activeMember: '1',
+      presetActives: true,
+    })
+    expect(entries.map(({ tag }) => [tag.preset, tag.src])).toEqual([
+      ['preset0', '1'],
+      ['preset1', '0'],
+      ['preset2', '1'],
+      ['preset4', '3'],
+    ])
+    // Each context has exactly one on-field member.
+    const calc = genshinCalculatorWithEntries([
+      ...teamData(['0', '1', '3']),
+      ...entries,
+    ])
+    const active = (src: string, preset: string) =>
+      calc.withTag({ src, preset } as never).compute(isActive.ifOn(1)).val
+    expect(active('0', 'preset0')).toBe(0)
+    expect(active('1', 'preset0')).toBe(1)
+    expect(active('0', 'preset1')).toBe(1)
+    expect(active('1', 'preset1')).toBe(0)
+    expect(active('3', 'preset4')).toBe(1)
+    expect(active('0', 'preset4')).toBe(0)
+  })
+
+  test('default stays unscoped, so preset-less calcs keep their active', () => {
+    const [entry] = pandoContextEntries({
+      memberKeys: ['0', '1'],
+      activeMember: '1',
+    })
+    expect(entry!.tag.src).toBe('1')
+    expect(entry!.tag.preset).toBeUndefined()
+    expect(
+      pandoContextEntries({ memberKeys: [], presetActives: true })
+    ).toEqual([])
+  })
+
+  test('forceOnFieldPreset: only an off-field member 0 with the flag on', () => {
+    const team = { memberKeys: ['0', '1', '2'] as const, activeMember: '1' }
+    expect(forceOnFieldPreset({ ...team, forceOnField: true })).toBe('preset1')
+    expect(forceOnFieldPreset({ ...team, forceOnField: false })).toBeUndefined()
+    // Already on-field, solo, stale active slot and missing active all
+    // resolve to 0, so forcing is the team context, never preset1.
+    for (const args of [
+      { memberKeys: ['0', '1'] as const, activeMember: '0' },
+      { memberKeys: ['0'] as const, activeMember: '1' },
+      { memberKeys: ['0', '1'] as const, activeMember: '3' },
+      { memberKeys: ['0', '1'] as const },
+    ])
+      expect(
+        forceOnFieldPreset({ ...args, forceOnField: true })
+      ).toBeUndefined()
+    expect(
+      forceOnFieldPreset({
+        memberKeys: ['0', '3'],
+        activeMember: '3',
+        forceOnField: true,
+      })
+    ).toBe('preset1')
   })
 })

@@ -28,10 +28,7 @@ import type {
   PandoTeamConditional,
   PandoTeammates,
 } from '@genshin-optimizer/gi/db'
-import {
-  pandoTeammateMembers,
-  pandoTeamSrcKeys,
-} from '@genshin-optimizer/gi/db'
+import { pandoTeammateMembers } from '@genshin-optimizer/gi/db'
 import {
   useArtifacts,
   useDatabase,
@@ -56,6 +53,7 @@ import {
   ownTag,
   pandoContextEntries,
   resonanceEntries,
+  TEAM_PRESET,
   teamData,
   travelerMemberSrcs,
   unlockedTravelerKeys,
@@ -66,6 +64,7 @@ import type { ContextType, ReactNode } from 'react'
 import { useMemo } from 'react'
 import { FullTagDisplay, TagDisplay } from '../components/TagDisplay'
 import { formulaText } from '../formulaText'
+import { pandoTeamMemberKeys } from '../hooks/forceOnField'
 import { tagTitleColor } from '../tagLabel'
 
 const EMPTY_ENTRIES: TagMapNodeEntries = []
@@ -108,10 +107,7 @@ export function CharCalcProvider({
     pandoTeammateMembers[2],
     character.key
   )
-  const memberKeys = useMemo(
-    () => pandoTeamSrcKeys(teammates).filter(isMember),
-    [teammates]
-  )
+  const memberKeys = useMemo(() => pandoTeamMemberKeys(teammates), [teammates])
   const travelerSrcs = useMemo(
     () =>
       travelerMemberSrcs([
@@ -139,9 +135,13 @@ export function CharCalcProvider({
         enemyDebuff.reaction.amp.add(pandoTeam.amp),
         enemyDebuff.reaction.cata.add(pandoTeam.cata),
         ownBuff.common.critMode.add(pandoTeam.critMode),
+        // Preset-scoped isActive so the optimization target alone can be
+        // forced on-field (forceOnField); every production read pins a
+        // preset (page tag / calc root below / solver frames+filters).
         ...pandoContextEntries({
           memberKeys,
           activeMember: pandoTeam.activeMember,
+          presetActives: true,
           travelerSrcs,
           unlockedTravelers: unlockedTravelerKeys(
             (tk) => !!database.chars.get(tk)
@@ -162,7 +162,7 @@ export function CharCalcProvider({
         // consumes this very calc (useGiCalcContext -> createOptimizeConfig),
         // so display and Generate can never disagree on them.
         ...resonanceEntries(pandoTeam),
-      ]).withTag({ src: '0' }),
+      ]).withTag({ src: '0', preset: TEAM_PRESET }),
     [
       character.key,
       database,

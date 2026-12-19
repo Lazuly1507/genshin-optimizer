@@ -50,6 +50,43 @@ export function dynIsActiveEntry(src: Member) {
   return conditionalEntries('dyn', src, null)('isActive', 1)
 }
 
+/**
+ * `preset` as an active-member context. `preset0` is the team as saved
+ * (its `activeMember` on-field); `activePreset(m)` is the same team with
+ * only `m` on-field. No data entry sets `preset`, and an entry missing a
+ * category matches every value, so teammates, enemy, debuffs, resonance
+ * and team-wide buffs are shared by all contexts — the preset-scoped
+ * `isActive` entries from `pandoContextEntries({ presetActives: true })`
+ * are the only difference. `isActive` accumulates with `max`, so it can
+ * never be overridden down: scoping the team entry to `preset0` is what
+ * stops a forced context from having two characters on-field.
+ */
+export const TEAM_PRESET: Preset = 'preset0'
+export function activePreset(member: Member): Preset {
+  return `preset${+member + 1}` as Preset
+}
+
+/**
+ * Preset the single optimization target should be evaluated in, or
+ * `undefined` for the team context. The optimized character is always
+ * member `0`, so forcing is a no-op (team context, not `activePreset('0')`)
+ * when the flag is off or `0` is already the effective on-field member —
+ * that keeps the flag-off calc and solver nodes exactly the old ones.
+ */
+export function forceOnFieldPreset({
+  forceOnField,
+  memberKeys,
+  activeMember,
+}: {
+  forceOnField: boolean
+  memberKeys: readonly Member[]
+  activeMember?: string
+}): Preset | undefined {
+  if (!forceOnField) return undefined
+  if (resolveActiveMember(memberKeys, activeMember) === '0') return undefined
+  return activePreset('0')
+}
+
 /** WR `conditional.Traveler.${tk.toLowerCase()}`. */
 export function travelerEleCondName(key: TravelerKey): string {
   return key.toLowerCase()
@@ -90,17 +127,40 @@ export function pandoContextEntries({
   activeMember,
   travelerSrcs = [],
   unlockedTravelers = [],
+  presetActives = false,
 }: {
   memberKeys: readonly Member[]
   activeMember?: string
   travelerSrcs?: readonly Member[]
   unlockedTravelers?: readonly TravelerKey[]
+  /**
+   * Opt-in: scope `isActive` per preset context (see `TEAM_PRESET`) so a
+   * single node can be evaluated with a different member on-field. Only
+   * for calcs whose reads all pin a preset (production: page tag and calc
+   * root are `preset0`, solver frames/filters pin theirs). Preset-less
+   * calcs (parity harness, most formula tests) must keep the default, or
+   * their reads would silently lose the on-field member.
+   */
+  presetActives?: boolean
 }): TagMapNodeEntries {
   const injectActive = memberKeys.length === 1 || activeMember !== undefined
-  return [
-    ...(injectActive
+  const activeEntries: TagMapNodeEntries = presetActives
+    ? memberKeys.length
+      ? [
+          ...withPreset(
+            TEAM_PRESET,
+            dynIsActiveEntry(resolveActiveMember(memberKeys, activeMember))
+          ),
+          ...memberKeys.flatMap((m) =>
+            withPreset(activePreset(m), dynIsActiveEntry(m))
+          ),
+        ]
+      : []
+    : injectActive
       ? [dynIsActiveEntry(resolveActiveMember(memberKeys, activeMember))]
-      : []),
+      : []
+  return [
+    ...activeEntries,
     ...travelerEleCondEntries(travelerSrcs, unlockedTravelers),
   ]
 }

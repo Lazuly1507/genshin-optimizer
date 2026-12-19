@@ -105,5 +105,9 @@
   "resoHasShield": "Protected by a shield (on-field character): DMG dealt +15%",
   "resoGeoResShred": "Dealt DMG while shielded: enemy Geo RES -20% (15s)",
   "resoDendro1": "After triggering Burning, Quicken or Bloom: Elemental Mastery +30 (6s)",
-  "resoDendro2": "After triggering Aggravate, Spread, Hyperbloom or Burgeon: Elemental Mastery +20 (6s)"
+  "resoDendro2": "After triggering Aggravate, Spread, Hyperbloom or Burgeon: Elemental Mastery +20 (6s)",
+  "forceOnField": "On-field (this target)",
+  "forceOnFieldTooltip": "Evaluate only this target as if this character were on-field, so it receives on-field-only buffs (e.g. Bennett's Burst). The saved team, stats table and stat filters stay as they are. Manual off-field toggles such as Golden Troupe 4pc do not turn off automatically — untick them yourself if needed.",
+  "forceOnFieldAlready": "This character is already on-field in the saved team, so the target already receives on-field-only buffs.",
+  "forceOnFieldPreview": "Equipped: {{value}}"
 }
