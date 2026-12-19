@@ -12,6 +12,12 @@ const notes = {
     key: 'forceOnFieldBuildDetailNote',
     testId: 'forceOnFieldBuildDetailNote',
   },
+  // The sticky stats table is a stats table in the team context too, so the
+  // build-detail wording applies verbatim; only the test id differs.
+  stickyStats: {
+    key: 'forceOnFieldBuildDetailNote',
+    testId: 'forceOnFieldStickyStatsNote',
+  },
 } as const
 
 /**

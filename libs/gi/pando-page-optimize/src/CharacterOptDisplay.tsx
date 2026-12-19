@@ -26,6 +26,7 @@ import { OPT_SECTION_IDS } from './nav/optimizeSections'
 import { SectionAnchor } from './nav/SectionAnchor'
 import { DesktopSectionRail } from './nav/SectionRail'
 import Optimize from './Optimize'
+import { ForceOnFieldContextNote } from './Optimize/ForceOnFieldContextNote'
 import GeneratedBuildsDisplay from './Optimize/GeneratedBuildsDisplay'
 import {
   MobileOptimizeBar,
@@ -108,7 +109,15 @@ function CharacterOverview() {
                       : undefined
                   }
                 >
-                  <CharStatsDisplay characterKey={characterKey} />
+                  {/* Inside the sticky box so the note scrolls with the
+                      table it describes; renders null unless forceOnField
+                      is effective, leaving the table exactly as before. */}
+                  <Box
+                    sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
+                  >
+                    <ForceOnFieldContextNote variant="stickyStats" />
+                    <CharStatsDisplay characterKey={characterKey} />
+                  </Box>
                 </Box>
               </Box>
             </Stack>
