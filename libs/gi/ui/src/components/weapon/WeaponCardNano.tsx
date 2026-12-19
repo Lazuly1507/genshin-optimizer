@@ -2,24 +2,23 @@ import {
   BootstrapTooltip,
   ConditionalWrapper,
 } from '@genshin-optimizer/common/ui'
+import { valueString } from '@genshin-optimizer/common/util'
 import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type { WeaponTypeKey } from '@genshin-optimizer/gi/consts'
 import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
 import type { WeaponSheet } from '@genshin-optimizer/gi/sheets'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, input } from '@genshin-optimizer/gi/wr'
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter'
 import { Box, CardActionArea, Chip, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
-import { useCallback, useMemo } from 'react'
-import { GetCalcDisplay, resolveInfo } from '../../util'
+import { useCallback } from 'react'
+import { resolveInfo } from '../../util/resolveInfo'
 import { CharIconSide } from '../character'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
+import type { WeaponMainSubStat } from './weaponMainSubStats'
+import { getWeaponMainSubStats } from './weaponMainSubStats'
 
 type Data = {
   weaponId?: string
@@ -35,9 +34,7 @@ export function WeaponCardNano({
   weaponTypeKey = 'sword',
 }: Data) {
   const weapon = useWeapon(weaponId)
-  const weaponSheet = weapon?.key && getWeaponSheet(weapon.key)
-
-  if (!weapon || !weaponSheet)
+  if (!weapon)
     return (
       <Box
         sx={{
@@ -59,7 +56,6 @@ export function WeaponCardNano({
   return (
     <WeaponCardNanoObj
       weapon={weapon}
-      weaponSheet={weaponSheet}
       onClick={onClick}
       showLocation={showLocation}
     />
@@ -67,12 +63,13 @@ export function WeaponCardNano({
 }
 export function WeaponCardNanoObj({
   weapon,
-  weaponSheet,
   showLocation = false,
   onClick,
 }: {
   weapon: ICachedWeapon
-  weaponSheet: WeaponSheet
+  // Legacy callers may still pass the WR sheet; stats now come from
+  // gi/stats (see weaponMainSubStats), so it is accepted and ignored.
+  weaponSheet?: WeaponSheet
   onClick?: () => void
   showLocation?: boolean
 }) {
@@ -85,13 +82,6 @@ export function WeaponCardNanoObj({
       </CardActionArea>
     ),
     [onClick]
-  )
-  const UIData = useMemo(
-    () =>
-      weaponSheet &&
-      weapon &&
-      computeUIData([weaponSheet.data, dataObjForWeapon(weapon)]),
-    [weaponSheet, weapon]
   )
   return (
     <ConditionalWrapper condition={!!onClick} wrapper={actionWrapperFunc}>
@@ -194,15 +184,16 @@ export function WeaponCardNanoObj({
             p: 1,
           }}
         >
-          <WeaponStat node={UIData.get(input.weapon.main)} />
-          <WeaponStat node={UIData.get(input.weapon.sub)} />
+          {getWeaponMainSubStats(weapon).map((stat) => (
+            <WeaponStat key={stat.path} stat={stat} />
+          ))}
         </Box>
       </Box>
     </ConditionalWrapper>
   )
 }
-function WeaponStat({ node }: { node: CalcResult }) {
-  const { name, icon } = resolveInfo(node.info)
+function WeaponStat({ stat }: { stat: WeaponMainSubStat }) {
+  const { name, icon, unit, fixed } = resolveInfo({ path: stat.path })
   if (!name) return null
   return (
     <Box
@@ -223,7 +214,7 @@ function WeaponStat({ node }: { node: CalcResult }) {
         >
           <span>{icon}</span>
         </BootstrapTooltip>
-        <span>{GetCalcDisplay(node).valueString}</span>
+        <span>{valueString(stat.value, unit, fixed)}</span>
       </Typography>
     </Box>
   )

@@ -6,7 +6,7 @@ import type {
   ArtifactSlotKey,
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
-import { getArtSheet } from '@genshin-optimizer/gi/sheets'
+import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import { Box, Typography } from '@mui/material'
 import { useMemo } from 'react'
@@ -53,11 +53,11 @@ function ArtifactSetBadge({
   setKey: ArtifactSetKey
   slotarr: ArtifactSlotKey[]
 }) {
-  const artifactSheet = getArtSheet(setKey)
   const numInSet = slotarr.length
-  const setActive = Object.keys(artifactSheet.setEffects)
-    .map((setKey) => Number.parseInt(setKey))
-    .filter((setNum) => setNum <= numInSet)
+  // setNum in gi/stats matches the WR sheet setEffects keys.
+  const setActive = getArtSetStat(setKey).setNum.filter(
+    (setNum) => setNum <= numInSet
+  )
   return (
     <Box>
       <ArtifactSetTooltip setKey={setKey} numInSet={numInSet}>

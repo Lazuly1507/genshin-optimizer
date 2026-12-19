@@ -13,8 +13,6 @@ import {
   allWeaponTypeKeys,
 } from '@genshin-optimizer/gi/consts'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
-import type { WeaponSheet } from '@genshin-optimizer/gi/sheets'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat } from '@genshin-optimizer/gi/stats'
 import CloseIcon from '@mui/icons-material/Close'
 import {
@@ -38,7 +36,6 @@ type WeaponSelectionModalProps = {
   ascension?: number
   onHide: () => void
   onSelect: (wKey: WeaponKey) => void
-  filter?: (sheet: WeaponSheet) => boolean
   weaponTypeFilter?: WeaponTypeKey | ''
 }
 
@@ -47,7 +44,6 @@ export function WeaponSelectionModal({
   ascension = 0,
   onHide,
   onSelect,
-  filter = () => true,
   weaponTypeFilter,
 }: WeaponSelectionModalProps) {
   const { t } = useTranslation(['page_weapon', 'weaponNames_gen'])
@@ -73,7 +69,6 @@ export function WeaponSelectionModal({
   const weaponIdList = useMemo(
     () =>
       allWeaponKeys
-        .filter((wKey) => filter(getWeaponSheet(wKey)))
         .filter((wKey) => weaponFilter.includes(getWeaponStat(wKey).weaponType))
         .filter(
           (wKey) =>
@@ -84,7 +79,7 @@ export function WeaponSelectionModal({
         )
         .filter((wKey) => rarity.includes(getWeaponStat(wKey).rarity))
         .sort((a, b) => getWeaponStat(b).rarity - getWeaponStat(a).rarity),
-    [deferredSearchTerm, filter, rarity, t, weaponFilter]
+    [deferredSearchTerm, rarity, t, weaponFilter]
   )
 
   const weaponTotals = useMemo(

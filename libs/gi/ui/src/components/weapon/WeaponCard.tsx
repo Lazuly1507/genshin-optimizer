@@ -4,6 +4,7 @@ import {
   ImgIcon,
   StarsDisplay,
 } from '@genshin-optimizer/common/ui'
+import { valueString } from '@genshin-optimizer/common/util'
 import { imgAssets, weaponAsset } from '@genshin-optimizer/gi/assets'
 import type {
   CharacterKey,
@@ -13,10 +14,7 @@ import type {
 import { ascensionMaxLevel } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase, useWeapon } from '@genshin-optimizer/gi/db-ui'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Lock, LockOpen } from '@mui/icons-material'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import EditIcon from '@mui/icons-material/Edit'
@@ -31,11 +29,12 @@ import {
   Typography,
 } from '@mui/material'
 import type { ReactNode } from 'react'
-import { Suspense, useCallback, useMemo } from 'react'
+import { Suspense, useCallback } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { GetCalcDisplay, resolveInfo } from '../../util'
+import { resolveInfo } from '../../util/resolveInfo'
 import { LocationAutocomplete, LocationName } from '../character'
 import { WeaponName } from './WeaponTrans'
+import { getWeaponMainSubStats } from './weaponMainSubStats'
 
 type Props = {
   onClick?: (weaponId: string) => void
@@ -61,7 +60,6 @@ export function WeaponCardObj({
   const { t } = useTranslation(['page_weapon', 'ui'])
   const database = useDatabase()
   const weaponKey = weapon?.key
-  const weaponSheet = weaponKey && getWeaponSheet(weaponKey)
 
   const filter = useCallback(
     (ck: CharacterKey) =>
@@ -88,20 +86,10 @@ export function WeaponCardObj({
     [database, weapon.id]
   )
 
-  const UIData = useMemo(
-    () =>
-      weaponSheet &&
-      weapon &&
-      computeUIData([weaponSheet.data, dataObjForWeapon(weapon)]),
-    [weaponSheet, weapon]
-  )
-
-  if (!weapon || !weaponSheet || !UIData) return null
+  if (!weapon) return null
   const { level, ascension, refinement, id, location = '', lock } = weapon
-  const weaponTypeKey = UIData.get(input.weapon.type).value! as WeaponTypeKey
-  const stats = [input.weapon.main, input.weapon.sub, input.weapon.sub2].map(
-    (x) => UIData.get(x)
-  )
+  const weaponTypeKey = getWeaponStat(weapon.key).weaponType as WeaponTypeKey
+  const stats = getWeaponMainSubStats(weapon)
   const img = weaponAsset(weapon.key, ascension >= 2)
   const weaponStat = getWeaponStat(weapon.key)
   return (
@@ -194,11 +182,11 @@ export function WeaponCardObj({
             </Box>
           </Box>
           <CardContent>
-            {stats.map((node) => {
-              const { name, icon } = resolveInfo(node.info)
+            {stats.map(({ path, value }) => {
+              const { name, icon, unit, fixed } = resolveInfo({ path })
               if (!name) return null
               return (
-                <Box key={JSON.stringify(node.info)} sx={{ display: 'flex' }}>
+                <Box key={path} sx={{ display: 'flex' }}>
                   <Typography
                     sx={{
                       flexGrow: 1,
@@ -206,7 +194,7 @@ export function WeaponCardObj({
                   >
                     {icon} {name}
                   </Typography>
-                  <Typography>{GetCalcDisplay(node).valueString}</Typography>
+                  <Typography>{valueString(value, unit, fixed)}</Typography>
                 </Box>
               )
             })}

@@ -24,7 +24,7 @@ import { initialWeapon } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import {
   WeaponCard,
-  WeaponEditor,
+  WeaponEditorBase,
   WeaponSelectionModal,
   weaponFilterConfigs,
   weaponSortConfigs,
@@ -165,7 +165,7 @@ export function PandoWeaponSwapModal({
       </Suspense>
       {/* Editor/character detail display */}
       <Suspense fallback={false}>
-        <WeaponEditor
+        <WeaponEditorBase
           weaponId={editWeaponId}
           footer
           onClose={resetEditWeapon}

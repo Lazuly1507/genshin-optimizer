@@ -1,7 +1,7 @@
 import { BootstrapTooltip, SqBadge } from '@genshin-optimizer/common/ui'
 import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import { Translate } from '@genshin-optimizer/gi/i18n'
-import { getArtSheet } from '@genshin-optimizer/gi/sheets'
+import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { Box, Skeleton, Stack, Typography } from '@mui/material'
 import { Suspense } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -48,14 +48,13 @@ function SetToolTipTitle({
   numInSet?: number
 }) {
   const { t } = useTranslation('sheet')
-  const artifactSheet = getArtSheet(setKey)
+  // setNum in gi/stats is the same list as the WR sheet setEffects keys
+  // ([2, 4], or [1] for the Prayers sets).
+  const { setNum: setNums } = getArtSetStat(setKey)
   return (
     <Stack spacing={2} sx={{ p: 1 }}>
-      {Object.keys(artifactSheet.setEffects).map((setNum) => (
-        <Box
-          key={setNum}
-          sx={{ opacity: Number.parseInt(setNum) <= numInSet ? 1 : 0.5 }}
-        >
+      {setNums.map((setNum) => (
+        <Box key={setNum} sx={{ opacity: setNum <= numInSet ? 1 : 0.5 }}>
           <Typography>
             <SqBadge color="success">{t(`${setNum}set`)}</SqBadge>
           </Typography>

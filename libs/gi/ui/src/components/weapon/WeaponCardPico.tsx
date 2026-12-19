@@ -1,17 +1,15 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
+import { valueString } from '@genshin-optimizer/common/util'
 import { weaponAsset } from '@genshin-optimizer/gi/assets'
 import { getLevelString as getWeaponLevelString } from '@genshin-optimizer/gi/consts'
 import type { ICachedWeapon } from '@genshin-optimizer/gi/db'
 import { useWeapon } from '@genshin-optimizer/gi/db-ui'
-import { getWeaponSheet } from '@genshin-optimizer/gi/sheets'
 import { getWeaponStat, weaponHasRefinement } from '@genshin-optimizer/gi/stats'
-import type { CalcResult } from '@genshin-optimizer/gi/uidata'
-import { computeUIData } from '@genshin-optimizer/gi/uidata'
-import { dataObjForWeapon, uiInput as input } from '@genshin-optimizer/gi/wr'
 import { Box, Typography } from '@mui/material'
-import { useMemo } from 'react'
-import { GetCalcDisplay, resolveInfo } from '../../util'
+import { resolveInfo } from '../../util/resolveInfo'
 import { WeaponNameTooltip } from './WeaponNameTooltip'
+import type { WeaponMainSubStat } from './weaponMainSubStats'
+import { getWeaponMainSubStats } from './weaponMainSubStats'
 
 export function WeaponCardPico({ weaponId }: { weaponId: string }) {
   const weapon = useWeapon(weaponId)
@@ -20,20 +18,13 @@ export function WeaponCardPico({ weaponId }: { weaponId: string }) {
 }
 
 export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
-  const weaponSheet = weapon?.key && getWeaponSheet(weapon.key)
-  const UIData = useMemo(
-    () =>
-      weaponSheet &&
-      weapon &&
-      computeUIData([weaponSheet.data, dataObjForWeapon(weapon)]),
-    [weaponSheet, weapon]
-  )
-  if (!weapon || !weaponSheet || !UIData) return null
+  if (!weapon) return null
 
   const tooltipAddl = (
     <Box>
-      <WeaponStatPico node={UIData.get(input.weapon.main)} />
-      <WeaponStatPico node={UIData.get(input.weapon.sub)} />
+      {getWeaponMainSubStats(weapon).map((stat) => (
+        <WeaponStatPico key={stat.path} stat={stat} />
+      ))}
     </Box>
   )
 
@@ -98,11 +89,11 @@ export function WeaponCardPicoObj({ weapon }: { weapon: ICachedWeapon }) {
     </CardThemed>
   )
 }
-function WeaponStatPico({ node }: { node: CalcResult }) {
-  const { icon } = resolveInfo(node.info)
+function WeaponStatPico({ stat }: { stat: WeaponMainSubStat }) {
+  const { icon, unit, fixed } = resolveInfo({ path: stat.path })
   return (
     <Typography>
-      {icon} {GetCalcDisplay(node).valueString}
+      {icon} {valueString(stat.value, unit, fixed)}
     </Typography>
   )
 }

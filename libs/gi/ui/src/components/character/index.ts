@@ -1,5 +1,6 @@
 export * from './BuildAlert'
 export * from './CharacterCard'
+export * from './CharacterCardLite'
 export * from './CharacterCardPico'
 export * from './CharacterLevelSelect'
 export * from './CharacterMultiAutocomplete'

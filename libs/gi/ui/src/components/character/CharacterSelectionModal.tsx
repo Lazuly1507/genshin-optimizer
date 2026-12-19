@@ -72,7 +72,7 @@ import { DataContext, SillyContext } from '../../context'
 import { commandSearchInputProps } from '../../util/commandPaletteSearch'
 import { iconAsset } from '../../util/iconAsset'
 import { ElementToggle, WeaponToggle } from '../toggles'
-import { CharacterCard } from './CharacterCard'
+import { CharacterCardLite } from './CharacterCardLite'
 import type { CharacterSortKey } from './CharacterSort'
 import {
   characterFilterConfigs,
@@ -674,7 +674,7 @@ const SingleSelectCardWrapper = memo(function SingleSelectCardWrapper({
       onOpen={onOpen}
       title={
         <Box sx={{ width: 300 }}>
-          <CharacterCard hideStats characterKey={characterKey} />
+          <CharacterCardLite characterKey={characterKey} />
         </Box>
       }
     >
@@ -746,7 +746,7 @@ const MultiSelectCardWrapper = memo(function MultiSelectCardWrapper({
       onOpen={onOpen}
       title={
         <Box sx={{ width: 300 }}>
-          <CharacterCard hideStats characterKey={characterKey} />
+          <CharacterCardLite characterKey={characterKey} />
         </Box>
       }
     >

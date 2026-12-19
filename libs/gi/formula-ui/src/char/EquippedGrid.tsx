@@ -14,7 +14,7 @@ import {
   ArtifactCard,
   ArtifactEditor,
   WeaponCard,
-  WeaponEditor,
+  WeaponEditorBase,
 } from '@genshin-optimizer/gi/ui'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import {
@@ -80,7 +80,7 @@ export function EquippedGrid() {
   return (
     <Box>
       <Suspense fallback={false}>
-        <WeaponEditor
+        <WeaponEditorBase
           weaponId={editorWeaponId}
           footer
           onClose={hideWeapon}
