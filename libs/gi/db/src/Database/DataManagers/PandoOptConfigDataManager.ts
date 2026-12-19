@@ -98,7 +98,11 @@ const pandoOptConfigSchema = z.object({
   wlevelHigh: z.number().int().min(0).max(90).catch(90),
   useEquippedWeapon: zodBoolean(),
 
-  generatedBuildListId: z.string().optional(),
+  // Same disease as the team `ref`: without `.catch(undefined)` a
+  // malformed id fails the whole schema and the constructor deletes the
+  // saved opt config. A well-typed but dangling id is dropped in
+  // `validate` below.
+  generatedBuildListId: z.string().optional().catch(undefined),
 })
 
 export type PandoOptConfig = z.infer<typeof pandoOptConfigSchema>

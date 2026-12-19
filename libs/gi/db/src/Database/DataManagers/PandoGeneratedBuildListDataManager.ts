@@ -7,13 +7,19 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 
+// Per-ref `.catch(undefined)`: one malformed slot id drops only that
+// slot, and a malformed `weaponId` only the weapon. Before, a bad slot
+// wiped all five ids via the object catch, and a bad `weaponId` failed
+// the build, which the list-level `.catch([])` turned into losing every
+// generated build. Dangling-but-well-typed ids are dropped in `validate`.
+const refIdSchema = z.string().optional().catch(undefined)
 const artIdsSchema = z
   .object({
-    flower: z.string().optional(),
-    plume: z.string().optional(),
-    sands: z.string().optional(),
-    goblet: z.string().optional(),
-    circlet: z.string().optional(),
+    flower: refIdSchema,
+    plume: refIdSchema,
+    sands: refIdSchema,
+    goblet: refIdSchema,
+    circlet: refIdSchema,
   })
   .catch({
     flower: undefined,
@@ -25,7 +31,7 @@ const artIdsSchema = z
 
 const pandoGeneratedBuildSchema = z.object({
   value: z.number(),
-  weaponId: z.string().optional(),
+  weaponId: refIdSchema,
   artIds: artIdsSchema,
 })
 

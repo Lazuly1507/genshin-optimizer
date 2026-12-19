@@ -1,0 +1,129 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { ArtCharDatabase } from './ArtCharDatabase'
+
+const testDatabaseJson = require('./Van_2025-07-16_19-59-13.json')
+
+// M0a: the real 948 kB GOOD fixture predates Pando and has no Pando
+// fields, so the plain round-trip test next to this one cannot catch
+// Pando data being dropped or mangled by import/export. This test adds
+// a full Pando slice (team + opt config + generated build list, refs
+// pointing at real weapon/artifact ids from the fixture) and asserts
+// the values themselves survive — not just that two exports agree,
+// which would also pass if the first import silently lost everything.
+describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
+  it('preserves the Pando team, opt config and generated builds', () => {
+    const input = structuredClone(testDatabaseJson) as any
+    expect(Object.keys(input).filter((k) => /pando/i.test(k))).toEqual([])
+
+    const weaponId = input.weapons[0].id as string
+    const artIds: Record<string, string> = {}
+    for (const art of input.artifacts)
+      if (!artIds[art.slotKey]) artIds[art.slotKey] = art.id
+    expect(Object.keys(artIds).sort()).toEqual([
+      'circlet',
+      'flower',
+      'goblet',
+      'plume',
+      'sands',
+    ])
+
+    const ref = { sheet: 'Noelle', name: 'normal_0', dim: 'dmg' }
+    const conditional = {
+      sheet: 'Nahida',
+      src: '1',
+      dst: null,
+      condKey: 'partyInBurst',
+      condValue: 1,
+    }
+    input.pandoGeneratedBuildList = [
+      {
+        id: 'pandoGeneratedBuildList_0',
+        builds: [{ value: 98765.5, weaponId, artIds }],
+        buildDate: 1700000000000,
+      },
+    ]
+    input.pandoOptConfigs = [
+      {
+        id: 'pandoOptConfig_0',
+        levelLow: 5,
+        levelHigh: 20,
+        maxBuildsToShow: 10,
+        statFilters: [
+          {
+            tag: { q: 'enerRech_', qt: 'final' },
+            value: 1.8,
+            isMax: false,
+            disabled: false,
+          },
+        ],
+        generatedBuildListId: 'pandoGeneratedBuildList_0',
+      },
+    ]
+    input.pandoTeams = [
+      {
+        id: 'Noelle',
+        conditionals: [conditional],
+        enemyLvl: 90,
+        enemyPreRes: 0.1,
+        enemyDefRed_: 0,
+        enemyDefIgn: 0,
+        amp: '',
+        cata: '',
+        critMode: 'crit',
+        beta7350: false,
+        hasShield: true,
+        forceOnField: true,
+        ref,
+        collapsedOptCategories: ['skill'],
+        optConfigId: 'pandoOptConfig_0',
+        teammates: ['Nahida', 'Bennett', ''],
+        activeMember: '1',
+      },
+    ]
+
+    const database1 = new ArtCharDatabase(1, new SandboxStorage())
+    database1.importGOOD(input, false, false, false)
+    const firstExport = database1.exportGOOD() as any
+
+    const team = firstExport.pandoTeams?.find((t: any) => t.id === 'Noelle')
+    expect(team).toBeDefined()
+    expect(team.ref).toEqual(ref)
+    expect(team.conditionals).toEqual([conditional])
+    expect(team.teammates).toEqual(['Nahida', 'Bennett', ''])
+    expect(team.activeMember).toBe('1')
+    expect(team.beta7350).toBe(false)
+    expect(team.hasShield).toBe(true)
+    expect(team.forceOnField).toBe(true)
+    expect(team.critMode).toBe('crit')
+    expect(team.optConfigId).toBe('pandoOptConfig_0')
+
+    const config = firstExport.pandoOptConfigs?.find(
+      (c: any) => c.id === 'pandoOptConfig_0'
+    )
+    expect(config?.generatedBuildListId).toBe('pandoGeneratedBuildList_0')
+    expect(config?.levelLow).toBe(5)
+    expect(config?.maxBuildsToShow).toBe(10)
+    expect(config?.statFilters).toHaveLength(1)
+
+    const list = firstExport.pandoGeneratedBuildList?.find(
+      (l: any) => l.id === 'pandoGeneratedBuildList_0'
+    )
+    expect(list?.builds).toHaveLength(1)
+    expect(list.builds[0].value).toBe(98765.5)
+    expect(list.builds[0].weaponId).toBe(weaponId)
+    expect(list.builds[0].artIds).toEqual(artIds)
+
+    // Second cycle: the whole export, Pando slice included, is stable.
+    const database2 = new ArtCharDatabase(1, new SandboxStorage())
+    database2.importGOOD(structuredClone(firstExport), false, false, false)
+    const secondExport = database2.exportGOOD() as any
+    for (const key of [
+      'pandoTeams',
+      'pandoOptConfigs',
+      'pandoGeneratedBuildList',
+    ])
+      expect(JSON.stringify(secondExport[key]), key).toBe(
+        JSON.stringify(firstExport[key])
+      )
+  })
+})

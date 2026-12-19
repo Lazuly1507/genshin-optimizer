@@ -33,6 +33,11 @@ const pandoConditionalSchema = z.object({
 })
 export type PandoTeamConditional = z.infer<typeof pandoConditionalSchema>
 
+// `.catch(undefined)`, not just `.optional()`: a malformed saved ref
+// (wrong types, a string, null, a future shape) must only drop the ref.
+// Without it the whole team schema fails, `validate` returns undefined,
+// and the manager constructor removes the storage key — the saved team,
+// its conditionals and its teammates are deleted over one bad ref.
 const formulaRefSchema = z
   .object({
     sheet: z.string(),
@@ -40,6 +45,7 @@ const formulaRefSchema = z
     dim: z.string(),
   })
   .optional()
+  .catch(undefined)
 
 const pandoTeamSchema = z.object({
   conditionals: z.array(pandoConditionalSchema).catch([]),

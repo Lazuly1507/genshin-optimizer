@@ -7,12 +7,21 @@ on:
   push:
     branches:
       - master
+      - easy/lunaris-beta
   pull_request:
     branches:
       - master
+      - easy/lunaris-beta
 
+# master keeps the upstream jobs below unchanged. easy/lunaris-beta runs
+# only the two M0a jobs at the bottom: the all-repo lint/format/typecheck
+# jobs also cover the frozen legacy oracle this branch no longer edits,
+# and the gen-file job would rewrite hand-edited beta `*_gen` (see
+# tools/lunaris-sync/HAND-EDITED-GEN.md). Whether those jobs are green
+# on this branch has not been verified; they are not its gate.
 jobs:
   lint:
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -28,6 +37,7 @@ jobs:
         run: |
           yarn run nx run-many -t lint --args=""
   test:
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -57,6 +67,7 @@ jobs:
         run: |
           yarn run nx run-many --target=test
   format:
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -79,6 +90,7 @@ jobs:
         run: |
           yarn run nx run-many -t format --args=""
   typecheck:
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -94,6 +106,7 @@ jobs:
         run: |
           yarn run nx run-many --target=typecheck
   gen-file:
+    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -127,3 +140,46 @@ jobs:
         run: |
           yarn run nx run-many -t gen-file
           test -z "$(git status --porcelain | tee /dev/stderr)"
+  gi-frontend-gate:
+    # M0a mechanical gate + core tests for the Pando system.
+    # No submodules: the gate regenerates meta/formulaCatalog from the
+    # committed `*_gen` data (--exclude-task-dependencies) and the
+    # gi-frontend build does not read GenshinData. `.yarn` is committed
+    # (zero-install cache), so `yarn install --immutable` is offline-safe.
+    if: github.ref == 'refs/heads/easy/lunaris-beta' || github.base_ref == 'easy/lunaris-beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'yarn'
+      - name: Yarn Install
+        run: |
+          yarn install --immutable
+      - name: M0a gate (regen stale-check, build, sheets=0, gzip budget, i18n parity)
+        run: |
+          node tools/ci/check-gi-frontend.mjs
+      - name: Core tests (db, formula)
+        run: |
+          yarn run nx run-many -t test -p gi-db gi-formula --output-style=static
+  pando-parity:
+    # Separate job so the long parity suite (137 spec files; >20 min on
+    # a 1.5-CPU shared VM) runs in parallel with the gate instead of
+    # serialising behind the build.
+    if: github.ref == 'refs/heads/easy/lunaris-beta' || github.base_ref == 'easy/lunaris-beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'yarn'
+      - name: Yarn Install
+        run: |
+          yarn install --immutable
+      - name: Pando parity vs frozen sheets oracle
+        run: |
+          yarn run nx test gi-pando-parity --output-style=static

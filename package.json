@@ -12,6 +12,7 @@
     "reload-dm": "git submodule update --init",
     "update-dm": "git submodule update --remote",
     "gen-file": "nx run-many -t gen-file",
+    "check-gi-frontend": "node tools/ci/check-gi-frontend.mjs",
     "test": "nx run-many -t test"
   },
   "devDependencies": {
