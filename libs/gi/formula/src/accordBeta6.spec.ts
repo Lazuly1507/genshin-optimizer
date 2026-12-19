@@ -710,3 +710,110 @@ describe('beta polearms 6-2 (pure-beta entities, gate off)', () => {
     expect(contract('Zhongli', 5, 50000, '2', 0)).toBe(0)
   })
 })
+
+// ---------------------------------------------------------------------
+// Chặng 7-patch oracle: three recipient/window fixes found in 7-final.
+// Every expected value is hand-computed from raw CHS 7.3.50:
+// - Shenhe C2 小合仪：突破天赋「缚灵通真法印」获得强化：…造成的伤害提升60%，
+//   依据点按、长按，该效果分别持续10/15秒。 (rewrite of A4, C2 + Accord)
+// - Xianyun C2 …攻击力提升20%，持续15秒；小合仪：持续期间，队伍中其他启玄
+//   角色的攻击力提升50%。 (same 15s window, base tick only)
+// - Zhongli 处于岩脊附近的当前场上角色会获得千岩同心效果 / 大合仪：处于千岩
+//   同心效果影响下的角色，护盾强效提升25%。 / C2 小合仪：处于玉璋护盾庇护下的
+//   角色，对敌人造成的伤害提升50%。 (on-field recipient only, both)
+describe('Chặng 7-patch Shenhe / Xianyun / Zhongli', () => {
+  const moves = ['normal', 'charged', 'plunging', 'skill', 'burst'] as const
+
+  it('Shenhe beta off at C2 is the official split, Accord team or not', () => {
+    const team = [{ key: 'Shenhe', constellation: 2 }, { key: 'Chongyun' }]
+    const delta = (conds: Cond[]) => {
+      const on = calc(false, team, conds)
+      const off = calc(false, team)
+      return moves.map(
+        (move) =>
+          premod(on, '1', own.premod.dmg_[move] as never) -
+          premod(off, '1', own.premod.dmg_[move] as never)
+      )
+    }
+    const close = (got: number[], want: number[]) =>
+      got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 9))
+    // Official: press Skill/Burst 15%, hold Normal/Charged/Plunging 15%.
+    close(delta([['Shenhe', 0, 'asc4', 1]]), [0, 0, 0, 0.15, 0.15])
+    close(delta([['Shenhe', 0, 'asc4Hold', 1]]), [0.15, 0.15, 0.15, 0, 0])
+    // Ascension still gates the strengthened passive in beta.
+    const a3 = calc(
+      true,
+      [{ key: 'Shenhe', constellation: 2, ascension: 3 }, { key: 'Chongyun' }],
+      [['Shenhe', 0, 'asc4', 1]]
+    )
+    const a3Off = calc(true, [
+      { key: 'Shenhe', constellation: 2, ascension: 3 },
+      { key: 'Chongyun' },
+    ])
+    for (const move of moves)
+      expect(
+        premod(a3, '1', own.premod.dmg_[move] as never) -
+          premod(a3Off, '1', own.premod.dmg_[move] as never)
+      ).toBe(0)
+  })
+
+  it('Xianyun C2 tick: beta on +20% self / +50% Enlightened, beta off official', () => {
+    const team = [{ key: 'Xianyun', constellation: 2 }, { key: 'Xiao' }, { key: 'Amber' }]
+    const tick: Cond[] = [['Xianyun', 0, 'c2AfterSkill', 1]]
+    const delta = (beta: boolean, m: Member) =>
+      premod(calc(beta, team, tick), m, own.premod.atk_ as never) -
+      premod(calc(beta, team), m, own.premod.atk_ as never)
+    expect(delta(true, '0')).toBeCloseTo(0.2, 9)
+    expect(delta(true, '1')).toBeCloseTo(0.5, 9)
+    expect(delta(true, '2')).toBe(0) // Amber is not Enlightened
+    expect(delta(false, '0')).toBeCloseTo(0.2, 9) // official C2 survives
+    expect(delta(false, '1')).toBe(0)
+    expect(delta(false, '2')).toBe(0)
+  })
+
+  it('Zhongli Grand shield and C2 DMG reach the on-field character only', () => {
+    const team = [{ key: 'Zhongli', constellation: 2 }, { key: 'Chongyun' }, { key: 'Amber' }]
+    const all: Cond[] = [
+      ['Zhongli', 0, 'lithicUnity', 1],
+      ['Zhongli', 0, 'grandAccordActive', 1],
+      ['Zhongli', 0, 'jade_shielded', 1],
+    ]
+    const delta = (
+      beta: boolean,
+      conds: Cond[],
+      active: number,
+      m: Member,
+      read: never
+    ) =>
+      premod(calc(beta, team, conds, active), m, read) -
+      premod(calc(beta, team, [], active), m, read)
+    const shield = own.premod.shield_ as never
+    const dmg = own.premod.dmg_ as never
+    // Chongyun on field, Zhongli off field: the buffs follow the field,
+    // not the source, and the third member gets nothing.
+    expect(delta(true, all, 1, '1', shield)).toBeCloseTo(0.25, 9)
+    expect(delta(true, all, 1, '1', dmg)).toBeCloseTo(0.5, 9)
+    expect(delta(true, all, 1, '0', shield)).toBe(0)
+    expect(delta(true, all, 1, '0', dmg)).toBe(0)
+    expect(delta(true, all, 1, '2', shield)).toBe(0)
+    expect(delta(true, all, 1, '2', dmg)).toBe(0)
+    // Zhongli himself on field: same two numbers, once.
+    expect(delta(true, all, 0, '0', shield)).toBeCloseTo(0.25, 9)
+    expect(delta(true, all, 0, '0', dmg)).toBeCloseTo(0.5, 9)
+    expect(delta(true, all, 0, '1', shield)).toBe(0)
+    expect(delta(true, all, 0, '1', dmg)).toBe(0)
+    // Grand Accord window not triggered: no Shield Strength, while the
+    // C2 Accord DMG (a 小合仪 delta, not Grand) still applies on field.
+    const noGrand = all.filter(([, , key]) => key !== 'grandAccordActive')
+    expect(delta(true, noGrand, 1, '1', shield)).toBe(0)
+    expect(delta(true, noGrand, 1, '1', dmg)).toBeCloseTo(0.5, 9)
+    // No Lithic Unity: no Grand shield either.
+    const noUnity = all.filter(([, , key]) => key !== 'lithicUnity')
+    expect(delta(true, noUnity, 1, '1', shield)).toBe(0)
+    // Beta off: every tick on, official numbers, both effects 0.
+    for (const m of ['0', '1', '2'] as const) {
+      expect(delta(false, all, 1, m, shield)).toBe(0)
+      expect(delta(false, all, 1, m, dmg)).toBe(0)
+    }
+  })
+})

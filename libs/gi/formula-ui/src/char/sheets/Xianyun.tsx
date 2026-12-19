@@ -121,13 +121,13 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.a4HasStacks, { teamBuff: true }),
   ]),
   passive3: ct.talentTem('passive3'),
-  // Beta 7.3.50 Accord/Grand Accord, all team-facing: C2 Accord ATK for
-  // other Enlightened party members during the 15s Skyladder window, C6
+  // Beta 7.3.50 Accord/Grand Accord, all team-facing. The C2 Accord ATK
+  // for other Enlightened party members has no tick here: 持续期间 is the
+  // C2 15s Skyladder window itself, so it rides `c2AfterSkill` below. C6
   // Accord enemy DEF reduction, and Grand Accord enemy RES reduction whose
   // element is the current active character's (`activeElement` is only that
   // selector; the Grand Accord tick carries the effect).
   lockedPassive: ct.talentTem('lockedPassive', [
-    charConditionalDocument(key, cond.c2AccordAtk, { teamBuff: true }),
     charConditionalDocument(key, cond.c6DefShred, { teamBuff: true }),
     charConditionalDocument(key, cond.grandAccordActive, { teamBuff: true }),
     charConditionalDocument(key, cond.activeElement, { teamBuff: true }),

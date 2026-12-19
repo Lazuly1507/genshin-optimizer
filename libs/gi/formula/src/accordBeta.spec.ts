@@ -106,7 +106,8 @@ describe('Accord beta numeric behavior', () => {
       ['Zhongli', 0, 'splendorous_heavens', 1], ['Zhongli', 0, 'grandAccordActive', 1],
     ])
     expect(premod(solo, '0', 'shield_')).toBe(0)
-    expect(premod(duo, '0', 'shield_')).toBeCloseTo(0.25)
+    expect(premod(duo, '0', 'shield_')).toBeCloseTo(0.25) // Zhongli is on field
+    expect(premod(duo, '1', 'shield_')).toBe(0) // Lithic Unity is on-field only
     // Grand Accord is a triggered 30s window (8s trigger, 18s ICD), not a
     // party-composition passive: base satisfied + Lithic Unity up, but the
     // trigger tick off, still grants no shield strength.
@@ -115,7 +116,11 @@ describe('Accord beta numeric behavior', () => {
     ])
     expect(premod(untriggered, '0', 'shield_')).toBe(0)
     expect(premod(calc([{ key: 'Zhongli', constellation: 1 }, { key: 'Chongyun' }], [['Zhongli', 0, 'jade_shielded', 1]]), '1', 'dmg_')).toBe(0)
-    expect(premod(calc([{ key: 'Zhongli', constellation: 2 }, { key: 'Chongyun' }], [['Zhongli', 0, 'jade_shielded', 1]]), '1', 'dmg_')).toBeCloseTo(0.5)
+    // The Jade Shield only protects the on-field character (member 0
+    // here): +50% there, nothing for the off-field teammate.
+    const jade = calc([{ key: 'Zhongli', constellation: 2 }, { key: 'Chongyun' }], [['Zhongli', 0, 'jade_shielded', 1]])
+    expect(premod(jade, '0', 'dmg_')).toBeCloseTo(0.5)
+    expect(premod(jade, '1', 'dmg_')).toBe(0)
     expect(formula(duo, '0', 'accord_c6_splendorous_spear')).toBe(0)
     expect(formula(calc([{ key: 'Zhongli', constellation: 6 }, { key: 'Chongyun' }], [['Zhongli', 0, 'splendorous_heavens', 1]]), '0', 'accord_c6_splendorous_spear')).toBeGreaterThan(0)
   })
@@ -137,7 +142,7 @@ describe('Accord beta numeric behavior', () => {
   it('keeps Shenhe quill live while gating Accord buffs', () => {
     const solo = calc([{ key: 'Shenhe' }], [['Shenhe', 0, 'quill', 1], ['Shenhe', 0, 'grand_accord_active', 1]])
     const duo = calc([{ key: 'Shenhe', constellation: 6 }, { key: 'Chongyun' }], [
-      ['Shenhe', 0, 'quill', 1], ['Shenhe', 0, 'shenhe_skill_variant', 1],
+      ['Shenhe', 0, 'quill', 1],
       ['Shenhe', 0, 'grand_accord_active', 1], ['Shenhe', 0, 'c6_quill_triggered', 1],
     ])
     expect(premod(solo, '0', 'atk_')).toBeCloseTo(0.288)
@@ -224,37 +229,52 @@ describe('Accord beta numeric behavior', () => {
     expect(c1Val / c0Val).toBeCloseTo(1.3, 6)
   })
 
-  it('grants Shenhe C2 tap/hold +0.60 DMG across all 5 buckets without addOnce double-counting', () => {
+  it('Shenhe C2 Accord strengthens A4 to 0.60 instead of 0.15, never 0.75', () => {
+    // Raw CHS C2: 小合仪：突破天赋「缚灵通真法印」获得强化：…造成的伤害提升60%，
+    // 依据点按、长按，该效果分别持续10/15秒。 A rewrite of the A4 passive
+    // (same trigger, five moves, durations), gated by C2 AND Accord, and
+    // driven by the existing press/hold ticks. Hand values: C2 + Accord
+    // 0.60; C2 without Accord, or C0-C1 with Accord, the plain beta A4
+    // 0.15; no tick, 0.
     const buckets = ['dmg_normal', 'dmg_charged', 'dmg_plunging', 'dmg_skill', 'dmg_burst'] as const
-    const tap = calc(
+    const press = calc(
       [{ key: 'Shenhe', constellation: 2 }, { key: 'Chongyun' }],
-      [['Shenhe', 0, 'shenhe_skill_variant', 1]]
+      [['Shenhe', 0, 'asc4', 1]]
     )
     const hold = calc(
       [{ key: 'Shenhe', constellation: 2 }, { key: 'Chongyun' }],
-      [['Shenhe', 0, 'shenhe_skill_variant', 2]]
+      [['Shenhe', 0, 'asc4Hold', 1]]
     )
-    const offVariant = calc([{ key: 'Shenhe', constellation: 2 }, { key: 'Chongyun' }])
+    const both = calc(
+      [{ key: 'Shenhe', constellation: 2 }, { key: 'Chongyun' }],
+      [['Shenhe', 0, 'asc4', 1], ['Shenhe', 0, 'asc4Hold', 1]]
+    )
+    const noTick = calc([{ key: 'Shenhe', constellation: 2 }, { key: 'Chongyun' }])
     const noAccord = calc(
       [{ key: 'Shenhe', constellation: 2 }],
-      [['Shenhe', 0, 'shenhe_skill_variant', 1]]
+      [['Shenhe', 0, 'asc4', 1]]
     )
     const belowC2 = calc(
       [{ key: 'Shenhe', constellation: 1 }, { key: 'Chongyun' }],
-      [['Shenhe', 0, 'shenhe_skill_variant', 1]]
+      [['Shenhe', 0, 'asc4', 1]]
+    )
+    const c0 = calc(
+      [{ key: 'Shenhe' }, { key: 'Chongyun' }],
+      [['Shenhe', 0, 'asc4Hold', 1]]
     )
 
     for (const bucket of buckets) {
-      expect(premod(tap, '0', bucket)).toBeCloseTo(0.6, 6)
-      expect(premod(tap, '1', bucket)).toBeCloseTo(0.6, 6)
+      expect(premod(press, '0', bucket)).toBeCloseTo(0.6, 6)
+      expect(premod(press, '1', bucket)).toBeCloseTo(0.6, 6)
       expect(premod(hold, '0', bucket)).toBeCloseTo(0.6, 6)
       expect(premod(hold, '1', bucket)).toBeCloseTo(0.6, 6)
-      expect(premod(offVariant, '1', bucket)).toBe(0)
-      expect(premod(noAccord, '0', bucket)).toBe(0)
-      expect(premod(belowC2, '1', bucket)).toBe(0)
+      expect(premod(both, '1', bucket)).toBeCloseTo(0.6, 6)
+      expect(premod(noTick, '1', bucket)).toBe(0)
+      expect(premod(noAccord, '0', bucket)).toBeCloseTo(0.15, 6)
+      expect(premod(belowC2, '1', bucket)).toBeCloseTo(0.15, 6)
+      expect(premod(c0, '1', bucket)).toBeCloseTo(0.15, 6)
     }
   })
-
   it('grants Shenhe Accord Hydro Quill only to Enlightened teammates while preserving Cryo Quill', () => {
     const accordTeam = calc(
       [{ key: 'Shenhe' }, { key: 'Chongyun' }, { key: 'Amber' }],

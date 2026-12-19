@@ -114,14 +114,19 @@ const {
 const { a4HasStacks, c2AfterSkill } = allBoolConditionals(info.key)
 const { a1Stacks } = allNumConditionals(info.key, true, 0, 4)
 const { c6SkyladderUses } = allNumConditionals(info.key, true, 0, 3)
-const { grandAccordActive, c2AccordAtk, c6DefShred } = allBoolConditionals(info.key)
+const { grandAccordActive, c6DefShred } = allBoolConditionals(info.key)
 const { activeElement } = allListConditionals(info.key, ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'])
 
 // BETA ASSUMPTION: these event windows are manual because the formula sheet has no action timeline.
+// C2 Accord shares the C2 window itself (CHS C2: 施放朝起鹤云的步天梯后，闲云的
+// 攻击力提升20%，持续15秒；小合仪：持续期间，队伍中其他启玄角色的攻击力提升50%。):
+// 持续期间 is that same 15s, so the +50% rides the existing `c2AfterSkill`
+// tick and switches with it — no separate manual sub-tick. Accord (which
+// carries beta7350) is still required, so beta off restores official.
 const accordC2Atk = prod(
   accordActive,
   cmpGE(constellation, 2, 1),
-  c2AccordAtk.ifOn(percent(0.5))
+  c2AfterSkill.ifOn(percent(0.5))
 )
 const grandAccordRes = prod(grandAccordBase, grandAccordActive.ifOn(1))
 const c6AccordDefShred = prod(

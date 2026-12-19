@@ -184,22 +184,21 @@ const sheet: UISheet<TalentSheetElementKey> = {
     }),
   ]),
   passive2: ct.talentTem('passive2', [
+    { type: 'text', text: ct.ch('betaUi.p2NoteText') },
     charConditionalDocument(key, cond.asc4, {
       teamBuff: true,
       label: st('afterUse.skillPress'),
     }),
   ]),
   passive3: ct.talentTem('passive3'),
-  // Beta 7.3.50 Accord/Grand Accord, all team-facing: the C2 Accord list
-  // picks the Tap (10s) / Hold (15s) cast behind the +60% party DMG node,
-  // and `c6_quill_triggered` marks the attack being calculated as the one
+  // Beta 7.3.50 Accord/Grand Accord, all team-facing. The C2 Accord 60%
+  // has no tick here: it rewrites passive2, so it switches with the
+  // existing press/hold ticks (see the passive2 / constellation2 notes).
+  // `c6_quill_triggered` marks the attack being calculated as the one
   // triggering Icy Quill (+70% CRIT DMG, any move). Grand Accord raises
   // Shenhe's own ATK, which the Icy Quill flat DMG scales with, so it moves
   // teammates' numbers too (the Xianyun C2 ATK precedent).
   lockedPassive: ct.talentTem('lockedPassive', [
-    charConditionalDocument(key, cond.shenhe_skill_variant, {
-      teamBuff: true,
-    }),
     charConditionalDocument(key, cond.c6_quill_triggered, {
       teamBuff: true,
     }),
@@ -218,7 +217,9 @@ const sheet: UISheet<TalentSheetElementKey> = {
       ],
     },
   ]),
-  constellation2: ct.talentTem('constellation2'),
+  constellation2: ct.talentTem('constellation2', [
+    { type: 'text', text: ct.ch('betaUi.c2NoteText') },
+  ]),
   constellation3: ct.talentTem('constellation3'),
   constellation4: ct.talentTem('constellation4', [
     charConditionalDocument(key, cond.c4, {

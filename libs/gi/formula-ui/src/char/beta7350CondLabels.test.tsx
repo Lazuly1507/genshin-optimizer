@@ -30,16 +30,20 @@ import { uiSheets } from './sheets'
  * against the real locale files, and requires the rendered text to be the
  * intended string, not merely some non-empty string.
  *
- * Scope is the 56 Beta 7.3.50 character conditionals (41 from Chặng 7-2 plus
- * pure-beta Pingmo's 8 and Qingping's 7 from Chặng 7-3), the 3 beta polearm
- * ticks, their list values, the 9 pre-existing Ganyu/Xiao conds mapped in
+ * Scope is the 54 Beta 7.3.50 character conditionals (41 from Chặng 7-2 plus
+ * pure-beta Pingmo's 8 and Qingping's 7 from Chặng 7-3, minus the 2 ticks
+ * Chặng 7-patch removed: Shenhe's C2 Accord 60% rewrites passive2 and
+ * Xianyun's C2 Accord +50% ATK shares the C2 15s window, so both switch
+ * with their base ticks and neither has a control of its own), the 3 beta
+ * polearm ticks, their list values, the 10 pre-existing conds mapped in
  * 7-2, and every Pingmo/Qingping formula label (23 + 18 nodes, taken in
  * reverse from the engine, so a node with no field or a field whose title
  * key is missing in a locale fails here). Xianyun's pre-existing `a1Stacks` /
- * `a4HasStacks` / `c2AfterSkill` / `c6SkyladderUses` are NOT guarded: they
- * still humanize, and fixing them needs new strings (`c2AfterSkill` has no
- * key in any locale, and chs `char_Xianyun` has none of `a1Cond` / `a4Cond` /
- * `c6Cond`), so it is a separate decision, not a mapping.
+ * `a4HasStacks` / `c6SkyladderUses` are NOT guarded: they still humanize,
+ * and fixing them needs new strings (chs `char_Xianyun` has none of
+ * `a1Cond` / `a4Cond` / `c6Cond`), so it is a separate decision, not a
+ * mapping. `c2AfterSkill` IS guarded since Chặng 7-patch: it now carries
+ * the C2 Accord +50% ATK, so its label had to say so in all three locales.
  */
 
 const LOCALES = ['en', 'vi', 'chs'] as const
@@ -99,7 +103,6 @@ const BETA_CONDS = [
   ['Keqing', 'c1ThunderbrandBuff', 'char_Keqing', 'betaUi.c1Cond'],
   ['Keqing', 'c4MarkedHit', 'char_Keqing', 'betaUi.c4MarkedHitCond'],
   ['Keqing', 'grandAccordActive', 'char_Keqing', 'beta.grandAccordName'],
-  ['Shenhe', 'shenhe_skill_variant', 'char_Shenhe', 'betaUi.c2AccordCond'],
   [
     'Shenhe',
     'c6_quill_triggered',
@@ -108,7 +111,6 @@ const BETA_CONDS = [
   ],
   ['Shenhe', 'c6_quill_window', 'char_Shenhe', 'betaUi.c6QuillWindowCond'],
   ['Shenhe', 'grand_accord_active', 'char_Shenhe', 'beta.grandAccordName'],
-  ['Xianyun', 'c2AccordAtk', 'char_Xianyun', 'betaUi.c2AccordAtkCond'],
   ['Xianyun', 'c6DefShred', 'char_Xianyun', 'betaUi.c6DefShredCond'],
   ['Xianyun', 'activeElement', 'char_Xianyun', 'betaUi.activeElementCond'],
   ['Xianyun', 'grandAccordActive', 'char_Xianyun', 'beta.grandAccordName'],
@@ -146,6 +148,8 @@ const OLD_CONDS = [
   ['Xiao', 'a4SkillStack', 'char_Xiao', 'skillStack', undefined],
   ['Xiao', 'offField', 'char_Xiao', 'betaUi.offFieldPandoCond', undefined],
   ['Xiao', 'c4BelowHP', 'sheet', 'lessPercentHP', { percent: 50 }],
+  // Chặng 7-patch: the base C2 tick the Accord +50% ATK now rides.
+  ['Xianyun', 'c2AfterSkill', 'char_Xianyun', 'betaUi.c2AfterSkillCond', undefined],
 ] as const satisfies readonly (readonly [
   CharacterKey,
   string,
@@ -229,16 +233,10 @@ const NEW_KEYS: Record<string, string[]> = {
     'betaUi.captureNoteText',
     'betaUi.capturePandoField',
   ],
-  char_Shenhe: [
-    'betaUi.c2AccordCond',
-    'betaUi.c2AccordHold',
-    'betaUi.c2AccordTap',
-    'betaUi.c6QuillTriggeredCond',
-    'betaUi.c6QuillWindowCond',
-  ],
+  char_Shenhe: ['betaUi.c6QuillTriggeredCond', 'betaUi.c6QuillWindowCond'],
   char_Xianyun: [
     'betaUi.activeElementCond',
-    'betaUi.c2AccordAtkCond',
+    'betaUi.c2AfterSkillCond',
     'betaUi.c6DefShredCond',
   ],
   char_Xiao: [
@@ -412,9 +410,17 @@ function expectRealLabel(
 }
 
 describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
-  it('covers 56 beta conds, 3 polearm ticks and 10 damage fields', () => {
-    expect(BETA_CONDS).toHaveLength(56)
-    expect(new Set(BETA_CONDS.map(([c, n]) => `${c}.${n}`)).size).toBe(56)
+  it('covers 54 beta conds, 3 polearm ticks and 10 damage fields', () => {
+    expect(BETA_CONDS).toHaveLength(54)
+    expect(new Set(BETA_CONDS.map(([c, n]) => `${c}.${n}`)).size).toBe(54)
+    // Chặng 7-patch removed both sub-ticks from the engine itself, so a
+    // sheet or label bringing either back fails here, not just in review.
+    const engine = conditionals as unknown as Record<
+      string,
+      Record<string, unknown>
+    >
+    expect(engine['Shenhe']).not.toHaveProperty('shenhe_skill_variant')
+    expect(engine['Xianyun']).not.toHaveProperty('c2AccordAtk')
     expect(WEAPON_CONDS).toHaveLength(3)
     expect(BETA_FIELDS).toHaveLength(10)
     // Every named conditional is a real engine conditional, not a typo that
@@ -427,7 +433,7 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
   })
 
   it.each(LOCALES)(
-    'renders the intended %s string for all 56 beta + 9 old conds',
+    'renders the intended %s string for all 54 beta + 10 old conds',
     async (loc) => {
       const rows: [string, ReactNode][] = [
         ...BETA_CONDS.map(
@@ -484,7 +490,7 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
   })
 
   it.each(LOCALES)(
-    'renders Shenhe tap/hold and the 7 Xianyun elements in %s',
+    'renders the 7 Xianyun elements in %s',
     async (loc) => {
       const listOf = (character: string, name: string) =>
         (
@@ -495,9 +501,6 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
         )[character]![name]!
       // Taken from the engine metadata the sheet badge indexes into, so a
       // renamed or reordered value fails here instead of humanizing quietly.
-      const variant = listOf('Shenhe', 'shenhe_skill_variant')
-      expect(variant.type).toBe('list')
-      expect(variant.list).toEqual(['tap', 'hold'])
       const elements = listOf('Xianyun', 'activeElement')
       expect(elements.type).toBe('list')
       expect(elements.list).toEqual([
@@ -511,13 +514,6 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
       ])
 
       const text = await renderRows(loc, [
-        ...variant.list!.map(
-          (val) =>
-            [
-              `Shenhe.${val}`,
-              <CharCondListValue characterKey="Shenhe" val={val} />,
-            ] as [string, ReactNode]
-        ),
         ...elements.list!.map(
           (val) =>
             [
@@ -526,20 +522,6 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
             ] as [string, ReactNode]
         ),
       ])
-      // Tap vs Hold is duration only (10s/15s), never a different number.
-      expectRealLabel(
-        text['Shenhe.tap']!,
-        'tap',
-        renderedText(loc, 'char_Shenhe', 'betaUi.c2AccordTap'),
-        `${loc} Shenhe tap`
-      )
-      expectRealLabel(
-        text['Shenhe.hold']!,
-        'hold',
-        renderedText(loc, 'char_Shenhe', 'betaUi.c2AccordHold'),
-        `${loc} Shenhe hold`
-      )
-      expect(text['Shenhe.tap']).not.toBe(text['Shenhe.hold'])
       for (const val of elements.list!)
         expectRealLabel(
           text[`Xianyun.${val}`]!,
@@ -572,7 +554,7 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
         ])
         checked++
       }
-    expect(checked).toBe(68)
+    expect(checked).toBe(65) // 68 - Shenhe c2Accord cond/tap/hold; Xianyun key renamed
     // The one interpolated label in these batches: Xiao's C4 HP threshold.
     for (const loc of LOCALES)
       expect(

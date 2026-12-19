@@ -342,15 +342,9 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     c6_quill_window: { ch: 'betaUi.c6QuillWindowCond' },
     grand_accord_active: { ch: 'beta.grandAccordName' },
     quill: { ch: 'quill' },
-    // WR only has betaUi.c2NoteText, a flagged modeling note, not a control
-    // label. `CharCondListValue` looks list values up by value name alone, so
-    // tap/hold live here beside the conditional (Shenhe has no other tap/hold
-    // list, and char_Shenhe has no top-level tap/hold/condTap/condHold to
-    // shadow them). Tap vs Hold changes only the duration (10s/15s), never
-    // the +60% number.
-    shenhe_skill_variant: { ch: 'betaUi.c2AccordCond' },
-    tap: { ch: 'betaUi.c2AccordTap' },
-    hold: { ch: 'betaUi.c2AccordHold' },
+    // No C2 Accord control: raw CHS rewrites passive2 (15% -> 60% at C2
+    // with Accord, same trigger/moves/10-15s), so the 60% switches with
+    // the asc4 / asc4Hold ticks above. The sheet notes say so in words.
   },
   Tighnari: {
     after: { sheet: 'afterUse.burst' },
@@ -387,7 +381,9 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     activeElement: { ch: 'betaUi.activeElementCond' },
     // WR betaUi.accordText merges "Burst +4s" with C2; c6Cond says it follows
     // the Storm Pinion stacks with no tick of its own, Pando's is manual.
-    c2AccordAtk: { ch: 'betaUi.c2AccordAtkCond' },
+    // The C2 Accord +50% ATK has no tick of its own either: 持续期间 is the
+    // C2 15s window, so the pre-existing c2AfterSkill label carries both.
+    c2AfterSkill: { ch: 'betaUi.c2AfterSkillCond' },
     c6DefShred: { ch: 'betaUi.c6DefShredCond' },
     grandAccordActive: { ch: 'beta.grandAccordName' },
   },

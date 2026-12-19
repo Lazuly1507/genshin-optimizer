@@ -99,7 +99,6 @@ const {
 } = own
 const { quill } = allListConditionals(info.key, ['quill'])
 const { accord_active, grand_accord_active, c6_quill_triggered, c6_quill_window } = allBoolConditionals(info.key)
-const { shenhe_skill_variant } = allListConditionals(info.key, ['tap', 'hold'])
 const { burst: burstCond } = allListConditionals(info.key, ['burst'])
 const { asc1 } = allListConditionals(info.key, ['field'])
 const { asc4 } = allListConditionals(info.key, ['press'])
@@ -149,13 +148,35 @@ const a4Hold_dmg_ = cmpGE(
 // 长按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续15秒。
 // Official 7.3.0 splits the buckets (press Skill/Burst, hold
 // Normal/Charged/Plunging), so the two ticks can never double a bucket
-// there. The C2 Accord +60% node below is a separate variant conditional
-// and is untouched.
+// there.
+// Beta C2 Accord REWRITES this passive, it does not add a second effect
+// (CHS C2: 小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，
+// 使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的
+// 伤害提升60%，依据点按、长按，该效果分别持续10/15秒。). Same trigger, same five
+// moves, same 10/15s durations, only 15% -> 60%, and the 小合仪 prefix means
+// 60% needs C2 AND Accord (accordActive also carries beta7350); every other
+// beta case stays 15%. So one node driven by the existing press/hold ticks:
+// no variant conditional, and never 15% + 60% = 75% in a bucket.
 // BETA ASSUMPTION: the text gives one passive effect per cast and never
 // states that a press and a hold instance (e.g. C1's second charge)
 // stack, so beta takes max(press, hold): either tick gives 15% to all
 // five moves and both ticks together stay 15%, never 30% in one bucket.
-const a4Beta_dmg_ = max(a4Press_dmg_, a4Hold_dmg_)
+const a4BetaBase_dmg_ = max(a4Press_dmg_, a4Hold_dmg_)
+const c2Accord = cmpGE(constellation, 2, accordActive)
+// The A4 cast window itself (either tick, ascension-gated like the nodes
+// above), so the C2 Accord 60% switches with the base ticks exactly.
+const a4CastOn = cmpGE(
+  ascension,
+  4,
+  max(asc4.map({ press: 1 }), asc4Hold.map({ hold: 1 })),
+  0
+)
+const a4Beta_dmg_ = cmpGE(
+  c2Accord,
+  1,
+  prod(a4CastOn, percent(0.6)),
+  a4BetaBase_dmg_
+)
 const a4SkillBurst_dmg_ = beta7350.ifOn(a4Beta_dmg_, a4Press_dmg_)
 const a4Auto_dmg_ = beta7350.ifOn(a4Beta_dmg_, a4Hold_dmg_)
 const c2_cryo_critDMG_ = prod(
@@ -163,7 +184,6 @@ const c2_cryo_critDMG_ = prod(
   cmpGE(constellation, 2, percent(asc1.map({ field: dm.passive1.cryo_dmg_ })))
 )
 const c4Inc = cmpGE(constellation, 4, prod(c4, percent(dm.constellation4.dmg_)))
-const c2Accord = cmpGE(constellation, 2, accordActive)
 const grandAccordAtk = prod(grandAccordBase, grand_accord_active.ifOn(percent(0.3)))
 const c6AccordCrit = cmpGE(
   constellation,
@@ -231,17 +251,6 @@ export default register(
   ownBuff.premod.critRate_.skill.add(c4Beta_skill_critRate_),
   ownBuff.premod.atk_.add(grandAccordAtk),
   teamBuff.premod.critDMG_.add(c6AccordCrit),
-  ...(['normal', 'charged', 'plunging', 'skill', 'burst'] as const).flatMap(
-    (move) =>
-      teamBuff.premod.dmg_[move].addOnce(
-        key,
-        cmpEq(
-          shenhe_skill_variant.map({ tap: 1, hold: 1 }),
-          1,
-          prod(c2Accord, percent(0.6))
-        )
-      )
-  ),
   // WR teamBuff.premod.cryo_dmgInc → formula.base.cryo
   teamBuff.formula.base.cryo.add(quillDmgInc),
   teamBuff.formula.base.hydro.add(

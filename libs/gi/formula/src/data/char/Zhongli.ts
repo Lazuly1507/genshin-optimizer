@@ -2,7 +2,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import { allStats } from '@genshin-optimizer/gi/stats'
 import { cmpGE, min, prod, sum } from '@genshin-optimizer/pando/engine'
-import { beta7350 } from '../common/conds'
+import { beta7350, destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
   allNumConditionals,
@@ -157,8 +157,19 @@ export default register(
   ),
   // WR teamBuff.premod.shield_ (whole-party, not dest-gated)
   teamBuff.premod.shield_.add(p1_shield_),
-  teamBuff.premod.shield_.add(prod(grandAccordBase, grandAccordActive.ifOn(1), lithicUnity.ifOn(1), percent(0.25))),
-  teamBuff.premod.dmg_.add(cmpGE(constellation, 2, prod(accordActive, jade_shielded.ifOn(1), percent(0.5)), 0)),
+  // Lithic Unity only ever exists on the on-field character (CHS Accord:
+  // 处于岩脊附近的当前场上角色会获得千岩同心效果), so the Grand Accord clause
+  // (大合仪：处于千岩同心效果影响下的角色，护盾强效提升25%。) reaches that character
+  // alone: teamBuff gated by destIsActive (the Ganyu A4 / Bennett
+  // convention), never the whole party and never ownBuff, since the
+  // recipient is whoever is on field, Zhongli included.
+  teamBuff.premod.shield_.add(prod(destIsActive, grandAccordBase, grandAccordActive.ifOn(1), lithicUnity.ifOn(1), percent(0.25))),
+  // C2 is an Accord delta (CHS C2: 小合仪：处于玉璋护盾庇护下的角色，对敌人造成的
+  // 伤害提升50%。), not a plain beta one, so accordActive (beta7350 included)
+  // stays. A Jade Shield only protects the current on-field character, so
+  // the +50% DMG Bonus is destIsActive-gated too: off-field members get 0
+  // even with the shield tick on.
+  teamBuff.premod.dmg_.add(cmpGE(constellation, 2, prod(destIsActive, accordActive, jade_shielded.ifOn(1), percent(0.5)), 0)),
   allElementWithPhyKeys.map((ele) => enemyDebuff.common.preRes[ele].add(resonanceShred)),
   ownBuff.formula.base.normal.add(p4AutoDmgInc),
   ownBuff.formula.base.charged.add(p4AutoDmgInc),

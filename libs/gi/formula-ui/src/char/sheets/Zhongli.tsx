@@ -171,9 +171,10 @@ const sheet: UISheet<TalentSheetElementKey> = {
   passive3: ct.talentTem('passive3'),
   // Beta 7.3.50 Accord/Grand Accord (4th passive); the C1/C2/C6 Accord
   // clauses live in their own constellation sections. Lithic Unity and the
-  // resonance hit carry the enemy RES decrease and Grand Accord the team
-  // Shield Strength (which still needs Lithic Unity), so all three ticks
-  // are team buffs.
+  // resonance hit carry the enemy RES decrease and Grand Accord the
+  // Shield Strength of the on-field character holding Lithic Unity only
+  // (destIsActive in the engine; off-field members get nothing), so all
+  // three ticks are team buffs.
   lockedPassive: ct.talentTem('lockedPassive', [
     charConditionalDocument(key, cond.lithicUnity, { teamBuff: true }),
     charConditionalDocument(key, cond.empyrean_resonance_icd, {
@@ -194,7 +195,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
   constellation1: ct.talentTem('constellation1', [
     charConditionalDocument(key, cond.c1_two_steles),
   ]),
-  // C2 Accord: DMG Bonus for the Jade Shield holder, a team buff.
+  // C2 Accord: DMG Bonus for the on-field Jade Shield holder only, a team buff.
   constellation2: ct.talentTem('constellation2', [
     charConditionalDocument(key, cond.jade_shielded, { teamBuff: true }),
   ]),

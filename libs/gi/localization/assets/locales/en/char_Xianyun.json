@@ -20,7 +20,7 @@
     "grandResCond": "Beta Grand Accord: active element (RES -40%; only while Starwicker has stacks)",
     "c6Cond": "Beta Accord: follows Galefeather stacks automatically (Driftcloud Wave hit, enemy DEF -30%, 16s; no separate toggle)",
     "grandResField": "Enemy Elemental RES",
-    "c2AccordAtkCond": "C2 Accord: during the 15s after using a Skyladder (other Enlightened party members' ATK +50%)",
+    "c2AfterSkillCond": "C2: within 15s after using a Skyladder (Xianyun's ATK +20%; Beta Accord: during this same window, other Enlightened party members' ATK +50%)",
     "c6DefShredCond": "C6 Accord: a Driftcloud Wave has hit the opponent (opponent DEF -30%, 16s)",
     "activeElementCond": "Grand Accord: element of the current active character (when Starwicker's attack hits, the opponent's RES of this element is decreased by 40% for 4.5s)"
   }

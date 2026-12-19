@@ -26,22 +26,26 @@ const formula = (c: ReturnType<typeof calc>, member: '0' | '1' | '2' | '3', key:
     .compute(own.formula.base[ele]).val
 
 describe('Xianyun 7.3.50 Accord', () => {
-  it('gates C2 Accord ATK to Accord and Enlightened teammates', () => {
+  it('C2 Accord ATK rides the C2 Skyladder tick, no separate sub-tick', () => {
+    // Raw CHS C2: 施放朝起鹤云的步天梯后，闲云的攻击力提升20%，持续15秒；
+    // 小合仪：持续期间，队伍中其他启玄角色的攻击力提升50%。 持续期间 is that
+    // same 15s, so one tick: Xianyun +20% herself, other Enlightened
+    // +50% with Accord, non-Enlightened 0, and tick off means all 0.
     const team = [{ key: 'Xianyun', constellation: 2 }, { key: 'Xiao' }, { key: 'Amber' }]
-    const onXiao = calc(team, [['Xianyun', 0, 'c2AccordAtk', 1]], 1)
-    const baselineXiao = calc(team, [], 1)
-    const onAmber = calc(team, [['Xianyun', 0, 'c2AccordAtk', 1]], 2)
-    const baselineAmber = calc(team, [], 2)
-    const onXianyun = calc(team, [['Xianyun', 0, 'c2AccordAtk', 1]])
-    const baselineXianyun = calc(team)
+    const tick: [string, number, string, number][] = [['Xianyun', 0, 'c2AfterSkill', 1]]
+    const onXiao = calc(team, tick, 1)
+    const onAmber = calc(team, tick, 2)
+    const onXianyun = calc(team, tick)
     const c1Team = [{ key: 'Xianyun', constellation: 1 }, { key: 'Xiao' }, { key: 'Amber' }]
-    const c1 = calc(c1Team, [['Xianyun', 0, 'c2AccordAtk', 1]])
-    const noAccord = calc([{ key: 'Xianyun', constellation: 2 }], [['Xianyun', 0, 'c2AccordAtk', 1]])
-    expect(atkDelta(onXiao, baselineXiao, '1')).toBeCloseTo(0.5, 6)
-    expect(atkDelta(onAmber, baselineAmber, '2')).toBe(0)
-    expect(atkDelta(onXianyun, baselineXianyun, '0')).toBe(0)
-    expect(atkDelta(c1, calc(c1Team), '1')).toBe(0)
-    expect(atkDelta(noAccord, calc([{ key: 'Xianyun', constellation: 2 }]), '0')).toBe(0)
+    // Xianyun + Shenhe are both Yin: Enlightened teammate, no Accord.
+    const yinTeam = [{ key: 'Xianyun', constellation: 2 }, { key: 'Shenhe' }]
+    expect(atkDelta(onXiao, calc(team, [], 1), '1')).toBeCloseTo(0.5, 6)
+    expect(atkDelta(onAmber, calc(team, [], 2), '2')).toBe(0)
+    expect(atkDelta(onXianyun, calc(team), '0')).toBeCloseTo(0.2, 6)
+    expect(atkDelta(calc(c1Team, tick), calc(c1Team), '1')).toBe(0)
+    expect(atkDelta(calc(c1Team, tick), calc(c1Team), '0')).toBe(0)
+    expect(atkDelta(calc(yinTeam, tick), calc(yinTeam), '1')).toBe(0)
+    expect(atkDelta(calc(yinTeam, tick), calc(yinTeam), '0')).toBeCloseTo(0.2, 6)
   })
   it('gates Grand Accord RES reduction on its toggle and base requirements', () => {
     const elements = ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'] as const

@@ -20,7 +20,7 @@
     "grandResCond": "Beta, Đại Hợp Nghi: nguyên tố của nhân vật ra trận (giảm kháng 40%; chỉ khi Trúc Tinh đang có tầng)",
     "c6Cond": "Beta, Tiểu Hợp Nghi: tự theo tầng Phong Linh (Sóng Xung Kích đánh trúng, Phòng Ngự kẻ địch -30%, 16s; không tick riêng)",
     "grandResField": "Giảm kháng Nguyên Tố của địch",
-    "c2AccordAtkCond": "Cung mệnh 2, Tiểu Hợp Nghi: trong 15s sau khi thi triển Bộ Thiên Thê (Tấn Công của nhân vật Khải Huyền khác trong đội tăng 50%)",
+    "c2AfterSkillCond": "Cung mệnh 2: trong 15s sau khi thi triển Bộ Thiên Thê (Tấn Công của Nhàn Vân tăng 20%; Beta, Tiểu Hợp Nghi: trong cùng thời gian này, Tấn Công của nhân vật Khải Huyền khác trong đội tăng 50%)",
     "c6DefShredCond": "Cung mệnh 6, Tiểu Hợp Nghi: Sóng Xung Kích Mây Trôi đã đánh trúng kẻ địch (Phòng Ngự của kẻ địch giảm 30%, duy trì 16s)",
     "activeElementCond": "Đại Hợp Nghi: nguyên tố của nhân vật đang ra trận (khi đòn tấn công của Trúc Tinh đánh trúng, kháng nguyên tố này của kẻ địch giảm 40%, duy trì 4.5s)"
   }

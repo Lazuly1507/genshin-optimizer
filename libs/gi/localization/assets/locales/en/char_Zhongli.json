@@ -27,10 +27,10 @@
     "empyreanResShred": "Enemy Elemental & Physical RES",
     "c1TwoStelesCond": "Accord: at least 2 steles and Accordance",
     "dongTamCond": "Grand Accord: Accordance active",
-    "lithicUnityCond": "Accord: active character near a Stone Stele, affected by Lithic Unity",
+    "lithicUnityCond": "Accord: active character near a Stone Stele, affected by Lithic Unity (Grand Accord: that on-field character's Shield Strength +25%; off-field party members gain nothing)",
     "empyreanResonanceCond": "Accord: Empyrean Resonance just triggered and hit an opponent (once per 1.8s at most; RES decrease for 6s)",
     "c1StelePairCond": "C1 Accord: character affected by Lithic Unity is being affected by at least 2 Stone Steles (Empyrean Resonance deals 130% of its original DMG)",
-    "jadeShieldedCond": "C2 Accord: protected by a Jade Shield (DMG Bonus +50%)",
+    "jadeShieldedCond": "C2 Accord: the on-field character is protected by a Jade Shield (that character's DMG Bonus +50%; off-field party members gain nothing)",
     "splendorousHeavensCond": "C6 Accord: Splendorous Heavens gained when a Stone Stele resonated; the next hit on an opponent consumes it (once per 3.8s at most)"
   }
 }

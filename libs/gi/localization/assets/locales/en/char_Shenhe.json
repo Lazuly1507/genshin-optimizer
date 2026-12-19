@@ -16,12 +16,9 @@
   },
   "betaUi": {
     "quillHydroText": "Hydro DMG from Enlightened characters also triggers Icy Quill.",
-    "p2NoteText": "Beta passive2: Press and Hold both grant 15% DMG Bonus to Normal/Charged/Plunging/Skill/Burst.",
-    "c2NoteText": "Beta C2 Accord modeled as passive2 total 60% (not 75%) — flagged, EN/ZH ambiguous.",
+    "p2NoteText": "Beta 7.3.50: Press (10s) and Hold (15s) both increase nearby party members' Normal, Charged, Plunging, Elemental Skill and Elemental Burst DMG by 15%. At C2 with Accord, this passive is strengthened to 60% instead of 15% (not 75%), on these same Press/Hold toggles.",
+    "c2NoteText": "Beta C2 Accord: passive2 is strengthened. After using the Elemental Skill, nearby party members' Normal, Charged, Plunging, Elemental Skill and Elemental Burst DMG is increased by 60% instead of 15%, for 10s (Press) / 15s (Hold). Requires C2 and Accord, and uses the passive2 Press/Hold toggles, with no separate toggle.",
     "c6Cond": "Beta Accord: follows Icy Quill toggle automatically (quill-triggering hit CRIT DMG +70%, all hit types; no separate toggle)",
-    "c2AccordCond": "C2 Accord: after using the Elemental Skill Spring Spirit Summoning, nearby party members' Normal, Charged, Plunging, Elemental Skill and Elemental Burst DMG is increased by 60% (choose the cast)",
-    "c2AccordTap": "Tap (10s)",
-    "c2AccordHold": "Hold (15s)",
     "c6QuillTriggeredCond": "C6 Accord: the attack being calculated triggers Icy Quill (that attack's CRIT DMG +70%, any move)",
     "c6QuillWindowCond": "Beta C6, no Accord required: within 10s (Tap) / 15s (Hold) after the Elemental Skill, nearby party members' Normal and Charged Attacks trigger Icy Quill even without holding it, without reducing its Trigger Quota"
   }
