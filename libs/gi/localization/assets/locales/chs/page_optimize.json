@@ -93,5 +93,17 @@
   "mobileContextTitle": "角色、方案、目标与队伍",
   "mobileContextHasTarget": "已选择目标 · 点击编辑",
   "mobileContextNoTarget": "点击设置目标与队伍",
-  "chromeMoreActions": "更多操作"
+  "chromeMoreActions": "更多操作",
+  "resonanceTitle": "元素共鸣",
+  "resoPyro": "热诚之火 — 攻击力+25%",
+  "resoHydro": "愈疗之水 — 生命值上限+25%",
+  "resoCryo": "粉碎之冰",
+  "resoGeo": "坚定之岩 — 护盾强效+15%",
+  "resoDendro": "蔓生之草 — 元素精通+50",
+  "resoAnemo": "迅捷之风 — 体力消耗降低15%，移动速度+10%，技能冷却时间降低5%",
+  "resoEnemyFrozen": "敌人处于冰冻或冰元素附着状态：暴击率+15%",
+  "resoHasShield": "处于护盾庇护下（场上角色）：造成的伤害+15%",
+  "resoGeoResShred": "护盾庇护下已对敌人造成伤害：敌人岩元素抗性-20%（15秒）",
+  "resoDendro1": "触发燃烧、原激化或绽放反应后：元素精通+30（6秒）",
+  "resoDendro2": "触发超激化、蔓激化、超绽放或烈绽放反应后：元素精通+20（6秒）"
 }

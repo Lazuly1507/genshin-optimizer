@@ -93,5 +93,17 @@
   "mobileContextTitle": "Character, build, target & team",
   "mobileContextHasTarget": "Target set · tap to edit",
   "mobileContextNoTarget": "Tap to set target & team",
-  "chromeMoreActions": "More actions"
+  "chromeMoreActions": "More actions",
+  "resonanceTitle": "Elemental Resonance",
+  "resoPyro": "Fervent Flames — ATK +25%",
+  "resoHydro": "Soothing Water — HP +25%",
+  "resoCryo": "Shattering Ice",
+  "resoGeo": "Enduring Rock — Shield Strength +15%",
+  "resoDendro": "Sprawling Greenery — Elemental Mastery +50",
+  "resoAnemo": "Impetuous Winds — Stamina Consumption -15%, Movement SPD +10%, Skill CD -5%",
+  "resoEnemyFrozen": "Enemy is Frozen or affected by Cryo: CRIT Rate +15%",
+  "resoHasShield": "Protected by a shield (on-field character): DMG dealt +15%",
+  "resoGeoResShred": "Dealt DMG while shielded: enemy Geo RES -20% (15s)",
+  "resoDendro1": "After triggering Burning, Quicken or Bloom: Elemental Mastery +30 (6s)",
+  "resoDendro2": "After triggering Aggravate, Spread, Hyperbloom or Burgeon: Elemental Mastery +20 (6s)"
 }

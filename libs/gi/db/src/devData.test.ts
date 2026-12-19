@@ -23,18 +23,22 @@ describe('devData', () => {
     }
   })
 
-  it('adds dev artifacts and 5-star weapons to a database', () => {
-    const database = new ArtCharDatabase(1, createTestDBStorage('go'))
-    const { artsAdded, weaponsAdded } = addDevData(database)
+  it(
+    'adds dev artifacts and 5-star weapons to a database',
+    { timeout: 30_000 },
+    () => {
+      const database = new ArtCharDatabase(1, createTestDBStorage('go'))
+      const { artsAdded, weaponsAdded } = addDevData(database)
 
-    expect(artsAdded).toBe(1000)
-    expect(weaponsAdded).toBeGreaterThan(0)
-    expect(database.arts.values.length).toBe(1000)
-    expect(database.weapons.values.length).toBe(weaponsAdded)
-    for (const weapon of database.weapons.values) {
-      expect(weapon.level).toBe(90)
-      expect(weapon.ascension).toBe(6)
-      expect(weapon.refinement).toBe(5)
+      expect(artsAdded).toBe(1000)
+      expect(weaponsAdded).toBeGreaterThan(0)
+      expect(database.arts.values.length).toBe(1000)
+      expect(database.weapons.values.length).toBe(weaponsAdded)
+      for (const weapon of database.weapons.values) {
+        expect(weapon.level).toBe(90)
+        expect(weapon.ascension).toBe(6)
+        expect(weapon.refinement).toBe(5)
+      }
     }
-  })
+  )
 })

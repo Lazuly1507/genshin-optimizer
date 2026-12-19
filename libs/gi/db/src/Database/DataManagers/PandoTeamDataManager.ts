@@ -58,6 +58,15 @@ const pandoTeamSchema = z.object({
   // `pandoConditionalSchema` rejects, and the array `.catch([])` would
   // wipe every conditional on the team.
   beta7350: z.boolean().catch(true),
+  // Elemental resonance ticks, same shape as `beta7350` but default off
+  // (WR conditionals start off): saves predating them parse to `false`.
+  // Never store them as `conditionals` entries either — their engine
+  // src/dst are null, which `pandoConditionalSchema` rejects.
+  enemyFrozen: z.boolean().catch(false),
+  hasShield: z.boolean().catch(false),
+  geoResShred: z.boolean().catch(false),
+  nearbyDendro1: z.boolean().catch(false),
+  nearbyDendro2: z.boolean().catch(false),
   ref: formulaRefSchema,
   collapsedOptCategories: z.array(z.string()).catch([]),
   optConfigId: z.string().optional().catch(undefined),

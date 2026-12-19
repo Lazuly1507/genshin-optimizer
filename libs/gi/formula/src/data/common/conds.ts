@@ -18,7 +18,31 @@ export const { beta7350 } = allBoolConditionals('static', 'both')
 /** The one src:null/dst:null entry that turns the beta gate on or off. */
 export const beta7350Entry = (on = true) =>
   conditionalEntries('static', null as never, null)('beta7350', on ? 1 : 0)
-export const { hasShield } = allBoolConditionals('static', 'dst')
+// Resonance ticks are party-level booleans (src/dst null, like `beta7350`),
+// stored as dedicated PandoTeam fields and injected via `resonanceEntries`;
+// engine default 0 = off, matching WR. `hasShield` was src-scoped but had
+// no injector and no other reader, so it is global now; the on-field scope
+// of Enduring Rock's DMG bonus comes from `isActive` in resonance.ts.
+export const { hasShield } = allBoolConditionals('static', 'both')
+/** Enduring Rock: -20% enemy Geo RES, 15s after dealing DMG while shielded. */
+export const { geoResShred } = allBoolConditionals('static', 'both')
+
+export type ResonanceTicks = {
+  enemyFrozen: boolean
+  hasShield: boolean
+  geoResShred: boolean
+  nearbyDendro1: boolean
+  nearbyDendro2: boolean
+}
+/** The src:null/dst:null entries for the 5 resonance ticks (missing = off). */
+export const resonanceEntries = (ticks: Partial<ResonanceTicks> = {}) => [
+  ...(['enemyFrozen', 'hasShield', 'geoResShred'] as const).map((k) =>
+    conditionalEntries('static', null as never, null)(k, ticks[k] ? 1 : 0)
+  ),
+  ...(['nearbyDendro1', 'nearbyDendro2'] as const).map((k) =>
+    conditionalEntries('reso', null as never, null)(k, ticks[k] ? 1 : 0)
+  ),
+]
 /** Dest-ignored, src-scoped. Injected from `pandoContextEntries` (solo = that member). */
 export const { isActive } = allBoolConditionals('dyn', 'dst')
 

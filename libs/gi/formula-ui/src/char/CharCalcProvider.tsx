@@ -55,6 +55,7 @@ import {
   ownBuff,
   ownTag,
   pandoContextEntries,
+  resonanceEntries,
   teamData,
   travelerMemberSrcs,
   unlockedTravelerKeys,
@@ -157,6 +158,10 @@ export function CharCalcProvider({
         // the isMember(src) filter above would drop it, and it must never
         // be stored as a DB conditional. DB default is on (Unreleased).
         beta7350Entry(pandoTeam.beta7350),
+        // Resonance ticks, same src/dst-null injection. The optimizer
+        // consumes this very calc (useGiCalcContext -> createOptimizeConfig),
+        // so display and Generate can never disagree on them.
+        ...resonanceEntries(pandoTeam),
       ]).withTag({ src: '0' }),
     [
       character.key,

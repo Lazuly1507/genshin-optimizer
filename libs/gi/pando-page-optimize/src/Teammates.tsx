@@ -30,6 +30,7 @@ import { Button, Grid, Stack, ToggleButton, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ResonanceTicksSection } from './ResonanceTicks'
 
 export function TeammatesSection() {
   const { t } = useTranslation('page_optimize')
@@ -45,6 +46,7 @@ export function TeammatesSection() {
       }}
     >
       <OnFieldSelector />
+      <ResonanceTicksSection />
       <Grid container spacing={1} columns={{ xs: 1, md: 3 }}>
         <Suspense fallback={false}>
           <CharacterSingleSelectionModal

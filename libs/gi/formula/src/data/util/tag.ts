@@ -97,6 +97,8 @@ const stats: Record<Stat, Desc> = {
   weakspotDMG_: agg,
   res_: agg,
   staminaChargedDec_: agg,
+  staminaDec_: agg,
+  cdRed_: agg,
 } as const
 export const ownTag = {
   base: { atk: agg, def: agg, hp: agg },

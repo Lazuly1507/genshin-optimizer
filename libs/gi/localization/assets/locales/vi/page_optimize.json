@@ -93,5 +93,17 @@
   "mobileContextTitle": "Nhân vật, build, mục tiêu & đội",
   "mobileContextHasTarget": "Đã chọn mục tiêu · nhấn để sửa",
   "mobileContextNoTarget": "Nhấn để đặt mục tiêu & đội",
-  "chromeMoreActions": "Thêm thao tác"
+  "chromeMoreActions": "Thêm thao tác",
+  "resonanceTitle": "Cộng Hưởng Nguyên Tố",
+  "resoPyro": "Hỏa Nhiệt Tình — Tấn Công +25%",
+  "resoHydro": "Thủy Trị Liệu — HP +25%",
+  "resoCryo": "Băng Vụn Vỡ",
+  "resoGeo": "Nham Kiên Định — Hiệu quả khiên +15%",
+  "resoDendro": "Thảo Sinh Sôi — Tinh Thông Nguyên Tố +50",
+  "resoAnemo": "Phong Nhạy Bén — Tiêu hao thể lực -15%, tốc độ di chuyển +10%, thời gian hồi kỹ năng -5%",
+  "resoEnemyFrozen": "Địch đang đóng băng hoặc đính kèm nguyên tố Băng: Tỷ Lệ Bạo Kích +15%",
+  "resoHasShield": "Đang có khiên bảo hộ (nhân vật ra trận): Sát thương gây ra +15%",
+  "resoGeoResShred": "Đã gây sát thương khi có khiên: Kháng Nham của địch -20% (15s)",
+  "resoDendro1": "Sau khi kích hoạt Thiêu Đốt, Sinh Trưởng hoặc Sum Suê: Tinh Thông Nguyên Tố +30 (6s)",
+  "resoDendro2": "Sau khi kích hoạt Tăng Cường, Lan Tràn, Nở Rộ hoặc Bung Tỏa: Tinh Thông Nguyên Tố +20 (6s)"
 }

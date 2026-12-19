@@ -23,6 +23,8 @@ const stats = [
   'weakspotDMG_',
   'res_',
   'staminaChargedDec_',
+  'staminaDec_',
+  'cdRed_',
 ] as const
 
 /** WR `nonStackBuff` group ids — used as `addOnce` channel sheets. */

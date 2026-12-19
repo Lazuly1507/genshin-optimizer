@@ -4220,6 +4220,7 @@ export const conditionals = {
   static: {
     beta7350: { sheet: 'static', name: 'beta7350', type: 'bool' },
     enemyFrozen: { sheet: 'static', name: 'enemyFrozen', type: 'bool' },
+    geoResShred: { sheet: 'static', name: 'geoResShred', type: 'bool' },
     hasShield: { sheet: 'static', name: 'hasShield', type: 'bool' },
   },
 } as const

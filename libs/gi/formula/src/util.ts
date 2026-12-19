@@ -235,6 +235,11 @@ export function teamData(members: readonly Member[]): TagMapNodeEntries {
     ),
     // Resonance Team Buff
     own.reread(teamBuff.withTag({ et: 'teamBuff', sheet: 'reso', name: null })),
+    // Resonance Enemy Debuff (Enduring Rock -20% Geo RES): sheet `reso` is
+    // not a member sheet, so the per-member enemy reread above never sees it.
+    enemy.reread(
+      reader.withTag({ et: 'enemyDeBuff', sheet: 'reso', name: null })
+    ),
     // Non-stacking
     ...(nonStackingTeamDataEntries(members) as TagMapNodeEntries),
 
