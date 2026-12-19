@@ -2888,12 +2888,6 @@ export const conditionals = {
       type: 'bool',
     },
     quill: { sheet: 'Shenhe', name: 'quill', type: 'list', list: ['quill'] },
-    shenhe_skill_variant: {
-      sheet: 'Shenhe',
-      name: 'shenhe_skill_variant',
-      type: 'list',
-      list: ['tap', 'hold'],
-    },
   },
   ShikanoinHeizou: {
     declensionStacks: {
@@ -3978,7 +3972,6 @@ export const conditionals = {
       type: 'list',
       list: ['pyro', 'hydro', 'electro', 'cryo', 'anemo', 'geo', 'dendro'],
     },
-    c2AccordAtk: { sheet: 'Xianyun', name: 'c2AccordAtk', type: 'bool' },
     c2AfterSkill: { sheet: 'Xianyun', name: 'c2AfterSkill', type: 'bool' },
     c6DefShred: { sheet: 'Xianyun', name: 'c6DefShred', type: 'bool' },
     c6SkyladderUses: {
