@@ -10,15 +10,25 @@ export function splitSubwork(
 ): Subwork | Subwork[] {
   const { progress, topN } = worker
   let { nodes, minimum, candidates } = subwork
+  // Stored-bound pre-check against the threshold as it stands now (the
+  // caller refreshes `minimum[0]` first): no build exceeds `maxima`, so a
+  // constraint bound strictly below its minimum means the full `prune`
+  // fixpoint could only empty this subwork. Equality and `NaN` bounds fall
+  // through, matching `prune`.
+  if (!subwork.count || subwork.maxima?.some((max, i) => max < minimum[i]!)) {
+    progress.skipped += subwork.count
+    progress.remaining -= subwork.count
+    return []
+  }
   const pruned = prune(nodes, candidates, 'q', minimum, topN)
   ;({ nodes, minimum, candidates } = pruned)
-  const { cndRanges, monotonicities } = pruned
   const count = buildCount(candidates)
   progress.skipped += subwork.count - count
   progress.remaining -= subwork.count - count
 
   if (!count) return []
   if (count <= splitThreshold) return { nodes, candidates, minimum, count }
+  const { cndRanges, monotonicities } = pruned
   return splitCandidates(candidates, cndRanges, monotonicities).map(
     (candidates) => {
       const count = buildCount(candidates)

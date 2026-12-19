@@ -14,7 +14,14 @@ import {
   sumfrac,
 } from '../node'
 import { addCustomOperation, type Monotonicity } from '../util'
-import { pruneBranches, pruneRange, reaffine, State } from './prune'
+import {
+  constraintMaxima,
+  prune,
+  pruneBranches,
+  pruneRange,
+  reaffine,
+  State,
+} from './prune'
 
 const r0 = read({ q: 'c0' })
 const r1 = read({ q: 'c1' })
@@ -166,8 +173,8 @@ describe('state', () => {
     expect(nodeRanges.get(nodes[1])).toEqual({ min: 144, max: 616 }) // prod(r0, r1, r2)
     expect(nodeRanges.get(nodes[2])).toEqual({ min: 2, max: 7 }) // min(r0, r1, r2)
     expect(nodeRanges.get(nodes[3])).toEqual({ min: 9, max: 11 }) // max(r0, r1, r2)
-    expect(nodeRanges.get(nodes[4])).toEqual({ min: 2, max: 11 }) // r2 == 3 ? r0 : r1
-    expect(nodeRanges.get(nodes[5])).toEqual({ min: 2, max: 11 }) // r2 >= 3 ? r0 : r1
+    expect(nodeRanges.get(nodes[4])).toEqual({ min: 9, max: 11 }) // r2 == 3 ? r0 : r1, r2 = 8 decides r1
+    expect(nodeRanges.get(nodes[5])).toEqual({ min: 2, max: 7 }) // r2 >= 3 ? r0 : r1, r2 = 8 decides r0
     expect(nodeRanges.get(nodes[6])).toEqual({ min: 2 / 13, max: 7 / 16 }) // r0 / (r0 + r1)
     expect(nodeRanges.get(nodes[7])).toEqual({ min: 3, max: 22 }) // array[r0]
     expect(nodeRanges.get(nodes[8])).toEqual({ min: 6, max: 11 }) // lookup
@@ -394,5 +401,57 @@ describe('state', () => {
           expect(mzero.get('c0')).toEqual({ inc: false, dec: false })
         })
     })
+  })
+})
+
+describe('hopelessness pre-check', () => {
+  // c2 is a set-count-like read: the +100 bonus needs c2 >= 4
+  const nodes = [sum(r0, cmpGE(r2, 4, 100, 0)), r1]
+  const group = (c2: number) => [
+    [
+      { id: 1, c0: 3, c1: 5, c2 },
+      { id: 2, c0: 7, c1: 5, c2 },
+    ],
+  ]
+
+  test('constraintMaxima excludes a decided-against branch', () => {
+    expect(constraintMaxima(nodes, group(1), 'q', 2)).toEqual([7, 5])
+    expect(constraintMaxima(nodes, group(4), 'q', 2)).toEqual([107, 5])
+    // undecided count keeps the union bound
+    const mixed = [
+      [
+        { id: 1, c0: 7, c1: 5, c2: 1 },
+        { id: 2, c0: 3, c1: 5, c2: 4 },
+      ],
+    ]
+    expect(constraintMaxima(nodes, mixed, 'q', 2)[0]).toEqual(107)
+  })
+
+  test('prune empties a group that cannot reach a minimum', () => {
+    expect(prune(nodes, group(1), 'q', [50, 0], 5).candidates).toEqual([[]])
+    // constraint, not objective, is the hopeless one
+    expect(prune(nodes, group(4), 'q', [0, 6], 5).candidates).toEqual([[]])
+  })
+
+  test('a bound equal to the minimum is kept (ties survive)', () => {
+    const { candidates } = prune(nodes, group(1), 'q', [7, 5], 5)
+    expect(candidates[0]!.map((c) => c.id)).toContain(2)
+  })
+
+  test('trivial objective still lets constraints reject candidates', () => {
+    const cnds = [
+      [
+        { id: 1, c0: 3, c1: 1, c2: 4 },
+        { id: 2, c0: 7, c1: 9, c2: 4 },
+      ],
+    ]
+    const { candidates } = prune(
+      nodes,
+      cnds,
+      'q',
+      [Number.NEGATIVE_INFINITY, 5],
+      5
+    )
+    expect(candidates[0]!.map((c) => c.id)).toEqual([2])
   })
 })

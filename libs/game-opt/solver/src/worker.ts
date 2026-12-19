@@ -1,5 +1,5 @@
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
-import { executionStr } from '@genshin-optimizer/pando/engine'
+import { constraintMaxima, executionStr } from '@genshin-optimizer/pando/engine'
 import type { BuildResult, Candidate, Progress, Work } from './common.js'
 import { splitThreshold } from './common.js'
 import { splitSubwork } from './split.js'
@@ -18,6 +18,8 @@ export type Subwork = {
   minimum: number[]
   candidates: Candidate[][]
   count: number
+  /** Upper bound per constraint of `nodes`/`minimum`, if computed */
+  maxima?: number[] | undefined
 }
 
 export class Worker {
@@ -49,16 +51,41 @@ export class Worker {
   add(works: Work[]): void {
     const { subworks, progress, candidates } = this
     works.forEach((w) => (progress.remaining += w.count))
-    subworks.unshift(
-      ...works.map(({ ids, count }) => ({
+    const added = works.map(
+      ({ ids, count, maxima }): Subwork => ({
         nodes: this.nodes,
         minimum: this.minimum,
         candidates: ids.map((ids, slot) =>
           ids.map((id) => candidates[slot].get(id)!)
         ),
         count,
-      }))
+        maxima,
+      })
     )
+    if (added.length > 1) {
+      // Most promising group first: one interval-range pass per group (no
+      // fixpoint), done here so each worker bounds only its own share.
+      // Solving high-bound groups first raises the top-N threshold early,
+      // which is what lets the pre-check in `prune`/`splitSubwork` discard
+      // the rest cheaply; the stored `maxima` are reused there. A single
+      // work (e.g. rainbow) gains nothing and is left alone. Subworks are
+      // popped from the back, so sort ascending by objective bound; a `NaN`
+      // bound bounds nothing, so treat it as infinite. The sort is stable,
+      // keeping the original order among equal bounds.
+      for (const w of added)
+        w.maxima ??= constraintMaxima(
+          w.nodes,
+          w.candidates,
+          'q',
+          w.minimum.length
+        )
+      const bound = (w: Subwork) => {
+        const m = w.maxima![0]!
+        return Number.isNaN(m) ? Number.POSITIVE_INFINITY : m
+      }
+      added.sort((a, b) => bound(a) - bound(b) || 0) // NaN if both infinite
+    }
+    subworks.unshift(...added)
     if (subworks.length === works.length) this.spreadSubworks()
   }
 
@@ -71,9 +98,10 @@ export class Worker {
     const stealLen = subworks.findIndex((w) => (quota -= w.count) <= 0) + 1
     const stealing = subworks.splice(0, stealLen || subworks.length)
     progress.remaining = maxKeep + quota
-    return stealing.map(({ candidates, count }) => ({
+    return stealing.map(({ candidates, count, maxima }) => ({
       ids: candidates.map((cnds) => cnds.map((c) => c.id)),
       count,
+      maxima,
     }))
   }
 

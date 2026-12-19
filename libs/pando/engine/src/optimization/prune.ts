@@ -62,15 +62,56 @@ export function prune<I extends OP, ID>(
   topN: number
 ): PruneResult<I, ID> {
   const state = new State(nodes, minimum, candidates, dynTagCat)
+  // Cheap hopelessness pre-check, before the expensive fixpoint steps:
+  // `nodeRanges` over-approximates every build (the same ranges
+  // `pruneRange` trusts, cached on `state`), so if some constraint cannot
+  // even reach its minimum no build here can satisfy it -- `pruneRange`
+  // would empty every slot after re-ranging the whole DAG per candidate,
+  // and `reaffine`/`pruneBottom` would still run. Strict `<`: builds equal
+  // to a minimum are kept (`pruneRange` keeps `max >= m`, the hot loop keeps
+  // `value >= m`), and a `NaN` bound never compares `<`, so degenerate
+  // ranges fall through to the full fixpoint. Checked on the raw ranges and
+  // again after `pruneBranches`, whose constant folding (e.g. set counts
+  // fixed within a group) makes the bound far tighter.
+  const hopeless = () =>
+    state.minimum.some((m, i) => state.nodeRanges.get(state.nodes[i]!)!.max < m)
+  const empty = () => {
+    state.candidates = state.candidates.map(() => [])
+    return state
+  }
+  if (hopeless()) return empty()
   while (state.progress) {
     state.progress = false
     pruneBranches(state)
+    if (hopeless()) return empty()
     pruneRange(state, 1)
     reaffine(state)
     pruneBottom(state, topN)
   }
   state.nodes = simplify(state.nodes)
   return state
+}
+
+/**
+ * Upper bound of each of the first `numConstraints` nodes over every build
+ * from `candidates`: the same interval ranges `prune` trusts, so no build
+ * exceeds these values (a bound may be `NaN` for degenerate ranges, which
+ * bounds nothing). One range pass, no fixpoint.
+ */
+export function constraintMaxima<I extends OP, ID>(
+  nodes: NumNode<I>[],
+  candidates: Candidate<ID>[][],
+  dynTagCat: string,
+  numConstraints: number
+): number[] {
+  const constraints =
+    numConstraints === nodes.length ? nodes : nodes.slice(0, numConstraints)
+  const ranges = computeNodeRanges(
+    constraints,
+    dynTagCat,
+    candidates.map(computeCndRanges)
+  )
+  return constraints.map((n) => ranges.get(n)!.max)
 }
 
 export class State<I extends OP, ID> implements PruneResult<I, ID> {
@@ -206,13 +247,23 @@ export function pruneRange<ID>(state: State<OP, ID>, numReq: number) {
 
   if (!hasNonTrivialConstraint) return
 
+  // Range only the constraints a build could actually violate, not the
+  // whole DAG per candidate: trivial ones (kept above only when required,
+  // e.g. an objective whose threshold is still `-Infinity` in the global
+  // prune) and non-constraint calc nodes cannot reject a candidate. `NaN`
+  // ranges are not provably trivial, so they stay checked.
+  const checks = minimum.flatMap((m, i) =>
+    m <= nodeRanges.get(nodes[i]!)!.min ? [] : [{ node: nodes[i]!, m }]
+  )
+  const checkNodes = checks.map(({ node }) => node)
+
   let progress = false
   candidates.forEach((cnds, i) => {
     const oldCndRange = cndRanges[i]
     const newCnds = cnds.filter((c) => {
       cndRanges[i] = computeCndRanges([c])
-      const ranges = computeNodeRanges(nodes, cat, cndRanges)
-      return minimum.every((m, i) => ranges.get(nodes[i])!.max >= m)
+      const ranges = computeNodeRanges(checkNodes, cat, cndRanges)
+      return checks.every(({ node, m }) => ranges.get(node)!.max >= m)
     })
     if (newCnds.length !== cnds.length) {
       candidates[i] = newCnds
@@ -229,7 +280,11 @@ export function pruneRange<ID>(state: State<OP, ID>, numReq: number) {
 /** Remove candidates that are never in the `topN` builds */
 export function pruneBottom<ID>(state: State<OP, ID>, topN: number) {
   const monotonicities = [...state.monotonicities]
-  type Val = { incomp: number[]; inc: Record<string, number>; c: Candidate<ID> }
+  type Val = {
+    incomp: number[]
+    inc: Record<string, number>
+    c: Candidate<ID>
+  }
   const vals = state.candidates.map((comp) =>
     comp.map((c) => {
       const out: Val = { incomp: [], inc: {}, c }
@@ -421,9 +476,7 @@ function computeNodeRanges(
   cndRanges: CndRanges
 ): NodeRanges {
   const result = new Map<AnyNode<OP>, Range>()
-  traverse(nodes, (n, visit) => {
-    n.x.forEach(visit)
-    n.br.forEach(visit)
+  for (const n of topoOrder(nodes)) {
     const ranges = n.x.map((n) => result.get(n)!)
     const mins = ranges.map((r) => r.min)
     const maxs = ranges.map((r) => r.max)
@@ -463,9 +516,31 @@ function computeNodeRanges(
         r = { min: Math[n.op](...mins), max: Math[n.op](...maxs) }
         break
       case 'match':
-      case 'thres':
-        r = { min: Math.min(...mins), max: Math.max(...maxs) }
+      case 'thres': {
+        // When the branch ranges already decide the branch, range only
+        // that branch (mirroring `pruneBranches`) instead of unioning both:
+        // e.g. a set bonus whose count is fixed within a group must not
+        // inflate the bound as if every set bonus applied at once. `NaN`
+        // ranges decide nothing and keep the union.
+        const [a, b] = n.br.map((n) => result.get(n)!)
+        const branch =
+          n.op === 'thres'
+            ? a!.min >= b!.max
+              ? 0
+              : a!.max < b!.min
+                ? 1
+                : undefined
+            : a!.max < b!.min || b!.max < a!.min
+              ? 1
+              : a!.min === a!.max && a!.min === b!.min && b!.min === b!.max
+                ? 0
+                : undefined
+        r =
+          branch === undefined
+            ? { min: Math.min(...mins), max: Math.max(...maxs) }
+            : ranges[branch]!
         break
+      }
       case 'sumfrac':
         if (mins[0] + mins[1] > 0 || maxs[0] + maxs[1] < 0)
           r = cornerRange(n.op, ranges as [Range, Range])
@@ -499,14 +574,21 @@ function computeNodeRanges(
         }
         break
       }
-      case 'lookup':
-        // Note: this assumes that `default` branch is never reached if not presented
-        if (Number.isNaN(mins[0]) && Number.isNaN(maxs[0])) {
-          mins.splice(0, 1)
-          maxs.splice(0, 1)
+      case 'lookup': {
+        const key = result.get(n.br[0]!)!
+        const branch =
+          key.min === key.max ? branching.lookup([key.min], n.ex) : undefined
+        if (branch !== undefined && ranges[branch]) r = ranges[branch]
+        else {
+          // Note: this assumes that `default` branch is never reached if not presented
+          if (Number.isNaN(mins[0]) && Number.isNaN(maxs[0])) {
+            mins.splice(0, 1)
+            maxs.splice(0, 1)
+          }
+          r = { min: Math.min(...mins), max: Math.max(...maxs) }
         }
-        r = { min: Math.min(...mins), max: Math.max(...maxs) }
         break
+      }
       case 'custom':
         r = customOps[n.ex]!.range(ranges)
         break
@@ -514,8 +596,28 @@ function computeNodeRanges(
         assertUnreachable(n)
     }
     result.set(n, r)
-  })
+  }
   return result
+}
+
+/**
+ * Post-order of a DAG, cached by the identity of its (immutable) node
+ * array: range passes re-walk the same DAG for every group and, in
+ * `pruneRange`, for every candidate, so only the ranges are recomputed.
+ */
+const topoOrders = new WeakMap<NumNode<OP>[], AnyNode<OP>[]>()
+function topoOrder(nodes: NumNode<OP>[]): AnyNode<OP>[] {
+  let order = topoOrders.get(nodes)
+  if (!order) {
+    order = []
+    traverse(nodes, (n, visit) => {
+      n.x.forEach(visit)
+      n.br.forEach(visit)
+      order!.push(n)
+    })
+    topoOrders.set(nodes, order)
+  }
+  return order
 }
 
 function getMonotonicities(

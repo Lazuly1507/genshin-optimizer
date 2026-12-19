@@ -7,6 +7,8 @@ export type BuildResult<ID = Candidate['id']> = { value: number; ids: ID[] }
 export interface Work {
   ids: Candidate['id'][][] // possible ids for each slot
   count: number // # of possible builds
+  /** Upper bound per constraint node (see `constraintMaxima`), if computed */
+  maxima?: number[] | undefined
 }
 
 export interface Progress {

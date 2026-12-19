@@ -48,3 +48,49 @@ test('Worker', () => {
 function total(progress: Progress): number {
   return progress.computed + progress.skipped + progress.remaining
 }
+
+test('groups are bounded, ordered, and skipped only when hopeless', () => {
+  const nodes = [read({ q: 'a' }, 'sum'), read({ q: 'b' }, 'sum')]
+  const candidates = [
+    [
+      { id: 'low' as ID, a: 1, b: 10 },
+      { id: 'mid' as ID, a: 9, b: 10 },
+      { id: 'hi' as ID, a: 10, b: 10 },
+      { id: 'tie' as ID, a: 10, b: 10 },
+      { id: 'bad' as ID, a: 20, b: 0 }, // best objective, fails b >= 5
+    ],
+  ]
+  const worker = new Worker({
+    nodes,
+    minimum: [Number.NEGATIVE_INFINITY, 5],
+    candidates,
+    topN: 2,
+  })
+  // one group per candidate, worst first on purpose
+  worker.add(
+    ['low', 'mid', 'hi', 'tie', 'bad'].map((id) => ({
+      ids: [[id]],
+      count: 1,
+    }))
+  )
+  let computed = 0
+  let skipped = 0
+  let builds: { ids: unknown[]; value: number }[] = []
+  while (worker.hasWork()) {
+    const r = worker.resetProgress() // as in workerHandle
+    computed += r.computed
+    skipped += r.skipped
+    worker.compute()
+  }
+  const r = worker.resetProgress()
+  computed += r.computed
+  skipped += r.skipped
+  builds = r.builds
+  // the tie at the threshold survives, the constraint failure does not
+  expect(builds.map((b) => b.value)).toEqual([10, 10])
+  expect(new Set(builds.flatMap((b) => b.ids))).toEqual(new Set(['hi', 'tie']))
+  // 'bad' is emptied by the pre-check and 'low' by its stored bound once
+  // the threshold rose, so only hi/tie/mid reach the hot loop
+  expect(computed).toEqual(3)
+  expect(skipped).toEqual(2)
+})
