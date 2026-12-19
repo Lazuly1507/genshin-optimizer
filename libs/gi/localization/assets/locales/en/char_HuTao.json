@@ -34,5 +34,10 @@
     "p2LowCond": "Beta: HP <50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)",
     "critOtherText": "+12% CRIT Rate for other party members (Hu Tao does not gain it)",
     "critEnlightenedText": "+12% CRIT Rate for Enlightened party members (including Hu Tao)"
+  },
+  "sanguineRouge": {
+    "name": "HP tier (Pyro DMG Bonus)",
+    "low": "Beta 7.3.50: HP <50%, Pyro DMG Bonus +44%; Official: HP ≤50%, +33%",
+    "mid": "Only with Beta 7.3.50 on: HP ≤75%, Pyro DMG Bonus +33% (beta off: 0%)"
   }
 }

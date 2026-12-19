@@ -44,6 +44,7 @@ import type {
 } from '@genshin-optimizer/gi/formula'
 import {
   artifactsData,
+  beta7350Entry,
   charData,
   conditionalEntries,
   convert,
@@ -152,6 +153,10 @@ export function CharCalcProvider({
             return [conditionalEntries(sheet, src, dst)(condKey, condValue)]
           }
         ),
+        // Global beta gate, injected separately: its src/dst are null, so
+        // the isMember(src) filter above would drop it, and it must never
+        // be stored as a DB conditional. DB default is on (Unreleased).
+        beta7350Entry(pandoTeam.beta7350),
       ]).withTag({ src: '0' }),
     [
       character.key,
@@ -187,10 +192,17 @@ export function CharCalcProvider({
 export function CharCalcMockCountProvider({
   character,
   conditionals,
+  beta7350 = false,
   children,
 }: {
   character: ICachedCharacter
   conditionals: readonly PandoTeamConditional[]
+  /**
+   * Defaults off, matching the engine default (official 7.3.0), so a mock
+   * calc never silently picks up beta deltas. Production callers must pass
+   * the team's real `beta7350` explicitly.
+   */
+  beta7350?: boolean
   children: ReactNode
 }) {
   const database = useDatabase()
@@ -225,8 +237,11 @@ export function CharCalcMockCountProvider({
           if (dst !== null && !isMember(dst)) return []
           return [conditionalEntries(sheet, src, dst)(condKey, condValue)]
         }),
+        // Separate from the isMember(src)-filtered conditionals above:
+        // the gate entry has src/dst null.
+        beta7350Entry(beta7350),
       ]).withTag({ src: '0' }),
-    [character, conditionals, database]
+    [beta7350, character, conditionals, database]
   )
 
   const formulaTextCache = useMemo(

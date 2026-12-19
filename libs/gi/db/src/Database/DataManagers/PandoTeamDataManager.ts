@@ -50,6 +50,14 @@ const pandoTeamSchema = z.object({
   amp: z.enum(['', ...allAmplifyingReactionKeys]).catch(''),
   cata: z.enum(['', ...allCatalyzeReactionKeys]).catch(''),
   critMode: z.enum(pandoCritModeKeys).catch('avg'),
+  // Beta 7.3.50 gate, Unreleased on by default: saves predating this field
+  // (or with a malformed value) parse to `true`, an explicit `false` is
+  // kept. The formula engine itself defaults to 0 = official; the UI
+  // injects `beta7350Entry(team.beta7350)` into the calc entries. Never
+  // store the gate as a `conditionals` entry: its `src` is null, which
+  // `pandoConditionalSchema` rejects, and the array `.catch([])` would
+  // wipe every conditional on the team.
+  beta7350: z.boolean().catch(true),
   ref: formulaRefSchema,
   collapsedOptCategories: z.array(z.string()).catch([]),
   optConfigId: z.string().optional().catch(undefined),

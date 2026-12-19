@@ -1,4 +1,5 @@
 import { Box } from '@mui/material'
+import { Beta7350Selector } from './Beta7350Selector'
 import { CritModeSelector } from './CritModeSelector'
 import { DimensionSelector } from './DimensionSelector'
 import { OptSelector } from './OptSelector'
@@ -16,6 +17,7 @@ export function OptTargetRow() {
       <OptSelector />
       <DimensionSelector />
       <CritModeSelector />
+      <Beta7350Selector />
     </Box>
   )
 }

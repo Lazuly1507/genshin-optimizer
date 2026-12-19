@@ -87,6 +87,7 @@ export function ArtSetFilter({
       <CharCalcMockCountProvider
         character={character}
         conditionals={conditionals}
+        beta7350={pandoTeam?.beta7350 ?? true}
       >
         <Grid container spacing={1}>
           {visibleSetKeys.map((d) => (

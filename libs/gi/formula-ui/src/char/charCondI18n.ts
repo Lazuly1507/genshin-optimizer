@@ -104,7 +104,16 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     FlutterBy: { ch: 'paramita.end' },
     GardenOfEternalRest: { ch: 'constellation4.condName' },
     GuideToAfterlifeVoyage: { ch: 'paramita.enter' },
-    SanguineRouge: { sheet: 'lessEqPercentHP', values: { percent: 60 } },
+    // SanguineRouge is a list (1 = low, 2 = mid): the title stays neutral
+    // and each tier carries its own beta/official numbers, since the label
+    // is not dynamic. `CharCondListValue` looks list values up by value
+    // name alone, so low/mid live here beside the conditional (the Diona
+    // lower/higher precedent); Hu Tao has no other low/mid list. These are
+    // Pando-only keys: the WR sheet still renders `betaUi.p2LowCond` as its
+    // conditional title and `betaUi.p2Cond` for its mid state.
+    SanguineRouge: { ch: 'sanguineRouge.name' },
+    low: { ch: 'sanguineRouge.low' },
+    mid: { ch: 'sanguineRouge.mid' },
   },
   KaedeharaKazuha: {
     burstAbsorption: { sheet: 'eleAbsor' },

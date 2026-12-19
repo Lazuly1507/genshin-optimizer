@@ -179,6 +179,7 @@ function WeaponCondSelector({ weapons }: { weapons: ICachedWeapon[] }) {
       <CharCalcMockCountProvider
         character={character}
         conditionals={conditionals}
+        beta7350={pandoTeam?.beta7350 ?? true}
       >
         <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
           {weaponKeys.map((d) => (
