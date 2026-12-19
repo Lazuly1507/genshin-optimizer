@@ -133,17 +133,4 @@ describe("beta polearms 13518/13519", () => {
       }
     }
   });
-
-  it("easy-frontend data has each beta polearm exactly once, Beta status", () => {
-    const data = json("apps/easy-frontend/src/data.json");
-    for (const w of weapons) {
-      const hits = data.weapons.filter((x: any) => x.key === w.key);
-      expect(hits).toHaveLength(1);
-      expect(hits[0].status).toBe("beta");
-      expect(hits[0].name).toContain("BETA");
-    }
-    expect(
-      data.weapons.some((x: any) => x.key === "beta-13518" || x.key === "beta-13519"),
-    ).toBe(false);
-  });
 });

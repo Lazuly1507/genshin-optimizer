@@ -6,10 +6,8 @@ import type { GenLocaleExecutorSchema } from './schema'
  * Projects:
  * common: /libs/common/localization
  * gi: /libs/gi/localization
- * sr: /libs/sr/localization
- * zzz: /libs/zzz/localization
  */
-type ProjNames = 'common' | 'gi' | 'sr' | 'zzz'
+type ProjNames = 'common' | 'gi'
 export const projRootPath = (cat: ProjNames) =>
   `${process.env['NX_WORKSPACE_ROOT']}/libs/${cat}/localization/`
 
@@ -25,10 +23,9 @@ export default async function runExecutor(_options: GenLocaleExecutorSchema) {
       const raw = readFileSync(transDirPath + file).toString()
       const json = JSON.parse(raw)
       Object.entries(json).map(([ns, entry]) => {
-        if (ns.startsWith('zzz_')) {
-          dumpFile(`${localeDir('zzz')}${lang}/${ns.slice(3)}.json`, entry)
-        } else if (ns.startsWith('sr_')) {
-          dumpFile(`${localeDir('sr')}${lang}/${ns.slice(3)}.json`, entry)
+        if (ns.startsWith('zzz_') || ns.startsWith('sr_')) {
+          // sr/zzz were removed in M0b; stale namespaces still present in
+          // Translated/*.json must be skipped, not dumped into gi.
         } else if (ns.startsWith('common_')) {
           dumpFile(`${localeDir('common')}${lang}/${ns.slice(7)}.json`, entry)
         } else {
@@ -65,8 +62,6 @@ export default async function runExecutor(_options: GenLocaleExecutorSchema) {
   }
   enToMain(`${localeDir('common')}en/`, 'common_')
   enToMain(`${localeDir('gi')}en/`) // do not add prefix to gi files
-  enToMain(`${localeDir('sr')}en/`, 'sr_')
-  enToMain(`${localeDir('zzz')}en/`, 'zzz_')
   // dump main file to common lib
   dumpFile(`${projRootPath('common')}/main_gen.json`, main)
 

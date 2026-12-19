@@ -6,7 +6,6 @@
   "scripts": {
     "preinstall": "node tools/scripts/check-node.mjs",
     "frontend": "nx serve frontend",
-    "somnia": "nx serve somnia",
     "build-all": "nx run-many -t build",
     "mini-ci": "nx affected -t format && nx affected -t typecheck && nx affected -t lint && CI=true nx affected -t test",
     "reload-dm": "git submodule update --init",
