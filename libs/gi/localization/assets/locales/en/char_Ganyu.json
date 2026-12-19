@@ -25,6 +25,16 @@
     "shardNoteText": "Beta ≥2 Cryo shard increment (1-15% by talent Lv, ZH table): tick/cap/bucket unclear — not modeled. Giant shard rate reduction also unquantified.",
     "c1Cond": "Beta: Frostflake bloom vs opponent in Celestial Shower",
     "c2Cond": "Beta Accord: Discernment after Skill (ATK +50%, 10s)",
-    "c6Cond": "Beta Accord: first no-charge Frostflake (CRIT DMG +60%)"
+    "c6Cond": "Beta Accord: first no-charge Frostflake (CRIT DMG +60%)",
+    "iceLotusCond": "Beta Accord, solo Cryo: an Ice Lotus is nearby when the Frostflake Arrow is fired (1 Ice Lotus consumed; that Bloom deals 300% of its original DMG)",
+    "codexCond": "Beta Accord, 2+ Cryo: this Frostflake Arrow consumes 1 Sagefrost Codex stack (triggers one extra Bloom dealing 200% of its original DMG; Codex holds up to 2 stacks, 3 at C2)",
+    "burstRampCond": "Beta, 2+ Cryo: number of 3s icicle increments already gained (0-5; each adds 1%-15% DMG Bonus by Burst level to the ordinary icicle only)",
+    "burstBetaNoteText": "Beta: with exactly 1 Cryo character the giant icicle replaces the ordinary icicle — read one hit, never add both. The beta text says the giant icicles fall less often but gives no number, so no hit count is modeled. With 2+ Cryo characters the text states no increment cap; 0-5 assumes at most 5 increments of 3s within the 15s duration, so pick the count your rotation actually reaches.",
+    "c1EnemyFieldCond": "Beta C1: the enemy (not the character — this is separate from the A4 field toggle) is inside Celestial Shower (Frostflake Bloom DMG Bonus +60%)",
+    "bloomSoloPandoField": "Beta, solo Cryo: Bloom after consuming an Ice Lotus (300% of original DMG; replaces the original Bloom, do not add it)",
+    "giantIciclePandoField": "Beta, solo Cryo: giant icicle DMG (replaces the ordinary icicle; CHS talent table)",
+    "a4FieldCond": "Inside the Celestial Shower field (Beta: every party member in the field, on- or off-field, gains 20% Cryo DMG Bonus; Official: only the active character)",
+    "a4EnlightenedNoteText": "Beta: all Enlightened party members also gain 20% Elemental DMG Bonus at all times. This needs no field toggle and no Accord, and is already included in the calculation.",
+    "c4StacksCond": "Enemy DMG-taken stacks inside Celestial Shower (0-5; Beta: 5%/20%/35%/50%/50%, Official: 5% per stack up to 25%)"
   }
 }

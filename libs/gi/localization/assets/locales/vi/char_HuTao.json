@@ -33,7 +33,12 @@
     "burstLowHpRegenSingle": "Trị liệu Kỹ Năng Nộ HP thấp, chỉ trúng 1 địch (200% lượng gốc)",
     "p2LowCond": "Beta: HP <50% (Hỏa +44%); đúng 50% thuộc nhánh ≤75% (+33%)",
     "critOtherText": "Tỷ Lệ Bạo Kích +12% cho đồng đội khác (Hu Tao không nhận)",
-    "critEnlightenedText": "Tỷ Lệ Bạo Kích +12% cho nhân vật Khải Huyền trong đội (gồm Hu Tao)"
+    "critEnlightenedText": "Tỷ Lệ Bạo Kích +12% cho nhân vật Khải Huyền trong đội (gồm Hu Tao)",
+    "umbraPandoCond": "Beta, Tiểu Hợp Nghi C1: số tầng Điệp Ảnh mà Trọng Kích lần này tiêu hao (0–4; mỗi tầng tăng phẳng 30% Tấn Công, tiêu đủ 4 tầng tăng thêm 380% Tấn Công, tổng 500% Tấn Công; chỉ trong Bỉ Ngạn Điệp Vũ)",
+    "bloodBlossomPandoCond": "Beta, Tiểu Hợp Nghi C2: đánh trúng kẻ địch đang mang Huyết Mai Hương (Tấn Công Thường +3% / Trọng Kích +3.33% HP tối đa hiện tại, dạng sát thương tăng phẳng, số liệu tiếng Trung)",
+    "burstSingleTargetCond": "Beta, Tiểu Hợp Nghi: Kỹ Năng Nộ chỉ trúng đúng 1 kẻ địch (trị liệu +100% lượng gốc, tổng bằng 200%; trúng nhiều địch thì tắt)",
+    "c1DmgNoteText": "Beta, Tiểu Hợp Nghi C1: trong Bỉ Ngạn Điệp Vũ, Tấn Công Thường và Trọng Kích còn nhận 33% Tăng Sát Thương. Hiệu quả này tự theo tick Bỉ Ngạn Điệp Vũ, không có tick riêng.",
+    "c4BurstNoteText": "Beta C4: sát thương Kỹ Năng Nộ tăng phẳng bằng 450% Tấn Công (cả hai mức HP). Ngoài Beta và C4 thì không có điều kiện nào khác, không cần tick và đã được tính sẵn."
   },
   "sanguineRouge": {
     "name": "Mức HP (Tăng Sát Thương Nguyên Tố Hỏa)",

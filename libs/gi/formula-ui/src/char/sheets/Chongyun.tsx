@@ -149,6 +149,23 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.asc4, { teamBuff: true }),
   ]),
   passive3: ct.talentTem('passive3'),
+  // Beta 7.3.50 Accord/Grand Accord (4th passive); the C6 Accord clause
+  // lives in its own constellation section. Grand Accord is Chongyun's
+  // own, and the coordinated blade and the Grand Accord Skill DMG still
+  // need the Elemental Skill field tick in the skill section, as the
+  // description above states.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    charConditionalDocument(key, cond.grandAccord),
+    {
+      type: 'fields',
+      fields: [
+        {
+          title: ct.ch('betaUi.spiritBladeHit'),
+          fieldRef: formula.accord_coordinated_blade.tag,
+        },
+      ],
+    },
+  ]),
   constellation1: ct.talentTem('constellation1', [
     {
       type: 'fields',
@@ -166,6 +183,8 @@ const sheet: UISheet<TalentSheetElementKey> = {
   constellation5: ct.talentTem('constellation5'),
   constellation6: ct.talentTem('constellation6', [
     charConditionalDocument(key, cond.c6),
+    // C6 Accord: Chongyun's own CRIT DMG, never a team buff.
+    charConditionalDocument(key, cond.accordC6),
   ]),
 }
 

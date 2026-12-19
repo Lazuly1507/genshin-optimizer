@@ -24,6 +24,8 @@
     "c1Cond": "Beta: after Skill hits (team EM +80, 15s)",
     "c2Cond": "Beta Accord: barb hits (passive2 bonus/cap +4% each)",
     "hitCount": "{{count}} hit(s)",
-    "a4TimeCond": "Exquisite Throw elapsed time — Adapt With Ease follows Burst automatically (1% + 3.5%/s, max 50% at 14s; Throw lasts 15s; choose Off before Burst, no manual Bonus Stats entry)"
+    "a4TimeCond": "Exquisite Throw elapsed time — Adapt With Ease follows Burst automatically (1% + 3.5%/s, max 50% at 14s; Throw lasts 15s; choose Off before Burst, no manual Bonus Stats entry)",
+    "breakthroughConsumedCond": "Accord: Exquisite Throw's coordinated attack consumes Breakthrough to fire an Exquisite Breakthrough Barb",
+    "c2AccordHitsCond": "C2 Accord: times Breakthrough Barbs/Exquisite Breakthrough Barbs have dealt DMG (0–10; Adapt With Ease DMG bonus and cap +4% each, up to +40%; requires the after-Burst effect to be active)"
   }
 }

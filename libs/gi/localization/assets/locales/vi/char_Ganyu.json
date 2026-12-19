@@ -25,6 +25,16 @@
     "shardNoteText": "Beta, ≥2 nhân vật Băng: lượng tăng của Nhũ Băng (1–15% theo cấp thiên phú, bảng tiếng Trung): nhịp kích hoạt/giới hạn/loại hệ số chưa rõ — chưa tính vào sát thương. Tần suất giáng Nhũ Băng lớn giảm cũng chưa có số.",
     "c1Cond": "Beta: Sương Giá Tung Bay trúng kẻ địch trong khu vực Thiên Hoa Hạ Phàm",
     "c2Cond": "Beta, Tiểu Hợp Nghi: Sách Minh sau Kỹ Năng Nguyên Tố (Tấn Công +50%, 10s)",
-    "c6Cond": "Beta, Tiểu Hợp Nghi: Cung Sương Hoa đầu tiên không cần tụ lực (ST Bạo Kích +60%)"
+    "c6Cond": "Beta, Tiểu Hợp Nghi: Cung Sương Hoa đầu tiên không cần tụ lực (ST Bạo Kích +60%)",
+    "iceLotusCond": "Beta, Tiểu Hợp Nghi, chỉ 1 nhân vật Băng: có Băng Liên ở gần khi bắn Cung Sương Hoa (tiêu hao 1 Băng Liên; Sương Giá Tung Bay lần này bằng 300% sát thương ban đầu)",
+    "codexCond": "Beta, Tiểu Hợp Nghi, từ 2 nhân vật Băng: Cung Sương Hoa lần này tiêu hao 1 tầng Huyền Sương Chương Điển (kích hoạt thêm 1 lần Sương Giá Tung Bay bằng 200% sát thương ban đầu; tối đa giữ 2 tầng, C2 là 3 tầng)",
+    "burstRampCond": "Beta, từ 2 nhân vật Băng: số nhịp tăng sát thương Nhũ Băng mỗi 3s đã nhận (0–5; mỗi nhịp cộng 1%–15% Tăng Sát Thương theo cấp Kỹ Năng Nộ, chỉ cho Nhũ Băng thường)",
+    "burstBetaNoteText": "Beta: khi đội chỉ có 1 nhân vật Băng, Nhũ Băng lớn thay thế Nhũ Băng thường — chỉ đọc một đòn, không cộng cả hai. Văn bản beta nói Nhũ Băng lớn giáng thưa hơn nhưng không cho con số, nên không tính số lần trúng. Khi có từ 2 nhân vật Băng, văn bản không ghi giới hạn số nhịp tăng; mức 0–5 giả định tối đa 5 nhịp 3s trong 15s duy trì, hãy chọn số nhịp thực tế đạt được.",
+    "c1EnemyFieldCond": "Beta C1: kẻ địch (không phải nhân vật — khác với tick khu vực của thiên phú đột phá 4) đang trong khu vực Thiên Hoa Hạ Phàm (Tăng Sát Thương của Sương Giá Tung Bay +60%)",
+    "bloomSoloPandoField": "Beta, chỉ 1 nhân vật Băng: Sương Giá Tung Bay sau khi tiêu hao Băng Liên (bằng 300% sát thương ban đầu; thay thế đòn gốc, không cộng thêm đòn gốc)",
+    "giantIciclePandoField": "Beta, chỉ 1 nhân vật Băng: sát thương Nhũ Băng lớn (thay thế Nhũ Băng thường; bảng thiên phú tiếng Trung)",
+    "a4FieldCond": "Đang trong khu vực Thiên Hoa Hạ Phàm (Beta: mọi nhân vật trong đội ở trong khu vực, kể cả ngoài sân, nhận 20% Tăng Sát Thương Nguyên Tố Băng; Chính thức: chỉ nhân vật đang ra trận)",
+    "a4EnlightenedNoteText": "Beta: mọi nhân vật Khải Huyền trong đội còn nhận 20% Tăng Sát Thương Nguyên Tố mọi lúc. Hiệu quả này không cần tick khu vực, không cần Tiểu Hợp Nghi, và đã được tính sẵn.",
+    "c4StacksCond": "Số tầng tăng sát thương kẻ địch phải chịu trong khu vực Thiên Hoa Hạ Phàm (0–5; Beta: 5%/20%/35%/50%/50%, Chính thức: mỗi tầng 5%, tối đa 25%)"
   }
 }

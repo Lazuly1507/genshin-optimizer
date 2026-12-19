@@ -14,6 +14,8 @@
     "starslashHit": "Sublime Starslash (280% ATK, Skill DMG, Beta)",
     "grandMultiText": "Normal/Charged: 115% of original DMG; Skill/Burst: 125% of original DMG (independent).",
     "c1Cond": "Beta: after applying Thunderbrand (Electro DMG Bonus +15%, 10s)",
-    "c4Cond": "Beta: off-field hit on Thunderbrand (Normal/Charged DMG +20%; Accord Enlightened Skill/Burst DMG +20%)"
+    "c4Cond": "Beta: off-field hit on Thunderbrand (Normal/Charged DMG +20%; Accord Enlightened Skill/Burst DMG +20%)",
+    "thunderbrandedCond": "Accord: the opponent is affected by Thunderbrand (10s; the Elemental Burst's final strike unleashes a Sublime Starslash)",
+    "c4MarkedHitCond": "C4: an off-field party member's attack has hit an opponent affected by Thunderbrand (Keqing's Normal/Charged Attack DMG +20% for 10s; Accord: all Enlightened party members' Elemental Skill and Elemental Burst DMG +20% during that time)"
   }
 }

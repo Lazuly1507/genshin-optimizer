@@ -45,8 +45,13 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     c2: { ch: 'constellation2.cond' },
   },
   Chongyun: {
+    accordC6: { ch: 'betaUi.c6Cond' },
     asc4: { ch: 'asc4Cond' },
     c6: { ch: 'constellation6' },
+    // Engine name differs from the rest of the roster (grandAccord, not
+    // grandAccordActive); same generic Grand Accord label, whose per-character
+    // effect is stated by the lockedPassive description above the tick.
+    grandAccord: { ch: 'beta.grandAccordName' },
     skill: { sheet: 'activeCharField' },
   },
   Eula: {
@@ -99,6 +104,30 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     c4: { sheet: 'opponentsField' },
     c6: { sheet: 'activeCharField' },
   },
+  // Beta 7.3.50 (Chặng 7-2): a WR string is mapped as-is only where it matches
+  // the control's meaning; a flat Pando-only `betaUi.*` key is used where the
+  // WR string is wrong or missing scope/cap/numbers (never edited in place,
+  // the WR sheet still renders it), and a new key where none existed. The same
+  // rule covers every 7-2 entry below (Xiao/HuTao/Chongyun/Yanfei/Yelan/
+  // Zhongli/Keqing/Shenhe/Xianyun).
+  Ganyu: {
+    // Pre-existing conds, previously humanized. Beta drops the official
+    // "active character only" A4 scope and changes the C4 tiers
+    // (5/20/35/50/50), so both get Pando keys stating Beta and Official.
+    A1: { ch: 'a1.condName' },
+    A4: { ch: 'betaUi.a4FieldCond' },
+    C1: { ch: 'c1.condName' },
+    C4: { ch: 'betaUi.c4StacksCond' },
+    iceLotusNearby: { ch: 'betaUi.iceLotusCond' },
+    codexConsumed: { ch: 'betaUi.codexCond' },
+    // WR betaUi.shardNoteText says "not modeled", wrong for the Pando engine.
+    burstRampStacks: { ch: 'betaUi.burstRampCond' },
+    // WR betaUi.c1Cond misses the +60% and is not split from the A4 tick.
+    c1EnemyInBurstField: { ch: 'betaUi.c1EnemyFieldCond' },
+    c2Discernment: { ch: 'betaUi.c2Cond' },
+    c6FirstArrow: { ch: 'betaUi.c6Cond' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
+  },
   HuTao: {
     ButterflysEmbrace: { ch: 'constellation6.condName' },
     FlutterBy: { ch: 'paramita.end' },
@@ -114,6 +143,13 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     SanguineRouge: { ch: 'sanguineRouge.name' },
     low: { ch: 'sanguineRouge.low' },
     mid: { ch: 'sanguineRouge.mid' },
+    // WR betaUi.c1Cond misses cap 4 / 30% / +380%; c2Cond misses the
+    // 3%/3.33% Max HP; burstHealNoteText says CHS has no numbers / not
+    // modeled, but the engine models +100% of the base amount (CHS table).
+    umbraStacks: { ch: 'betaUi.umbraPandoCond' },
+    bloodBlossomHit: { ch: 'betaUi.bloodBlossomPandoCond' },
+    burstSingleTarget: { ch: 'betaUi.burstSingleTargetCond' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
   },
   KaedeharaKazuha: {
     burstAbsorption: { sheet: 'eleAbsor' },
@@ -140,7 +176,14 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     afterBurst: { sheet: 'afterUse.burst' },
     afterReact: { sheet: 'elementalReaction.electro' },
     afterRecast: { ch: 'recast' },
+    // Tick sits in constellation1, so the WR string needs no constellation.
+    c1ThunderbrandBuff: { ch: 'betaUi.c1Cond' },
+    // WR betaUi.c4Cond omits C4 (tick now in lockedPassive), the 10s, and
+    // that the official half is Keqing-only.
+    c4MarkedHit: { ch: 'betaUi.c4MarkedHitCond' },
     c6Stack: { sheet: 'hitOp.normalChargedSkillBurst' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
+    thunderbranded: { ch: 'betaUi.thunderbrandedCond' },
   },
   Klee: {
     BlazingDelight: { ch: 'c6CondName' },
@@ -252,7 +295,21 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     asc4Hold: { sheet: 'afterUse.skillHold' },
     burst: { sheet: 'opponentsField' },
     c4: { ch: 'c4' },
+    // WR betaUi.c6Cond says it follows the Icy Quill tick with no tick of its
+    // own; Pando has a manual tick for the hit being calculated.
+    c6_quill_triggered: { ch: 'betaUi.c6QuillTriggeredCond' },
+    c6_quill_window: { ch: 'betaUi.c6QuillWindowCond' },
+    grand_accord_active: { ch: 'beta.grandAccordName' },
     quill: { ch: 'quill' },
+    // WR only has betaUi.c2NoteText, a flagged modeling note, not a control
+    // label. `CharCondListValue` looks list values up by value name alone, so
+    // tap/hold live here beside the conditional (Shenhe has no other tap/hold
+    // list, and char_Shenhe has no top-level tap/hold/condTap/condHold to
+    // shadow them). Tap vs Hold changes only the duration (10s/15s), never
+    // the +60% number.
+    shenhe_skill_variant: { ch: 'betaUi.c2AccordCond' },
+    tap: { ch: 'betaUi.c2AccordTap' },
+    hold: { ch: 'betaUi.c2AccordHold' },
   },
   Tighnari: {
     after: { sheet: 'afterUse.burst' },
@@ -264,6 +321,35 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     c6AfterBarrier: { ch: 'refreshBarrier' },
     p1BarrierStacks: { ch: 'refreshBarrier' },
   },
+  Xiao: {
+    // Pre-existing conds, previously humanized. The inBurst/c4BelowHP lists
+    // name their single value after the conditional, so one line covers the
+    // title and the badge. sheet.charOffField is missing in chs, hence the
+    // Pando key present in all three locales.
+    inBurst: { ch: 'burst.inBurst' },
+    a1BurstStack: { ch: 'burst.stack' },
+    a4SkillStack: { ch: 'skillStack' },
+    offField: { ch: 'betaUi.offFieldPandoCond' },
+    c4BelowHP: { sheet: 'lessPercentHP', values: { percent: 50 } },
+    // WR only has the 450%/180% field names, no "stacks held 0-3" slider
+    // label; its c2Cond misses 25%/stack, cap 3 and 15s. No Grand Accord
+    // conditional: Xiao's only restores 50 Energy (utility).
+    accordFeatheredFight: { ch: 'betaUi.featheredFightCond' },
+    c2DamageTaken: { ch: 'betaUi.c2DamageTakenPandoCond' },
+  },
+  Xianyun: {
+    // WR betaUi.grandResCond merges the element picker with the effect and
+    // adds a "only while Starwicker has stacks" gate the Pando engine does
+    // not have; the Grand Accord tick is separate now. The 7 element values
+    // localize through sheet_gen element.* in CharCondListValue, so they
+    // need no mapping here.
+    activeElement: { ch: 'betaUi.activeElementCond' },
+    // WR betaUi.accordText merges "Burst +4s" with C2; c6Cond says it follows
+    // the Storm Pinion stacks with no tick of its own, Pando's is manual.
+    c2AccordAtk: { ch: 'betaUi.c2AccordAtkCond' },
+    c6DefShred: { ch: 'betaUi.c6DefShredCond' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
+  },
   Xiangling: {
     afterPyronado: { ch: 'duringPyronado' },
   },
@@ -273,9 +359,14 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     c2: { ch: 'c2Cond' },
   },
   Yanfei: {
+    // WR verdictCond/c6Cond both say they follow the seal count above with no
+    // tick of their own; Pando's are separate controls.
+    accordSealsConsumed: { ch: 'betaUi.c6SealsConsumedCond' },
     afterBurst: { sheet: 'afterUse.burst' },
     c2EnemyHp: { sheet: 'enemyLessPercentHP', values: { percent: 50 } },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
     p1Seals: { ch: 'passive1.sealsConsumed' },
+    sealedVerdict: { ch: 'betaUi.sealedVerdictCond' },
   },
   Xinyan: {
     c1Crit: { sheet: 'hitOp.crit' },
@@ -290,11 +381,29 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
   },
   Yelan: {
     a4Stacks: { sheet: 'afterUse.burst' },
+    breakthroughConsumed: { ch: 'betaUi.breakthroughConsumedCond' },
+    c1AfterSkillHit: { ch: 'betaUi.c1Cond' },
+    // WR betaUi.c2Cond misses stacks 0-10 / cap +40% and the after-Burst
+    // condition.
+    c2AccordStacks: { ch: 'betaUi.c2AccordHitsCond' },
     c4Stacks: { ch: 'c4.condName' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
   },
   Zhongli: {
+    // WR c1TwoStelesCond also folds in Lithic Unity, a separate tick here,
+    // and omits the 130% of original DMG; dongTamCond is only the Grand
+    // Accord frame; empyreanResCond only the RES shred, while Pando also
+    // gates the damage hit; c2Cond says it follows another tick. WR has only
+    // the c6Field damage line for splendorous_heavens, no control string.
+    c1_two_steles: { ch: 'betaUi.c1StelePairCond' },
+    c4AfterBurst: { ch: 'betaUi.c4Cond' },
+    empyrean_resonance_icd: { ch: 'betaUi.empyreanResonanceCond' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
+    jade_shielded: { ch: 'betaUi.jadeShieldedCond' },
+    lithicUnity: { ch: 'betaUi.lithicUnityCond' },
     p1: { ch: 'p1cond' },
     skill: { ch: 'skill.nearShield' },
+    splendorous_heavens: { ch: 'betaUi.splendorousHeavensCond' },
   },
 }
 

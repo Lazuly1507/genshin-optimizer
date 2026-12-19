@@ -169,10 +169,41 @@ const sheet: UISheet<TalentSheetElementKey> = {
     },
   ]),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
-  constellation2: ct.talentTem('constellation2'),
+  // Beta 7.3.50 Accord/Grand Accord (4th passive); the C1/C2/C6 Accord
+  // clauses live in their own constellation sections. Lithic Unity and the
+  // resonance hit carry the enemy RES decrease and Grand Accord the team
+  // Shield Strength (which still needs Lithic Unity), so all three ticks
+  // are team buffs.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    charConditionalDocument(key, cond.lithicUnity, { teamBuff: true }),
+    charConditionalDocument(key, cond.empyrean_resonance_icd, {
+      teamBuff: true,
+    }),
+    charConditionalDocument(key, cond.grandAccordActive, { teamBuff: true }),
+    {
+      type: 'fields',
+      fields: [
+        {
+          title: ct.ch('betaUi.empyreanHit'),
+          fieldRef: formula.accord_empyrean_resonance.tag,
+        },
+      ],
+    },
+  ]),
+  // C1 Accord: Zhongli's own Empyrean Resonance only, never a team buff.
+  constellation1: ct.talentTem('constellation1', [
+    charConditionalDocument(key, cond.c1_two_steles),
+  ]),
+  // C2 Accord: DMG Bonus for the Jade Shield holder, a team buff.
+  constellation2: ct.talentTem('constellation2', [
+    charConditionalDocument(key, cond.jade_shielded, { teamBuff: true }),
+  ]),
   constellation3: ct.talentTem('constellation3'),
-  constellation4: ct.talentTem('constellation4'),
+  // Beta 7.3.50 C4 carries no Accord prefix: the permanent Burst DMG Bonus
+  // needs no tick, and this 15s window is Zhongli's own Max HP only.
+  constellation4: ct.talentTem('constellation4', [
+    charConditionalDocument(key, cond.c4AfterBurst),
+  ]),
   constellation5: ct.talentTem('constellation5'),
   constellation6: ct.talentTem('constellation6', [
     {
@@ -181,6 +212,17 @@ const sheet: UISheet<TalentSheetElementKey> = {
         {
           title: ct.ch('c6heal'),
           fieldRef: formula.c6_heal.tag,
+        },
+      ],
+    },
+    // C6 Accord stone spear: Zhongli's own hit, never a team buff.
+    charConditionalDocument(key, cond.splendorous_heavens),
+    {
+      type: 'fields',
+      fields: [
+        {
+          title: ct.ch('betaUi.c6Field'),
+          fieldRef: formula.accord_c6_splendorous_spear.tag,
         },
       ],
     },

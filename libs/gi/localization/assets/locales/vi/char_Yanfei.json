@@ -43,6 +43,8 @@
     "accordChargedText": "Trọng Kích: gây sát thương bằng 240% sát thương ban đầu (nhân độc lập ×2.4).",
     "verdictCond": "Beta, Tiểu Hợp Nghi: Cái Ấn Luận Định tự theo số Đan Hỏa Ấn tối đa ở trên (Trọng Kích tiếp theo Bonus Sát Thương +20%; không tick riêng)",
     "c6Cond": "Beta C6 tự theo số Đan Hỏa Ấn tiêu hao ở trên (Tỷ Lệ Bạo Kích Trọng Kích +5%/ấn; không tick riêng)",
-    "sealCount": "{{count}} Đan Hỏa Ấn"
+    "sealCount": "{{count}} Đan Hỏa Ấn",
+    "sealedVerdictCond": "Tiểu Hợp Nghi: Đan Hỏa Ấn đã đạt giới hạn tối đa, đang có Cái Ấn Luận Định (chỉ Trọng Kích tiếp theo nhận Bonus Sát Thương Nguyên Tố Hỏa +20%)",
+    "c6SealsConsumedCond": "Beta, Cung mệnh 6: số Đan Hỏa Ấn tiêu hao cho Trọng Kích lần này (0–4 ấn; Tỷ Lệ Bạo Kích của Trọng Kích lần này +5%/ấn, tối đa +20%)"
   }
 }

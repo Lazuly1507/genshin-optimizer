@@ -33,7 +33,12 @@
     "burstLowHpRegenSingle": "Low-HP Burst healing, single target only (200% of original)",
     "p2LowCond": "Beta: HP <50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)",
     "critOtherText": "+12% CRIT Rate for other party members (Hu Tao does not gain it)",
-    "critEnlightenedText": "+12% CRIT Rate for Enlightened party members (including Hu Tao)"
+    "critEnlightenedText": "+12% CRIT Rate for Enlightened party members (including Hu Tao)",
+    "umbraPandoCond": "Beta Accord C1: Umbra Papilionis stacks consumed by this Charged Attack (0-4; +30% ATK flat DMG per stack, consuming 4 adds a further 380% ATK, 500% ATK in total; Paramita Papilio only)",
+    "bloodBlossomPandoCond": "Beta Accord C2: hitting an opponent affected by Blood Blossom (Normal +3% / Charged +3.33% of current Max HP as flat DMG, CHS values)",
+    "burstSingleTargetCond": "Beta Accord: Burst hits exactly 1 enemy (healing +100% of the original amount, 200% in total; leave off for multiple enemies)",
+    "c1DmgNoteText": "Beta Accord C1: during Paramita Papilio, Normal and Charged Attacks also gain 33% DMG Bonus. This follows the Paramita Papilio toggle automatically and has no separate toggle.",
+    "c4BurstNoteText": "Beta C4: the Burst deals flat DMG increased by 450% of ATK (both HP tiers). This is unconditional besides Beta and C4, needs no toggle, and is already included."
   },
   "sanguineRouge": {
     "name": "HP tier (Pyro DMG Bonus)",

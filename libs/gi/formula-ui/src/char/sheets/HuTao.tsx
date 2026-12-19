@@ -155,28 +155,48 @@ const sheet: UISheet<TalentSheetElementKey> = {
         },
       ],
     },
+    // Beta Accord clause in the Burst text itself: exactly one enemy hit
+    // doubles the two regen fields above; off keeps per-enemy healing.
+    charConditionalDocument(key, cond.burstSingleTarget),
   ]),
   passive1: ct.talentTem('passive1', [
     charConditionalDocument(key, cond.FlutterBy, { teamBuff: true }),
+    { type: 'text', text: ct.ch('betaUi.p1NoteText') },
   ]),
   passive2: ct.talentTem('passive2', [
     charConditionalDocument(key, cond.SanguineRouge),
   ]),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
+  // Beta 7.3.50 Accord/Grand Accord (4th passive). The 175%/110%
+  // multipliers follow the Paramita Papilio toggle automatically, so the
+  // only control here is Grand Accord; C1/C2 Accord clauses and the Burst
+  // heal live in their own sections. Hu Tao only, never a teamBuff.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    { type: 'text', text: ct.ch('betaUi.accordMultiText') },
+    charConditionalDocument(key, cond.grandAccordActive),
+  ]),
+  constellation1: ct.talentTem('constellation1', [
+    charConditionalDocument(key, cond.umbraStacks),
+    { type: 'text', text: ct.ch('betaUi.c1DmgNoteText') },
+  ]),
   constellation2: ct.talentTem('constellation2', [
     {
       type: 'text',
       text: ct.ch('constellation2.applyBloodBlossom'),
     },
+    charConditionalDocument(key, cond.bloodBlossomHit),
   ]),
   constellation3: ct.talentTem('constellation3'),
   constellation4: ct.talentTem('constellation4', [
     charConditionalDocument(key, cond.GardenOfEternalRest, { teamBuff: true }),
+    // Beta flat 450% ATK on the Burst is unconditional besides C4; it is
+    // not gated by the kill toggle above.
+    { type: 'text', text: ct.ch('betaUi.c4BurstNoteText') },
   ]),
   constellation5: ct.talentTem('constellation5'),
   constellation6: ct.talentTem('constellation6', [
     charConditionalDocument(key, cond.ButterflysEmbrace),
+    { type: 'text', text: ct.ch('betaUi.c6Cond') },
   ]),
 }
 

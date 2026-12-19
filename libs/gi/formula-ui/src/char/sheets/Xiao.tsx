@@ -112,6 +112,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
   ]),
   passive2: ct.talentTem('passive2', [
     charConditionalDocument(key, cond.a4SkillStack),
+    { type: 'text', text: ct.ch('betaUi.skillMultiText') },
   ]),
   passive3: ct.talentTem('passive3', [
     {
@@ -138,16 +139,51 @@ const sheet: UISheet<TalentSheetElementKey> = {
       ],
     },
   ]),
-  constellation1: ct.talentTem('constellation1'),
+  // Beta 7.3.50 Accord/Grand Accord (4th passive). The stack count is
+  // stacks held: below C6 one is consumed for the single 450% hit here,
+  // at C6 all are consumed for the total in the C6 section. Grand Accord
+  // is 50 Energy utility only, so there is deliberately no Grand toggle.
+  // Xiao only, never a teamBuff.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    { type: 'text', text: ct.ch('betaUi.plungeImpactText') },
+    charConditionalDocument(key, cond.accordFeatheredFight),
+    {
+      type: 'fields',
+      fields: [
+        {
+          title: ct.ch('betaUi.featheredFightPandoField'),
+          fieldRef: formula.accord_feathered_fight.tag,
+        },
+      ],
+    },
+    { type: 'text', text: ct.ch('betaUi.grandEnergyText') },
+  ]),
+  constellation1: ct.talentTem('constellation1', [
+    { type: 'text', text: ct.ch('betaUi.c1EnergyPandoText') },
+  ]),
   constellation2: ct.talentTem('constellation2', [
     charConditionalDocument(key, cond.offField),
+    charConditionalDocument(key, cond.c2DamageTaken),
   ]),
   constellation3: ct.talentTem('constellation3'),
   constellation4: ct.talentTem('constellation4', [
     charConditionalDocument(key, cond.c4BelowHP),
+    { type: 'text', text: ct.ch('betaUi.c4ReductionText') },
   ]),
   constellation5: ct.talentTem('constellation5'),
-  constellation6: ct.talentTem('constellation6'),
+  constellation6: ct.talentTem('constellation6', [
+    {
+      type: 'fields',
+      fields: [
+        {
+          // Total of all consumed stacks (n x 180% ATK), mutually
+          // exclusive with the below-C6 450% hit in lockedPassive.
+          title: ct.ch('betaUi.c6FeatheredTotalField'),
+          fieldRef: formula.accord_c6_feathered_fight.tag,
+        },
+      ],
+    },
+  ]),
 }
 
 export default sheet

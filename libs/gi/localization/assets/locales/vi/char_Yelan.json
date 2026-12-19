@@ -24,6 +24,8 @@
     "c1Cond": "Beta: sau khi Kỹ Năng Nguyên Tố trúng kẻ địch (Tinh Thông Nguyên Tố cả đội +80, 15s)",
     "c2Cond": "Beta, Tiểu Hợp Nghi: số lần mũi tên trúng (tăng sát thương/giới hạn của thiên phú đột phá 2 +4%/lần)",
     "hitCount": "{{count}} lần trúng",
-    "a4TimeCond": "Xúc Xắc Tinh Tế đã tồn tại bao lâu — Thích Nghi Dễ Dàng tự theo Kỹ Năng Nộ (1% + 3,5%/giây, tối đa 50% ở 14 giây; Xúc Xắc tồn tại 15 giây; chọn Tắt khi chưa dùng Nộ, không ghi tay vào Buff Khác)"
+    "a4TimeCond": "Xúc Xắc Tinh Tế đã tồn tại bao lâu — Thích Nghi Dễ Dàng tự theo Kỹ Năng Nộ (1% + 3,5%/giây, tối đa 50% ở 14 giây; Xúc Xắc tồn tại 15 giây; chọn Tắt khi chưa dùng Nộ, không ghi tay vào Buff Khác)",
+    "breakthroughConsumedCond": "Tiểu Hợp Nghi: Xúc Xắc Tinh Tế tấn công phối hợp và tiêu hao Phá Trận để bắn một Mũi Tên Phá Trận Tinh Tế",
+    "c2AccordHitsCond": "Cung mệnh 2, Tiểu Hợp Nghi: số lần Mũi Tên Phá Trận/Mũi Tên Phá Trận Tinh Tế gây sát thương (0–10 lần; hiệu quả tăng sát thương và giới hạn của Thích Nghi Dễ Dàng +4%/lần, tối đa +40%; cần hiệu quả sau Kỹ Năng Nộ đang có)"
   }
 }

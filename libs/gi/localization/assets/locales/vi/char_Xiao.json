@@ -24,6 +24,12 @@
     "c2Cond": "Beta: đang ra trận, đã chịu sát thương (tầng ST Bạo Kích)",
     "c6Field": "Beta: đòn Phấn Vũ mỗi tầng (180% Tấn Công)",
     "c1EnergyText": "Beta: tiêu Phấn Vũ hồi 30 Năng Lượng (hiệu quả phụ, không tính sát thương)",
-    "c4ReductionText": "Beta: trong trạng thái Kỹ Năng Nộ giảm 50% sát thương nhận, HP dưới 50% giảm thêm 20% (hiệu quả phụ, không tính sát thương)"
+    "c4ReductionText": "Beta: trong trạng thái Kỹ Năng Nộ giảm 50% sát thương nhận, HP dưới 50% giảm thêm 20% (hiệu quả phụ, không tính sát thương)",
+    "featheredFightCond": "Beta, Tiểu Hợp Nghi: số tầng Phấn Vũ đang có (0–3; dưới C6 đòn chạm đất Nguyên Tố Phong tiêu hao 1 tầng, ở C6 tiêu hao tất cả)",
+    "c2DamageTakenPandoCond": "Beta C2: số lần Xiao chịu sát thương khi đang ra trận (0–3 tầng; mỗi tầng ST Bạo Kích +25% trong 15s, tối đa +75%)",
+    "featheredFightPandoField": "Beta, Tiểu Hợp Nghi, dưới C6: đòn Phấn Vũ sau khi tiêu hao 1 tầng (450% Tấn Công, bất kể đang có bao nhiêu tầng)",
+    "c6FeatheredTotalField": "Beta C6: tổng sát thương Phấn Vũ sau khi tiêu hao mọi tầng (tổng bằng số tầng × 180% Tấn Công, không phải mỗi tầng một dòng; thay thế đòn 450%)",
+    "offFieldPandoCond": "Xiao ở ngoài sân (Hiệu Quả Nạp Nguyên Tố +25%)",
+    "c1EnergyPandoText": "Beta C1: tiêu hao Phấn Vũ còn hồi 30 Năng Lượng Nguyên Tố, tối đa 1 lần mỗi 15s (hiệu quả phụ, không tính sát thương)."
   }
 }

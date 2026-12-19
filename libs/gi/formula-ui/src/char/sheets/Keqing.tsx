@@ -130,7 +130,32 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.afterBurst),
   ]),
   passive3: ct.talentTem('passive3'),
-  constellation1: ct.talentTem('constellation1'),
+  // Beta 7.3.50 Accord/Grand Accord. `thunderbranded` is the opponent
+  // state that fires the P4 Sublime Starslash (own DMG only, so no
+  // teamBuff); `c4MarkedHit` is the 10s window after an off-field party
+  // member hits a Thunderbranded opponent -- its base half buffs Keqing
+  // alone, but the Accord half buffs every Enlightened party member, so it
+  // must show in Team Settings. Grand Accord only multiplies Keqing's own
+  // hits. Accord itself is derived from the team, never a manual tick.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    charConditionalDocument(key, cond.thunderbranded),
+    {
+      type: 'fields',
+      fields: [
+        {
+          title: ct.ch('betaUi.starslashHit'),
+          fieldRef: formula.accord_sublime_starslash.tag,
+        },
+      ],
+    },
+    charConditionalDocument(key, cond.c4MarkedHit, { teamBuff: true }),
+    charConditionalDocument(key, cond.grandAccordActive),
+  ]),
+  // Beta C1 carries no Accord label (beta7350 + C1 only), and its 10s buff
+  // window outlives the mark, so it is not the `thunderbranded` tick.
+  constellation1: ct.talentTem('constellation1', [
+    charConditionalDocument(key, cond.c1ThunderbrandBuff),
+  ]),
   constellation2: ct.talentTem('constellation2'),
   constellation3: ct.talentTem('constellation3'),
   constellation4: ct.talentTem('constellation4', [

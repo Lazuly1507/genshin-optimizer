@@ -162,6 +162,22 @@ const sheet: UISheet<TalentSheetElementKey> = {
     }),
   ]),
   passive3: ct.talentTem('passive3'),
+  // Beta 7.3.50 Accord/Grand Accord (4th passive); the C2 Accord clause
+  // lives in its own constellation section. Breakthrough consumption and
+  // Grand Accord only move Yelan's own barbs, never team buffs.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    charConditionalDocument(key, cond.breakthroughConsumed),
+    charConditionalDocument(key, cond.grandAccordActive),
+    {
+      type: 'fields',
+      fields: [
+        {
+          title: ct.ch('betaUi.barbHit'),
+          fieldRef: formula.accord_exquisite_barb.tag,
+        },
+      ],
+    },
+  ]),
   constellation1: ct.talentTem('constellation1', [
     {
       type: 'fields',
@@ -172,8 +188,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
         },
       ],
     },
+    // Beta 7.3.50 C1 carries no Accord prefix: flat Elemental Mastery for
+    // all nearby party members after the Skill hits.
+    charConditionalDocument(key, cond.c1AfterSkillHit, { teamBuff: true }),
   ]),
-  constellation2: ct.talentTem('constellation2'),
+  // C2 Accord: barb hits raise the team Adapt With Ease bonus and its
+  // cap, so the count is a team buff.
+  constellation2: ct.talentTem('constellation2', [
+    charConditionalDocument(key, cond.c2AccordStacks, { teamBuff: true }),
+  ]),
   constellation3: ct.talentTem('constellation3'),
   constellation4: ct.talentTem('constellation4', [
     charConditionalDocument(key, cond.c4Stacks, {

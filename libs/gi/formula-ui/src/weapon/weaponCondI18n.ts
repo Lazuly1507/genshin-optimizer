@@ -17,6 +17,13 @@ const byWeapon: Partial<Record<WeaponKey, Record<string, CondSrc>>> = {
   StaffOfHoma: {
     RecklessCinnabar: { sheet: 'lessPercentHP', values: { percent: 50 } },
   },
+  BetaPoleCarpio: {
+    adeptalMelody: { wep: 'betaUi.melodyCond' },
+    adeptalCadence: { wep: 'betaUi.cadenceCond' },
+  },
+  BetaPoleJiegui: {
+    geoContract: { wep: 'betaUi.contractCond' },
+  },
 }
 
 const byName: Record<string, CondSrc> = {

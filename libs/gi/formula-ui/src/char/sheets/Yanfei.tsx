@@ -176,6 +176,13 @@ const sheet: UISheet<TalentSheetElementKey> = {
   ]),
   passive2: ct.talentTem('passive2'),
   passive3: ct.talentTem('passive3'),
+  // Beta 7.3.50 Accord/Grand Accord. Both ticks are Yanfei's own: Sealed
+  // Verdict is the next Charged Attack only, Grand Accord her Pyro DMG
+  // Bonus. The Accord 240% Charged Attack needs no tick of its own.
+  lockedPassive: ct.talentTem('lockedPassive', [
+    charConditionalDocument(key, cond.sealedVerdict),
+    charConditionalDocument(key, cond.grandAccordActive),
+  ]),
   constellation1: ct.talentTem('constellation1'),
   constellation2: ct.talentTem('constellation2', [
     charConditionalDocument(key, cond.c2EnemyHp),
@@ -199,6 +206,9 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'text',
       text: ct.ch('c6.maxSealInc'),
     },
+    // Beta 7.3.50 C6 carries no Accord prefix despite the conditional's
+    // engine name: seals consumed by this Charged Attack, own CRIT Rate.
+    charConditionalDocument(key, cond.accordSealsConsumed),
   ]),
 }
 

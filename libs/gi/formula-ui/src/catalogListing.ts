@@ -117,6 +117,13 @@ function talentCategoryForEntry(
     (allTalentSheetElementKey as readonly string[]).includes(category)
   )
     return category as TalentSheetElementKey
+  // Beta 7.3.50 Accord hits with `move: 'elemental'` get no catalog category
+  // (Chongyun `accord_coordinated_blade`, Zhongli `accord_empyrean_resonance`
+  // / `accord_c6_splendorous_spear`) and used to fall into the optimizer's
+  // unnamed "other" bucket. They belong to the unlocked-passive (Accord)
+  // section. Accord hits that do carry a move category (charged/skill/
+  // plunging/burst, and Ganyu `burst_giant_icicle`) keep it above.
+  if (entry.name.startsWith('accord_')) return 'lockedPassive'
   return undefined
 }
 

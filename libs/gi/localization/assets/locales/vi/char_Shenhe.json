@@ -18,6 +18,11 @@
     "quillHydroText": "Sát thương Nguyên Tố Thủy của nhân vật Khải Huyền cũng kích hoạt Băng Linh.",
     "p2NoteText": "Beta, thiên phú đột phá 2: nhấn và nhấn giữ đều tăng 15% sát thương Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp/Kỹ Năng Nguyên Tố/Kỹ Năng Nộ.",
     "c2NoteText": "Beta, cung mệnh 2, Tiểu Hợp Nghi: model tổng tăng sát thương của thiên phú đột phá 2 là 60% (không phải 75%) — đã gắn cờ, EN/ZH chưa rõ.",
-    "c6Cond": "Beta, Tiểu Hợp Nghi: tự theo tick Băng Linh (đòn kích hoạt Băng Linh ST Bạo Kích +70%, mọi loại đòn; không tick riêng)"
+    "c6Cond": "Beta, Tiểu Hợp Nghi: tự theo tick Băng Linh (đòn kích hoạt Băng Linh ST Bạo Kích +70%, mọi loại đòn; không tick riêng)",
+    "c2AccordCond": "Cung mệnh 2, Tiểu Hợp Nghi: sau khi thi triển Kỹ Năng Nguyên Tố Triệu Tướng Dịch Chú, sát thương Tấn Công Thường, Trọng Kích, Tấn Công Khi Đáp, Kỹ Năng Nguyên Tố và Kỹ Năng Nộ của nhân vật trong đội gần đó tăng 60% (chọn cách thi triển)",
+    "c2AccordTap": "Nhấn (10s)",
+    "c2AccordHold": "Nhấn giữ (15s)",
+    "c6QuillTriggeredCond": "Cung mệnh 6, Tiểu Hợp Nghi: đòn tấn công đang tính kích hoạt Băng Linh (ST Bạo Kích của đòn này tăng 70%, mọi loại đòn)",
+    "c6QuillWindowCond": "Beta, cung mệnh 6, không cần Tiểu Hợp Nghi: trong 10s (nhấn) / 15s (nhấn giữ) sau Kỹ Năng Nguyên Tố, Tấn Công Thường và Trọng Kích của nhân vật trong đội gần đó kích hoạt Băng Linh kể cả khi không sở hữu Băng Linh, không giảm số lần hiệu lực"
   }
 }

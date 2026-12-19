@@ -24,6 +24,12 @@
     "c2Cond": "Beta：在场上并受到伤害（暴击伤害层数）",
     "c6Field": "Beta：每层奋羽一击（180% 攻击力）",
     "c1EnergyText": "Beta：消耗羽战恢复30点能量（功能性，不计入伤害）",
-    "c4ReductionText": "Beta：爆发期间受伤降低50%，生命低于50%时再降低20%（功能性，不计入伤害）"
+    "c4ReductionText": "Beta：爆发期间受伤降低50%，生命低于50%时再降低20%（功能性，不计入伤害）",
+    "featheredFightCond": "Beta 小合仪：当前持有的奋羽层数（0–3；6命以下风元素坠地冲击消耗一层，6命时消耗所有奋羽）",
+    "c2DamageTakenPandoCond": "Beta 2命：魈在场上受到伤害的次数（0–3层；每层暴击伤害+25%，持续15秒，至多+75%）",
+    "featheredFightPandoField": "Beta 小合仪，6命以下：消耗一层奋羽的一击（攻击力450%，无论持有多少层）",
+    "c6FeatheredTotalField": "Beta 6命：消耗所有奋羽的总伤害（合计层数×攻击力180%，不是每层单独一击；替代450%的一击）",
+    "offFieldPandoCond": "魈处于队伍后台（元素充能效率+25%）",
+    "c1EnergyPandoText": "Beta 1命：消耗奋羽时还会为魈恢复30点元素能量，该效果每15秒至多触发一次（功能性，不计入伤害）。"
   }
 }

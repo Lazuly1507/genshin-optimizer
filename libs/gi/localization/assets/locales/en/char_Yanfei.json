@@ -44,6 +44,8 @@
     "accordChargedText": "Charged Attack: 240% of original DMG (independent x2.4).",
     "verdictCond": "Beta Accord: Sealed Verdict follows max Scarlet Seals above automatically (next Charged DMG Bonus +20%; no separate toggle)",
     "c6Cond": "Beta C6 follows Scarlet Seals consumed above automatically (Charged CRIT Rate +5% each; no separate toggle)",
-    "sealCount": "{{count}} seal(s)"
+    "sealCount": "{{count}} seal(s)",
+    "sealedVerdictCond": "Accord: Scarlet Seals reached the maximum, Sealed Verdict active (only the next Charged Attack gains 20% Pyro DMG Bonus)",
+    "c6SealsConsumedCond": "Beta C6: Scarlet Seals consumed by this Charged Attack (0–4 seals; this Charged Attack's CRIT Rate +5% per seal, up to +20%)"
   }
 }

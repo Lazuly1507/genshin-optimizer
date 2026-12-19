@@ -24,6 +24,12 @@
     "c2Cond": "Beta: on-field, took DMG (CRIT DMG stacks)",
     "c6Field": "Beta: Feathered Fight per stack (180% ATK)",
     "c1EnergyText": "Beta: consuming a Feathered Fight restores 30 Energy (utility, not modeled as DMG)",
-    "c4ReductionText": "Beta: 50% DMG reduction during Burst, +20% below 50% HP (utility, not modeled as DMG)"
+    "c4ReductionText": "Beta: 50% DMG reduction during Burst, +20% below 50% HP (utility, not modeled as DMG)",
+    "featheredFightCond": "Beta Accord: Feathered Fight stacks held (0-3; below C6 an Anemo ground impact consumes 1 stack, at C6 it consumes all of them)",
+    "c2DamageTakenPandoCond": "Beta C2: times Xiao took DMG on-field (0-3 stacks; CRIT DMG +25% per stack for 15s, up to +75%)",
+    "featheredFightPandoField": "Beta Accord, below C6: Feathered Fight hit after consuming 1 stack (450% ATK, however many stacks are held)",
+    "c6FeatheredTotalField": "Beta C6: Feathered Fight total after consuming all stacks (stacks x 180% ATK in total, not per stack; replaces the 450% hit)",
+    "offFieldPandoCond": "Xiao is off-field (Energy Recharge +25%)",
+    "c1EnergyPandoText": "Beta C1: consuming Feathered Fight also restores 30 Energy, at most once every 15s (utility, not modeled as DMG)."
   }
 }

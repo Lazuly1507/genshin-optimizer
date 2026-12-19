@@ -190,6 +190,23 @@ const sheet: UISheet<TalentSheetElementKey> = {
     }),
   ]),
   passive3: ct.talentTem('passive3'),
+  // Beta 7.3.50 Accord/Grand Accord, all team-facing: the C2 Accord list
+  // picks the Tap (10s) / Hold (15s) cast behind the +60% party DMG node,
+  // and `c6_quill_triggered` marks the attack being calculated as the one
+  // triggering Icy Quill (+70% CRIT DMG, any move). Grand Accord raises
+  // Shenhe's own ATK, which the Icy Quill flat DMG scales with, so it moves
+  // teammates' numbers too (the Xianyun C2 ATK precedent).
+  lockedPassive: ct.talentTem('lockedPassive', [
+    charConditionalDocument(key, cond.shenhe_skill_variant, {
+      teamBuff: true,
+    }),
+    charConditionalDocument(key, cond.c6_quill_triggered, {
+      teamBuff: true,
+    }),
+    charConditionalDocument(key, cond.grand_accord_active, {
+      teamBuff: true,
+    }),
+  ]),
   constellation1: ct.talentTem('constellation1', [
     {
       type: 'fields',
@@ -209,7 +226,14 @@ const sheet: UISheet<TalentSheetElementKey> = {
     }),
   ]),
   constellation5: ct.talentTem('constellation5'),
-  constellation6: ct.talentTem('constellation6'),
+  // Beta C6 base clause, no Accord gate: the 10/15s window after the Skill
+  // in which Normal/Charged Attacks trigger Icy Quill even without holding
+  // it. Distinct from `c6_quill_triggered` (the Accord +70% CRIT DMG on the
+  // triggering attack) and from the holding-quill tick, which it never
+  // double-counts.
+  constellation6: ct.talentTem('constellation6', [
+    charConditionalDocument(key, cond.c6_quill_window, { teamBuff: true }),
+  ]),
 }
 
 export default sheet

@@ -26,6 +26,11 @@
     "skillResShred": "Giảm kháng Nguyên Tố & Vật Lý của địch",
     "empyreanResShred": "Giảm kháng Nguyên Tố & Vật Lý của địch",
     "c1TwoStelesCond": "Tiểu Hợp Nghi: có ≥2 Vách Đá và Đồng Tâm",
-    "dongTamCond": "Đại Hợp Nghi: đang có Đồng Tâm"
+    "dongTamCond": "Đại Hợp Nghi: đang có Đồng Tâm",
+    "lithicUnityCond": "Tiểu Hợp Nghi: nhân vật ra trận ở gần Vách Đá, đang có Thiên Nham Đồng Tâm",
+    "empyreanResonanceCond": "Tiểu Hợp Nghi: Cộng Hưởng Thiên Cực vừa kích hoạt và trúng kẻ địch (mỗi 1,8s tối đa 1 lần; giảm kháng kéo dài 6s)",
+    "c1StelePairCond": "Cung mệnh 1, Tiểu Hợp Nghi: nhân vật có Thiên Nham Đồng Tâm chịu ảnh hưởng của ít nhất 2 Vách Đá (Cộng Hưởng Thiên Cực bằng 130% sát thương gốc)",
+    "jadeShieldedCond": "Cung mệnh 2, Tiểu Hợp Nghi: được Khiên Ngọc bảo vệ (Bonus Sát Thương +50%)",
+    "splendorousHeavensCond": "Cung mệnh 6, Tiểu Hợp Nghi: đã nhận hiệu quả thương đá khi Vách Đá cộng hưởng, đòn trúng kẻ địch tiếp theo sẽ tiêu hao hiệu quả (mỗi 3,8s tối đa nhận 1 lần)"
   }
 }
