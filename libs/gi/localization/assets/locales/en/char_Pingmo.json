@@ -23,6 +23,21 @@
     "c2Text": "Cleansing DMG increase becomes 150% (applied to the 1 stack consumed per hit under Elemental Skill). Accord shares stacks with all other characters.",
     "c4Cond": "Enigma manifestation: enemy DEF -30% (6s)",
     "c6CritCond": "Just gained Cleansing: CRIT DMG +100% (3s)",
-    "c6BurstCond": "After Burst: Normal Attack flat DMG +360% ATK (8s, up to 7 hits)"
+    "c6BurstCond": "After Burst: Normal Attack flat DMG +360% ATK (8s, up to 7 hits)",
+    "cleansingPandoCond": "Has Cleansing for the hit being calculated (1 stack consumed per hit; flat/base DMG from Pingmo's ATK, ATK counted capped at 2,500, C1 3,000, C2 effect 150%; Accord shares it with other Enlightened characters, C2 with all teammates)",
+    "offFieldPandoCond": "Pingmo is off-field (her own Cleansing applies to her Elemental Skill/Burst instead of Normal/Charged/Plunging Attacks; teammates follow who is active automatically)",
+    "panoramaPandoCond": "Preserved Panorama active (10s after all 3 vista types manifest within 6s, or on casting Burst — tick this state itself; all nearby party members gain 1.6% All Elemental DMG Bonus per 100 of Pingmo's ATK, up to 40%, Physical excluded)",
+    "c1VistaPandoCond": "C1 vista stacks currently active (0–3; Pingmo's ATK +10% each for 6s, at most 1 per vista type)",
+    "c6CritPandoCond": "Within 3s after gaining Cleansing (CRIT DMG +100% for Pingmo and, through Accord, teammates who received Cleansing — all teammates at C6)",
+    "c6BurstPandoCond": "Within 8s after Burst, before 7 Normal Attack damage instances (Hydro infusion; Normal Attack flat DMG equal to 360% of Pingmo's ATK, no Cleansing ATK cap; Preserved Panorama is its own tick)",
+    "cleansingOnFieldField": "Cleansing Flat DMG, On-Field Normal/Charged/Plunging (per stack consumed)",
+    "cleansingOffFieldField": "Cleansing Flat DMG, Off-Field Elemental Skill/Burst (per stack consumed)",
+    "burstLotusField": "Lake Lotus DMG",
+    "burstPavilionField": "Mountain Pavilion DMG",
+    "burstTreeField": "Arbored Zithersong DMG",
+    "burstTreeIntervalField": "Arbored Zithersong Creation Interval",
+    "a1PandoNoteText": "Utility only: each other Liyue character (max 2) cuts Enigma creation intervals and manifestation trigger CDs by 0.4s. The intervals shown on this sheet are the base values.",
+    "c1PandoNoteText": "C1 also raises the ATK counted for Cleansing to 3,000, and with the Ascension 4 Talent unlocked, Preserved Panorama grants Pingmo another 20% ATK — this switches with the Preserved Panorama tick itself, with no separate tick.",
+    "accordPandoNoteText": "Pingmo counts as both Radiant Yang and Profound Yin, so Accord is on whenever she is in the party and Beta is on; the Cleansing tick under Elemental Skill also grants the shared stacks. Grand Accord additionally needs another Enlightened character and grants 30% ATK only to Pingmo and other Enlightened characters."
   }
 }

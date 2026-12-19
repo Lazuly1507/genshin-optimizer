@@ -3,14 +3,14 @@ import {
   isTagField,
 } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey, WeaponKey } from '@genshin-optimizer/gi/consts'
-import { conditionals } from '@genshin-optimizer/gi/formula'
+import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
 import { theme } from '@genshin-optimizer/gi/theme'
 import { ThemeProvider } from '@mui/material'
 import { render } from '@testing-library/react'
 import { createInstance } from 'i18next'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { ReactNode } from 'react'
+import { isValidElement, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { describe, expect, it } from 'vitest'
 import { WeaponCondName } from '../weapon/weaponCondLabel'
@@ -30,10 +30,13 @@ import { uiSheets } from './sheets'
  * against the real locale files, and requires the rendered text to be the
  * intended string, not merely some non-empty string.
  *
- * Scope is the 41 Beta 7.3.50 character conditionals, the 3 beta polearm
- * ticks, their list values, and the 9 pre-existing Ganyu/Xiao conds mapped in
- * the same batch. Xianyun's pre-existing `a1Stacks` / `a4HasStacks` /
- * `c2AfterSkill` / `c6SkyladderUses` are deliberately NOT guarded here: they
+ * Scope is the 56 Beta 7.3.50 character conditionals (41 from Chặng 7-2 plus
+ * pure-beta Pingmo's 8 and Qingping's 7 from Chặng 7-3), the 3 beta polearm
+ * ticks, their list values, the 9 pre-existing Ganyu/Xiao conds mapped in
+ * 7-2, and every Pingmo/Qingping formula label (23 + 18 nodes, taken in
+ * reverse from the engine, so a node with no field or a field whose title
+ * key is missing in a locale fails here). Xianyun's pre-existing `a1Stacks` /
+ * `a4HasStacks` / `c2AfterSkill` / `c6SkyladderUses` are NOT guarded: they
  * still humanize, and fixing them needs new strings (`c2AfterSkill` has no
  * key in any locale, and chs `char_Xianyun` has none of `a1Cond` / `a4Cond` /
  * `c6Cond`), so it is a separate decision, not a mapping.
@@ -109,6 +112,22 @@ const BETA_CONDS = [
   ['Xianyun', 'c6DefShred', 'char_Xianyun', 'betaUi.c6DefShredCond'],
   ['Xianyun', 'activeElement', 'char_Xianyun', 'betaUi.activeElementCond'],
   ['Xianyun', 'grandAccordActive', 'char_Xianyun', 'beta.grandAccordName'],
+  // Chặng 7-3 pure-beta characters: every engine conditional they have.
+  ['Pingmo', 'cleansing', 'char_Pingmo', 'betaUi.cleansingPandoCond'],
+  ['Pingmo', 'offField', 'char_Pingmo', 'betaUi.offFieldPandoCond'],
+  ['Pingmo', 'panorama', 'char_Pingmo', 'betaUi.panoramaPandoCond'],
+  ['Pingmo', 'c1VistaStacks', 'char_Pingmo', 'betaUi.c1VistaPandoCond'],
+  ['Pingmo', 'c4Vista', 'char_Pingmo', 'betaUi.c4Cond'],
+  ['Pingmo', 'c6CleansingCrit', 'char_Pingmo', 'betaUi.c6CritPandoCond'],
+  ['Pingmo', 'c6AfterBurst', 'char_Pingmo', 'betaUi.c6BurstPandoCond'],
+  ['Pingmo', 'grandAccordActive', 'char_Pingmo', 'beta.grandAccordName'],
+  ['Qingping', 'a1CritStacks', 'char_Qingping', 'betaUi.a1CritPandoCond'],
+  ['Qingping', 'a1DmgStacks', 'char_Qingping', 'betaUi.a1DmgPandoCond'],
+  ['Qingping', 'a1ErStacks', 'char_Qingping', 'betaUi.a1ErPandoCond'],
+  ['Qingping', 'a4Capture', 'char_Qingping', 'betaUi.a4CapturePandoCond'],
+  ['Qingping', 'blackStone', 'char_Qingping', 'betaUi.blackStonePandoCond'],
+  ['Qingping', 'c2Stacks', 'char_Qingping', 'betaUi.c2PandoCond'],
+  ['Qingping', 'grandAccordActive', 'char_Qingping', 'beta.grandAccordName'],
 ] as const satisfies readonly (readonly [
   CharacterKey,
   string,
@@ -156,7 +175,7 @@ const WEAPON_CONDS = [
   ],
 ] as const satisfies readonly (readonly [WeaponKey, string, string, string])[]
 
-/** Every locale key 7-2 added, field/note strings included. */
+/** Every locale key 7-2 and 7-3 added, field/note strings included. */
 const NEW_KEYS: Record<string, string[]> = {
   char_Ganyu: [
     'betaUi.a4EnlightenedNoteText',
@@ -178,6 +197,38 @@ const NEW_KEYS: Record<string, string[]> = {
     'betaUi.umbraPandoCond',
   ],
   char_Keqing: ['betaUi.c4MarkedHitCond', 'betaUi.thunderbrandedCond'],
+  char_Pingmo: [
+    'betaUi.a1PandoNoteText',
+    'betaUi.accordPandoNoteText',
+    'betaUi.burstLotusField',
+    'betaUi.burstPavilionField',
+    'betaUi.burstTreeField',
+    'betaUi.burstTreeIntervalField',
+    'betaUi.c1PandoNoteText',
+    'betaUi.c1VistaPandoCond',
+    'betaUi.c6BurstPandoCond',
+    'betaUi.c6CritPandoCond',
+    'betaUi.cleansingOffFieldField',
+    'betaUi.cleansingOnFieldField',
+    'betaUi.cleansingPandoCond',
+    'betaUi.offFieldPandoCond',
+    'betaUi.panoramaPandoCond',
+  ],
+  char_Qingping: [
+    'betaUi.a1CritPandoCond',
+    'betaUi.a1DmgPandoCond',
+    'betaUi.a1ErPandoCond',
+    'betaUi.a1NoteText',
+    'betaUi.a4CaptureNoteText',
+    'betaUi.a4CapturePandoCond',
+    'betaUi.accordGrandNoteText',
+    'betaUi.blackStonePandoCond',
+    'betaUi.burstNoteText',
+    'betaUi.c2NoteText',
+    'betaUi.c2PandoCond',
+    'betaUi.captureNoteText',
+    'betaUi.capturePandoField',
+  ],
   char_Shenhe: [
     'betaUi.c2AccordCond',
     'betaUi.c2AccordHold',
@@ -214,6 +265,8 @@ const ACCORD_ROSTER = [
   'Ganyu',
   'HuTao',
   'Keqing',
+  'Pingmo',
+  'Qingping',
   'Shenhe',
   'Xianyun',
   'Xiao',
@@ -222,7 +275,11 @@ const ACCORD_ROSTER = [
   'Zhongli',
 ] as const satisfies readonly CharacterKey[]
 
-/** The 10 Beta 7.3.50 damage formulas that need a sheet field. */
+/**
+ * The 10 Beta 7.3.50 damage formulas added to pre-existing characters that
+ * need a sheet field. Pingmo/Qingping are not listed node by node here:
+ * `PURE_BETA` below takes their whole engine formula set in reverse.
+ */
 const BETA_FIELDS = [
   ['Chongyun', 'accord_coordinated_blade'],
   ['Ganyu', 'burst_giant_icicle'],
@@ -236,6 +293,12 @@ const BETA_FIELDS = [
   ['Zhongli', 'accord_c6_splendorous_spear'],
 ] as const satisfies readonly (readonly [CharacterKey, string])[]
 
+/** Chặng 7-3 pure-beta characters: [character, engine formulas, conds]. */
+const PURE_BETA = [
+  ['Pingmo', 23, 8],
+  ['Qingping', 18, 7],
+] as const satisfies readonly (readonly [CharacterKey, number, number])[]
+
 const NAMESPACES = [
   'sheet',
   'sheet_gen',
@@ -243,6 +306,8 @@ const NAMESPACES = [
   'weapon_BetaPoleCarpio',
   'weapon_BetaPoleJiegui',
   ...ACCORD_ROSTER.map((key) => `char_${key}`),
+  // Pingmo/Qingping field titles also read `_gen` skillParams.
+  ...PURE_BETA.map(([key]) => `char_${key}_gen`),
 ]
 
 function localeFile(loc: string, ns: string): Record<string, unknown> {
@@ -346,10 +411,10 @@ function expectRealLabel(
   expect(text, where).toBe(expected)
 }
 
-describe('Beta 7.3.50 conditional labels (Chặng 7-2)', () => {
-  it('covers 41 beta conds, 3 polearm ticks and 10 damage fields', () => {
-    expect(BETA_CONDS).toHaveLength(41)
-    expect(new Set(BETA_CONDS.map(([c, n]) => `${c}.${n}`)).size).toBe(41)
+describe('Beta 7.3.50 conditional labels (Chặng 7-2 + 7-3)', () => {
+  it('covers 56 beta conds, 3 polearm ticks and 10 damage fields', () => {
+    expect(BETA_CONDS).toHaveLength(56)
+    expect(new Set(BETA_CONDS.map(([c, n]) => `${c}.${n}`)).size).toBe(56)
     expect(WEAPON_CONDS).toHaveLength(3)
     expect(BETA_FIELDS).toHaveLength(10)
     // Every named conditional is a real engine conditional, not a typo that
@@ -362,7 +427,7 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2)', () => {
   })
 
   it.each(LOCALES)(
-    'renders the intended %s string for all 41 beta + 9 old conds',
+    'renders the intended %s string for all 56 beta + 9 old conds',
     async (loc) => {
       const rows: [string, ReactNode][] = [
         ...BETA_CONDS.map(
@@ -507,8 +572,8 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2)', () => {
         ])
         checked++
       }
-    expect(checked).toBe(40)
-    // The one interpolated label in this batch: Xiao's C4 HP threshold.
+    expect(checked).toBe(68)
+    // The one interpolated label in these batches: Xiao's C4 HP threshold.
     for (const loc of LOCALES)
       expect(
         placeholders(lookup(loc, 'sheet', 'lessPercentHP') as string)
@@ -541,5 +606,87 @@ describe('Beta 7.3.50 conditional labels (Chặng 7-2)', () => {
             `${character}.${name} fields`
           ).toHaveLength(1)
     }
+    // Reverse check for the pure-beta sheets: the documented conditionals
+    // are exactly the engine's, each once — no missing tick, no duplicate
+    // document, no tick the engine does not have.
+    for (const [character, , condCount] of PURE_BETA) {
+      const engine = Object.keys(
+        (conditionals as unknown as Record<string, Record<string, unknown>>)[
+          character
+        ]!
+      )
+      expect(engine, `${character} engine conds`).toHaveLength(condCount)
+      expect(
+        [...collectConditionalNames(uiSheets[character]!)].sort(),
+        `${character} conditional documents`
+      ).toEqual([...engine].sort())
+      expect(
+        BETA_CONDS.filter(([owner]) => owner === character),
+        `${character} guarded conds`
+      ).toHaveLength(condCount)
+    }
   })
+
+  it.each(LOCALES)(
+    'renders all 23 Pingmo + 18 Qingping formula labels in %s',
+    async (loc) => {
+      // Taken in reverse from the engine formula set, not a hand list: a
+      // node with no sheet field, a second field for one node, or a field
+      // for a node the engine does not have all break the sorted equality.
+      const rows: [string, ReactNode][] = []
+      const titles: [string, string, string, string][] = []
+      for (const [character, formulaCount] of PURE_BETA) {
+        const engine = Object.keys(
+          (formulas as unknown as Record<string, Record<string, unknown>>)[
+            character
+          ]!
+        )
+        expect(engine, `${character} engine formulas`).toHaveLength(
+          formulaCount
+        )
+        const fields = collectFieldRefs(uiSheets[character]!)
+        // Plain tag fields only, so every node carries its own title.
+        expect(
+          fields.every(isTagField),
+          `${character} tag fields`
+        ).toBe(true)
+        const tagFields = fields.filter(isTagField)
+        expect(
+          tagFields.map(({ fieldRef }) => fieldRef.name).sort(),
+          `${character} fields vs engine`
+        ).toEqual([...engine].sort())
+        for (const { title, fieldRef } of tagFields) {
+          // Titles are `Translate` elements; a bare string here would be an
+          // unlocalized label, and ns/key18 name the intended string.
+          expect(isValidElement(title), `${character}.${fieldRef.name} title`)
+            .toBe(true)
+          const { ns, key18 } = (title as { props: Record<string, string> })
+            .props
+          expect(ns, `${character}.${fieldRef.name} ns`).toBeTruthy()
+          expect(key18, `${character}.${fieldRef.name} key`).toBeTruthy()
+          rows.push([`${character}.${fieldRef.name}`, title])
+          // `name` is set: the sorted equality above matched it to the engine.
+          titles.push([character, fieldRef.name!, ns!, key18!])
+        }
+      }
+      expect(titles).toHaveLength(41)
+      const text = await renderRows(loc, rows)
+      for (const [character, name, ns, key] of titles) {
+        const where = `${loc} ${character}.${name}`
+        // Exact locale string, and the negative checks inside: not empty,
+        // not the humanized node name, not the raw name, no `{{` left.
+        expectRealLabel(
+          text[`${character}.${name}`]!,
+          name,
+          renderedText(loc, ns, key),
+          where
+        )
+        // A missing key renders as the key itself in i18next.
+        expect(text[`${character}.${name}`], `${where} raw key`).not.toBe(key)
+        expect(text[`${character}.${name}`], `${where} raw ns:key`).not.toBe(
+          `${ns}:${key}`
+        )
+      }
+    }
+  )
 })

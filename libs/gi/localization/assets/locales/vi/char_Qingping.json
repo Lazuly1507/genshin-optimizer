@@ -23,6 +23,19 @@
     "c1Text": "Bàn Cờ kéo dài thêm 6s, cứ mỗi 3s đặt thêm 1 Quân Trắng (tiện ích, không model số sát thương).",
     "c2Cond": "Bắt Quân: tầng sát thương gây ra +25%",
     "c4Text": "Đặt Quân Trắng hồi 5 Năng Lượng Nguyên Tố, mỗi 6s tối đa 1 lần (tiện ích, không model số sát thương).",
-    "c6Text": "Tri Cơ thành 150% hiệu quả gốc (đã tính vào các tầng Tri Cơ ở thiên phú đột phá 1)."
+    "c6Text": "Tri Cơ thành 150% hiệu quả gốc (đã tính vào các tầng Tri Cơ ở thiên phú đột phá 1).",
+    "blackStonePandoCond": "Kẻ địch bị đòn Bắt Quân này đánh trúng đang mang Quân Đen (phần % Tấn Công của Quân Đen cộng thẳng vào hệ số của riêng đòn Bắt Quân này — không phải Bonus Sát Thương; mỗi kẻ địch mỗi Bàn Cờ tối đa 1 Quân Đen, không cộng dồn)",
+    "a1DmgPandoCond": "Số tầng Bonus Sát Thương của Tri Cơ đang có (0–6; mỗi tầng +4% Bonus Sát Thương cho mọi sát thương của Qingping, cung mệnh 6 là 6%; trần 4 tầng, Tiểu Hợp Nghi là 6 tầng)",
+    "a1CritPandoCond": "Số tầng Tỷ Lệ Bạo Kích của Tri Cơ đang có (0–6; mỗi tầng +4% Tỷ Lệ Bạo Kích, cung mệnh 6 là 6%; trần 4 tầng, Tiểu Hợp Nghi là 6 tầng)",
+    "a1ErPandoCond": "Số tầng Hiệu Quả Nạp của Tri Cơ đang có (0–6; mỗi tầng +4% Hiệu Quả Nạp Nguyên Tố, cung mệnh 6 là 6%; trần 4 tầng, Tiểu Hợp Nghi là 6 tầng)",
+    "a4CapturePandoCond": "Đòn Bắt Quân này là đòn đầu tiên sau Kỹ Năng Nộ (hệ số của đòn được tăng lên thành 444% Tấn Công, thay thế dòng Bắt Quân trong bảng thiên phú — không phải cộng thêm 444%)",
+    "c2PandoCond": "Số tầng cung mệnh 2 từ các đòn Bắt Quân đã trúng trong Bàn Cờ này (0–3; mỗi tầng +25% Bonus Sát Thương chỉ cho đòn Bắt Quân, đến khi Bàn Cờ kết thúc)",
+    "capturePandoField": "Sát Thương Bắt Quân (một đòn; thay đổi theo tick Quân Đen, thiên phú đột phá 4 và cung mệnh 2)",
+    "captureNoteText": "Beta: tiêu hao 4 Quân Trắng sẽ kích hoạt Bắt Quân, có thể lặp lại khi Bàn Cờ còn tồn tại. Bắt Quân được tính là sát thương Kỹ Năng Nguyên Tố (văn bản gốc không có câu \"được xem là\" rõ ràng — giả định beta). Phần Quân Đen không phải một đòn riêng: nó nằm trong hệ số Bắt Quân ở trên khi tick Quân Đen bật. Thời gian duy trì Bàn Cờ đã gồm +6s của cung mệnh 1.",
+    "burstNoteText": "Beta: Kỹ Năng Nộ chỉ đặt Quân Trắng khi đã có Bàn Cờ. Việc vây bắt Quân Đen khi thi triển Kỹ Năng Nộ chưa được tính: văn bản gốc không xác định sát thương của nó, nên giữ ở trạng thái chờ thay vì đoán.",
+    "a1NoteText": "Mỗi Quân Trắng ngẫu nhiên cho 1 trong 3 loại hiệu quả, nên ba số tầng độc lập với nhau và mỗi loại có trần riêng đến khi Bàn Cờ kết thúc. Thanh chọn lên tới 6, nhưng tầng 5–6 chỉ tính khi có Tiểu Hợp Nghi. Mức 150% của cung mệnh 6 đã nằm trong các tầng này, và Đại Hợp Nghi chia từ chính các tầng này — không có tick thủ công riêng.",
+    "a4CaptureNoteText": "Giả định beta: thiên phú đột phá 4 thay thế dòng Bắt Quân trước, rồi phần Quân Đen mới cộng vào sau (Kỹ Năng Nguyên Tố cấp 10: 444% + 403,2% = 847,2% Tấn Công). Nếu hiểu 444% là trần của tổng thì mâu thuẫn với cách diễn đạt \"tăng lên thành\" trong bản tiếng Trung: Bắt Quân có Quân Đen ở cấp 10 đã là 619,2% khi chưa có thiên phú đột phá 4.",
+    "accordGrandNoteText": "Tiểu Hợp Nghi không có tick riêng: khi đội có ít nhất 1 nhân vật Hiển Dương và 1 nhân vật Động Âm, nó chỉ tăng trần mỗi loại hiệu quả Tri Cơ từ 4 lên 6 tầng. Đại Hợp Nghi: mọi nhân vật Khải Huyền khác nhận 75% cả ba hiệu quả Tri Cơ hiện có của Qingping, tính sau trần tầng và cung mệnh 6; Qingping giữ 100%, không bao giờ thành 175%. Hãy đặt số tầng ở mục thiên phú đột phá 1.",
+    "c2NoteText": "Giả định beta: phạm vi trong bản tiếng Trung chưa rõ. Ở đây +25% mỗi tầng chỉ áp dụng cho đòn Bắt Quân; cách hiểu còn lại là Bonus Sát Thương cho mọi sát thương của Qingping."
   }
 }

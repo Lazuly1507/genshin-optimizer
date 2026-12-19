@@ -9,12 +9,18 @@ import { weaponCondI18nCandidates } from '../weapon/weaponCondI18n'
 import { allTalentSheetElementKey } from './consts'
 import { charTemplates, talentSheetElement } from './util'
 
-/** Beta 7.3.50 Enlightened roster whose Accord text is the 4th passive. */
+/**
+ * Beta 7.3.50 Enlightened roster whose Accord text is the 4th passive,
+ * including the pure-beta Pingmo/Qingping (Chặng 7-3), whose kit is ungated
+ * but whose Accord/Grand Accord text is still the `_gen` lockedPassive.
+ */
 const accordKeys = [
   'Chongyun',
   'Ganyu',
   'HuTao',
   'Keqing',
+  'Pingmo',
+  'Qingping',
   'Shenhe',
   'Xianyun',
   'Xiao',

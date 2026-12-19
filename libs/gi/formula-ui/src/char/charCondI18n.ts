@@ -233,6 +233,47 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
   Noelle: {
     SweepingTime: { chg: 'burst.name' },
   },
+  // Beta 7.3.50 pure-beta characters (Chặng 7-3), same rule as 7-2 above:
+  // a WR string only where it matches the Pando control, otherwise a
+  // Pando-only key (never edited in place, the WR sheet still renders it).
+  Pingmo: {
+    // WR cleansingCond is a stacks-held slider, the wrong control type:
+    // Pando's is one bool for the hit being calculated, 1 stack consumed.
+    cleansing: { ch: 'betaUi.cleansingPandoCond' },
+    // No WR string; only Pingmo's own branch, teammates follow the active
+    // character automatically.
+    offField: { ch: 'betaUi.offFieldPandoCond' },
+    // WR p2Cond says Panorama turns on automatically after Burst and the
+    // team buff is auto-applied; Pando has no timeline, so the state itself
+    // is the manual tick (the C6 post-Burst tick does not switch it).
+    panorama: { ch: 'betaUi.panoramaPandoCond' },
+    // WR c1Cond misses 0-3 / 6s / at most 1 stack per vista type.
+    c1VistaStacks: { ch: 'betaUi.c1VistaPandoCond' },
+    // WR string matches the control as-is (enemy DEF -30%, 6s).
+    c4Vista: { ch: 'betaUi.c4Cond' },
+    // WR c6CritCond omits the teammates who received Cleansing via Accord;
+    // c6BurstCond omits the Hydro infusion, the missing Cleansing ATK cap
+    // and that Panorama stays its own tick.
+    c6CleansingCrit: { ch: 'betaUi.c6CritPandoCond' },
+    c6AfterBurst: { ch: 'betaUi.c6BurstPandoCond' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
+  },
+  Qingping: {
+    // WR tri*Cond miss the 0-6 slider range and C6's 6% per stack.
+    a1CritStacks: { ch: 'betaUi.a1CritPandoCond' },
+    a1DmgStacks: { ch: 'betaUi.a1DmgPandoCond' },
+    a1ErStacks: { ch: 'betaUi.a1ErPandoCond' },
+    // WR p2Cond says flat DMG +444% ATK; the multiplier is raised TO 444%,
+    // replacing the Capture line, never +444% on top.
+    a4Capture: { ch: 'betaUi.a4CapturePandoCond' },
+    // WR blackstoneCond calls it a flat DMG increase (its note even applies
+    // it to every Skill hit); the % ATK sits inside this Capture's
+    // multiplier only, one stone per enemy per Game Board.
+    blackStone: { ch: 'betaUi.blackStonePandoCond' },
+    // WR c2Cond misses 0-3, Capture-hit-only scope and the Game Board end.
+    c2Stacks: { ch: 'betaUi.c2PandoCond' },
+    grandAccordActive: { ch: 'beta.grandAccordName' },
+  },
   Qiqi: {
     lockRevelation: { sheet: 'revelation.done' },
     lockStellarRadianceSc: { sheet: 'elementalReaction.polestar.inside' },

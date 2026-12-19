@@ -23,6 +23,21 @@
     "c2Text": "Hiệu quả tăng sát thương của Địch Trần thành 150% (đã tính vào phần tiêu hao 1 tầng mỗi đòn ở mục Kỹ Năng Nguyên Tố). Tiểu Hợp Nghi chia tầng cho mọi nhân vật khác.",
     "c4Cond": "Nguyên Hư hiển hóa: Phòng Ngự địch -30% (6s)",
     "c6CritCond": "Vừa nhận Địch Trần: Sát Thương Bạo Kích +100% (3s)",
-    "c6BurstCond": "Sau Kỹ Năng Nộ: Tấn Công Thường tăng phẳng 360% Tấn Công (8s, tối đa 7 lần đánh)"
+    "c6BurstCond": "Sau Kỹ Năng Nộ: Tấn Công Thường tăng phẳng 360% Tấn Công (8s, tối đa 7 lần đánh)",
+    "cleansingPandoCond": "Đang có Địch Trần cho đòn đang tính (mỗi đòn tiêu hao 1 tầng; sát thương cộng phẳng theo Tấn Công của Pingmo, giới hạn Tấn Công được tính 2500, C1 3000, C2 hiệu quả 150%; Tiểu Hợp Nghi chia cho nhân vật Khải Huyền khác, C2 chia cho mọi đồng đội)",
+    "offFieldPandoCond": "Pingmo ở ngoài sân (Địch Trần của chính Pingmo áp cho Kỹ Năng Nguyên Tố/Nộ thay vì Tấn Công Thường/Trọng Kích/Tấn Công Khi Đáp; đồng đội tự theo nhân vật đang ra trận)",
+    "panoramaPandoCond": "Tồn Phục Chân Cảnh đang có hiệu lực (10s sau khi hiển hóa đủ 3 loại cảnh sắc trong 6s, hoặc khi thi triển Kỹ Năng Nộ — tick chính trạng thái này; mọi nhân vật ở gần trong đội nhận 1.6% Bonus Sát Thương mọi Nguyên Tố mỗi 100 Tấn Công của Pingmo, tối đa 40%, không áp cho Vật Lý)",
+    "c1VistaPandoCond": "Số tầng cảnh sắc C1 đang có hiệu lực (0–3; mỗi tầng Tấn Công của Pingmo +10% trong 6s, mỗi loại cảnh sắc tối đa 1 tầng)",
+    "c6CritPandoCond": "Trong 3s sau khi nhận Địch Trần (Sát Thương Bạo Kích +100% cho Pingmo và, qua Tiểu Hợp Nghi, đồng đội đã nhận Địch Trần — ở C6 là mọi đồng đội)",
+    "c6BurstPandoCond": "Trong 8s sau Kỹ Năng Nộ, trước khi Tấn Công Thường gây sát thương 7 lần (đính kèm Nguyên Tố Thủy; Tấn Công Thường tăng phẳng bằng 360% Tấn Công của Pingmo, không chịu giới hạn Tấn Công của Địch Trần; Tồn Phục Chân Cảnh là tick riêng)",
+    "cleansingOnFieldField": "Sát Thương Cộng Phẳng Địch Trần, Trên Sân Thường/Trọng Kích/Khi Đáp (mỗi tầng tiêu hao)",
+    "cleansingOffFieldField": "Sát Thương Cộng Phẳng Địch Trần, Ngoài Sân Kỹ Năng Nguyên Tố/Nộ (mỗi tầng tiêu hao)",
+    "burstLotusField": "Sát Thương Trì Trung Hà",
+    "burstPavilionField": "Sát Thương Sơn Trung Đình",
+    "burstTreeField": "Sát Thương Thụ Hạ Cầm",
+    "burstTreeIntervalField": "Khoảng Cách Tạo Thụ Hạ Cầm",
+    "a1PandoNoteText": "Chỉ là hiệu quả phụ: mỗi nhân vật Liyue khác (tối đa 2) giảm 0.4s khoảng cách tạo Nguyên Hư và thời gian chờ kích hoạt hiển hóa. Các khoảng cách hiển thị trên trang này là giá trị gốc.",
+    "c1PandoNoteText": "C1 còn nâng giới hạn Tấn Công được tính cho Địch Trần lên 3000, và khi đã mở khóa Thiên Phú Đột Phá 4, Tồn Phục Chân Cảnh khiến Tấn Công của chính Pingmo tăng thêm 20% — hiệu quả này tự bật/tắt theo tick Tồn Phục Chân Cảnh, không có tick riêng.",
+    "accordPandoNoteText": "Pingmo đồng thời được xem là nhân vật Hiển Dương và Động Âm, nên Tiểu Hợp Nghi luôn bật khi Pingmo ở trong đội và Beta đang bật; tick Địch Trần ở mục Kỹ Năng Nguyên Tố cũng ban luôn số tầng được chia. Đại Hợp Nghi cần thêm một nhân vật Khải Huyền khác và chỉ tăng 30% Tấn Công cho Pingmo cùng các nhân vật Khải Huyền khác."
   }
 }
