@@ -270,7 +270,7 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     // it to every Skill hit); the % ATK sits inside this Capture's
     // multiplier only, one stone per enemy per Game Board.
     blackStone: { ch: 'betaUi.blackStonePandoCond' },
-    // WR c2Cond misses 0-3, Capture-hit-only scope and the Game Board end.
+    // WR c2Cond misses 0-3, the all-DMG scope and the Game Board end.
     c2Stacks: { ch: 'betaUi.c2PandoCond' },
     grandAccordActive: { ch: 'beta.grandAccordName' },
   },

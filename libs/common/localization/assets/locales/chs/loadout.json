@@ -58,7 +58,7 @@
     "mltTargets": "自定义多目标"
   },
   "loadoutDelModal": {
-    "title": "删除配装：<1>{{name}}</１>？",
+    "title": "删除配装：<1>{{name}}</1>？",
     "desc": "删除配装还将删除以下数据：",
     "mTargets": "所有自定义多目标：",
     "bonus": "额外属性：",

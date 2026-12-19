@@ -9554,7 +9554,7 @@ export const formulas = {
         qt: 'formula',
         q: 'dmg',
         sheet: 'Chongyun',
-        move: 'elemental',
+        move: 'skill',
         ele: 'cryo',
         name: 'accord_coordinated_blade',
       },

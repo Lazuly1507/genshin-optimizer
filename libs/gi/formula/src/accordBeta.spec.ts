@@ -60,7 +60,8 @@ const formula = (
       src: member,
       dst: member,
       name: key,
-      move: 'elemental',
+      // Coordinated blade is Skill DMG; Zhongli's two stay elemental.
+      move: isZhongli ? 'elemental' : 'skill',
       ele,
       sheet: isZhongli ? 'Zhongli' : 'Chongyun',
     })
@@ -133,7 +134,7 @@ describe('Accord beta numeric behavior', () => {
     expect(formula(off, '0', 'accord_coordinated_blade')).toBe(0)
     expect(premod(off, '0', 'dmg_skill')).toBe(0)
     expect(premod(off, '0', 'critDMG_')).toBeCloseTo(0.5)
-    const expectedHit = 0.4 * 3.6558 * on.withTag({ src: '0' }).compute(own.final.atk).val
+    const expectedHit = 0.4 * 3.65585 * on.withTag({ src: '0' }).compute(own.final.atk).val
     expect(formula(on, '0', 'accord_coordinated_blade')).toBeCloseTo(expectedHit, 6)
     expect(premod(on, '0', 'dmg_skill')).toBeCloseTo(1)
     expect(premod(on, '0', 'critDMG_')).toBeCloseTo(1.1)
@@ -146,7 +147,12 @@ describe('Accord beta numeric behavior', () => {
       ['Shenhe', 0, 'grand_accord_active', 1], ['Shenhe', 0, 'c6_quill_triggered', 1],
     ])
     expect(premod(solo, '0', 'atk_')).toBeCloseTo(0.288)
-    expect(premod(duo, '1', 'critDMG_')).toBeCloseTo(1.2)
+    // C6 +70% is only the quill-triggering attack: bare critDMG_ stays
+    // 0.5, a Cryo Skill hit reads 1.2, Physical never does.
+    expect(premod(duo, '1', 'critDMG_')).toBeCloseTo(0.5)
+    expect(duo.withTag({ src: '1', ele: 'cryo', move: 'skill' }).compute(own.premod.critDMG_).val).toBeCloseTo(1.2)
+    expect(duo.withTag({ src: '1', ele: 'physical', move: 'skill' }).compute(own.premod.critDMG_).val).toBeCloseTo(0.5)
+    expect(duo.withTag({ src: '1', ele: 'cryo', move: 'elemental' }).compute(own.premod.critDMG_).val).toBeCloseTo(0.5)
     expect(premod(duo, '0', 'atk_')).toBeCloseTo(0.588)
   })
 
@@ -280,10 +286,10 @@ describe('Accord beta numeric behavior', () => {
       [{ key: 'Shenhe' }, { key: 'Chongyun' }, { key: 'Amber' }],
       [['Shenhe', 0, 'quill', 1]]
     )
-    const chongyunCryo = accordTeam.withTag({ src: '1' }).compute(own.formula.base.cryo).val
-    const chongyunHydro = accordTeam.withTag({ src: '1' }).compute(own.formula.base.hydro).val
-    const amberCryo = accordTeam.withTag({ src: '2' }).compute(own.formula.base.cryo).val
-    const amberHydro = accordTeam.withTag({ src: '2' }).compute(own.formula.base.hydro).val
+    const chongyunCryo = accordTeam.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.cryo).val
+    const chongyunHydro = accordTeam.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.hydro).val
+    const amberCryo = accordTeam.withTag({ src: '2', move: 'skill' }).compute(own.formula.base.cryo).val
+    const amberHydro = accordTeam.withTag({ src: '2', move: 'skill' }).compute(own.formula.base.hydro).val
 
     expect(chongyunCryo).toBeGreaterThan(0)
     expect(chongyunHydro).toBeCloseTo(chongyunCryo, 6)
@@ -294,9 +300,9 @@ describe('Accord beta numeric behavior', () => {
       [{ key: 'Shenhe' }, { key: 'Amber' }],
       [['Shenhe', 0, 'quill', 1]]
     )
-    expect(noAccordTeam.withTag({ src: '0' }).compute(own.formula.base.cryo).val).toBeGreaterThan(0)
-    expect(noAccordTeam.withTag({ src: '0' }).compute(own.formula.base.hydro).val).toBe(0)
-    expect(noAccordTeam.withTag({ src: '1' }).compute(own.formula.base.cryo).val).toBeGreaterThan(0)
-    expect(noAccordTeam.withTag({ src: '1' }).compute(own.formula.base.hydro).val).toBe(0)
+    expect(noAccordTeam.withTag({ src: '0', move: 'skill' }).compute(own.formula.base.cryo).val).toBeGreaterThan(0)
+    expect(noAccordTeam.withTag({ src: '0', move: 'skill' }).compute(own.formula.base.hydro).val).toBe(0)
+    expect(noAccordTeam.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.cryo).val).toBeGreaterThan(0)
+    expect(noAccordTeam.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.hydro).val).toBe(0)
   })
 })

@@ -130,10 +130,12 @@ describe('Differential Verification: Compiled Pando AST vs Hand-written Sheets',
       conditionalEntries('Shenhe', '0', null)('icy_quill', 1),
     ])
 
-    const prodOffVal = prodOff.withTag({ src: '1' }).compute(own.formula.base.cryo).val
-    const prodOnVal = prodOn.withTag({ src: '1' }).compute(own.formula.base.cryo).val
-    const compOffVal = compOff.withTag({ src: '1' }).compute(own.formula.base.cryo).val
-    const compOnVal = compOn.withTag({ src: '1' }).compute(own.formula.base.cryo).val
+    // Quill is move-tagged in prod (five quill moves); read in Skill. The
+    // compiled fixture is untagged and still matches a move-tagged read.
+    const prodOffVal = prodOff.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.cryo).val
+    const prodOnVal = prodOn.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.cryo).val
+    const compOffVal = compOff.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.cryo).val
+    const compOnVal = compOn.withTag({ src: '1', move: 'skill' }).compute(own.formula.base.cryo).val
 
     expect(prodOffVal, 'prodOffVal').toBeGreaterThanOrEqual(0)
     expect(prodOnVal, 'prodOnVal').toBeGreaterThan(0)

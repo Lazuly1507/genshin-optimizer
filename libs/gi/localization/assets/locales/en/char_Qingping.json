@@ -29,7 +29,7 @@
     "a1CritPandoCond": "Subtle Foresight CRIT Rate stacks held (0-6; +4% CRIT Rate per stack, 6% at C6; capped at 4, 6 under Accord)",
     "a1ErPandoCond": "Subtle Foresight Energy Recharge stacks held (0-6; +4% Energy Recharge per stack, 6% at C6; capped at 4, 6 under Accord)",
     "a4CapturePandoCond": "This Capture is the next one after the Burst (its multiplier is raised to 444% ATK, replacing the Capture talent line — not +444% on top)",
-    "c2PandoCond": "C2 stacks from Captures already landed this Game Board (0-3; +25% DMG Bonus per stack to the Capture hit only, until the Game Board ends)",
+    "c2PandoCond": "C2 stacks from Captures already landed this Game Board (0-3; +25% DMG Bonus per stack to all of Qingping's DMG, until the Game Board ends)",
     "capturePandoField": "Capture DMG (one hit; moves with the Black Stone, A4 and C2 ticks)",
     "captureNoteText": "Beta: spending 4 White Stones triggers Capture, repeatable while the Game Board is up. Capture carries the Skill tag (the raw text has no explicit counts-as sentence — beta assumption). The Black Stone amount is no separate hit: it is inside the Capture multiplier above when its tick is on. The Game Board duration already includes C1's +6s.",
     "burstNoteText": "Beta: the Burst drops White Stones only if a Game Board already exists. Culling Black Stones on Burst is not modeled: the raw text does not settle its damage, so it stays pending rather than guessed.",

@@ -164,10 +164,10 @@ const grandShare = (node: typeof a1Dmg_) =>
   )
 
 // C2: on Capture, +25% DMG Bonus per stack, max 3, until the Board ends.
-// BETA ASSUMPTION: the CHS scope is ambiguous. Reading A (chosen) is
-// Capture-only, modeled as a formula-local `dmg_` extra on the Capture hit;
-// reading B would be all-DMG for Qingping. No constellation is Accord-gated.
-const c2CaptureDmg_ = prod(
+// Raw text limits no hit ("the DMG dealt is increased by 25% until the
+// Game Board expires"); Capture is only the trigger, so this is Qingping's
+// all-DMG premod.dmg_, not Capture-only. No constellation is Accord-gated.
+const c2Dmg_ = prod(
   cmpGE(constellation, 2, 1, 0),
   min(c2Stacks, 3),
   percent(0.25)
@@ -181,6 +181,7 @@ export default register(
   ownBuff.char.burst.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.dmg_.add(a1Dmg_),
+  ownBuff.premod.dmg_.add(c2Dmg_),
   ownBuff.premod.critRate_.add(a1CritRate_),
   ownBuff.premod.enerRech_.add(a1EnerRech_),
   notOwnBuff.premod.dmg_.add(grandShare(a1Dmg_)),
@@ -198,14 +199,13 @@ export default register(
   dmg('skill', info, 'atk', dm.skill.dmg, 'skill'),
   // BETA ASSUMPTION: Capture carries the Skill tag; the raw text has no
   // explicit 视为 (counts-as) sentence. Its MV moves with the A4/Black Stone
-  // ticks, so it is a customDmg on the MV node, with C2 name-scoped to it.
+  // ticks, so it is a customDmg on the MV node, C2 is all-DMG above, not name-scoped.
   customDmg(
     'skill_capture',
     info.ele,
     'skill',
     prod(final.atk, percent(captureMulti)),
-    {},
-    ownBuff.premod.dmg_.add(c2CaptureDmg_)
+    {}
   ),
   dmg('burst', info, 'atk', dm.burst.dmg, 'burst'),
 

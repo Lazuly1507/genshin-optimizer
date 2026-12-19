@@ -157,25 +157,22 @@ export default register(
   dmg('a4', info, 'atk', dm.skill.dmg, 'skill', {
     cond: cmpGE(ascension, 4, 'infer', ''),
   }),
-  // BETA ASSUMPTION: Lunaris maps Cryo explosion DMG to the Skill Lv.1–15 table.
+  // BETA ASSUMPTION: Lunaris maps Cryo explosion DMG to the Skill Lv.1-15
+  // table (dm.skill.dmg verbatim, not a truncated copy); Skill move, so
+  // Skill DMG Bonus (e.g. Grand Accord +100%) and Icy Quill reach it.
   customDmg(
     'accord_coordinated_blade',
     'cryo',
-    'elemental',
+    'skill',
     prod(
       accordActive,
       cmpGE(ascension, 4, 1, 0),
       inArea,
       final.atk,
-      percent(
-        talentSubscript(skill, [
-          1.7204, 1.8494, 1.9785, 2.1505, 2.2795, 2.4086, 2.5806, 2.7526,
-          2.9247, 3.0967, 3.2688, 3.4408, 3.6558, 3.8709, 4.0859,
-        ])
-      ),
+      percent(talentSubscript(skill, dm.skill.dmg)),
       percent(0.4)
     ),
-    { cond: 'infer' }
+    { cond: cmpGE(prod(accordActive, cmpGE(ascension, 4, 1, 0), inArea), 1, 'infer', '') }
   ),
   customDmg(
     'c1',

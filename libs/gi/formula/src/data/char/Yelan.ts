@@ -268,7 +268,9 @@ export default register(
     'hydro',
     'burst',
     prod(accordActive, breakthroughConsumed.ifOn(percent(0.08)), final.hp),
-    {},
+    {
+      cond: cmpGE(prod(accordActive, breakthroughConsumed.ifOn(1)), 1, 'infer', ''),
+    },
     ...barbBuffs()
   ),
   customDmg(

@@ -111,6 +111,8 @@ const a4_cryo_dmg_ = beta7350.ifOn(
 // no accordActive — the text states neither a field nor an Accord
 // requirement. Recipient gate target.common.enlightened, as in
 // EmpyreanSojourn / Keqing C4 Accord. All seven elements, not Physical.
+// BETA ASSUMPTION: permanent — neither EN nor CHS states a field/AoE gate
+// for this independent sentence, so none is inferred.
 const a4BetaEnlightened_dmg_ = beta7350.ifOn(
   prod(
     cmpGE(ascension, 4, percent(0.2)),
@@ -274,7 +276,10 @@ export default register(
     'atk',
     dm.charged.frostflakeBloom,
     'charged',
-    { ele: 'cryo' },
+    // 改为: under Accord + solo Cryo + Ice Lotus nearby this Bloom IS the
+    // 300% one below, so the ordinary line leaves the listing exactly
+    // then (singleCryoBloom is 3 or 0); official / unmet beta keeps it.
+    { ele: 'cryo', cond: cmpEq(singleCryoBloom, 0, 'infer', '') },
     ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
     ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_),
     ownBuff.premod.dmg_.add(c1Bloom_dmg_)
@@ -293,7 +298,7 @@ export default register(
     'atk',
     dm.charged.frostflakeBloom,
     'charged',
-    { ele: 'cryo', baseMulti: singleCryoBloom },
+    { ele: 'cryo', baseMulti: singleCryoBloom, cond: cmpGE(singleCryoBloom, 1, 'infer', '') },
     ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
     ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_),
     ownBuff.premod.dmg_.add(c1Bloom_dmg_)
@@ -304,7 +309,7 @@ export default register(
     'atk',
     dm.charged.frostflakeBloom,
     'charged',
-    { ele: 'cryo', baseMulti: codexBloom },
+    { ele: 'cryo', baseMulti: codexBloom, cond: cmpGE(codexBloom, 1, 'infer', '') },
     ownBuff.premod.critRate_.add(a1_frostflake_critRate_),
     ownBuff.premod.critDMG_.add(c6FirstArrowCritDMG_),
     ownBuff.premod.dmg_.add(c1Bloom_dmg_)
@@ -323,7 +328,9 @@ export default register(
     'atk',
     dm.burst.dmg,
     'burst',
-    {},
+    // 改为: beta + exactly one Cryo drops the giant icicle instead, so the
+    // ordinary icicle leaves the listing exactly then.
+    { cond: cmpEq(burstGiantIcicleGate, 0, 'infer', '') },
     ownBuff.premod.dmg_.add(burstRamp_dmg_)
   ),
   // Solo-Cryo replacement hit (see burstGiantIcicleTable); base is 0
@@ -331,6 +338,7 @@ export default register(
   dmg('burst_giant_icicle', info, 'atk', burstGiantIcicleTable, 'burst', {
     ele: 'cryo',
     baseMulti: burstGiantIcicleGate,
+    cond: cmpGE(burstGiantIcicleGate, 1, 'infer', ''),
   }),
 
   customParam('skill_duration', dm.skill.duration),

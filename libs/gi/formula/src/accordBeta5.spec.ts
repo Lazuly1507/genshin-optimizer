@@ -530,7 +530,7 @@ describe('Qingping 7.3.50 kit', () => {
     }
   })
 
-  it('gives C1 Board 15s -> 21s and C2 Capture-only DMG Bonus clamped at 3', () => {
+  it('gives C1 Board 15s -> 21s and C2 all-DMG Bonus clamped at 3', () => {
     expect(qParam(kitCalc([{ key: 'Qingping' }]), 'skill_boardDuration')).toBe(15)
     expect(qParam(kitCalc([{ key: 'Qingping', constellation: 1 }]), 'skill_boardDuration')).toBe(21)
     expect(qParam(kitCalc([{ key: 'Qingping' }]), 'skill_cd')).toBe(15)
@@ -542,9 +542,10 @@ describe('Qingping 7.3.50 kit', () => {
     expect(qTaggedDmg_(kitCalc(c2, [qCond('c2Stacks', 1)]), 'skill_capture') - qTaggedDmg_(off, 'skill_capture')).toBeCloseTo(0.25, 6)
     const over = kitCalc(c2, [qCond('c2Stacks', 5)])
     expect(qTaggedDmg_(over, 'skill_capture') - qTaggedDmg_(off, 'skill_capture')).toBeCloseTo(0.75, 6)
-    // Capture-only (reading A): the cast hit and untagged dmg_ do not eat C2.
-    expect(qTaggedDmg_(over, 'skill') - qTaggedDmg_(off, 'skill')).toBe(0)
-    expect(allDmg_(over, '0') - allDmg_(off, '0')).toBe(0)
+    // All-DMG (raw limits no hit; Capture is only the trigger): the cast
+    // hit and untagged dmg_ eat the same capped +75%.
+    expect(qTaggedDmg_(over, 'skill') - qTaggedDmg_(off, 'skill')).toBeCloseTo(0.75, 6)
+    expect(allDmg_(over, '0') - allDmg_(off, '0')).toBeCloseTo(0.75, 6)
     const c1 = [{ key: 'Qingping', constellation: 1 }]
     expect(qTaggedDmg_(kitCalc(c1, [qCond('c2Stacks', 3)]), 'skill_capture') -
       qTaggedDmg_(kitCalc(c1), 'skill_capture')).toBe(0)

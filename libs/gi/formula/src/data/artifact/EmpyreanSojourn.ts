@@ -10,12 +10,16 @@ import {
   target,
   teamBuff,
 } from '../util'
+import { beta7350 } from '../common/conds'
 import { artCount, registerArt } from './util'
 
 const key: ArtifactSetKey = 'EmpyreanSojourn',
   count = artCount(key)
 const { set4Beta } = allBoolConditionals(key)
 
+// The set itself is live in 7.3.0 (+25% Skill/Burst below, ungated);
+// only this 7.3.50 team effect is beta, so it is gated on beta7350 alone
+// (raw text names no Accord requirement).
 // Beta 7.3.50 (Unreleased) 4pc team effect, mirroring the WR sheet:
 // nearby Enlightened (启玄) party members gain 30% All Elemental DMG
 // Bonus for 10s when the equipping character's Skill/Burst hits, even
@@ -31,7 +35,7 @@ export default registerArt(
   ...allElementKeys.flatMap((ele) =>
     teamBuff.premod.dmg_[ele].addOnce(
       key,
-      set4Beta.ifOn(cmpGE(count, 4, percent(0.3))),
+      beta7350.ifOn(set4Beta.ifOn(cmpGE(count, 4, percent(0.3)))),
       // destMul: recipient gate, applied per destination member.
       cmpGE(target.common.enlightened, 1, 1)
     )

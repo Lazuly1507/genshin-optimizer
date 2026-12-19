@@ -169,6 +169,8 @@ export default register(
   // stays. A Jade Shield only protects the current on-field character, so
   // the +50% DMG Bonus is destIsActive-gated too: off-field members get 0
   // even with the shield tick on.
+  // BETA ASSUMPTION: the raw C2 text does not itself say on-field; the gate
+  // is inferred from who a Jade Shield can protect, not quoted text.
   teamBuff.premod.dmg_.add(cmpGE(constellation, 2, prod(destIsActive, accordActive, jade_shielded.ifOn(1), percent(0.5)), 0)),
   allElementWithPhyKeys.map((ele) => enemyDebuff.common.preRes[ele].add(resonanceShred)),
   ownBuff.formula.base.normal.add(p4AutoDmgInc),
@@ -189,8 +191,11 @@ export default register(
   ),
   dmg('skill_stele', info, 'atk', dm.skill.stele, 'skill'),
   dmg('skill_resonance', info, 'atk', dm.skill.resonance, 'skill'),
-  customDmg('accord_empyrean_resonance', 'geo', 'elemental', resonanceDmg, { cond: 'infer' }),
-  customDmg('accord_c6_splendorous_spear', 'geo', 'elemental', prod(final.hp, percent(0.59), accordActive, cmpGE(constellation, 6, 1, 0), splendorous_heavens.ifOn(1)), { cond: 'infer' }),
+  customDmg('accord_empyrean_resonance', 'geo', 'elemental', resonanceDmg, { cond: cmpGE(resonanceActive, 1, 'infer', '') }),
+  // BETA ASSUMPTION: C6 spear scales on final.hp (Max HP); the raw wording
+  // does not settle current HP vs Max HP, and the sheet has no current-HP
+  // state.
+  customDmg('accord_c6_splendorous_spear', 'geo', 'elemental', prod(final.hp, percent(0.59), accordActive, cmpGE(constellation, 6, 1, 0), splendorous_heavens.ifOn(1)), { cond: cmpGE(prod(accordActive, cmpGE(constellation, 6, 1, 0), splendorous_heavens.ifOn(1)), 1, 'infer', '') }),
   dmg('skill_holdDMG', info, 'atk', dm.skill.holdDMG, 'skill'),
   shield('skill_shield', 'hp', dm.skill.shield_, dm.skill.shield, 'skill', {
     ele: 'geo',

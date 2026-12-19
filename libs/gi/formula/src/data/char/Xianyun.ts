@@ -7,7 +7,7 @@ import {
   subscript,
   sum,
 } from '@genshin-optimizer/pando/engine'
-import { beta7350 } from '../common/conds'
+import { beta7350, destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
   allListConditionals,
@@ -208,8 +208,7 @@ function leap(name: string, table: number[]) {
     'plunging',
     prod(percent(talentSubscript(skill, table)), final.atk),
     undefined,
-    ownBuff.premod.critDMG_.plunging.add(c6Wave_critDMG_),
-    ownBuff.formula.base.add(a4HasStacks_plunging_dmg_inc)
+    ownBuff.premod.critDMG_.plunging.add(c6Wave_critDMG_)
   )
 }
 
@@ -235,30 +234,25 @@ export default register(
   // WR teamBuff.premod.plunging_critRate_
   teamBuff.premod.critRate_.plunging.add(a1_plunging_critRate_),
   teamBuff.premod.critDMG_.plunging.add(a1Beta_plunging_critDMG_),
+  // A4 flat (200% ATK cap 9,000; C2 400%/18,000 via a4IncRatio): nearby
+  // ACTIVE characters' Plunging Attack shockwave, so a teamBuff gated on
+  // destIsActive — the on-field teammate (or Xianyun herself, once) gets
+  // it, off-field members get 0. Previously formula-local to Xianyun only.
+  // LIMITATION: the engine tags moves, not hit kinds, and shockwave names
+  // vary per character (plunging_low, _anemo, _cryo, ...), so this is
+  // plunging-wide: the mid-air plunging hit also picks the flat up. That
+  // overstates the mid-air line only; shockwave lines are exact.
+  teamBuff.formula.base.plunging.add(
+    prod(destIsActive, a4HasStacks_plunging_dmg_inc)
+  ),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')
   ),
   dmg('charged', info, 'atk', dm.charged.dmg, 'charged'),
   dmg('plunging_dmg', info, 'atk', dm.plunging.dmg, 'plunging'),
-  dmg(
-    'plunging_low',
-    info,
-    'atk',
-    dm.plunging.low,
-    'plunging',
-    undefined,
-    ownBuff.formula.base.add(a4HasStacks_plunging_dmg_inc)
-  ),
-  dmg(
-    'plunging_high',
-    info,
-    'atk',
-    dm.plunging.high,
-    'plunging',
-    undefined,
-    ownBuff.formula.base.add(a4HasStacks_plunging_dmg_inc)
-  ),
+  dmg('plunging_low', info, 'atk', dm.plunging.low, 'plunging'),
+  dmg('plunging_high', info, 'atk', dm.plunging.high, 'plunging'),
   dmg('skill_trail', info, 'atk', dm.skill.trailDmg, 'skill'),
   leap('skill_leap1', dm.skill.firstLeapDmg),
   leap('skill_leap2', dm.skill.secondLeapDmg),

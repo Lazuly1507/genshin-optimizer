@@ -58,7 +58,7 @@
     "mltTargets": "Đa mục tiêu tùy chỉnh"
   },
   "loadoutDelModal": {
-    "title": "Xóa Bộ Trang Bị: <1>{{name}}</１>?",
+    "title": "Xóa Bộ Trang Bị: <1>{{name}}</1>?",
     "desc": "Xóa Bộ Trang Bị cũng sẽ xóa các dữ liệu sau:",
     "mTargets": "Tất cả Đa Mục Tiêu Tùy Chỉnh: ",
     "bonus": "Chỉ số cộng thêm: ",

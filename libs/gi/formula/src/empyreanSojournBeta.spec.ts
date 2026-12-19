@@ -1,4 +1,5 @@
 import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
+import { beta7350Entry } from './data/common/conds'
 import { conditionalEntries, own, ownBuff } from './data/util'
 import {
   evaluateBetaCalculationAudit,
@@ -17,11 +18,10 @@ import {
 // Beta 7.3.50 Empyrean Sojourn 4pc: nearby Enlightened party members
 // gain 30% All Elemental DMG Bonus for 10s on Skill/Burst hit (manual
 // tick, default off), same-name sets do not stack. Xiao (Enlightened)
-// equips the set, Ganyu is an Enlightened recipient, Amber is not.
-// Runs with the global beta7350 gate OFF (engine default): the set is a
-// pure-beta entity with a manual tick and is not gated, and Ganyu's beta
-// A4 permanent +20% Elemental DMG must not leak in, so the 0.3 oracle
-// stays 0.3. Beta-on Ganyu A4 is covered in accordBeta6.spec.ts.
+// equips the set, Chongyun is an Enlightened recipient, Amber is not.
+// The set exists live in 7.3.0 (+25% Skill/Burst); only the +30% team
+// effect is beta, gated on beta7350 alone (no Accord in the raw text).
+// Beta OFF with the tick on must give exactly 0 of it, +25% intact.
 const char = (key: string) =>
   ({
     key,
@@ -41,7 +41,7 @@ const weapon = (key: string) =>
     lock: false,
   }) as IWeapon
 
-function calcWith(tickOn: boolean, secondEquipper = false) {
+function calcWith(tickOn: boolean, secondEquipper = false, beta = true) {
   const fourPc = artifactsData(
     Array.from({ length: 4 }, () => ({
       set: 'EmpyreanSojourn' as const,
@@ -59,7 +59,7 @@ function calcWith(tickOn: boolean, secondEquipper = false) {
     ),
     ...withMember(
       '1',
-      ...charData(char('Ganyu')),
+      ...charData(char('Chongyun')),
       ...weaponData(weapon('FavoniusWarbow')),
       ...(secondEquipper ? fourPc : artifactsData([]))
     ),
@@ -70,6 +70,7 @@ function calcWith(tickOn: boolean, secondEquipper = false) {
       ...artifactsData([])
     ),
     ownBuff.common.critMode.add('avg'),
+    beta7350Entry(beta),
     ...(tickOn
       ? [
           conditionalEntries('EmpyreanSojourn', '0', null)('set4Beta', 1),
@@ -129,6 +130,16 @@ describe('Empyrean Sojourn beta 7.3.50 4pc team buff', () => {
     expect(xiao.compute(own.premod.dmg_.skill).val).toBeCloseTo(0.25)
     expect(xiao.compute(own.premod.dmg_.burst).val).toBeCloseTo(0.25)
     expect(xiao.compute(own.premod.enerRech_).val).toBeGreaterThanOrEqual(0.2)
+  })
+
+  it('beta7350 OFF: tick on gives 0 of the +30%, live +25% remains', () => {
+    const official = calcWith(true, false, false)
+    const officialOff = calcWith(false, false, false)
+    expect(dmg(official, '1', 'cryo') - dmg(officialOff, '1', 'cryo')).toBe(0)
+    expect(dmg(official, '0', 'anemo') - dmg(officialOff, '0', 'anemo')).toBe(0)
+    const xiao = official.withTag({ src: '0' })
+    expect(xiao.compute(own.premod.dmg_.skill).val).toBeCloseTo(0.25)
+    expect(xiao.compute(own.premod.dmg_.burst).val).toBeCloseTo(0.25)
   })
 
   it('same-name sets do not stack (two equippers, both ticks on)', () => {

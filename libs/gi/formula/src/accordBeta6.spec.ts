@@ -566,7 +566,7 @@ describe('Shenhe 6-2', () => {
     const team = [{ key: 'Shenhe' }, { key: 'Chongyun' }]
     const quill: Cond[] = [['Shenhe', 0, 'quill', 1]]
     const flat = (c: Calc, ele: 'cryo' | 'hydro') =>
-      c.withTag({ src: '1' }).compute(own.formula.base[ele]).val as number
+      c.withTag({ src: '1', move: 'skill' }).compute(own.formula.base[ele]).val as number
     expect(flat(calc(true, team, quill), 'hydro')).toBeGreaterThan(0)
     expect(flat(calc(false, team, quill), 'hydro')).toBe(0)
     expect(flat(calc(false, team, quill), 'cryo')).toBeGreaterThan(0)

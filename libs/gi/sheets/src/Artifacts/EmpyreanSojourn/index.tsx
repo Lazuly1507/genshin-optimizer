@@ -10,9 +10,11 @@ import {
   greaterEqStr,
   infoMut,
   input,
+  lookup,
   percent,
+  unequal,
 } from "@genshin-optimizer/gi/wr";
-import { enlightenedTarget } from "../../Characters/beta";
+import { enlightenedCharKeys, enlightenedTarget } from "../../Characters/beta";
 import { cond, nonStackBuff, stg, trans } from "../../SheetUtil";
 import { ArtifactSheet, setHeaderTemplate } from "../ArtifactSheet";
 import { dataObjForArtifactSheet } from "../dataUtil";
@@ -46,16 +48,33 @@ const set4_burst_dmg_ = greaterEq(input.artSet[key], 4, 0.25);
 //   element's dmg_ bucket; Physical is not elemental and is excluded.
 // - Trigger/duration: Skill/Burst hit, 10s, works off-field. Like every
 //   triggered buff in this repo (Noblesse Oblige, Accord, ...) this is a
-//   manual tick, default OFF, so official 7.3.0 builds are not silently
-//   inflated; the tick is always visible and labelled Beta 7.3.50
+//   manual tick, default OFF, and gated on the equipper's betaOn below, so
+//   official 7.3.0 builds get 0 even with the tick on; the tick is always
+//   visible and labelled Beta 7.3.50
 //   (Unreleased ON), and the user turns it on when the trigger is up.
 // - No stacking with same-name sets: nonStackBuff tally 'empyrean4',
 //   same mechanism as Noblesse Oblige 'no4'.
 const [condSet4BetaPath, condSet4Beta] = cond(key, "set4Beta");
+// Pure beta7350 delta (raw names no Accord): legacy beta is a per-character
+// conditional, so read the EQUIPPING character's betaOn (beta.ts convention:
+// 1 unless their `beta` cond is 'official'). Equippers without a beta toggle
+// default to 1, matching beta-on-by-default. Gating the tally write zeroes
+// both the calc nodes and the display pair.
+const equipperBetaOn = lookup(
+  input.charKey,
+  Object.fromEntries(
+    enlightenedCharKeys.map((k) => [k, unequal(cond(k, "beta")[1], "official", 1)]),
+  ),
+  1,
+);
 const set4BetaTallyWrite = greaterEqStr(
-  input.artSet[key],
-  4,
-  equalStr(condSet4Beta, "on", input.charKey),
+  equipperBetaOn,
+  1,
+  greaterEqStr(
+    input.artSet[key],
+    4,
+    equalStr(condSet4Beta, "on", input.charKey),
+  ),
 );
 const set4BetaBuffObj = objKeyValMap(allElementKeys, (ele) => {
   const [active, inactive] = nonStackBuff(

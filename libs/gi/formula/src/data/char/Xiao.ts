@@ -204,6 +204,9 @@ export default register(
   dmg('skill', info, 'atk', dm.skill.press, 'skill', {
     baseMulti: a4_skill_baseMulti,
   }),
+  // BETA ASSUMPTION (same base rule as Yanfei): these are talent-base hits;
+  // flat formula.base additions from teammates add once afterwards, never
+  // scaled by the stack count.
   // Accord Feathered Fight below C6: an Anemo ground impact consumes
   // exactly 1 stack for one 450% ATK hit, however many stacks are held.
   customDmg(
@@ -217,7 +220,7 @@ export default register(
       percent(4.5),
       own.final.atk
     ),
-    { cond: 'infer' }
+    { cond: cmpGE(prod(accordActive, cmpLT(constellation, 6, 1, 0), cmpGE(accordFeatheredFight, 1, 1, 0)), 1, 'infer', '') }
   ),
   // C6 replaces that consumption (改为): all stacks are consumed, one
   // 180% ATK hit per stack. This formula is the total of n stacks
@@ -233,7 +236,7 @@ export default register(
       accordFeatheredFight,
       own.final.atk
     ),
-    { cond: 'infer' }
+    { cond: cmpGE(prod(accordActive, cmpGE(constellation, 6, 1, 0), cmpGE(accordFeatheredFight, 1, 1, 0)), 1, 'infer', '') }
   ),
 
   customParam('charged_stamina', dm.charged.stamina),

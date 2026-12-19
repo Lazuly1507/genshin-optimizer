@@ -98,7 +98,7 @@ const {
   char: { skill, burst, ascension, constellation },
 } = own
 const { quill } = allListConditionals(info.key, ['quill'])
-const { accord_active, grand_accord_active, c6_quill_triggered, c6_quill_window } = allBoolConditionals(info.key)
+const { grand_accord_active, c6_quill_triggered, c6_quill_window } = allBoolConditionals(info.key)
 const { burst: burstCond } = allListConditionals(info.key, ['burst'])
 const { asc1 } = allListConditionals(info.key, ['field'])
 const { asc4 } = allListConditionals(info.key, ['press'])
@@ -218,9 +218,9 @@ const c4Beta_skill_critRate_ = prod(
 // nearby party members (Shenhe included, hence teamBuff). Modeled as a
 // delta only while the quill tick is OFF, so holding quill + this window
 // never double-counts one trigger; skill/burst/plunging still need the
-// quill tick. The Accord +70% CRIT DMG (c6AccordCrit above) is unscoped
-// in the text (触发冰翎的效果时…本次攻击), so it stays on its own
-// c6_quill_triggered tick for any quill-triggering attack, not NA/CA only.
+// quill tick. The Accord +70% CRIT DMG (c6AccordCrit above) stays on its
+// own c6_quill_triggered tick, scoped below to quill-triggering attacks
+// (Cryo/Hydro-Enlightened, five moves), not NA/CA only.
 // BETA ASSUMPTION: `c6_quill_window` = the 10/15s (test) window after
 // casting the Skill; the sheet has no combat timeline, and the effect has
 // no final name yet (「（test）效果」 in raw CHS), so the conditional name
@@ -239,6 +239,7 @@ const c6BetaFreeQuillGate = prod(
   cmpEq(quillOn, 0, 1)
 )
 const c6BetaFreeQuill_dmgInc = prod(c6BetaFreeQuillGate, quillFlat)
+const quillMoves = ['normal', 'charged', 'plunging', 'skill', 'burst'] as const
 
 export default register(
   info.key,
@@ -250,12 +251,28 @@ export default register(
   ownBuff.premod.dmg_.skill.add(c4Inc),
   ownBuff.premod.critRate_.skill.add(c4Beta_skill_critRate_),
   ownBuff.premod.atk_.add(grandAccordAtk),
-  teamBuff.premod.critDMG_.add(c6AccordCrit),
-  // WR teamBuff.premod.cryo_dmgInc → formula.base.cryo
-  teamBuff.formula.base.cryo.add(quillDmgInc),
-  teamBuff.formula.base.hydro.add(
-    prod(quillDmgInc, accordActive, cmpGE(target.common.enlightened, 1, 1))
-  ),
+  // C6 Accord +70% CRIT DMG is for "this attack" that triggered Icy Quill
+  // (CHS only: 触发「冰翎」的效果时，还会使本次攻击的暴击伤害提升70%), so the
+  // manual tick is scoped to exactly the attacks that can trigger it:
+  // Cryo (plus Hydro from Enlightened members under Accord) in the five
+  // quill moves. Never Physical, never elemental-move hits, never a bare
+  // team critDMG_. The tick still represents the user asserting this hit
+  // triggered the quill; the sheet cannot verify the trigger itself.
+  ...quillMoves.flatMap((move) => [
+    teamBuff.premod.critDMG_.cryo[move].add(c6AccordCrit),
+    teamBuff.premod.critDMG_.hydro[move].add(
+      prod(c6AccordCrit, cmpGE(target.common.enlightened, 1, 1))
+    ),
+  ]),
+  // Icy Quill flat: Cryo DMG from Normal/Charged/Plunging/Skill/Burst only
+  // (the quill's own move list), plus Hydro from Enlightened members under
+  // Accord. Move-tagged so elemental-move hits never pick it up.
+  ...quillMoves.flatMap((move) => [
+    teamBuff.formula.base.cryo[move].add(quillDmgInc),
+    teamBuff.formula.base.hydro[move].add(
+      prod(quillDmgInc, accordActive, cmpGE(target.common.enlightened, 1, 1))
+    ),
+  ]),
   // Beta C6 free quill: NA/CA only, element+move tags together so no
   // other move or element picks it up.
   teamBuff.formula.base.cryo.normal.add(c6BetaFreeQuill_dmgInc),
@@ -291,24 +308,10 @@ export default register(
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
   ),
-  dmg(
-    'skill_press',
-    info,
-    'atk',
-    dm.skill.press,
-    'skill',
-    undefined,
-    ownBuff.premod.dmg_.add(c4Inc)
-  ),
-  dmg(
-    'skill_hold',
-    info,
-    'atk',
-    dm.skill.hold,
-    'skill',
-    undefined,
-    ownBuff.premod.dmg_.add(c4Inc)
-  ),
+  // C4's 5%/stack is the ownBuff.premod.dmg_.skill node above only; a
+  // formula-local copy here doubled it to 10%/stack.
+  dmg('skill_press', info, 'atk', dm.skill.press, 'skill'),
+  dmg('skill_hold', info, 'atk', dm.skill.hold, 'skill'),
   customParam('quillDmgInc', quillDmgInc),
   dmg('burst', info, 'atk', dm.burst.dmg, 'burst'),
   dmg('burst_dot', info, 'atk', dm.burst.dot, 'burst'),

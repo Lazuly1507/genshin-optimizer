@@ -198,8 +198,7 @@ const c6_critDMG_ = beta7350.ifOn(
 // is invented; its unmarked branch (会为敌人施加雷痕) is covered by the
 // manual thunderbranded tick. Charged Attack stamina 重击体力消耗 drops
 // 25 -> 20 in the beta table (params keep 25 then 20); charged_stamina
-// still reads the live stat table, to be switched with the beta stat /
-// display pass rather than hardcoded here.
+// below switches on beta7350 (20 beta, live table value official).
 
 export default register(
   info.key,
@@ -292,10 +291,12 @@ export default register(
       grandSkillBurstMulti,
       final.atk
     ),
-    {}
+    {
+      cond: cmpGE(prod(accordActive, thunderbranded.ifOn(1)), 1, 'infer', ''),
+    }
   ),
 
-  customParam('charged_stamina', dm.charged.stamina),
+  customParam('charged_stamina', beta7350.ifOn(20, dm.charged.stamina)),
   customParam('skill_cd', dm.skill.cd),
   customParam('burst_cd', dm.burst.cd),
   customParam('burst_enerCost', dm.burst.cost)
