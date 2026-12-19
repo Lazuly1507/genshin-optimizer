@@ -50,7 +50,7 @@ describe('HuTao SanguineRouge list labels', () => {
   const expected: Record<string, Record<string, string>> = {
     en: {
       SanguineRouge: 'HP tier (Pyro DMG Bonus)',
-      low: 'Beta 7.3.50: HP <50%, Pyro DMG Bonus +44%; Official: HP ≤50%, +33%',
+      low: 'Beta 7.3.50: HP below 50%, Pyro DMG Bonus +44%; Official: HP ≤50%, +33%',
       mid: 'Only with Beta 7.3.50 on: HP ≤75%, Pyro DMG Bonus +33% (beta off: 0%)',
     },
     chs: {
@@ -60,7 +60,7 @@ describe('HuTao SanguineRouge list labels', () => {
     },
     vi: {
       SanguineRouge: 'Mức HP (Tăng Sát Thương Nguyên Tố Hỏa)',
-      low: 'Beta 7.3.50: HP <50%, Tăng Sát Thương Nguyên Tố Hỏa +44%; Chính thức: HP ≤50%, +33%',
+      low: 'Beta 7.3.50: HP dưới 50%, Tăng Sát Thương Nguyên Tố Hỏa +44%; Chính thức: HP ≤50%, +33%',
       mid: 'Chỉ khi bật Beta 7.3.50: HP ≤75%, Tăng Sát Thương Nguyên Tố Hỏa +33% (tắt beta: 0%)',
     },
   }

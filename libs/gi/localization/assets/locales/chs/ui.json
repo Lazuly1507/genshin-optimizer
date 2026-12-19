@@ -1,5 +1,6 @@
 {
   "pageTitle": "Genshin Optimizer",
+  "notActive": "（未激活）",
   "tabs": {
     "artifacts": "圣遗物",
     "characters": "角色",
@@ -7,7 +8,8 @@
     "weapons": "武器",
     "doc": "文档",
     "setting": "设置",
-    "scanner": "扫描器"
+    "scanner": "扫描器",
+    "optimize": "优化"
   },
   "social": {
     "paypal": "PayPal",

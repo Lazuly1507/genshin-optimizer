@@ -31,7 +31,7 @@
     "c6Cond": "Beta C6 + Tiểu Hợp Nghi tự theo tick C6 ở trên (HP ≤50%): Tỷ Lệ Bạo Kích vượt 100% chuyển thành ST Bạo Kích (mỗi 1% vượt chuyển 1.5%, tối đa +150%); không có tick thủ công riêng, không ghi vào Buff Khác",
     "burstRegenSingle": "Trị liệu Kỹ Năng Nộ chỉ trúng 1 địch (200% lượng gốc)",
     "burstLowHpRegenSingle": "Trị liệu Kỹ Năng Nộ HP thấp, chỉ trúng 1 địch (200% lượng gốc)",
-    "p2LowCond": "Beta: HP <50% (Hỏa +44%); đúng 50% thuộc nhánh ≤75% (+33%)",
+    "p2LowCond": "Beta: HP dưới 50% (Hỏa +44%); đúng 50% thuộc nhánh ≤75% (+33%)",
     "critOtherText": "Tỷ Lệ Bạo Kích +12% cho đồng đội khác (Hu Tao không nhận)",
     "critEnlightenedText": "Tỷ Lệ Bạo Kích +12% cho nhân vật Khải Huyền trong đội (gồm Hu Tao)",
     "umbraPandoCond": "Beta, Tiểu Hợp Nghi C1: số tầng Điệp Ảnh mà Trọng Kích lần này tiêu hao (0–4; mỗi tầng tăng phẳng 30% Tấn Công, tiêu đủ 4 tầng tăng thêm 380% Tấn Công, tổng 500% Tấn Công; chỉ trong Bỉ Ngạn Điệp Vũ)",
@@ -42,7 +42,7 @@
   },
   "sanguineRouge": {
     "name": "Mức HP (Tăng Sát Thương Nguyên Tố Hỏa)",
-    "low": "Beta 7.3.50: HP <50%, Tăng Sát Thương Nguyên Tố Hỏa +44%; Chính thức: HP ≤50%, +33%",
+    "low": "Beta 7.3.50: HP dưới 50%, Tăng Sát Thương Nguyên Tố Hỏa +44%; Chính thức: HP ≤50%, +33%",
     "mid": "Chỉ khi bật Beta 7.3.50: HP ≤75%, Tăng Sát Thương Nguyên Tố Hỏa +33% (tắt beta: 0%)"
   }
 }

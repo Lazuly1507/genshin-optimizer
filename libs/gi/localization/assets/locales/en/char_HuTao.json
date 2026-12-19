@@ -31,7 +31,7 @@
     "c6Cond": "Beta C6 + Accord follows the C6 toggle above automatically (HP ≤50%): CRIT Rate over 100% converts to CRIT DMG (1.5% per 1% over, max +150%); no separate manual toggle or Bonus Stats entry",
     "burstRegenSingle": "Burst healing, single target only (200% of original)",
     "burstLowHpRegenSingle": "Low-HP Burst healing, single target only (200% of original)",
-    "p2LowCond": "Beta: HP <50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)",
+    "p2LowCond": "Beta: HP below 50% (Pyro +44%); exactly 50% uses the ≤75% branch (+33%)",
     "critOtherText": "+12% CRIT Rate for other party members (Hu Tao does not gain it)",
     "critEnlightenedText": "+12% CRIT Rate for Enlightened party members (including Hu Tao)",
     "umbraPandoCond": "Beta Accord C1: Umbra Papilionis stacks consumed by this Charged Attack (0-4; +30% ATK flat DMG per stack, consuming 4 adds a further 380% ATK, 500% ATK in total; Paramita Papilio only)",
@@ -42,7 +42,7 @@
   },
   "sanguineRouge": {
     "name": "HP tier (Pyro DMG Bonus)",
-    "low": "Beta 7.3.50: HP <50%, Pyro DMG Bonus +44%; Official: HP ≤50%, +33%",
+    "low": "Beta 7.3.50: HP below 50%, Pyro DMG Bonus +44%; Official: HP ≤50%, +33%",
     "mid": "Only with Beta 7.3.50 on: HP ≤75%, Pyro DMG Bonus +33% (beta off: 0%)"
   }
 }

@@ -1,5 +1,6 @@
 {
   "pageTitle": "Genshin Optimizer",
+  "notActive": "(Chưa kích hoạt)",
   "tabs": {
     "artifacts": "Thánh Di Vật",
     "characters": "Nhân Vật",
@@ -11,7 +12,8 @@
     "teams": "Đội",
     "archive": "Thư Viện",
     "loadouts": "Bộ Trang Bị",
-    "builds": "Build"
+    "builds": "Build",
+    "optimize": "Tối Ưu"
   },
   "social": {
     "paypal": "PayPal",
