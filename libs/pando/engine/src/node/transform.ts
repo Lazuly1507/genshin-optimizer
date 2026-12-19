@@ -346,17 +346,28 @@ export function compileDiff(
  * Returns a JS code that represents computation of `n`. The value of each
  * node `n` is written to a variable with the name `names.get(n)`. Variables
  * prefixed with `prefix`, and read nodes are computed using `readStr`.
+ *
+ * Passing the `names` returned by an earlier call (same `prefix`/`readStr`)
+ * emits only the nodes not already computed there, reusing its variables
+ * for the shared part of the DAG and skipping the header it already
+ * declared; `str` is empty when nothing is left to compute. This lets a
+ * caller evaluate part of a DAG, branch on it, and only then compute the
+ * rest.
  */
 export function executionStr(
   n: AnyTagFree[],
   prefix: string,
-  readStr: (_: BaseRead) => string
+  readStr: (_: BaseRead) => string,
+  names: Map<AnyTagFree, string> = new Map()
 ): { str: string; names: Map<AnyTagFree, string> } {
-  let body = `${prefix}=undefined`
-  for (const [name, f] of Object.entries(customOps))
-    body += `,${prefix}_${name}=${f.calc.toString()}`
-  const names = new Map<AnyTagFree, string>()
+  let body = ''
+  if (!names.size) {
+    body = `${prefix}=undefined`
+    for (const [name, f] of Object.entries(customOps))
+      body += `,${prefix}_${name}=${f.calc.toString()}`
+  }
   traverse(n, (n, visit) => {
+    if (names.has(n)) return // computed by an earlier call, children too
     const { op } = n
     n.x.forEach(visit)
     n.br.forEach(visit)
@@ -364,7 +375,7 @@ export function executionStr(
     const br = n.br.map((n) => names.get(n)!)
     const out = `${prefix}${names.size}`
     names.set(n, out)
-    body += `,${out}=`
+    body += `${body ? ',' : ''}${out}=`
 
     switch (op) {
       case 'const':

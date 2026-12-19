@@ -13,7 +13,7 @@ import {
   sumfrac,
 } from './construction'
 import type { AnyTagFree, NumTagFree } from './transform'
-import { compile, compileDiff } from './transform'
+import { compile, compileDiff, executionStr } from './transform'
 
 const unused = () => {
   throw new Error('unused')
@@ -148,4 +148,27 @@ describe('optimization', () => {
       expect(runDiff(custom('foo', read0, 2, read1, 4))).toEqual([1, 0])
     })
   })
+})
+
+test('executionStr in two phases reuses the shared DAG', () => {
+  const shared = sum(read({ q: 'a' }), read({ q: 'b' }))
+  const constraint = sum(shared, 1) as NumTagFree
+  const objective = prod(shared, read({ q: 'c' })) as NumTagFree
+  const readStr = ({ tag }: any) => `(v['${tag['q']}']??0)`
+  const names = new Map<AnyTagFree, string>()
+  const first = executionStr([constraint], 'x', readStr, names).str
+  const second = executionStr([objective], 'x', readStr, names).str
+  // the shared sum is declared once, in the first phase, and the second
+  // phase neither redeclares the header nor recomputes it
+  expect(first).toContain(names.get(shared as NumTagFree))
+  expect(second).not.toContain('x=undefined')
+  expect(second).not.toContain(`${names.get(shared as NumTagFree)}=`)
+  expect(executionStr([objective], 'x', readStr, names).str).toBe('')
+  const f = new Function(
+    'v',
+    `'use strict';const ${first};if(10>${names.get(constraint)})return -1;const ${second};return ${names.get(objective)}`
+  ) as (v: Record<string, number>) => number
+  expect(f({ a: 6, b: 4, c: 3 })).toBe(30)
+  expect(f({ a: 1, b: 1, c: 3 })).toBe(-1)
+  expect(f({})).toBe(-1)
 })

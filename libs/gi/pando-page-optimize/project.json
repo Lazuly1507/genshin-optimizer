@@ -4,5 +4,13 @@
   "sourceRoot": "libs/gi/pando-page-optimize/src",
   "projectType": "library",
   "tags": [],
-  "targets": {}
+  "targets": {
+    "test": {
+      "executor": "@nx/vitest:test",
+      "outputs": ["{options.reportsDirectory}"],
+      "options": {
+        "reportsDirectory": "{workspaceRoot}/coverage/libs/gi/pando-page-optimize"
+      }
+    }
+  }
 }

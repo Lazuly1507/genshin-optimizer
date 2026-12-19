@@ -1,6 +1,6 @@
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { objKeyMap } from '@genshin-optimizer/common/util'
-import type { BuildResult, Progress } from '@genshin-optimizer/game-opt/solver'
+import type { BuildResult } from '@genshin-optimizer/game-opt/solver'
 import { Solver } from '@genshin-optimizer/game-opt/solver'
 import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import {
@@ -26,7 +26,6 @@ import {
   Box,
   Button,
   Drawer,
-  LinearProgress,
   Stack,
   Typography,
   useMediaQuery,
@@ -45,6 +44,7 @@ import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
 import { ArtFilter } from './ArtFilter'
 import { BuildsSelector, WorkerSelector } from './BuildsWorkerSelectors'
+import { createProgressStore, OptimizeProgress } from './OptimizeProgress'
 import { StatFilterCard } from './StatFilterCard'
 import { WeaponFilter } from './WeaponFilter'
 
@@ -65,7 +65,11 @@ function OptimizeWrapper() {
   const characterKey = character.key
   const locKey = charKeyToLocCharKey(characterKey)
   const [numWorkers, , setNumWorkers] = useNumWorkers()
-  const [progress, setProgress] = useState<Progress | undefined>(undefined)
+  // Not component state: progress reports must not re-render the filter
+  // grid (see OptimizeProgress). `setProgress` is stable for the lifetime
+  // of this component, like a state setter.
+  const [progressStore] = useState(createProgressStore)
+  const setProgress = progressStore.set
   const { optConfig, optConfigId } = useContext(PandoOptConfigContext)
   const arts = useDataManagerValues(database.arts)
   const artsBySlot = useMemo(() => {
@@ -163,6 +167,7 @@ function OptimizeWrapper() {
     filteredWeapons,
     artsBySlot,
     numWorkers,
+    setProgress,
   ])
 
   const onOptimize = useCallback(async () => {
@@ -202,13 +207,13 @@ function OptimizeWrapper() {
       buildDate: Date.now(),
     })
     scrollToSection(OPT_SECTION_IDS.builds)
-  }, [cfg, database.pandoOptConfigs, optConfigId, scrollToSection])
+  }, [cfg, database.pandoOptConfigs, optConfigId, scrollToSection, setProgress])
 
   const onCancel = useCallback(() => {
     cancelToken.current()
     setOptimizing(false)
     setProgress(undefined)
-  }, [])
+  }, [setProgress])
 
   useEffect(() => {
     setOptimizeActions({
@@ -255,7 +260,7 @@ function OptimizeWrapper() {
         </Button>
       </Drawer>
 
-      {progress && <ProgressIndicator progress={progress} />}
+      <OptimizeProgress store={progressStore} />
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },
@@ -279,39 +284,5 @@ function OptimizeWrapper() {
         </Button>
       </Box>
     </Stack>
-  )
-}
-
-function Monospace({ value }: { value: number }): JSX.Element {
-  const str = value.toLocaleString()
-  return (
-    <Box component="span" sx={{ fontFamily: 'Monospace', display: 'inline' }}>
-      {str}
-    </Box>
-  )
-}
-function ProgressIndicator(props: { progress: Progress }) {
-  const { t } = useTranslation('page_optimize')
-  const { computed, remaining, skipped, total } = props.progress
-  const unskipped = computed + remaining
-
-  const unskippedRatio = Math.log1p(unskipped) / Math.log1p(total)
-  const remRatio = (remaining / unskipped) * unskippedRatio
-  return (
-    <Box>
-      <Typography>
-        {t('computed')}: <Monospace value={computed} /> /{' '}
-        <Monospace value={unskipped} />{' '}
-      </Typography>
-      <Typography>
-        {t('computedSkipped')}: <Monospace value={computed + skipped} /> /{' '}
-        <Monospace value={total} />
-      </Typography>
-      <LinearProgress
-        variant="determinate"
-        value={(1 - remRatio) * 100}
-        sx={{ height: 10, borderRadius: 5 }}
-      />
-    </Box>
   )
 }
