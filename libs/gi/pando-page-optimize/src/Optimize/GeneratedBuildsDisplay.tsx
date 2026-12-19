@@ -56,6 +56,7 @@ import { useTranslation } from 'react-i18next'
 import { BuildEquipGrid } from '../BuildEquipGrid'
 import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
+import { ForceOnFieldContextNote } from './ForceOnFieldContextNote'
 
 const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
   const { t } = useTranslation('page_optimize')
@@ -395,6 +396,11 @@ function BuildDetail({ build }: { build: PandoGeneratedBuild }) {
     >
       <CompareCalcContext.Provider value={baseCalc as Calculator}>
         <Box>
+          {/* This calc is the team context; say so when the target and
+              stat filters are currently forced on-field. */}
+          <Box sx={{ mb: 1, '&:empty': { display: 'none' } }}>
+            <ForceOnFieldContextNote variant="buildDetail" />
+          </Box>
           <Grid container spacing={1}>
             <Grid
               size={{

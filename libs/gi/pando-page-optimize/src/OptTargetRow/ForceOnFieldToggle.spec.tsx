@@ -21,11 +21,12 @@ import {
   weaponData,
   withMember,
 } from '@genshin-optimizer/gi/formula'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'fs'
 import { createInstance } from 'i18next'
 import { join } from 'path'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
+import { ForceOnFieldContextNote } from '../Optimize/ForceOnFieldContextNote'
 import { ForceOnFieldToggle } from './ForceOnFieldToggle'
 
 const locale = (l: string) =>
@@ -134,6 +135,11 @@ async function renderToggle(lng: string, activeMember: Member) {
               value={{ src: '0', dst: null, preset: TEAM_PRESET }}
             >
               <ForceOnFieldToggle />
+              {/* The production notes StatFilterCard and BuildDetail
+                  render; their host cards (opt config, a generated build)
+                  are not mounted here. */}
+              <ForceOnFieldContextNote variant="statFilter" />
+              <ForceOnFieldContextNote variant="buildDetail" />
             </TagContext.Provider>
           </CalcContext.Provider>
         </CharacterContext.Provider>
@@ -143,6 +149,8 @@ async function renderToggle(lng: string, activeMember: Member) {
   return { database, ...utils }
 }
 
+const filterNote = () => screen.queryByTestId('forceOnFieldStatFilterNote')
+const buildNote = () => screen.queryByTestId('forceOnFieldBuildDetailNote')
 const preview = () => screen.getByTestId('forceOnFieldPreview').textContent!
 const previewValue = () => Number(preview().replace(/[^0-9.]/g, ''))
 
@@ -156,16 +164,43 @@ describe('forceOnField toggle UI', () => {
     const offText = preview()
     const off = previewValue()
     expect(off).toBeGreaterThan(0)
+    expect(filterNote()).toBeNull()
+    expect(buildNote()).toBeNull()
 
     fireEvent.click(button)
     expect(database.pandoTeams.get('Xiangling')?.forceOnField).toBe(true)
     expect(button.getAttribute('aria-pressed')).toBe('true')
     // Bennett Q ATK + the full Yelan A4 ramp instead of its 60% share.
     expect(previewValue()).toBeGreaterThan(off * 1.3)
+    // Same click, no remount: the stat-filter label and the build-detail
+    // note appear with the real locale strings.
+    expect(filterNote()?.textContent).toBe(vi.forceOnFieldStatFilterNote)
+    expect(buildNote()?.textContent).toBe(vi.forceOnFieldBuildDetailNote)
 
     fireEvent.click(button)
     expect(database.pandoTeams.get('Xiangling')?.forceOnField).toBe(false)
     expect(preview()).toBe(offText)
+    expect(filterNote()).toBeNull()
+    expect(buildNote()).toBeNull()
+  })
+
+  test('making the optimized character the active member hides both notes while the flag stays on', async () => {
+    const chs = locale('chs')
+    const { database } = await renderToggle('chs', '1')
+    fireEvent.click(screen.getByRole('button', { name: chs.forceOnField }))
+    expect(filterNote()?.textContent).toBe(chs.forceOnFieldStatFilterNote)
+    expect(buildNote()?.textContent).toBe(chs.forceOnFieldBuildDetailNote)
+
+    // The DB write the team active-member picker makes. Forcing is now a
+    // no-op, so neither context label may stay up.
+    act(() => database.pandoTeams.set('Xiangling', { activeMember: '0' }))
+    expect(database.pandoTeams.get('Xiangling')?.forceOnField).toBe(true)
+    expect(filterNote()).toBeNull()
+    expect(buildNote()).toBeNull()
+
+    act(() => database.pandoTeams.set('Xiangling', { activeMember: '1' }))
+    expect(filterNote()).not.toBeNull()
+    expect(buildNote()).not.toBeNull()
   })
 
   test('forced preview equals the really-on-field preview; already on-field is disabled', async () => {
@@ -188,7 +223,10 @@ describe('forceOnField toggle UI', () => {
     const keys = Object.keys(locale('en')).filter((k) =>
       k.startsWith('forceOnField')
     )
-    expect(keys).toHaveLength(4)
+    expect(keys).toHaveLength(6)
+    // Whole-namespace parity: same keys, same order, in all three locales.
+    for (const l of ['vi', 'chs'])
+      expect(Object.keys(locale(l))).toEqual(Object.keys(locale('en')))
     for (const l of ['vi', 'chs'])
       for (const k of keys) {
         expect(locale(l)[k], `${l}:${k}`).toBeTruthy()
@@ -198,5 +236,19 @@ describe('forceOnField toggle UI', () => {
     expect(locale('en').forceOnFieldTooltip).toContain('Golden Troupe')
     expect(locale('vi').forceOnFieldTooltip).toContain('Đoàn Kịch Hoàng Kim')
     expect(locale('chs').forceOnFieldTooltip).toContain('黄金剧团')
+    // The tooltip must say the stat filters follow the flag too, and must
+    // not keep the old claim that they stay in the team context.
+    expect(locale('en').forceOnFieldTooltip).toContain(
+      'this target and the stat filters'
+    )
+    expect(locale('vi').forceOnFieldTooltip).toContain(
+      'mục tiêu này và bộ lọc chỉ số'
+    )
+    expect(locale('chs').forceOnFieldTooltip).toContain('此目标与属性筛选')
+    expect(locale('en').forceOnFieldTooltip).not.toContain('stat filters stay')
+    expect(locale('vi').forceOnFieldTooltip).not.toContain(
+      'bộ lọc chỉ số giữ nguyên'
+    )
+    expect(locale('chs').forceOnFieldTooltip).not.toContain('属性筛选保持不变')
   })
 })

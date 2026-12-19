@@ -39,6 +39,7 @@ import {
 } from '@mui/material'
 import { useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ForceOnFieldContextNote } from './ForceOnFieldContextNote'
 
 const qtMap: Record<(typeof pandoStatFilterStatQtKeys)[number], string> = {
   final: 'Final',
@@ -78,6 +79,8 @@ export function StatFilterCard({ disabled = false }: { disabled?: boolean }) {
         >
           <Typography sx={{ fontWeight: 'bold' }}>{t('statFilter')}</Typography>
         </Box>
+        {/* Stat filters follow forceOnField, unlike the stats table. */}
+        <ForceOnFieldContextNote variant="statFilter" />
       </CardContent>
       <Divider />
       <CardContent>

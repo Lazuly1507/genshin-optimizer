@@ -67,9 +67,9 @@ const pandoTeamSchema = z.object({
   geoResShred: z.boolean().catch(false),
   nearbyDendro1: z.boolean().catch(false),
   nearbyDendro2: z.boolean().catch(false),
-  // Evaluate only the optimization target as if the optimized character
-  // were on-field (active-only buffs), while the saved team, stats table
-  // and stat filters keep the team context. Like `critMode` it persists
+  // Evaluate the optimization target and the stat filters as if the
+  // optimized character were on-field (active-only buffs), while the saved
+  // team and stats table keep the team context. Like `critMode` it persists
   // when the target `ref` changes; old saves parse to `false`.
   forceOnField: z.boolean().catch(false),
   ref: formulaRefSchema,

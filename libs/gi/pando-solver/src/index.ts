@@ -50,6 +50,28 @@ const weaponKeys = new Set<string>(allWeaponKeys)
  */
 type Frames = Array<{ tag: Tag; multiplier: number; preset?: Preset }>
 
+/**
+ * Active-member context the stat-filter constraints are read in.
+ *
+ * Single-target means exactly one frame, and that frame carries an
+ * explicit non-team preset (production `forceOnField`: one objective
+ * frame, forced on-field only while the flag is on and the optimized
+ * character is off-field). The filters then share the objective's
+ * context, so a MIN ATK/DEF constraint counts the same on-field-only
+ * buffs the objective does instead of rejecting every build the
+ * objective scored with them.
+ *
+ * Anything else — no frame, a team-context frame, or several frames,
+ * even if one of them is forced — keeps the team context: with mixed
+ * contexts there is no single context a constraint could honestly
+ * describe, and silently picking one frame's would be wrong for the
+ * others. A future multi-target UI must decide that explicitly.
+ */
+function statFilterPreset(frames: Frames): Preset {
+  const [frame] = frames
+  return frames.length === 1 && frame?.preset ? frame.preset : TEAM_PRESET
+}
+
 export type CreateSolverConfigArgs = {
   calc: Calculator
   frames: Frames
@@ -107,14 +129,15 @@ function buildDetachedSolverBase({
         )
       )
     ),
-    // Stat filters deliberately stay in the team context even when a
-    // frame is forced on-field: constraints describe the saved build/team
-    // the stats table shows, only the objective node moves.
+    // Stat filters follow a single forced target into its on-field
+    // context; every other config keeps the team context (see
+    // `statFilterPreset`). The stats table / build detail still show the
+    // team context — the UI labels that difference.
     ...statFilters.map(({ tag, isMax }) => {
       const newTag: Tag = {
         ...StatFilterTagToTag(tag),
         src: '0',
-        preset: TEAM_PRESET,
+        preset: statFilterPreset(frames),
       }
       return isMax
         ? prod(-1, new Read(newTag, undefined))

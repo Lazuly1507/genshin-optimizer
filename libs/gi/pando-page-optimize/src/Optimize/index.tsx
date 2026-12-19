@@ -64,8 +64,9 @@ function OptimizeWrapper() {
   const calc = useGiCalcContext()
   const { tag: optTag } = useResolvedOptTarget()
   const pandoTeam = useRequiredPandoTeam()
-  // Only the objective frame follows forceOnField; stat filters stay in
-  // the team context inside createOptimizeConfig.
+  // The objective frame carries forceOnField; createOptimizeConfig puts
+  // the (single-target) stat filters in the same preset. The stats table
+  // stays in the team context.
   const targetPreset = pandoTeamForceOnFieldPreset(pandoTeam)
   const { character } = useContext(CharacterContext)
   const characterKey = character.key

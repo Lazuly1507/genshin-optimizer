@@ -66,11 +66,11 @@ export function ForceOnFieldToggleView({
 }
 
 /**
- * Per-target `forceOnField`: only the optimization target is evaluated as
- * if the optimized character were on-field, so it receives on-field-only
- * buffs while the saved team, stats table and stat filters keep the team
- * context. The preview is the equipped build's target value in the same
- * context the solver objective uses, so toggling moves it immediately.
+ * Per-target `forceOnField`: the optimization target and the stat filters
+ * are evaluated as if the optimized character were on-field, so they
+ * receive on-field-only buffs while the saved team and stats table keep
+ * the team context. The preview is the equipped build's target value in
+ * the same context the solver objective uses, so toggling moves it immediately.
  */
 export function ForceOnFieldToggle() {
   const database = useDatabase()

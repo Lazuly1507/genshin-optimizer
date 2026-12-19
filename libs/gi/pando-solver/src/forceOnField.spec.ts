@@ -153,6 +153,9 @@ const objective = (cfg: ReturnType<typeof solverConfig>) =>
     'q',
     cfg.candidates.length
   )(cfg.candidates.map((c) => c[0]))
+const minFilter = (q: 'atk' | 'def', value: number) => [
+  { tag: { qt: 'final' as const, q }, value, isMax: false },
+]
 
 // Xiangling off-field behind Bennett: Bennett Q (on-field ATK), Yelan A4
 // with Accord up (Yelan yin + Ganyu yang, beta on) — 60% off-field share,
@@ -279,8 +282,19 @@ describe('forceOnField golden invariance', () => {
     )
     expect(JSON.stringify(next.nodes)).toBe(JSON.stringify(old.nodes))
     expect(next.minimum).toEqual(old.minimum)
-    // A forced frame moves only the objective: the ATK stat filter still
-    // reads the team context, where Bennett Q does not reach Xiangling.
+    // Golden size of this exact flag-off case (Xiangling target + MIN ATK
+    // 1000). At 40f0390e the stat-filter preset was hardcoded
+    // TEAM_PRESET, and a preset-less frame still resolves to TEAM_PRESET,
+    // so these are the 40f0390e nodes, 23316 chars of JSON. Only a
+    // legitimate data change to this team should move it.
+    expect(JSON.stringify(next.nodes).length).toBe(23316)
+    // Intentional change from the first forceOnField version, which
+    // asserted the ATK filter stayed in the team context
+    // (objective(forced)[1] === objective(next)[1]): a single forced
+    // frame now takes its stat filters with it, so Bennett Q reaches the
+    // MIN ATK constraint exactly as it reaches the objective. Golden
+    // keep/reject cases below; mixed frames still stay in the team
+    // context (next test).
     const forced = solverConfig(
       xiangling,
       buildCalc(xiangling, '1'),
@@ -288,18 +302,33 @@ describe('forceOnField golden invariance', () => {
       filters
     )
     expect(objective(forced)[0]).toBeGreaterThan(objective(next)[0]!)
-    expect(objective(forced)[1]).toBe(objective(next)[1])
+    expect(objective(forced)[1]).toBeGreaterThan(objective(next)[1]!)
   })
 
   test('mixed frames in one config: forced + team, exact sum', () => {
     const calc = buildCalc(xiangling, '1')
     const team = { tag: xiangling.target, multiplier: 1 }
     const forced = { ...team, preset: FORCED }
-    const off = objective(solverConfig(xiangling, calc, [team]))[0]!
-    const on = objective(solverConfig(xiangling, calc, [forced]))[0]!
-    expect(objective(solverConfig(xiangling, calc, [forced, team]))[0]).toBe(
-      on + off
-    )
+    const filters = minFilter('atk', 4000)
+    const vals = (frames: Array<typeof team & { preset?: Preset }>) =>
+      objective(solverConfig(xiangling, calc, frames, filters))
+    const off = vals([team])
+    const on = vals([forced])
+    expect(vals([forced, team])[0]).toBe(on[0]! + off[0]!)
+    // Only a single explicit-preset frame moves the stat filter. Every
+    // other shape keeps the team context bit for bit: mixed forced+team,
+    // several frames even when all are forced, no frame at all, and a
+    // single frame explicitly in the team context. With mixed contexts
+    // there is no single context a constraint could honestly describe.
+    expect(on[1]).toBeGreaterThan(off[1]!)
+    for (const frames of [
+      [forced, team],
+      [team, forced],
+      [forced, forced],
+      [],
+      [{ ...team, preset: TEAM_PRESET }],
+    ])
+      expect(vals(frames)[1]).toBe(off[1])
   })
 
   test('Golden Troupe manual set4 tick does not auto-turn-off', () => {
@@ -328,6 +357,116 @@ describe('forceOnField golden invariance', () => {
     )
     expect(targetVal(ticked, gt.target, FORCED)).toBeGreaterThan(
       targetVal(ticked, gt.target)
+    )
+  })
+})
+
+describe('stat filters follow a single forced target', () => {
+  // Level of proof: `Solver` itself needs a Web Worker, so these evaluate
+  // the detached nodes of the real `createSolverConfig` through `compile`
+  // on the one candidate build and apply the worker's own rejection rule
+  // verbatim — a build fails iff some `minimum[i] > values[i]` (i > 0;
+  // equality passes). Node 1 is the stat-filter constraint, nodes 2-3 the
+  // (here unconstrained, Infinity) set filters. That is the whole
+  // keep/reject decision for this build, short of worker plumbing.
+  function expectFilterGolden(
+    setup: Setup,
+    q: 'atk' | 'def',
+    value: number,
+    constraint: { off: number; forced: number }
+  ) {
+    const offCalc = buildCalc(setup, '1')
+    const onCalc = buildCalc(setup, '0')
+    const filters = minFilter(q, value)
+    const frame = (preset?: Preset) => [
+      { tag: setup.target, multiplier: 1, preset },
+    ]
+    const cfgs = {
+      off: solverConfig(setup, offCalc, frame(), filters),
+      forced: solverConfig(setup, offCalc, frame(FORCED), filters),
+      on: solverConfig(setup, onCalc, frame(), filters),
+    }
+    const vals = {
+      off: objective(cfgs.off),
+      forced: objective(cfgs.forced),
+      on: objective(cfgs.on),
+    }
+    // MIN value, less the solver's 1e-7 epsilon; same in all three configs.
+    for (const cfg of Object.values(cfgs))
+      expect(cfg.minimum[1]).toBe(value - 1e-7)
+    // The threshold sits strictly between the off-field and forced
+    // constraint values, so the context alone decides this build's fate.
+    expect(vals.off[1]).toBeCloseTo(constraint.off, 6)
+    expect(vals.forced[1]).toBeCloseTo(constraint.forced, 6)
+    expect(vals.off[1]).toBeLessThan(cfgs.off.minimum[1]!)
+    expect(vals.forced[1]).toBeGreaterThanOrEqual(cfgs.forced.minimum[1]!)
+    const passes = (cfg: typeof cfgs.off, v: number[]) =>
+      cfg.minimum.every((m, i) => !i || !(m > v[i]!))
+    expect(passes(cfgs.off, vals.off)).toBe(false) // flag off: rejected
+    expect(passes(cfgs.forced, vals.forced)).toBe(true) // forced: kept
+    expect(passes(cfgs.on, vals.on)).toBe(true)
+    // Forced is the really-on-field calculation, objective and filter
+    // alike, bit for bit — not merely "higher".
+    expect(vals.forced[0]).toBe(vals.on[0])
+    expect(vals.forced[1]).toBe(vals.on[1])
+    return { offCalc, onCalc, vals }
+  }
+
+  test('Noelle MIN DEF 1200: Gorou flat DEF keeps the forced build', () => {
+    // Solver constraint DEF 1038.115 off-field, 1409.203 forced/on-field
+    // (+371.088 Gorou E). The candidate artifacts carry hp/atk/atk_ only,
+    // no DEF, so the constraint equals the calc's final DEF.
+    const { offCalc, vals } = expectFilterGolden(noelle, 'def', 1200, {
+      off: 1038.115239525,
+      forced: 1409.203239525,
+    })
+    expect(vals.off[1]).toBeCloseTo(
+      stat(offCalc, own.final.def as never, TEAM_PRESET),
+      10
+    )
+    expect(vals.forced[1]).toBeCloseTo(
+      stat(offCalc, own.final.def as never, FORCED),
+      10
+    )
+  })
+
+  test('Xiangling MIN ATK 4000: Bennett Q keeps the forced build', () => {
+    // Solver constraint ATK 3599.367 off-field, 4250.051 forced/on-field.
+    // Far above the calc's final ATK (987.406 team, 1638.091 forced)
+    // because the candidate build adds a 100 ATK plume and three 100%
+    // atk_ mains; the forced gain is Bennett Q's flat ATK either way.
+    const { offCalc, onCalc, vals } = expectFilterGolden(
+      xiangling,
+      'atk',
+      4000,
+      { off: 3599.3666244256005, forced: 4250.051414728001 }
+    )
+    expect(stat(offCalc, own.final.atk as never, TEAM_PRESET)).toBeCloseTo(
+      987.4059324000001,
+      6
+    )
+    expect(stat(offCalc, own.final.atk as never, FORCED)).toBeCloseTo(
+      1638.0907227024002,
+      6
+    )
+    expect(vals.forced[1]! - vals.off[1]!).toBeCloseTo(
+      stat(offCalc, own.final.atk as never, FORCED) -
+        stat(offCalc, own.final.atk as never, TEAM_PRESET),
+      6
+    )
+    // No double isActive in the context the filter was just read in:
+    // Bennett, the saved active, is off-field there — Yelan A4 drops to
+    // its 60% Accord share and he loses his own Burst ATK, exactly as
+    // when Xiangling is really on-field.
+    expect(stat(offCalc, own.premod.dmg_ as never, FORCED, '1')).toBeCloseTo(
+      0.195,
+      10
+    )
+    expect(stat(offCalc, own.final.atk as never, FORCED, '1')).toBe(
+      stat(onCalc, own.final.atk as never, TEAM_PRESET, '1')
+    )
+    expect(stat(offCalc, own.final.atk as never, FORCED, '1')).toBeLessThan(
+      stat(offCalc, own.final.atk as never, TEAM_PRESET, '1')
     )
   })
 })
