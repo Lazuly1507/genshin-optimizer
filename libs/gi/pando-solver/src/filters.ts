@@ -9,7 +9,10 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import type { CreateSolverConfigArgs } from '.'
 
-/** 4+1 ID groups. Off-piece may match the 4pc set so AAAAA is included. */
+/** 4+1 ID groups partitioning the rainbow-off builds. The off-piece may
+ * match the 4pc set only in the first slot: a 5pc build's set is present in
+ * every slot, so it is still included, but in exactly one group instead of
+ * all five, whose copies would evict real builds from a worker's topN. */
 export function rainbowFilter({
   setFilter4,
   weapons,
@@ -50,7 +53,8 @@ export function rainbowFilter({
     const set1Candidates = new Set(idBySlot[group1[0]].keys())
 
     for (const set4 of set4Candidates)
-      for (const set1 of set1Candidates)
+      for (const set1 of set1Candidates) {
+        if (set1 === set4 && group1[0] !== allArtifactSlotKeys[0]) continue
         result.push(
           new Set([
             ...weapons.map((e) => e.id),
@@ -58,6 +62,7 @@ export function rainbowFilter({
             ...group1.flatMap((s) => idBySlot[s].get(set1)!),
           ])
         )
+      }
   }
 
   assignSlots(0, [], [])

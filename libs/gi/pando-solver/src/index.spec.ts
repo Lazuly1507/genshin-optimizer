@@ -120,8 +120,9 @@ beforeAll(() => {
   })
 })
 
-function accepted(filter: Set<string>[] | undefined, ids: string[]) {
-  return !!filter?.some((group) => ids.every((id) => group.has(id)))
+function groupCount(filter: Set<string>[] | undefined, ids: string[]) {
+  return (filter ?? []).filter((group) => ids.every((id) => group.has(id)))
+    .length
 }
 
 describe('gi pando solver', () => {
@@ -224,10 +225,12 @@ describe('gi pando solver', () => {
       'C-circlet',
     ]
 
-    expect(accepted(filter, aaaar)).toBe(true)
-    expect(accepted(filter, aaaaa)).toBe(true)
-    expect(accepted(filter, aabbc)).toBe(false)
-    expect(accepted(filter, rrrrr)).toBe(false)
+    // Exactly one group each: a build in several groups is computed
+    // several times and its copies evict real builds from a worker's topN
+    expect(groupCount(filter, aaaar)).toBe(1)
+    expect(groupCount(filter, aaaaa)).toBe(1)
+    expect(groupCount(filter, aabbc)).toBe(0)
+    expect(groupCount(filter, rrrrr)).toBe(0)
 
     const opt = createOptimizeConfig(cfg)
     expect(opt).not.toBeNull()
