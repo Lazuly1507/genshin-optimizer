@@ -118,5 +118,38 @@
     "loadoutsWith": "Team Loadouts with <2/>",
     "addLoAndTeam": "Add new Loadout+Team",
     "addTeam": "Add new Team"
+  },
+  "pando": {
+    "quickCreate": "Quick Create Character",
+    "filter": "Character Filter",
+    "edit": "Quick edit",
+    "openOptimize": "Open in Optimize",
+    "sort": {
+      "level": "Level",
+      "rarity": "Rarity",
+      "constellation": "Constellation",
+      "name": "Name"
+    },
+    "talent": {
+      "auto": "A",
+      "skill": "E",
+      "burst": "Q"
+    },
+    "talentFull": {
+      "auto": "Normal Attack (A)",
+      "skill": "Skill (E)",
+      "burst": "Burst (Q)"
+    },
+    "constellation": "Constellation",
+    "weapon": "Weapon",
+    "heldBy": "held by {{value}}",
+    "artifactNote": "Swap artifacts on the Artifacts page or in Optimize, where the full filter UI lives.",
+    "noArtifacts": "No artifacts equipped",
+    "perPage": "{{n}} characters/page",
+    "showBeta": "Show Beta 7.3.50 characters",
+    "betaNote": "Beta is per team in Optimize (on by default), there is no global switch: this list shows beta unless every team has it off, and this switch only changes the Quick Create list, never a team.",
+    "confirmDelete": "Delete {{value}}? Weapon and artifacts return to inventory, the character is removed from Pando teams, and their own team and opt config are deleted.",
+    "empty": "No characters match. Import GOOD in Settings or quick-create a character.",
+    "emptyQuick": "No not-yet-owned characters match."
   }
 }

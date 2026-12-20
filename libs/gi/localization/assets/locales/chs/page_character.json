@@ -52,5 +52,38 @@
   "tabTeambuff": {
     "team_reso": "队伍共鸣",
     "resonance_tip": "为了使元素共鸣生效，队伍中必须有4名角色。"
+  },
+  "pando": {
+    "quickCreate": "快速创建角色",
+    "filter": "角色筛选",
+    "edit": "快速编辑",
+    "openOptimize": "在 Optimize 中打开",
+    "sort": {
+      "level": "等级",
+      "rarity": "稀有度",
+      "constellation": "命之座",
+      "name": "名称"
+    },
+    "talent": {
+      "auto": "A",
+      "skill": "E",
+      "burst": "Q"
+    },
+    "talentFull": {
+      "auto": "普通攻击 (A)",
+      "skill": "元素战技 (E)",
+      "burst": "元素爆发 (Q)"
+    },
+    "constellation": "命之座",
+    "weapon": "武器",
+    "heldBy": "由 {{value}} 装备",
+    "artifactNote": "请在圣遗物页面或 Optimize 中更换圣遗物，那里有完整的筛选界面。",
+    "noArtifacts": "未装备圣遗物",
+    "perPage": "每页 {{n}} 名角色",
+    "showBeta": "显示 Beta 7.3.50 角色",
+    "betaNote": "Beta 在 Optimize 中按队伍开关（默认开启），没有全局开关：除非所有队伍都已关闭，否则此处默认显示 Beta；此开关只改变快速创建列表，不会修改任何队伍。",
+    "confirmDelete": "删除 {{value}}？武器和圣遗物将回到背包，角色会从 Pando 队伍中移除，其自己的队伍和优化配置也会被删除。",
+    "empty": "没有符合的角色。请在设置中导入 GOOD，或快速创建一名角色。",
+    "emptyQuick": "没有符合的未拥有角色。"
   }
 }

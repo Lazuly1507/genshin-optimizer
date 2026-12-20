@@ -95,5 +95,38 @@
   "teammateUsing": {
     "weapon": "Đồng đội <strong><1></1></strong> đang dùng vũ khí này.",
     "artifact": "Đồng đội <strong><1></1></strong> đang dùng <3></3>"
+  },
+  "pando": {
+    "quickCreate": "Tạo nhanh nhân vật",
+    "filter": "Lọc nhân vật",
+    "edit": "Chỉnh nhanh",
+    "openOptimize": "Mở trong Optimize",
+    "sort": {
+      "level": "Cấp",
+      "rarity": "Độ hiếm",
+      "constellation": "Cung mệnh",
+      "name": "Tên"
+    },
+    "talent": {
+      "auto": "A",
+      "skill": "E",
+      "burst": "Q"
+    },
+    "talentFull": {
+      "auto": "Đánh thường (A)",
+      "skill": "Kỹ năng (E)",
+      "burst": "Nộ (Q)"
+    },
+    "constellation": "Cung mệnh",
+    "weapon": "Vũ khí",
+    "heldBy": "đang do {{value}} cầm",
+    "artifactNote": "Đổi thánh di vật ở trang Thánh Di Vật hoặc trong Optimize, nơi đã có bộ lọc đầy đủ.",
+    "noArtifacts": "Chưa mặc thánh di vật",
+    "perPage": "{{n}} nhân vật/trang",
+    "showBeta": "Hiện nhân vật Beta 7.3.50",
+    "betaNote": "Beta bật/tắt theo từng đội trong Optimize (mặc định bật), không có công tắc toàn cục: ở đây mặc định hiện Beta trừ khi mọi đội đều đã tắt, và công tắc này chỉ đổi danh sách tạo nhanh, không đổi đội nào.",
+    "confirmDelete": "Xóa {{value}}? Vũ khí và thánh di vật được tháo về kho, nhân vật bị gỡ khỏi các đội Pando và đội/cấu hình tối ưu của riêng nhân vật bị xóa.",
+    "empty": "Không có nhân vật nào khớp. Nhập GOOD ở Cài Đặt hoặc tạo nhanh một nhân vật.",
+    "emptyQuick": "Không còn nhân vật chưa có nào khớp."
   }
 }

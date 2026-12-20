@@ -119,6 +119,9 @@
       "@genshin-optimizer/gi/pando-page-artifacts": [
         "./libs/gi/pando-page-artifacts/src/index.tsx"
       ],
+      "@genshin-optimizer/gi/pando-page-characters": [
+        "./libs/gi/pando-page-characters/src/index.tsx"
+      ],
       "@genshin-optimizer/gi/pando-page-optimize": [
         "./libs/gi/pando-page-optimize/src/index.tsx"
       ],
