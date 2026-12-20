@@ -1,12 +1,5 @@
 import { SolidToggleButtonGroup } from '@genshin-optimizer/common/ui'
 import { TagContext } from '@genshin-optimizer/game-opt/formula-ui'
-import type { SetConditionalFunc } from '@genshin-optimizer/game-opt/sheet-ui'
-import {
-  ConditionalValuesContext,
-  SetConditionalContext,
-  SrcDstDisplayContext,
-  type SrcDstDisplayContextObj,
-} from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { PandoMember } from '@genshin-optimizer/gi/db'
 import {
@@ -16,6 +9,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
+  useCharacter,
   useDatabase,
   useDBMeta,
   useRequiredPandoTeam,
@@ -27,9 +21,12 @@ import {
   CharacterSingleSelectionModal,
 } from '@genshin-optimizer/gi/ui'
 import { Button, Grid, Stack, ToggleButton, Typography } from '@mui/material'
-import type { ReactNode } from 'react'
-import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
+import { Suspense, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  EquippedConditionals,
+  MemberConditionalProvider,
+} from './MemberConditionals'
 import { ResonanceTicksSection } from './ResonanceTicks'
 
 export function TeammatesSection() {
@@ -185,74 +182,31 @@ function TeammateBuffs({
   member: (typeof pandoTeammateMembers)[number]
   teammateKey: CharacterKey
 }) {
+  const { t } = useTranslation('page_optimize')
+  const teammate = useCharacter(teammateKey)
   const tag = useMemo(
     () => ({ src: member, dst: '0' as const, preset: 'preset0' as const }),
     [member]
   )
   return (
-    <TeammateConditionalProvider member={member} teammateKey={teammateKey}>
+    <MemberConditionalProvider member={member} characterKey={teammateKey}>
       <TagContext.Provider value={tag}>
-        <TeammateBuffSheetDisplay characterKey={teammateKey} />
+        <Stack sx={{ gap: 1 }}>
+          <TeammateBuffSheetDisplay characterKey={teammateKey} />
+          {/* M1a: the calc always loaded the teammate's weapon/artifacts
+              and any stored conditional; this is the missing tick UI for
+              them (Noblesse/VV/Tenacity 4pc, Thrilling Tales, ...), stored
+              with this member as `src` in the existing team conditionals. */}
+          {teammate ? (
+            <>
+              <Typography variant="subtitle2">
+                {t('teammateEquipment')}
+              </Typography>
+              <EquippedConditionals character={teammate} layout="stack" />
+            </>
+          ) : null}
+        </Stack>
       </TagContext.Provider>
-    </TeammateConditionalProvider>
+    </MemberConditionalProvider>
   )
-}
-
-function TeammateConditionalProvider({
-  member,
-  teammateKey,
-  children,
-}: {
-  member: (typeof pandoTeammateMembers)[number]
-  teammateKey: CharacterKey
-  children: ReactNode
-}) {
-  const parentSetConditional = useContext(SetConditionalContext)
-  const parentConditionals = useContext(ConditionalValuesContext)
-  const parentSrcDstDisplay = useContext(SrcDstDisplayContext)
-  const { gender } = useDBMeta()
-  const setConditional = useCallback<SetConditionalFunc>(
-    (sheet, condKey, _src, dst, condValue) =>
-      parentSetConditional?.(sheet, condKey, member, dst, condValue),
-    [member, parentSetConditional]
-  )
-  const teammateConditionals = useMemo(
-    () => parentConditionals.filter(({ src }) => src === member),
-    [member, parentConditionals]
-  )
-  const srcDstDisplay = useMemo(
-    () =>
-      mergeTeammateSrcDstDisplay(
-        parentSrcDstDisplay,
-        member,
-        teammateKey,
-        gender ?? 'F'
-      ),
-    [gender, member, parentSrcDstDisplay, teammateKey]
-  )
-
-  return (
-    <SetConditionalContext.Provider value={setConditional}>
-      <ConditionalValuesContext.Provider value={teammateConditionals}>
-        <SrcDstDisplayContext.Provider value={srcDstDisplay}>
-          {children}
-        </SrcDstDisplayContext.Provider>
-      </ConditionalValuesContext.Provider>
-    </SetConditionalContext.Provider>
-  )
-}
-
-function mergeTeammateSrcDstDisplay(
-  parent: SrcDstDisplayContextObj,
-  member: string,
-  teammateKey: CharacterKey,
-  gender: 'F' | 'M'
-): SrcDstDisplayContextObj {
-  return {
-    srcDisplay: {
-      ...parent.srcDisplay,
-      [member]: <CharacterName characterKey={teammateKey} gender={gender} />,
-    },
-    dstDisplay: parent.dstDisplay,
-  }
 }

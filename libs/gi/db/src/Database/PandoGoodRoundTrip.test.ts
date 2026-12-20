@@ -35,6 +35,32 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       condKey: 'partyInBurst',
       condValue: 1,
     }
+    // M1a: teammate equipment ticks reuse the same conditionals state
+    // (set/weapon sheet, teammate src) — they must round-trip too.
+    const teammateGearConditionals = [
+      {
+        sheet: 'NoblesseOblige',
+        src: '2',
+        dst: null,
+        condKey: 'set4',
+        condValue: 1,
+      },
+      {
+        sheet: 'ViridescentVenerer',
+        src: '1',
+        dst: null,
+        condKey: 'swirlpyro',
+        condValue: 1,
+      },
+      {
+        sheet: 'ThrillingTalesOfDragonSlayers',
+        src: '1',
+        dst: null,
+        condKey: 'Heritage',
+        condValue: 1,
+      },
+    ]
+    const conditionals = [conditional, ...teammateGearConditionals]
     input.pandoGeneratedBuildList = [
       {
         id: 'pandoGeneratedBuildList_0',
@@ -62,7 +88,7 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     input.pandoTeams = [
       {
         id: 'Noelle',
-        conditionals: [conditional],
+        conditionals,
         enemyLvl: 90,
         enemyPreRes: 0.1,
         enemyDefRed_: 0,
@@ -88,7 +114,7 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     const team = firstExport.pandoTeams?.find((t: any) => t.id === 'Noelle')
     expect(team).toBeDefined()
     expect(team.ref).toEqual(ref)
-    expect(team.conditionals).toEqual([conditional])
+    expect(team.conditionals).toEqual(conditionals)
     expect(team.teammates).toEqual(['Nahida', 'Bennett', ''])
     expect(team.activeMember).toBe('1')
     expect(team.beta7350).toBe(false)

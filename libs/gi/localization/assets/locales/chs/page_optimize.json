@@ -10,6 +10,7 @@
   "onField": "场上",
   "removeTeammate": "移除",
   "noTeamBuffs": "此技能组没有队伍增益条件效果。",
+  "teammateEquipment": "队友武器与圣遗物",
   "charSheet": "角色机制",
   "enemyStats": "敌人编辑器",
   "optimize": "生成",

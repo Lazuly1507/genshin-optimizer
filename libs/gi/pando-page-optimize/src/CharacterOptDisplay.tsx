@@ -1,27 +1,26 @@
-import type { ArtifactSetKey } from '@genshin-optimizer/gi/consts'
 import {
   CharacterContext,
-  useArtifacts,
   useRequiredPandoTeam,
-  useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
 import {
-  ArtSheetDisplay,
   CharacterCard,
   CharacterEditor,
   CharSheetDisplay,
   CharStatsDisplay,
   EquippedGrid,
-  WeaponSheetDisplay,
 } from '@genshin-optimizer/gi/formula-ui'
 import { Box, Grid, Stack, useMediaQuery, useTheme } from '@mui/material'
-import { useCallback, useContext, useMemo } from 'react'
+import { useCallback, useContext } from 'react'
 import { useOptimizePage } from './context/OptimizePageContext'
 import {
   STATS_STICKY_PAD_PX,
   TeamHeaderHeightContext,
 } from './context/TeamHeaderHeightContext'
 import { EnemyStatsSection } from './EnemyStats'
+import {
+  MemberConditionalProvider,
+  EquippedConditionals as MemberEquippedConditionals,
+} from './MemberConditionals'
 import { OPT_SECTION_IDS } from './nav/optimizeSections'
 import { SectionAnchor } from './nav/SectionAnchor'
 import { DesktopSectionRail } from './nav/SectionRail'
@@ -166,34 +165,11 @@ function CharacterOverview() {
 
 function EquippedConditionals() {
   const { character } = useContext(CharacterContext)
-  const weapon = useWeapon(character.equippedWeapon)
-  const arts = useArtifacts(character.equippedArtifacts)
-  const sets = useMemo(() => {
-    const counts: Partial<Record<ArtifactSetKey, number>> = {}
-    for (const art of Object.values(arts)) {
-      if (!art) continue
-      counts[art.setKey] = (counts[art.setKey] ?? 0) + 1
-    }
-    return counts
-  }, [arts])
+  // Scoped to member `0`: a teammate wearing the same set/weapon has their
+  // own tick (M1a), which must not surface here as the main character's.
   return (
-    <Box>
-      <Grid container spacing={1} columns={{ xs: 1, sm: 1, md: 2, lg: 3 }}>
-        {weapon && (
-          <Grid size={1}>
-            <WeaponSheetDisplay weapon={weapon} />
-          </Grid>
-        )}
-        {Object.entries(sets).map(([setKey, count]) => (
-          <Grid key={setKey} size={1}>
-            <ArtSheetDisplay
-              setKey={setKey as ArtifactSetKey}
-              fade2={count < 2}
-              fade4={count < 4}
-            />
-          </Grid>
-        ))}
-      </Grid>
-    </Box>
+    <MemberConditionalProvider member="0">
+      <MemberEquippedConditionals character={character} layout="grid" />
+    </MemberConditionalProvider>
   )
 }

@@ -36,6 +36,7 @@ import {
 import { Box } from '@mui/system'
 import { Suspense, useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MemberConditionalProvider } from '../MemberConditionals'
 import { WeaponLevelFilter } from './WeaponLevelFilter'
 
 export function WeaponFilter({
@@ -162,8 +163,11 @@ function WeaponCondSelector({ weapons }: { weapons: ICachedWeapon[] }) {
   const { t } = useTranslation('page_optimize')
   const { character } = useContext(CharacterContext)
   const pandoTeam = usePandoTeam(character.key)
-  const conditionals =
+  // Main-character config only (M1a): teammate equipment ticks live on the
+  // teammate cards and must not appear here or in the mock calc.
+  const conditionals = (
     pandoTeam?.conditionals ?? stableArr<PandoTeamConditional>()
+  ).filter(({ src }) => src === '0')
   const charWeaponType = getCharStat(character.key).weaponType
   const weaponKeys = useMemo(
     () =>
@@ -181,16 +185,18 @@ function WeaponCondSelector({ weapons }: { weapons: ICachedWeapon[] }) {
         conditionals={conditionals}
         beta7350={pandoTeam?.beta7350 ?? true}
       >
-        <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
-          {weaponKeys.map((d) => (
-            <Grid key={d} size={1}>
-              <WeaponCondCard
-                weaponKey={d}
-                count={weapons.filter((w) => w.key === d).length}
-              />
-            </Grid>
-          ))}
-        </Grid>
+        <MemberConditionalProvider member="0">
+          <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
+            {weaponKeys.map((d) => (
+              <Grid key={d} size={1}>
+                <WeaponCondCard
+                  weaponKey={d}
+                  count={weapons.filter((w) => w.key === d).length}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        </MemberConditionalProvider>
       </CharCalcMockCountProvider>
     </Box>
   )

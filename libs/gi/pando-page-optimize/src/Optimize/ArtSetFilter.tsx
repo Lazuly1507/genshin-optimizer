@@ -24,6 +24,7 @@ import {
 import { Box, Button, ButtonGroup, Grid, Typography } from '@mui/material'
 import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MemberConditionalProvider } from '../MemberConditionals'
 
 export function ArtSetFilter({
   artsBySlot,
@@ -42,8 +43,11 @@ export function ArtSetFilter({
   const { t } = useTranslation('page_optimize')
   const { character } = useContext(CharacterContext)
   const pandoTeam = usePandoTeam(character.key)
-  const conditionals =
+  // Main-character config only (M1a): teammate equipment ticks live on the
+  // teammate cards and must not appear here or in the mock calc.
+  const conditionals = (
     pandoTeam?.conditionals ?? stableArr<PandoTeamConditional>()
+  ).filter(({ src }) => src === '0')
   const artSetBySlot = useMemo(() => {
     const artSetBySlot: Record<
       ArtifactSetKey,
@@ -89,28 +93,30 @@ export function ArtSetFilter({
         conditionals={conditionals}
         beta7350={pandoTeam?.beta7350 ?? true}
       >
-        <Grid container spacing={1}>
-          {visibleSetKeys.map((d) => (
-            <Grid
-              key={d}
-              size={{
-                xs: 12,
-                sm: 6,
-                md: 4,
-                lg: 3,
-              }}
-            >
-              <AdvSetFilterCard
-                numSlot={artSetBySlot[d]}
-                setKey={d}
-                setFilter4={setFilter4}
-                setFilter2={setFilter2}
-                setSetFilter4={setSetFilter4}
-                setSetFilter2={setSetFilter2}
-              />
-            </Grid>
-          ))}
-        </Grid>
+        <MemberConditionalProvider member="0">
+          <Grid container spacing={1}>
+            {visibleSetKeys.map((d) => (
+              <Grid
+                key={d}
+                size={{
+                  xs: 12,
+                  sm: 6,
+                  md: 4,
+                  lg: 3,
+                }}
+              >
+                <AdvSetFilterCard
+                  numSlot={artSetBySlot[d]}
+                  setKey={d}
+                  setFilter4={setFilter4}
+                  setFilter2={setFilter2}
+                  setSetFilter4={setSetFilter4}
+                  setSetFilter2={setSetFilter2}
+                />
+              </Grid>
+            ))}
+          </Grid>
+        </MemberConditionalProvider>
       </CharCalcMockCountProvider>
     </>
   )

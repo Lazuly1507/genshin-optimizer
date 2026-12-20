@@ -10,6 +10,7 @@
   "onField": "On-field",
   "removeTeammate": "Remove",
   "noTeamBuffs": "No team-buff conditionals in this kit.",
+  "teammateEquipment": "Teammate weapon & artifacts",
   "charSheet": "Character Mechanics",
   "enemyStats": "Enemy Editor",
   "optimize": "Generate",

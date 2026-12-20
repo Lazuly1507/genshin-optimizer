@@ -1,0 +1,159 @@
+import type { SetConditionalFunc } from '@genshin-optimizer/game-opt/sheet-ui'
+import {
+  ConditionalValuesContext,
+  SetConditionalContext,
+  SrcDstDisplayContext,
+} from '@genshin-optimizer/game-opt/sheet-ui'
+import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import type { ICachedCharacter, PandoMember } from '@genshin-optimizer/gi/db'
+import { useArtifacts, useDBMeta, useWeapon } from '@genshin-optimizer/gi/db-ui'
+import {
+  ArtSheetDisplay,
+  WeaponSheetDisplay,
+} from '@genshin-optimizer/gi/formula-ui'
+import { CharacterName } from '@genshin-optimizer/gi/ui'
+import { Box, Grid, Stack } from '@mui/material'
+import type { ReactNode } from 'react'
+import { useCallback, useContext, useMemo } from 'react'
+
+/**
+ * Scopes conditional UI to one party member (`src`).
+ *
+ * The DB state already existed before M1a and is deliberately reused, not
+ * duplicated: `PandoTeam.conditionals` entries carry `sheet/src/dst`, and
+ * `CharCalcProvider` injects every entry into the calc while also loading
+ * each teammate's equipped weapon and artifacts. What was missing was UI,
+ * plus this scoping — `ConditionalsDisplay` matches stored values by
+ * `sheet + condKey` only, so without filtering by `src` a teammate's
+ * Noblesse Oblige 4pc tick would show up as the main character's own tick
+ * (and hide the main character's empty toggle) whenever both wear the same
+ * set or weapon. Every equipment conditional surface (main equipped cards,
+ * optimizer set/weapon config, teammate cards) therefore renders inside
+ * this provider for its member.
+ */
+export function MemberConditionalProvider({
+  member,
+  characterKey,
+  children,
+}: {
+  member: PandoMember
+  /** Names `member` in src/dst chrome when the parent context lacks it. */
+  characterKey?: CharacterKey
+  children: ReactNode
+}) {
+  const parentSetConditional = useContext(SetConditionalContext)
+  const parentConditionals = useContext(ConditionalValuesContext)
+  const parentSrcDstDisplay = useContext(SrcDstDisplayContext)
+  const { gender } = useDBMeta()
+  const setConditional = useCallback<SetConditionalFunc>(
+    (sheet, condKey, _src, dst, condValue) =>
+      parentSetConditional?.(sheet, condKey, member, dst, condValue),
+    [member, parentSetConditional]
+  )
+  const memberConditionals = useMemo(
+    () => parentConditionals.filter(({ src }) => src === member),
+    [member, parentConditionals]
+  )
+  const srcDstDisplay = useMemo(
+    () =>
+      characterKey
+        ? {
+            ...parentSrcDstDisplay,
+            srcDisplay: {
+              ...parentSrcDstDisplay.srcDisplay,
+              [member]: (
+                <CharacterName
+                  characterKey={characterKey}
+                  gender={gender ?? 'F'}
+                />
+              ),
+            },
+          }
+        : parentSrcDstDisplay,
+    [characterKey, gender, member, parentSrcDstDisplay]
+  )
+
+  return (
+    <SetConditionalContext.Provider value={setConditional}>
+      <ConditionalValuesContext.Provider value={memberConditionals}>
+        <SrcDstDisplayContext.Provider value={srcDstDisplay}>
+          {children}
+        </SrcDstDisplayContext.Provider>
+      </ConditionalValuesContext.Provider>
+    </SetConditionalContext.Provider>
+  )
+}
+
+/** Equipped set counts, shared by the main and teammate equipment cards. */
+export function equippedSetCounts(
+  arts: ReturnType<typeof useArtifacts>
+): Partial<Record<ArtifactSetKey, number>> {
+  const counts: Partial<Record<ArtifactSetKey, number>> = {}
+  for (const art of Object.values(arts)) {
+    if (!art) continue
+    counts[art.setKey] = (counts[art.setKey] ?? 0) + 1
+  }
+  return counts
+}
+
+/**
+ * Weapon + artifact-set conditional cards for one character's equipped
+ * gear, through the shared Pando sheet UI (`WeaponSheetDisplay` /
+ * `ArtSheetDisplay`, whose conditionals come from the formula metadata).
+ * Callers wrap this in `MemberConditionalProvider` for the wearer, so a
+ * tick is always stored with the wearer's `src`; the calc decides from the
+ * formula whether it buffs the team, the enemy, or only the wearer.
+ * Sets below a threshold are faded, not hidden, matching the main
+ * character's cards — the formula gates 2pc/4pc on the real count.
+ */
+export function EquippedConditionals({
+  character,
+  layout,
+}: {
+  character: ICachedCharacter
+  layout: 'grid' | 'stack'
+}) {
+  const weapon = useWeapon(character.equippedWeapon)
+  const arts = useArtifacts(character.equippedArtifacts)
+  const sets = useMemo(() => equippedSetCounts(arts), [arts])
+  const cards = [
+    ...(weapon
+      ? [
+          {
+            key: 'weapon',
+            card: <WeaponSheetDisplay weapon={weapon} />,
+          },
+        ]
+      : []),
+    ...Object.entries(sets).map(([setKey, count]) => ({
+      key: setKey,
+      card: (
+        <ArtSheetDisplay
+          setKey={setKey as ArtifactSetKey}
+          fade2={(count ?? 0) < 2}
+          fade4={(count ?? 0) < 4}
+        />
+      ),
+    })),
+  ]
+  if (!cards.length) return null
+  if (layout === 'stack')
+    return (
+      <Stack spacing={1}>
+        {cards.map(({ key, card }) => (
+          <Box key={key}>{card}</Box>
+        ))}
+      </Stack>
+    )
+  return (
+    <Box>
+      <Grid container spacing={1} columns={{ xs: 1, sm: 1, md: 2, lg: 3 }}>
+        {cards.map(({ key, card }) => (
+          <Grid key={key} size={1}>
+            {card}
+          </Grid>
+        ))}
+      </Grid>
+    </Box>
+  )
+}
