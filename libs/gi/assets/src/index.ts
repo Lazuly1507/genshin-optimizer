@@ -6,6 +6,11 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
+import {
+  betaArtifactAssets,
+  betaCharAssets,
+  betaWeaponAssets,
+} from './beta7350'
 import artifacts from './gen/artifacts'
 import chars from './gen/chars'
 import weapons from './gen/weapons'
@@ -36,6 +41,10 @@ export function characterAsset(
   asset: characterAssetKey,
   gender: GenderKey = 'F'
 ) {
+  // Frozen beta copies win over the remote URLs in the generated indexes
+  // (see ./beta7350). None of the beta characters is gendered.
+  const beta = betaCharAssets[ck]?.[asset]
+  if (beta) return beta
   switch (asset) {
     case 'icon':
     case 'iconSide':
@@ -45,6 +54,8 @@ export function characterAsset(
   }
 }
 export function artifactAsset(ak: ArtifactSetKey, slotKey: ArtifactSlotKey) {
+  const beta = betaArtifactAssets[ak]?.[slotKey]
+  if (beta) return beta
   if (
     ak === 'PrayersForDestiny' ||
     ak === 'PrayersForIllumination' ||
@@ -58,5 +69,11 @@ export function artifactDefIcon(setKey: ArtifactSetKey) {
   return artifactAsset(setKey, 'flower') || artifactAsset(setKey, 'circlet')
 }
 export function weaponAsset(wk: WeaponKey, empowered = true) {
-  return weapons[wk][empowered ? 'awakenIcon' : 'icon'] ?? weapons[wk]['icon']
+  const key = empowered ? 'awakenIcon' : 'icon'
+  return (
+    betaWeaponAssets[wk]?.[key] ??
+    betaWeaponAssets[wk]?.['icon'] ??
+    weapons[wk][key] ??
+    weapons[wk]['icon']
+  )
 }

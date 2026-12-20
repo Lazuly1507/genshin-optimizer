@@ -4,8 +4,10 @@ import Albedo from './Character_Albedo_Card.png'
 import Alhaitham from './Character_Alhaitham_Card.jpg'
 import Aloy from './Character_Aloy_Card.png'
 import Alyosha from './Character_Alyosha_Card.webp'
-const Qingping = 'https://api.lunaris.moe/data/assets/gachaicon/UI_Gacha_AvatarIcon_Qingping.webp'
-const Pingmo = 'https://api.lunaris.moe/data/assets/gachaicon/UI_Gacha_AvatarIcon_Pingmo.webp'
+// Beta 7.3.50 cards frozen locally (M1.6c); originally the Lunaris
+// gachaicon UI_Gacha_AvatarIcon_<key>.webp.
+import Pingmo from './Character_Pingmo_Card.webp'
+import Qingping from './Character_Qingping_Card.webp'
 import Amber from './Character_Amber_Card.jpg'
 import AratakiItto from './Character_Arataki_Itto_Card.jpg'
 import Arlecchino from './Character_Arlecchino_Card.jpg'
