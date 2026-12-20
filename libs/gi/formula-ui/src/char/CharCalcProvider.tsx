@@ -21,7 +21,10 @@ import type {
   CharacterKey,
   SubstatKey,
 } from '@genshin-optimizer/gi/consts'
-import { allArtifactSetKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSetKeys,
+  allElementWithPhyKeys,
+} from '@genshin-optimizer/gi/consts'
 import type {
   ICachedCharacter,
   PandoTeam,
@@ -129,7 +132,14 @@ export function CharCalcProvider({
         ...teammate2,
         ...teammate3,
         enemyDebuff.common.lvl.add(pandoTeam.enemyLvl),
-        enemyDebuff.common.preRes.add(pandoTeam.enemyPreRes),
+        // Base RES pinned per element (M1b), the one injection site: the
+        // optimizer consumes this very calc, so preview, stats table and
+        // Generate cannot disagree. Shreds (VV, resonance, kits) already
+        // add onto `preRes[ele]`; an unpinned entry here would leak the
+        // base RES into every element again.
+        ...allElementWithPhyKeys.map((ele) =>
+          enemyDebuff.common.preRes[ele].add(pandoTeam.enemyRes[ele])
+        ),
         enemyDebuff.common.defRed_.add(pandoTeam.enemyDefRed_),
         enemyDebuff.common.defIgn.add(pandoTeam.enemyDefIgn),
         enemyDebuff.reaction.amp.add(pandoTeam.amp),

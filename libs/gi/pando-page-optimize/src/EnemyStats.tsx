@@ -3,11 +3,29 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import {
   allAmplifyingReactionKeys,
   allCatalyzeReactionKeys,
+  allElementWithPhyKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { PandoTeam } from '@genshin-optimizer/gi/db'
+import {
+  pandoEnemyResDefault,
+  pandoEnemyResImmunity,
+} from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { pandoCardSx } from '@genshin-optimizer/gi/formula-ui'
-import { Box, CardContent, MenuItem, Stack, TextField } from '@mui/material'
+import {
+  Box,
+  Button,
+  CardContent,
+  MenuItem,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material'
+import { useTranslation } from 'react-i18next'
+
+/** Stored fraction (0.1) -> displayed percent (10), like the legacy
+ * `EnemyEditor`. Rounded so 0.29 does not render as 28.999999999999996. */
+const toPercent = (fraction: number) => Math.round(fraction * 10000) / 100
 
 export function EnemyStatsSection({
   characterKey,
@@ -16,6 +34,7 @@ export function EnemyStatsSection({
   characterKey: CharacterKey
   pandoTeam: PandoTeam
 }) {
+  const { t } = useTranslation('page_optimize')
   const database = useDatabase()
   const set = (patch: Partial<PandoTeam>) =>
     database.pandoTeams.set(characterKey, patch)
@@ -26,7 +45,7 @@ export function EnemyStatsSection({
         <Stack spacing={1}>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <NumberInputLazy
-              label="Enemy Lvl"
+              label={t('enemyLevel')}
               value={pandoTeam.enemyLvl}
               slotProps={{
                 htmlInput: { min: 1, max: 200, sx: { width: '5em' } },
@@ -34,68 +53,114 @@ export function EnemyStatsSection({
               onChange={(v) => set({ enemyLvl: v })}
             />
             <NumberInputLazy
-              label="RES"
+              label={t('enemyDefRed')}
               float
-              value={pandoTeam.enemyPreRes}
+              value={toPercent(pandoTeam.enemyDefRed_)}
               slotProps={{
-                htmlInput: {
-                  min: -2,
-                  max: 1,
-                  step: 0.05,
-                  sx: { width: '6em' },
-                },
+                htmlInput: { min: 0, max: 100, step: 5, sx: { width: '6em' } },
               }}
-              onChange={(v) => set({ enemyPreRes: v })}
+              onChange={(v) => set({ enemyDefRed_: v / 100 })}
             />
             <NumberInputLazy
-              label="DEF shred"
+              label={t('enemyDefIgn')}
               float
-              value={pandoTeam.enemyDefRed_}
+              value={toPercent(pandoTeam.enemyDefIgn)}
               slotProps={{
-                htmlInput: { min: 0, max: 1, step: 0.05, sx: { width: '6em' } },
+                htmlInput: { min: 0, max: 100, step: 5, sx: { width: '6em' } },
               }}
-              onChange={(v) => set({ enemyDefRed_: v })}
-            />
-            <NumberInputLazy
-              label="DEF ignore"
-              float
-              value={pandoTeam.enemyDefIgn}
-              slotProps={{
-                htmlInput: { min: 0, max: 1, step: 0.05, sx: { width: '6em' } },
-              }}
-              onChange={(v) => set({ enemyDefIgn: v })}
+              onChange={(v) => set({ enemyDefIgn: v / 100 })}
             />
           </Box>
+          {/* Base RES per element + Physical (M1b), same list, 10% default
+              and immunity toggle as the legacy EnemyEditor. */}
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+            {allElementWithPhyKeys.map((ele) => {
+              const value = pandoTeam.enemyRes[ele]
+              const immune = value === pandoEnemyResImmunity
+              const label = t('enemyResEle', { element: t(`element_${ele}`) })
+              return (
+                <Box
+                  key={ele}
+                  sx={{ display: 'flex', flexDirection: 'column' }}
+                >
+                  {immune ? (
+                    <TextField
+                      label={label}
+                      value="∞"
+                      disabled
+                      slotProps={{ htmlInput: { sx: { width: '6em' } } }}
+                    />
+                  ) : (
+                    <NumberInputLazy
+                      label={label}
+                      float
+                      value={toPercent(value)}
+                      slotProps={{
+                        htmlInput: {
+                          min: -200,
+                          max: 1000,
+                          step: 5,
+                          sx: { width: '6em' },
+                        },
+                      }}
+                      onChange={(v) =>
+                        database.pandoTeams.setEnemyRes(
+                          characterKey,
+                          ele,
+                          v / 100
+                        )
+                      }
+                    />
+                  )}
+                  <Button
+                    size="small"
+                    variant={immune ? 'contained' : 'text'}
+                    aria-pressed={immune}
+                    onClick={() =>
+                      database.pandoTeams.setEnemyRes(
+                        characterKey,
+                        ele,
+                        immune ? pandoEnemyResDefault : pandoEnemyResImmunity
+                      )
+                    }
+                  >
+                    {t('enemyResImmunity')}
+                  </Button>
+                </Box>
+              )
+            })}
+          </Box>
+          <Typography variant="caption">{t('enemyResNote')}</Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <TextField
               select
               size="small"
-              label="Amp"
+              label={t('enemyAmp')}
               value={pandoTeam.amp}
               onChange={(e) => set({ amp: e.target.value as PandoTeam['amp'] })}
               sx={{ minWidth: '10em' }}
             >
-              <MenuItem value="">None</MenuItem>
+              <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
               {allAmplifyingReactionKeys.map((k) => (
                 <MenuItem key={k} value={k}>
-                  {k}
+                  {t(`reaction_${k}`)}
                 </MenuItem>
               ))}
             </TextField>
             <TextField
               select
               size="small"
-              label="Catalyze"
+              label={t('enemyCatalyze')}
               value={pandoTeam.cata}
               onChange={(e) =>
                 set({ cata: e.target.value as PandoTeam['cata'] })
               }
               sx={{ minWidth: '10em' }}
             >
-              <MenuItem value="">None</MenuItem>
+              <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
               {allCatalyzeReactionKeys.map((k) => (
                 <MenuItem key={k} value={k}>
-                  {k}
+                  {t(`reaction_${k}`)}
                 </MenuItem>
               ))}
             </TextField>

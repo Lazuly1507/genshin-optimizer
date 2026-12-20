@@ -50,6 +50,7 @@ import {
 } from './PandoOptConfigDataManager'
 import type {
   PandoCritModeKey,
+  PandoEnemyRes,
   PandoMember,
   PandoTeam,
   PandoTeamConditional,
@@ -60,6 +61,8 @@ import {
   initialPandoTeam,
   isPandoTeamCharacterKey,
   pandoCritModeKeys,
+  pandoEnemyResDefault,
+  pandoEnemyResImmunity,
   pandoMembers,
   pandoTeammateMembers,
   pandoTeamSrcKeys,
@@ -100,6 +103,7 @@ export type {
   OptConfig,
   PandoArtIds,
   PandoCritModeKey,
+  PandoEnemyRes,
   PandoGeneratedBuild,
   PandoGeneratedBuildList,
   PandoMember,
@@ -136,6 +140,8 @@ export {
   maxBuildsToShowList,
   newPandoStatFilterTag,
   pandoCritModeKeys,
+  pandoEnemyResDefault,
+  pandoEnemyResImmunity,
   pandoMaxBuildsToShowDefault,
   pandoMaxBuildsToShowList,
   pandoMembers,

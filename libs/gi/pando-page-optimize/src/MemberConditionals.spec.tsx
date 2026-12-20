@@ -89,7 +89,7 @@ function setupDatabase() {
     teammates: ['Bennett', 'Sucrose', 'Fischl'],
     activeMember: '0',
     beta7350: false,
-    enemyPreRes: 0.1,
+    // M1b: per-element RES defaults to 0.1 on every element.
   })
   return database
 }

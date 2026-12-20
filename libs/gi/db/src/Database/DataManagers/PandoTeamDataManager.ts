@@ -1,8 +1,12 @@
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import type {
+  CharacterKey,
+  ElementWithPhyKey,
+} from '@genshin-optimizer/gi/consts'
 import {
   allAmplifyingReactionKeys,
   allCatalyzeReactionKeys,
   allCharacterKeys,
+  allElementWithPhyKeys,
 } from '@genshin-optimizer/gi/consts'
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
@@ -47,10 +51,60 @@ const formulaRefSchema = z
   .optional()
   .catch(undefined)
 
+/** Base enemy RES per element, as a fraction (0.1 = 10%), keyed by the
+ * formula `ele` dimension: Physical plus the seven elements. Stellar is
+ * a transformative-reaction family (`trans`), not an `ele`, so it has no
+ * RES of its own — its variants carry a real element. Same list and 10%
+ * default as the legacy `enemyOverride` / `EnemyEditor` oracle. */
+export type PandoEnemyRes = Record<ElementWithPhyKey, number>
+export const pandoEnemyResDefault = 0.1
+/** Immunity sentinel, same as the legacy oracle: `custom('res')` maps any
+ * RES >= 0.75 to `1 / (1 + 4x)`, so this is exactly 0 DMG, shreds
+ * included, and it survives JSON (finite). */
+export const pandoEnemyResImmunity = Number.MAX_VALUE
+
+// Each element `.catch(undefined)` on its own: one malformed element must
+// not reset the other seven (a record schema would fail wholesale), and a
+// missing/malformed `enemyRes` falls back to `{}` so the legacy single
+// `enemyPreRes` below can still seed every element.
+const enemyResValue = () => z.number().finite().optional().catch(undefined)
+const enemyResSchema = z
+  .object({
+    physical: enemyResValue(),
+    anemo: enemyResValue(),
+    geo: enemyResValue(),
+    electro: enemyResValue(),
+    hydro: enemyResValue(),
+    pyro: enemyResValue(),
+    cryo: enemyResValue(),
+    dendro: enemyResValue(),
+  })
+  .catch({})
+
+/** Single derivation of the saved per-element RES: a stored element wins,
+ * a missing one takes the legacy single `enemyPreRes` (pre-M1b saves keep
+ * exactly the RES they were computed with, on every element), and only a
+ * save with neither gets the 10% default. `validate` writes the full
+ * record back and drops `enemyPreRes`, so migration happens once. */
+function persistEnemyRes(
+  raw: Partial<PandoEnemyRes>,
+  legacy: number | undefined
+): PandoEnemyRes {
+  return Object.fromEntries(
+    allElementWithPhyKeys.map((ele) => [
+      ele,
+      raw[ele] ?? legacy ?? pandoEnemyResDefault,
+    ])
+  ) as PandoEnemyRes
+}
+
 const pandoTeamSchema = z.object({
   conditionals: z.array(pandoConditionalSchema).catch([]),
   enemyLvl: z.number().catch(100),
-  enemyPreRes: z.number().catch(0.1),
+  enemyRes: enemyResSchema,
+  // Pre-M1b single RES for every element. Read only to seed `enemyRes`
+  // (see `persistEnemyRes`); never written back.
+  enemyPreRes: z.number().finite().optional().catch(undefined),
   enemyDefRed_: z.number().catch(0),
   enemyDefIgn: z.number().catch(0),
   amp: z.enum(['', ...allAmplifyingReactionKeys]).catch(''),
@@ -94,18 +148,20 @@ export type PandoFormulaRef = {
 }
 export type PandoTeam = Omit<
   ParsedPandoTeam,
-  'ref' | 'teammates' | 'activeMember'
+  'ref' | 'teammates' | 'activeMember' | 'enemyRes' | 'enemyPreRes'
 > & {
+  enemyRes: PandoEnemyRes
   ref: PandoFormulaRef | undefined
   teammates: PandoTeammates
   activeMember: PandoMember
 }
 
 export function initialPandoTeam(): PandoTeam {
-  const parsed = pandoTeamSchema.parse({})
+  const { enemyRes, enemyPreRes, ...parsed } = pandoTeamSchema.parse({})
   const teammates = persistTeammates(parsed.teammates)
   return {
     ...parsed,
+    enemyRes: persistEnemyRes(enemyRes, enemyPreRes),
     ref: persistFormulaRef(parsed.ref),
     teammates,
     activeMember: persistActiveMember(parsed.activeMember, teammates),
@@ -172,6 +228,8 @@ export class PandoTeamDataManager extends DataManager<
       optConfigId: rawOptConfigId,
       teammates: rawTeammates,
       activeMember: rawActiveMember,
+      enemyRes: rawEnemyRes,
+      enemyPreRes: legacyEnemyPreRes,
       ...rest
     } = result.data
     const optConfigId =
@@ -181,6 +239,7 @@ export class PandoTeamDataManager extends DataManager<
     const teammates = persistTeammates(rawTeammates)
     return {
       ...rest,
+      enemyRes: persistEnemyRes(rawEnemyRes, legacyEnemyPreRes),
       optConfigId,
       ref: persistFormulaRef(rawRef),
       teammates,
@@ -208,6 +267,15 @@ export class PandoTeamDataManager extends DataManager<
     const team = this.get(key)
     if (!team || team.optConfigId) return
     this.set(key, { optConfigId: this.database.pandoOptConfigs.new() })
+  }
+  /** Set one element's base RES. Callers must not `set` a partial
+   * `enemyRes` themselves: `DataManager.set` merges shallowly, so a
+   * partial record would replace the full one and reset the rest. */
+  setEnemyRes(key: CharacterKey, ele: ElementWithPhyKey, value: number) {
+    this.getOrCreate(key)
+    this.set(key, (team) => ({
+      enemyRes: { ...team.enemyRes, [ele]: value },
+    }))
   }
   setConditional(
     key: CharacterKey,

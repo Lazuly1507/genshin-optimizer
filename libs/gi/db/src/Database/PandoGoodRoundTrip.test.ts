@@ -90,7 +90,17 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         id: 'Noelle',
         conditionals,
         enemyLvl: 90,
-        enemyPreRes: 0.1,
+        // M1b: distinct per-element RES, immunity included.
+        enemyRes: {
+          physical: 0.7,
+          anemo: 0.1,
+          geo: -0.2,
+          electro: 0.1,
+          hydro: 0.5,
+          pyro: Number.MAX_VALUE,
+          cryo: 0.1,
+          dendro: 0.1,
+        },
         enemyDefRed_: 0,
         enemyDefIgn: 0,
         amp: '',
@@ -122,6 +132,17 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(team.forceOnField).toBe(true)
     expect(team.critMode).toBe('crit')
     expect(team.optConfigId).toBe('pandoOptConfig_0')
+    expect(team.enemyRes).toEqual({
+      physical: 0.7,
+      anemo: 0.1,
+      geo: -0.2,
+      electro: 0.1,
+      hydro: 0.5,
+      pyro: Number.MAX_VALUE,
+      cryo: 0.1,
+      dendro: 0.1,
+    })
+    expect(team.enemyPreRes).toBeUndefined()
 
     const config = firstExport.pandoOptConfigs?.find(
       (c: any) => c.id === 'pandoOptConfig_0'
