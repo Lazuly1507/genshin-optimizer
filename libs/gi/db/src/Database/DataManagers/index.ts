@@ -1,6 +1,8 @@
 import type { ICachedArtifact, ICachedSubstat } from './ArtifactDataManager'
 import {
+  artifactEditorDraft,
   cachedArtifact,
+  reconcileArtifactEditorDraft,
   validateArtifact,
   validateArtifactDraft,
 } from './ArtifactDataManager'
@@ -171,6 +173,8 @@ export {
   pandoStatFilterStatQtKeys,
   pandoTeammateMembers,
   pandoTeamSrcKeys,
+  artifactEditorDraft,
+  reconcileArtifactEditorDraft,
   toBuildTc,
   validateArtifact,
   validateArtifactDraft,

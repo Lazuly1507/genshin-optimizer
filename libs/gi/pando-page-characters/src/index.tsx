@@ -77,6 +77,7 @@ import {
   setSummary,
   sortCharacters,
 } from './logic'
+import { displayedTalent } from './talentBoosts'
 import { useNameFields } from './useNameFields'
 
 /**
@@ -393,14 +394,41 @@ function CharacterCardPando({
               <Chip size="small" color="primary" label={`C${constellation}`} />
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.5 }}>
-              {(['auto', 'skill', 'burst'] as const).map((talentKey) => (
-                <Chip
-                  key={talentKey}
-                  size="small"
-                  color="secondary"
-                  label={`${t(`page_character:pando.talent.${talentKey}`)} ${talent[talentKey]}`}
-                />
-              ))}
+              {(['auto', 'skill', 'burst'] as const).map((talentKey) => {
+                const shown = displayedTalent(
+                  key,
+                  constellation,
+                  talentKey,
+                  talent[talentKey]
+                )
+                return (
+                  <Chip
+                    key={talentKey}
+                    size="small"
+                    color={shown.boost ? 'info' : 'secondary'}
+                    data-talent={talentKey}
+                    data-boost={shown.boost || undefined}
+                    title={
+                      shown.boost
+                        ? t('page_character:pando.talentBoosted', {
+                            base: shown.base,
+                            c: shown.from,
+                          })
+                        : undefined
+                    }
+                    label={
+                      shown.boost ? (
+                        <strong>
+                          {t(`page_character:pando.talent.${talentKey}`)}{' '}
+                          {shown.total}
+                        </strong>
+                      ) : (
+                        `${t(`page_character:pando.talent.${talentKey}`)} ${shown.total}`
+                      )
+                    }
+                  />
+                )
+              })}
             </Box>
           </Box>
         </Box>

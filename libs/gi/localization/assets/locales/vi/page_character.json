@@ -127,6 +127,8 @@
     "betaNote": "Beta bật/tắt theo từng đội trong Optimize (mặc định bật), không có công tắc toàn cục: ở đây mặc định hiện Beta trừ khi mọi đội đều đã tắt, và công tắc này chỉ đổi danh sách tạo nhanh, không đổi đội nào.",
     "confirmDelete": "Xóa {{value}}? Vũ khí và thánh di vật được tháo về kho, nhân vật bị gỡ khỏi các đội Pando và đội/cấu hình tối ưu của riêng nhân vật bị xóa.",
     "empty": "Không có nhân vật nào khớp. Nhập GOOD ở Cài Đặt hoặc tạo nhanh một nhân vật.",
-    "emptyQuick": "Không còn nhân vật chưa có nào khớp."
+    "emptyQuick": "Không còn nhân vật chưa có nào khớp.",
+    "talentBoosted": "Cấp gốc {{base}} +3 từ C{{c}}",
+    "talentBaseNote": "+3 từ C{{c}} → {{total}} (đang sửa cấp gốc)"
   }
 }

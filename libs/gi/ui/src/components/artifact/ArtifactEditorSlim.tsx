@@ -12,7 +12,11 @@ import {
   artMaxLevel,
   artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
-import { validateArtifactDraft } from '@genshin-optimizer/gi/db'
+import {
+  artifactEditorDraft,
+  reconcileArtifactEditorDraft,
+  validateArtifactDraft,
+} from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { IArtifact } from '@genshin-optimizer/gi/good'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
@@ -43,9 +47,6 @@ import { ArtifactSetAutocomplete } from './ArtifactSetAutocomplete'
  * Location changes stay on the card, where `gi/db`
  * swaps the previously equipped piece safely.
  */
-const emptySubs = () =>
-  Array.from({ length: 4 }, () => ({ key: '' as SubstatKey | '', value: 0 }))
-
 function initialDraft(): IArtifact {
   return {
     setKey: 'EmblemOfSeveredFate',
@@ -89,19 +90,9 @@ export function ArtifactEditorSlim({
       onSaved={onSaved}
       initial={
         existing
-          ? {
-              setKey: existing.setKey,
-              rarity: existing.rarity,
-              level: existing.level,
-              slotKey: existing.slotKey,
-              mainStatKey: existing.mainStatKey,
-              substats: [
-                ...existing.substats.map(({ key, value }) => ({ key, value })),
-                ...emptySubs(),
-              ].slice(0, 4),
-              location: existing.location ?? '',
-              lock: existing.lock,
-            }
+          ? // Carries unactivatedSubstats/astralMark/elixirCrafted/
+            // totalRolls/initialValue through untouched (M3.5b)
+            artifactEditorDraft(existing)
           : fixedSlotKey
             ? {
                 ...initialDraft(),
@@ -144,7 +135,11 @@ function EditorForm({
   const changeSlot = (slotKey: ArtifactSlotKey) =>
     patch({ slotKey, mainStatKey: artSlotMainKeys[slotKey][0] })
   const save = () => {
-    const valid = validateArtifactDraft(draft)
+    const valid = validateArtifactDraft(
+      artifactId === 'new'
+        ? draft
+        : reconcileArtifactEditorDraft(initial, draft)
+    )
     if (!valid) return setError(true)
     if (artifactId === 'new') onSaved?.(database.arts.new(valid))
     else
@@ -299,6 +294,25 @@ function EditorForm({
               />
             </Box>
           ))}
+          {(initial.unactivatedSubstats?.some((sub) => sub.key) ||
+            initial.astralMark ||
+            initial.elixirCrafted) && (
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+              {[
+                ...(initial.unactivatedSubstats ?? [])
+                  .filter((sub) => sub.key)
+                  .map(
+                    (sub) =>
+                      `${t('artifact:pando.unactivated')}: ${t(`statKey_gen:${sub.key}`)} ${sub.value}${sub.key.endsWith('_') ? '%' : ''}`
+                  ),
+                ...(initial.astralMark ? [t('artifact:pando.astralMark')] : []),
+                ...(initial.elixirCrafted
+                  ? [t('artifact:pando.elixirCrafted')]
+                  : []),
+              ].join(' · ')}{' '}
+              — {t('artifact:pando.advancedKept')}
+            </Typography>
+          )}
           <FormControlLabel
             control={
               <Checkbox

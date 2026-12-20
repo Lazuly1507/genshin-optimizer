@@ -150,6 +150,8 @@
     "betaNote": "Beta is per team in Optimize (on by default), there is no global switch: this list shows beta unless every team has it off, and this switch only changes the Quick Create list, never a team.",
     "confirmDelete": "Delete {{value}}? Weapon and artifacts return to inventory, the character is removed from Pando teams, and their own team and opt config are deleted.",
     "empty": "No characters match. Import GOOD in Settings or quick-create a character.",
-    "emptyQuick": "No not-yet-owned characters match."
+    "emptyQuick": "No not-yet-owned characters match.",
+    "talentBoosted": "Base {{base}} +3 from C{{c}}",
+    "talentBaseNote": "+3 from C{{c}} → {{total}} (editing the base level)"
   }
 }

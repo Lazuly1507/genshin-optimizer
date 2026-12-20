@@ -145,6 +145,10 @@
       "sands": "时之沙",
       "goblet": "空之杯",
       "circlet": "理之冠"
-    }
+    },
+    "unactivated": "未激活副词条",
+    "astralMark": "星印",
+    "elixirCrafted": "祝圣之霜定轨",
+    "advancedKept": "按导入时原样保留；此编辑器不会修改（升到 4 级以上会解锁未激活词条）"
   }
 }

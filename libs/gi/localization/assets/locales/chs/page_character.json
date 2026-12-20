@@ -84,6 +84,8 @@
     "betaNote": "Beta 在 Optimize 中按队伍开关（默认开启），没有全局开关：除非所有队伍都已关闭，否则此处默认显示 Beta；此开关只改变快速创建列表，不会修改任何队伍。",
     "confirmDelete": "删除 {{value}}？武器和圣遗物将回到背包，角色会从 Pando 队伍中移除，其自己的队伍和优化配置也会被删除。",
     "empty": "没有符合的角色。请在设置中导入 GOOD，或快速创建一名角色。",
-    "emptyQuick": "没有符合的未拥有角色。"
+    "emptyQuick": "没有符合的未拥有角色。",
+    "talentBoosted": "基础 {{base}} 级，C{{c}} +3",
+    "talentBaseNote": "C{{c}} +3 → {{total}}（编辑的是基础等级）"
   }
 }

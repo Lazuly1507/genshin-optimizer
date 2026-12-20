@@ -157,6 +157,10 @@
       "sands": "Đồng Hồ",
       "goblet": "Ly",
       "circlet": "Mũ"
-    }
+    },
+    "unactivated": "Dòng phụ chưa kích hoạt",
+    "astralMark": "Astral Mark",
+    "elixirCrafted": "Định chuẩn bằng Bột Thánh Hóa",
+    "advancedKept": "giữ nguyên như khi nhập; trình sửa này không đổi (nâng lên cấp 4+ sẽ mở dòng chưa kích hoạt)"
   }
 }

@@ -19,6 +19,7 @@ import {
   Box,
   CardContent,
   FormControl,
+  FormHelperText,
   IconButton,
   InputLabel,
   MenuItem,
@@ -28,6 +29,7 @@ import {
 } from '@mui/material'
 import { Suspense, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { displayedTalent } from './talentBoosts'
 
 /**
  * M3d slim character editor. The formula-ui `CharacterEditor` needs a
@@ -142,28 +144,49 @@ function Content({
               ))}
             </Select>
           </FormControl>
-          {(['auto', 'skill', 'burst'] as const).map((talentKey) => (
-            <FormControl key={talentKey} size="small" sx={{ minWidth: 170 }}>
-              <InputLabel>
-                {t(`page_character:pando.talentFull.${talentKey}`)}
-              </InputLabel>
-              <Select
-                label={t(`page_character:pando.talentFull.${talentKey}`)}
-                value={Math.min(talent[talentKey], talentMax)}
-                onChange={(e) =>
-                  database.chars.set(characterKey, {
-                    talent: { ...talent, [talentKey]: Number(e.target.value) },
-                  })
-                }
-              >
-                {Array.from({ length: talentMax }, (_, i) => i + 1).map((n) => (
-                  <MenuItem key={n} value={n}>
-                    {n}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          ))}
+          {(['auto', 'skill', 'burst'] as const).map((talentKey) => {
+            const shown = displayedTalent(
+              characterKey,
+              constellation,
+              talentKey,
+              talent[talentKey]
+            )
+            return (
+              <FormControl key={talentKey} size="small" sx={{ minWidth: 170 }}>
+                <InputLabel>
+                  {t(`page_character:pando.talentFull.${talentKey}`)}
+                </InputLabel>
+                <Select
+                  label={t(`page_character:pando.talentFull.${talentKey}`)}
+                  value={Math.min(talent[talentKey], talentMax)}
+                  onChange={(e) =>
+                    database.chars.set(characterKey, {
+                      talent: {
+                        ...talent,
+                        [talentKey]: Number(e.target.value),
+                      },
+                    })
+                  }
+                >
+                  {Array.from({ length: talentMax }, (_, i) => i + 1).map(
+                    (n) => (
+                      <MenuItem key={n} value={n}>
+                        {n}
+                      </MenuItem>
+                    )
+                  )}
+                </Select>
+                {!!shown.boost && (
+                  <FormHelperText>
+                    {t('page_character:pando.talentBaseNote', {
+                      c: shown.from,
+                      total: shown.total,
+                    })}
+                  </FormHelperText>
+                )}
+              </FormControl>
+            )
+          })}
         </Box>
         <FormControl size="small" fullWidth>
           <InputLabel>{t('page_character:pando.weapon')}</InputLabel>

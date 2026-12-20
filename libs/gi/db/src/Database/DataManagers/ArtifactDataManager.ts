@@ -691,5 +691,133 @@ export function validateArtifactDraft(draft: IArtifact): IArtifact | undefined {
   const keys = subs.map((s) => s.key)
   if (new Set(keys).size !== keys.length) return undefined
   if (keys.includes(draft.mainStatKey as never)) return undefined
+  // A known unactivated line must stay disjoint from the active lines
+  // and the main stat: otherwise the level-4 unlock in validateArtifact
+  // would duplicate a stat. Reject the draft instead of losing data.
+  const unactivatedKeys = (draft.unactivatedSubstats ?? [])
+    .filter((s) => s.key)
+    .map((s) => s.key)
+  if (new Set(unactivatedKeys).size !== unactivatedKeys.length) return undefined
+  if (
+    unactivatedKeys.some(
+      (key) => keys.includes(key) || key === (draft.mainStatKey as never)
+    )
+  )
+    return undefined
   return validateArtifact(draft)
+}
+
+const copySubstat = (sub: ISubstat): ISubstat =>
+  sub.key && sub.initialValue !== undefined
+    ? { key: sub.key, value: sub.value, initialValue: sub.initialValue }
+    : { key: sub.key, value: sub.key ? sub.value : 0 }
+const activeSubstats = (art: IArtifact) =>
+  art.substats.filter((sub) => sub.key).length
+const knownUnactivated = (art: IArtifact) =>
+  (art.unactivatedSubstats ?? []).filter((sub) => sub.key).map(copySubstat)
+
+/**
+ * Editor draft for an existing artifact (M3.5b). The slim editor only
+ * has controls for set/slot/rarity/level/main/substats/lock, so every
+ * other field the GOOD schema (`gi/schema` artifactSchema) can hold is
+ * carried through untouched: `unactivatedSubstats`, `astralMark`,
+ * `elixirCrafted`, `totalRolls` and each substat's `initialValue`.
+ * That is the whole schema — `parseArtifact` already strips unknown
+ * GOOD keys on import, so nothing else can be sitting in the DB to
+ * lose. Cached-only fields (rolls/efficiency/accurateValue/mainStatVal)
+ * are recomputed by `cachedArtifact`, never copied. DB padding (empty
+ * unactivated slots) is dropped here; `validateArtifact` re-pads on
+ * save, so the stored shape is identical.
+ */
+export function artifactEditorDraft(existing: IArtifact): IArtifact {
+  const unactivated = knownUnactivated(existing)
+  return {
+    setKey: existing.setKey,
+    rarity: existing.rarity,
+    level: existing.level,
+    slotKey: existing.slotKey,
+    mainStatKey: existing.mainStatKey,
+    substats: [
+      ...existing.substats.map(copySubstat),
+      ...Array.from({ length: 4 }, () => defSub()),
+    ].slice(0, 4),
+    location: existing.location ?? '',
+    lock: existing.lock,
+    totalRolls: existing.totalRolls,
+    astralMark: existing.astralMark,
+    elixirCrafted: existing.elixirCrafted,
+    unactivatedSubstats: unactivated.length ? unactivated : undefined,
+  }
+}
+
+/**
+ * Reconcile an edited slim-editor draft with the fields the editor
+ * cannot edit, before `validateArtifactDraft` (M3.5b). Rules, all
+ * pinned by tests:
+ *
+ * - `astralMark` / `elixirCrafted` always come from the original, so no
+ *   edit path can clear them.
+ * - `initialValue` survives only while its line keeps the same stat
+ *   key (same rule as the legacy editor reducer); a re-keyed line drops
+ *   the now-meaningless initial roll instead of pinning a wrong one.
+ * - `unactivatedSubstats` survives level/substat/lock/location edits.
+ *   Two exceptions, both because the artifact then really has no
+ *   unactivated line: the draft already lists 4 active substats (the
+ *   explicit 4th line supersedes it — `cachedArtifact` would clear it
+ *   anyway), and levelling to 4+ with slot 4 empty, where
+ *   `validateArtifact` moves the unactivated line into slot 4 exactly
+ *   as the game unlocks it. An edited line that would collide with the
+ *   unactivated key is rejected by `validateArtifactDraft`, never
+ *   silently dropped or duplicated.
+ * - `totalRolls` is only adjusted, never invented or deleted: unknown
+ *   stays unknown; known keeps its starting rolls and gains/loses one
+ *   roll per 4 levels crossed plus one per manually added/removed
+ *   line (legacy reducer rule), without double-counting a manually
+ *   typed 4th line that is the level-4 unlock itself, and never below
+ *   the number of active lines.
+ */
+export function reconcileArtifactEditorDraft(
+  initial: IArtifact,
+  draft: IArtifact
+): IArtifact {
+  const unactivated = knownUnactivated(initial)
+  const draftActive = activeSubstats(draft)
+  const willUnlock =
+    draft.level >= 4 && !draft.substats[3]?.key && !!unactivated.length
+  let totalRolls = initial.totalRolls
+  if (totalRolls !== undefined) {
+    let activeDelta = draftActive - activeSubstats(initial)
+    if (
+      unactivated.length &&
+      initial.level < 4 &&
+      draft.level >= 4 &&
+      draftActive >= 4 &&
+      activeSubstats(initial) < 4
+    )
+      activeDelta -= 1 // the typed 4th line IS the level-4 unlock roll
+    totalRolls = clamp(
+      totalRolls -
+        Math.floor(initial.level / 4) +
+        activeDelta +
+        Math.floor(draft.level / 4),
+      draftActive + (willUnlock ? 1 : 0),
+      9
+    )
+  }
+  return {
+    ...draft,
+    substats: draft.substats.map((sub, i) => {
+      const before = initial.substats[i]
+      return sub.key &&
+        before?.key === sub.key &&
+        before.initialValue !== undefined
+        ? { key: sub.key, value: sub.value, initialValue: before.initialValue }
+        : { key: sub.key, value: sub.key ? sub.value : 0 }
+    }),
+    totalRolls,
+    astralMark: initial.astralMark,
+    elixirCrafted: initial.elixirCrafted,
+    unactivatedSubstats:
+      draftActive >= 4 || !unactivated.length ? [] : unactivated,
+  }
 }

@@ -177,6 +177,10 @@
       "sands": "Sands",
       "goblet": "Goblet",
       "circlet": "Circlet"
-    }
+    },
+    "unactivated": "Unactivated substat",
+    "astralMark": "Astral Mark",
+    "elixirCrafted": "Elixir-crafted",
+    "advancedKept": "kept as imported; this editor does not change it (levelling to 4+ unlocks the unactivated line)"
   }
 }
