@@ -284,10 +284,15 @@ export default register(
   teamBuff.formula.base.cryo.add(
     sum(a4LeadVocal_cryo_dmgInc, a4Chorus_cryo_dmgInc)
   ),
-  // M3.6b: WR plain `stellarswirl_dmgInc` (indirect-readable, not
-  // directDmgInc) was dead in formula.base; now the 0.75 indirect flat,
-  // keeping the lead-active / chorus-inactive dest gates. Same Wiki
-  // equation caveat as Mizuki C1.
+  // M3.6b: WR plain `stellarswirl_dmgInc` was dead in formula.base; now
+  // the 0.75 indirect flat, keeping the lead-active / chorus-inactive
+  // dest gates. Same Wiki equation caveat as Mizuki C1. M3.7a note: the
+  // plain bucket is NOT indirect-only in WR — `special.ts` reads it in
+  // both halves (`dmgInc + reactionDmgInc` indirect, `dmgInc +
+  // directDmgInc` direct), so `formula.special` will pick this writer up
+  // automatically when the Stellar Swirl direct hits migrate; today
+  // those listings are still ordinary `customDmg`, so only the indirect
+  // half is live. Do not add a second direct copy at migration time.
   teamBuff.trans.dmgInc.stellarswirl.add(
     sum(a4LeadVocal_stellarswirl_dmgInc, a4Chorus_stellarswirl_dmgInc)
   ),

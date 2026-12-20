@@ -49,15 +49,24 @@ const data: TagMapNodeEntries = [
   // (`libs/gi/wr/src/reaction/trans.ts`) has the same structure, including
   // Swirl chain reactions: Catalyze is added to the same flat term and the
   // Amplifying Multiplier multiplies the whole hit, flat included.
+  // `trans.indirectFlat` (M3.7a) is that flat resolved per reaction:
+  // classic `dmgInc`, Lunar/Stellar `dmgInc + reactionDmgInc`, and a
+  // structural 0 for the `multi: 0` listings.
   ownBuff.formula.trans.add(
     prod(
-      sum(prod(own.trans.multi, own.reaction.transBase), own.trans.dmgInc),
+      sum(
+        prod(own.trans.multi, own.reaction.transBase),
+        own.trans.indirectFlat
+      ),
       enemy.common.postRes
     )
   ),
   ownBuff.formula.transCrit.add(
     prod(
-      sum(prod(own.trans.multi, own.reaction.transBase), own.trans.dmgInc),
+      sum(
+        prod(own.trans.multi, own.reaction.transBase),
+        own.trans.indirectFlat
+      ),
       own.trans.critMulti,
       enemy.common.postRes
     )
@@ -67,7 +76,7 @@ const data: TagMapNodeEntries = [
       prod(
         sum(
           prod(own.trans.multi, own.reaction.transBase),
-          own.trans.dmgInc,
+          own.trans.indirectFlat,
           own.reaction.cataAddi
         ),
         // Swirl CRIT only from reaction writers (Yumemizuki Mizuki C6);
@@ -77,6 +86,55 @@ const data: TagMapNodeEntries = [
         own.reaction.ampMulti
       ),
       { cata: own.prep.cata, amp: own.prep.amp }
+    )
+  ),
+
+  // Direct Lunar/Stellar hit (M3.7a), WR `special.ts`
+  // `specialReactionDmgNode` with a stat base, checked verbatim
+  // 2026-12-21:
+  //   (multiplier x stat x [specialMultiplier] x reactionMultiplier
+  //      x (1 + 6EM/(EM+2000) + <variant>_dmg_) x (1 + <variant>_baseDmg_)
+  //    + <variant>_dmgInc + <variant>_directDmgInc)
+  //   x CRIT x (1 + <variant>_specialDmg_) x transDef x <resist>_resMulti
+  // `customSpecial` stamps `move`/`ele`/`trans` on the listing (no
+  // `dynTag`: the element dealt is the variant's resist element, never an
+  // infusion), and its `base` is `multiplier x stat` with any WR
+  // `specialMultiplier` folded in by the caller — never the direct
+  // multiplier, EM curve or buckets, which live here exactly once.
+  // DEF and ordinary DMG Bonus never apply; no clamp on the flat or the
+  // total (WR keeps negatives). The one deliberate difference is
+  // `transDef`: WR's `frac(99999999, (5xlevel+500) x (1-defRed) x
+  // (1-defIgn))` is ~0.99999, not 1, and Pando's classic/indirect hits
+  // have never had it — it is NOT added here either, so no existing
+  // number moves silently (KNOWN-DIVERGENCES.md).
+  //
+  // The base read is isolated to this listing's `name`: talent Additive
+  // Base DMG writers are move/element/reaction-scoped
+  // (`formula.base.skill`, Song of Days Past, `formula.base.hydro`, …)
+  // and WR reads none of them into a special hit, so those dimensions
+  // are erased (`null` keeps only untagged entries) while `name` stays.
+  ownBuff.formula.special.add(
+    prod(
+      sum(
+        prod(
+          own.formula.base.withTag({
+            trans: null,
+            ele: null,
+            move: null,
+            region: null,
+            amp: null,
+            cata: null,
+          }),
+          own.trans.directMulti,
+          own.reaction.transMulti,
+          sum(percent(1), own.trans.baseDmg_)
+        ),
+        own.trans.dmgInc,
+        own.trans.directDmgInc
+      ),
+      own.trans.critMulti,
+      sum(percent(1), own.trans.specialDmg_),
+      enemy.common.postRes
     )
   ),
 

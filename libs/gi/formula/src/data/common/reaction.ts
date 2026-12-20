@@ -472,14 +472,56 @@ const data: TagMapNodeEntries = [
   // Coefficients unchanged: solo LC 1.8, SS 0.75 unranked initial,
   // LCrys/LB/SC 0. Scope stop (James): no baseDmg_/specialDmg_/standard
   // CRIT/direct migration of the Lunar kits in M3.6.
+  // M3.7a: the EM curve is its own per-reaction node so the direct
+  // pipeline (`formula.special`, WR `transformative_dmg_`) reuses exactly
+  // the indirect curve + Reaction Bonus, minus the level multiplier.
   ...allTransformativeReactionKeys.map((trans) =>
-    ownBuff.reaction.transBase[trans].add(
-      prod(
-        subscript(lvl, transLvlMultis),
-        eleMasMulti(lunarStellar.has(trans) ? 6 : 16, 2000, reactionDmgBonus('trans'))
+    ownBuff.reaction.transMulti[trans].add(
+      eleMasMulti(
+        lunarStellar.has(trans) ? 6 : 16,
+        2000,
+        reactionDmgBonus('trans')
       )
     )
   ),
+  ...allTransformativeReactionKeys.map((trans) =>
+    ownBuff.reaction.transBase[trans].add(
+      prod(subscript(lvl, transLvlMultis), own.reaction.transMulti)
+    )
+  ),
+  // Indirect flat, per reaction (M3.7a). WR `special.ts` indirect reads
+  // `_dmgInc + _reactionDmgInc`; classic `trans.ts` reads plain `_dmgInc`
+  // only. The `multi: 0` listings get a structural 0 here — Lunar-Bloom
+  // and Stellar-Conduct have no indirect DMG at all, and
+  // Lunar-Crystallize stays 0 through M3.7 by James's decision even
+  // though WR lists it at 1.6 (`transformativeReactions` multi 1.6,
+  // `trans.ts` indirect + `lunar.ts` direct 1.6; reported, not changed).
+  // A flat writer can therefore never invent an indirect hit; no clamp
+  // either way (WR keeps a negative flat / total negative).
+  ...allTransformativeReactionKeys.map((trans) =>
+    ownBuff.trans.indirectFlat[trans].add(
+      transInfo[trans].multi === 0
+        ? 0
+        : lunarStellar.has(trans)
+          ? sum(own.trans.dmgInc, own.trans.reactionDmgInc)
+          : own.trans.dmgInc
+    )
+  ),
+  // WR direct reaction multiplier: `lunar.ts` 3 / 1 / 1.6, `stellar.ts`
+  // `1 + <variant>_mult_`. Pando has no Stellar `_mult_` writer (the
+  // Polestar stacks in sheets `Reaction.tsx` are not migrated), so both
+  // Stellar variants are 1 for now — chưa xác minh beyond the WR shape,
+  // and Polestar must land as a `_mult_` bucket here, not folded into
+  // `dmg_` or a kit base.
+  ...(
+    [
+      ['lunarcharged', 3],
+      ['lunarbloom', 1],
+      ['lunarcrystallize', 1.6],
+      ['stellarconduct', 1],
+      ['stellarswirl', 1],
+    ] as const
+  ).map(([trans, multi]) => ownBuff.trans.directMulti[trans].add(multi)),
   // Transformative CRIT comes only from reaction-specific writers (Nahida
   // C2 Burning/Bloom/Hyperbloom/Burgeon, Lauma, Yumemizuki Mizuki C6 Swirl,
   // …), never from the character's own CRIT stats. Lunar/Stellar standard

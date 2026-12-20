@@ -113,6 +113,39 @@ describe('getTagLabel', () => {
       'geo_resMulti_'
     )
   })
+
+  it('composes KeyMap reaction keys for trans nodes (M3.7a)', () => {
+    const at = (read: { tag: object }, trans: string, ele = 'electro') =>
+      getTagLabel({ ...read.tag, trans, ele } as never)
+    // Buckets KeyMap already names; the element dealt must not win.
+    expect(at(own.trans.baseDmg_, 'lunarcharged')).toBe('lunarcharged_baseDmg_')
+    expect(at(own.trans.specialDmg_, 'stellarswirl', 'anemo')).toBe(
+      'stellarswirl_specialDmg_'
+    )
+    expect(at(own.trans.directDmgInc, 'lunarbloom', 'dendro')).toBe(
+      'lunarbloom_directDmgInc'
+    )
+    expect(at(own.trans.reactionDmgInc, 'lunarcharged')).toBe(
+      'lunarcharged_reactionDmgInc'
+    )
+    expect(at(own.trans.dmgInc, 'bloom', 'dendro')).toBe('bloom_dmgInc')
+    expect(at(own.final.dmg_, 'lunarcharged')).toBe('lunarcharged_dmg_')
+    // Pipeline nodes without a KeyMap stat take the WR factor name.
+    expect(at(own.trans.indirectFlat, 'lunarcharged')).toBe(
+      'lunarcharged_dmgInc'
+    )
+    expect(at(own.trans.directMulti, 'lunarcrystallize', 'geo')).toBe(
+      'lunarcrystallize_multi_'
+    )
+    expect(at(own.trans.multi, 'bloom', 'dendro')).toBe('bloom_multi_')
+    expect(at(own.reaction.transMulti, 'lunarcharged')).toBe(
+      'base_transformative_multi_'
+    )
+    // No trans in context: ordinary element labels are untouched.
+    expect(getTagLabel({ ...own.final.dmg_.tag, ele: 'electro' })).toBe(
+      'electro_dmg_'
+    )
+  })
 })
 
 describe('formulaText', () => {

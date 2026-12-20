@@ -264,7 +264,13 @@ export default register(
   // minh (rule 11, 2026-12-21): Wiki "Damage" table lists a Reaction
   // Additive Base Bonus for indirect Lunar/Stellar, but its indirect
   // equation omits the term and contributor ranking is unmodeled, so this
-  // flat is unranked like the 0.75 it rides on.
+  // flat is unranked like the 0.75 it rides on. M3.7a: the C1 Stellar
+  // Swirl half is only half-connected — WR reads plain `_dmgInc` into
+  // direct hits too (`dmgInc + directDmgInc`), and `formula.special`
+  // does the same, but her Stellar Swirl listings below are still
+  // `customDmg`, so the direct half lands only when this kit migrates.
+  // No second writer is needed then; this one is already the right
+  // bucket.
   teamBuff.trans.dmgInc.swirl.add(c1Awaiting_swirl_dmgInc),
   teamBuff.trans.dmgInc.stellarswirl.add(c1Awaiting_stellarswirl_dmgInc),
   ...absorbableEle.map((ele) => teamBuff.premod.dmg_[ele].add(c2Dream_dmg_)),

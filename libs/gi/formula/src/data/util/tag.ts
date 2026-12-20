@@ -162,12 +162,47 @@ export const ownTag = {
     /**
      * Reaction Additive Base DMG Bonus (WR `<reaction>_dmgInc`): flat DMG
      * added after `coeff x level x (1 + EM + Reaction Bonus)`, before RES
-     * and reaction CRIT. Writers MUST carry a `trans` tag
+     * and CRIT. Writers MUST carry a `trans` tag
      * (`teamBuff.trans.dmgInc.bloom`); an untagged writer would reach every
-     * transformative listing. Classic transformative only for now —
-     * Lunar/Stellar flat stays unmodeled (see KNOWN-DIVERGENCES.md).
+     * transformative listing. For Lunar/Stellar the plain bucket is read
+     * by BOTH halves of WR `special.ts` (indirect `dmgInc +
+     * reactionDmgInc`, direct `dmgInc + directDmgInc`); the two scoped
+     * buckets below are Lunar/Stellar only. No kit writes the scoped
+     * buckets or `baseDmg_`/`specialDmg_` yet (M3.7a is pipeline only —
+     * the folded `dmg_` writers migrate kit by kit later, see
+     * KNOWN-DIVERGENCES.md), so every `(1 + bucket)` below is `x1` today
+     * and nothing is lost or double-counted in the meantime.
      */
     dmgInc: agg,
+    /** WR `<variant>_reactionDmgInc`: indirect-only flat. LS writers only. */
+    reactionDmgInc: agg,
+    /** WR `<variant>_directDmgInc`: direct (`formula.special`) flat only. */
+    directDmgInc: agg,
+    /**
+     * WR `<variant>_baseDmg_`: `(1 + baseDmg_)` multiplies the coefficient
+     * part only, never the flat. LS writers only; NOT DMG Bonus (`dmg_`
+     * stays additive with the EM curve) and NOT an independent multiplier
+     * over the whole hit.
+     */
+    baseDmg_: agg,
+    /**
+     * WR `<variant>_specialDmg_`: `(1 + specialDmg_)` outside, after CRIT,
+     * flat included. LS writers only. (WR has no `elevated_` stat.)
+     */
+    specialDmg_: agg,
+    /**
+     * Indirect flat, resolved per reaction in `reaction.ts` so the
+     * `multi: 0` listings (Lunar-Bloom / Lunar-Crystallize /
+     * Stellar-Conduct) are structurally 0 even with flat writers present.
+     */
+    indirectFlat: fixed,
+    /**
+     * WR direct `reactionMultiplier` (`lunar.ts` / `stellar.ts`):
+     * Lunar-Charged 3, Lunar-Bloom 1, Lunar-Crystallize 1.6, Stellar
+     * `1 + <variant>_mult_` — Pando has no `_mult_` writer yet, so 1
+     * (Polestar stacks are a later phase; chưa xác minh beyond WR).
+     */
+    directMulti: fixed,
   },
   dmg: { out: fixed, inDmg: fixed, def_mult_: fixed, critMulti: fixed },
   prep: { ele: prep, move: prep, amp: prep, cata: prep, trans: prep },
@@ -180,6 +215,8 @@ export const ownTag = {
     trans: prep,
     transCrit: prep,
     swirl: prep,
+    /** Direct Lunar/Stellar hit (WR `specialReactionDmgNode`, stat base). */
+    special: prep,
   },
   listing: {
     formulas: aggStr,

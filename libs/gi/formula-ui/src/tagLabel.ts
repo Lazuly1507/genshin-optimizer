@@ -124,6 +124,25 @@ export function listingLabelI18n(
 /** Stat highlight / KeyMap key for listing stat rows (not named formula hits). */
 export function statKeyFromListingTag(tag: Tag): string {
   if (tag.name) return ''
+  // Reaction nodes (M3.7a): KeyMap already names every
+  // `<trans>_<q>` bucket (`lunarcharged_baseDmg_`, `_specialDmg_`,
+  // `_directDmgInc`, `_reactionDmgInc`, `_dmgInc`, `_dmg_`, CRIT), so
+  // compose that key instead of painting the raw `q` or the element
+  // stat the hit happens to deal. The three pipeline nodes without a
+  // KeyMap stat of their own take the WR name of the same factor.
+  if (tag.q === 'transMulti') return 'base_transformative_multi_'
+  if (tag['trans'] && tag.q) {
+    const q =
+      tag.q === 'multi' || tag.q === 'directMulti'
+        ? 'multi_'
+        : tag.q === 'indirectFlat'
+          ? 'dmgInc'
+          : tag.q === 'cappedCritRate_'
+            ? 'critRate_'
+            : tag.q
+    const composed = `${tag['trans']}_${q}`
+    if (tagLabelStr(composed)) return composed
+  }
   if (tag.ele && tag.q === 'dmg_') return `${tag.ele}_dmg_`
   if (tag.ele && tag.q) {
     const composed = `${tag.ele}_${tag.q}`

@@ -3,7 +3,9 @@ import type {
   ArtifactSetKey,
   ElementKey,
   ElementWithPhyKey,
+  LunarReactionKey,
   MoveKey,
+  StellarReactionKey,
 } from '@genshin-optimizer/gi/consts'
 import type { StatKey } from '@genshin-optimizer/gi/dm'
 import type { NumNode, StrNode } from '@genshin-optimizer/pando/engine'
@@ -52,6 +54,44 @@ export function customDmg(
     tag(cond, { move, ...(eleOverride ? { ele: eleOverride } : {}) }),
     ownBuff.formula.base.add(base),
     ownBuff.prep.ele.add(eleOverride ?? own.reaction.infusion),
+    ...extra
+  )
+}
+
+/**
+ * Direct Lunar/Stellar hit (M3.7a, WR `lunarDmgNode` / `stellarDmgNode`
+ * with a stat base; the formula itself is in `common/prep.ts`).
+ *
+ * `base` is `talent multiplier x stat`, with any WR `specialMultiplier`
+ * folded in — NOT the direct reaction multiplier (3 / 1 / 1.6 / Stellar
+ * `1 + _mult_`), the `6EM` curve, Reaction Bonus, `baseDmg_` /
+ * `specialDmg_`, flat, CRIT or RES: `formula.special` applies each of
+ * those exactly once. `ele` is the element dealt / resist element (WR
+ * `resist` / `eleVariant`: Stellar-Conduct electro or cryo, Stellar
+ * Swirl anemo or cryo), so RES and element CRIT follow it; `move` is
+ * display/identity only, since WR reads no move DMG% or move CRIT into a
+ * special hit. One `name` per element variant — a shared name would sum
+ * both variants' bases into each listing. Bucket writers
+ * (`trans.baseDmg_` etc.) belong at kit top level with a `trans` tag,
+ * never in `extra` (which stamps this listing's `name`) and never as
+ * `teamBuff.formula.special`. No kit is migrated onto this in M3.7a.
+ */
+export function customSpecial(
+  name: string,
+  trans: LunarReactionKey | StellarReactionKey,
+  ele: ElementWithPhyKey,
+  move: MoveKey,
+  base: NumNode,
+  { cond = 'infer' }: Pick<FormulaArg, 'cond'> = {},
+  ...extra: TagMapNodeEntries
+): TagMapNodeEntries {
+  return registerFormula(
+    name,
+    undefined,
+    'special',
+    tag(cond, { move, ele, trans }),
+    ownBuff.formula.base.add(base),
+    ownBuff.prep.ele.add(ele),
     ...extra
   )
 }
@@ -119,7 +159,7 @@ export function customParam(
 function registerFormula(
   name: string,
   team: boolean | undefined,
-  q: 'dmg' | 'heal' | 'shield' | 'param',
+  q: 'dmg' | 'heal' | 'shield' | 'param' | 'special',
   cond: string | StrNode,
   ...extra: TagMapNodeEntries
 ): TagMapNodeEntries {

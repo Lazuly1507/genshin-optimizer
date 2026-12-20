@@ -55,18 +55,27 @@ not "fix" them by copying sheets:
   (+C2) Bloom/Hyperbloom/Burgeon and Yumemizuki Mizuki C1 Swirl — and both
   are connected, team-wide, once per hit. This agrees with WR, so it is not
   a divergence; it is recorded here because the previous entry said those
-  hits were low. **Lunar/Stellar flat is still not connected** and must not
-  be wired into `trans.dmgInc` by analogy: WR separates `_dmgInc` /
-  `_reactionDmgInc` / `_directDmgInc`, the Wiki's indirect formula lists no
-  additive term, and the listings here are unmodeled (below). Affected:
-  Mizuki C1 Stellar Swirl (param only), Illuga Lunar-Crystallize _direct_
-  flat, Qiqi C6 Stellar-Conduct (WR also has a Stellar Swirl half Pando
-  lacks), Valeriy Stellar-Conduct and Vodyanitsa Stellar Swirl — the last
-  four still sit in `formula.base.<reaction>`, which no reaction formula
-  reads. Lauma / Columbina C4 / Linnea C1 / Zibai / Cyno A4 flat reaches
-  only their own direct listings, never a teammate's direct hit.
-- **WR `transDef`** is a `frac` that is approximately, not exactly, 1;
-  Pando ignores DEF exactly, as the live formula does.
+  hits were low. **Lunar/Stellar flat: pipeline done in M3.7a
+  (2026-12-21), kits not migrated.** WR separates `_dmgInc` /
+  `_reactionDmgInc` / `_directDmgInc` and Pando now mirrors that exactly
+  (`trans.dmgInc` / `trans.reactionDmgInc` / `trans.directDmgInc`, plain
+  bucket read by both halves, `trans.indirectFlat` structurally 0 for the
+  `multi: 0` listings, no clamp on flat or total). Connected writers are
+  still only the M3.6 Stellar Swirl indirect flats (Mizuki C1, Vodyanitsa
+  A4, Qiqi C6 half — their direct half lands automatically when those
+  kits' direct hits migrate, no second writer). Still unmigrated: Illuga
+  Lunar-Crystallize _direct_ flat, Qiqi C6 + Valeriy Stellar-Conduct, and
+  the Lauma / Columbina C4 / Linnea C1 / Zibai / Cyno A4 flats, which reach
+  only their own direct listings, never a teammate's direct hit. The
+  Wiki's indirect equation still lists no additive term (M3.6 caveat
+  below).
+- **WR `transDef`** is `frac(99999999, (5xlevel+500) x (1-defRed) x
+  (1-defIgn))`, about 0.99999 at level 90 — approximately, not exactly, 1.
+  Pando has never had it (classic, indirect or direct) and ignores DEF
+  exactly, as the live formula does; M3.7a deliberately did not add it to
+  `formula.special`, so no existing number moved silently. A parity assert
+  against a WR reaction hit must allow that ~0.001% (more with DEF shred /
+  ignore in the WR graph).
 - **Lunar-Charged is solo 1.8, locked M2.5b (James, 2026-12-20); the rest
   of Lunar/Stellar is not re-modeled.** Live indirect DMG (Wiki "Damage",
   https://genshin-impact.fandom.com/wiki/Damage, crawled 2026-12-20) is
@@ -77,20 +86,28 @@ not "fix" them by copying sheets:
   parity must allowlist the 0.6 and nobody may "fix" 1.8 back to 3. Team
   indirect DMG is **not modeled** — no contributor detection, ranking or
   other seats' stats, and no approximation of it inside the listing — so
-  the real team hit is higher whenever someone else contributed. Still
-  unmodeled in the solo listing itself, because it rides the classic
-  plumbing: the `6·EM/(EM+2000)` Lunar/Stellar EM curve (it uses classic
-  16), the contributor's standard CRIT (only reaction-specific CRIT is
-  read and Lunar-Charged has no such writer, so it never CRITs), the
-  separate Reaction Base DMG Bonus and Elevation/special buckets (kits
-  fold `baseDmg_` / `specialDmg_` into `dmg_`), and any flat additive
-  term; direct talent hits still go through ordinary `customDmg`. M2.5b
+  the real team hit is higher whenever someone else contributed. The solo
+  listing's own plumbing has since been fixed in stages: the
+  `6·EM/(EM+2000)` curve in M3.6a (classic 16 untouched), and in M3.7a the
+  WR `special.ts` pipeline — separate `baseDmg_` (coefficient part only)
+  and `specialDmg_` (outside, after CRIT) buckets, scoped flats, and the
+  direct `formula.special` / `customSpecial` hit. What remains is kit
+  migration, not plumbing: no kit writes the new buckets yet (the folded
+  `baseDmg_` / `specialDmg_` amounts stay in `dmg_`, additive with the EM
+  curve, so indirect reads `x(1+0)` and nothing is lost or
+  double-counted), direct talent hits still go through ordinary
+  `customDmg`, Stellar `_mult_` / Polestar has no writer (direct
+  multiplier 1), and WR has no `elevated_` stat to model. M2.5b
   audited Electro `postRes` + shred, `dmg_.lunarcharged`-only Reaction
   Bonus, DEF ignored and the level multiplier as correct, and pinned them
   as convention/plumbing goldens, not live-exact numbers. Stellar Swirl
   0.75 is still the unranked initial hit (vortex 2 / 3 missing, no solo
-  convention picked), Lunar-Crystallize (live 1.6) is still 0, and
-  Lunar-Bloom / Stellar-Conduct have no indirect DMG.
+  convention picked), Lunar-Crystallize is still 0 through M3.7 by
+  James's decision — WR lists it at 1.6 both indirect
+  (`transformativeReactions` multi, `trans.ts`) and direct (`lunar.ts`,
+  which `formula.special` does use), so this is a reported, deliberate
+  gap until a solo/ranking convention is picked — and Lunar-Bloom /
+  Stellar-Conduct have no indirect DMG.
 
 ## What parity may claim
 
