@@ -34,9 +34,8 @@ yarn-error.log
 testem.log
 /typings
 
-# Yarn zero-install
+# Yarn (global cache since 2026-12-20; .yarn/cache is not committed)
 .yarn/*
-!.yarn/cache
 !.yarn/patches
 !.yarn/plugins
 !.yarn/releases

@@ -6,146 +6,25 @@ permissions:
 on:
   push:
     branches:
-      - master
       - main
   pull_request:
     branches:
-      - master
       - main
 
-# master keeps the upstream jobs below unchanged. main runs
-# only the two M0a jobs at the bottom: the all-repo lint/format/typecheck
-# jobs also cover the frozen legacy oracle this branch no longer edits,
-# and the gen-file job would rewrite hand-edited beta `*_gen` (see
-# tools/lunaris-sync/HAND-EDITED-GEN.md). Whether those jobs are green
-# on this branch has not been verified; they are not its gate.
+# main is the only branch (master and easy/lunaris-beta were deleted
+# 2026-12-20). The upstream all-repo lint/format/typecheck/gen-file jobs
+# were removed with master: they covered the frozen legacy oracle this
+# repo no longer edits, and the gen-file job would rewrite hand-edited
+# beta `*_gen` (see tools/lunaris-sync/HAND-EDITED-GEN.md).
 jobs:
-  lint:
-    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
-      - name: Yarn Install
-        run: |
-          yarn install --immutable
-      - name: Run lint
-        run: |
-          yarn run nx run-many -t lint --args=""
-  test:
-    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - name: Get Cache Key
-        id: get-cache-key
-        run: |
-          echo "baseKey=$(cat .gitmodules | sha256sum | cut -d " " -f 1)" >> $GITHUB_OUTPUT
-          echo "key=$(git ls-tree -r HEAD | grep '^160000' | sha256sum | cut -d " " -f 1)" >> $GITHUB_OUTPUT
-      - uses: actions/cache/restore@v5
-        with:
-          path: .git/modules
-          key: submodule-${{steps.get-cache-key.outputs.baseKey}}-${{ steps.get-cache-key.outputs.key }}
-          restore-keys: |
-            submodule-${{steps.get-cache-key.outputs.baseKey}}
-      - uses: actions/checkout@v6
-        with:
-          submodules: true
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
-      - name: Yarn Install
-        run: |
-          yarn install --immutable
-      - name: Run Tests
-        run: |
-          yarn run nx run-many --target=test
-  format:
-    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.sha }} # Force checking of the whole repo when running on pushes to master
-          fetch-depth: 0
-      - name: Fetch master
-        if: ${{ github.event_name == 'pull_request' }}
-        run: |
-          git fetch --no-tags --no-recurse-submodules --filter=blob:none origin +master:refs/heads/master
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
-      - name: Yarn Install
-        run: |
-          yarn install --immutable
-      - name: Check Formatting
-        run: |
-          yarn run nx run-many -t format --args=""
-  typecheck:
-    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
-      - name: Yarn Install
-        run: |
-          yarn install --immutable
-      - name: Check types
-        run: |
-          yarn run nx run-many --target=typecheck
-  gen-file:
-    if: github.ref == 'refs/heads/master' || github.base_ref == 'master'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-      - name: Get Cache Key
-        id: get-cache-key
-        run: |
-          echo "baseKey=$(cat .gitmodules | sha256sum | cut -d " " -f 1)" >> $GITHUB_OUTPUT
-          echo "key=$(git ls-tree -r HEAD | grep '^160000' | sha256sum | cut -d " " -f 1)" >> $GITHUB_OUTPUT
-      - uses: actions/cache@v5
-        with:
-          path: .git/modules
-          key: submodule-${{steps.get-cache-key.outputs.baseKey}}-${{ steps.get-cache-key.outputs.key }}
-          restore-keys: |
-            submodule-${{steps.get-cache-key.outputs.baseKey}}
-      - uses: actions/checkout@v6
-        with:
-          submodules: true
-      - name: Sparse Checkout
-        run: |
-          $(cd libs/gi/dm/GenshinData  && git sparse-checkout set TextMap ExcelBinOutput)
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: '.nvmrc'
-          cache: 'yarn'
-      - name: Yarn Install
-        run: |
-          yarn install --immutable
-      - name: Check Gen File
-        run: |
-          yarn run nx run-many -t gen-file
-          test -z "$(git status --porcelain | tee /dev/stderr)"
   gi-frontend-gate:
     # M0a mechanical gate + core tests for the Pando system.
     # No submodules: the gate regenerates meta/formulaCatalog from the
     # committed `*_gen` data (--exclude-task-dependencies) and the
-    # gi-frontend build does not read GenshinData. `.yarn` is committed
-    # (zero-install cache), so `yarn install --immutable` is offline-safe.
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+    # gi-frontend build does not read GenshinData. Zero-install was dropped
+    # 2026-12-20 (enableGlobalCache): setup-node `cache: yarn` resolves the
+    # Yarn 3 global cache folder via `yarn config get cacheFolder` and keys
+    # it on yarn.lock, so only the first run downloads dependencies.
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -167,7 +46,6 @@ jobs:
     # Separate job so the long parity suite (137 spec files; >20 min on
     # a 1.5-CPU shared VM) runs in parallel with the gate instead of
     # serialising behind the build.
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
