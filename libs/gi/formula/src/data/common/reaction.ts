@@ -291,18 +291,39 @@ type TransInfo = {
  * sources. Reaction Bonus is additive with the EM bonus (e.g. Viridescent
  * Venerer's 60% Swirl DMG, https://genshin-impact.fandom.com/wiki/Viridescent_Venerer).
  *
- * Lunar/Stellar are NOT classic transformative and are not re-modeled here:
- * the Wiki gives them a 6·EM/(EM+2000) EM bonus, the contributor's standard
- * CRIT stats, a separate Reaction Base DMG Bonus bucket, and indirect DMG
- * ranked across contributors (highest ×0.6, 2nd ×0.3, 3rd/4th ×0.05).
- * Indirect Lunar-Charged is coefficient 3 per contributor, so the 1.8 below
- * is exactly the solo-highest value (3 × 0.6) while WR lists the unranked 3;
- * Stellar Swirl 0.75 is the unranked initial hit (vortex 2 / 3 missing),
+ * Lunar/Stellar are NOT classic transformative and are not re-modeled here.
+ *
+ * **Lunar-Charged convention, locked M2.5b (James, 2026-12-20): solo 1.8.**
+ * Live indirect DMG (Wiki "Damage", https://genshin-impact.fandom.com/wiki/Damage,
+ * crawled 2026-12-20) computes each contributor at coefficient 3 for
+ * Lunar-Charged, ranks them, and sums highest x0.6 + 2nd x0.3 + 3rd/4th
+ * x0.05, omitting missing participants without rescaling. A single
+ * contributor is therefore exactly 3 x 0.6 = 1.8, which is what this
+ * listing means: **this character alone, as the highest contributor**.
+ * WR lists the unranked 3, so a parity assert here must allowlist the
+ * 0.6 — do not "fix" 1.8 back to 3. Team indirect DMG (who contributed,
+ * ranking, the other seats' stats) is NOT modeled and must not be
+ * approximated inside this listing; in a real team the hit is higher than
+ * 1.8 whenever anyone else contributed.
+ *
+ * What the 1.8 listing still gets wrong, deliberately unmodeled until
+ * Lunar/Stellar is its own milestone (KNOWN-DIVERGENCES.md): it rides the
+ * classic plumbing below, so the EM bonus is 16·EM/(EM+2000) instead of
+ * the Lunar/Stellar 6·EM/(EM+2000), CRIT comes only from reaction-specific
+ * writers (none exist for Lunar-Charged today, so it never CRITs) instead
+ * of the contributor's standard CRIT, Reaction Base DMG Bonus and
+ * Elevation/special DMG are folded into `dmg_.lunarcharged` by the kits
+ * (Ineffa/Flins A0, Flins C6, Columbina) instead of their own
+ * multiplicative buckets, and there is no flat additive term. Audited
+ * correct in M2.5b: Electro `postRes` with shred, `dmg_.lunarcharged`
+ * Reaction Bonus only (no Electro DMG% / untagged leak), DEF ignored,
+ * level multiplier. The golden tests pin this convention and plumbing,
+ * not live exactness.
+ *
+ * The rest is unchanged: Stellar Swirl 0.75 is the unranked initial hit
+ * (vortex 2 / 3 missing, and no solo convention has been picked for it),
  * Lunar-Crystallize 1.6 is still 0 here, and Lunar-Bloom / Stellar-Conduct
- * have no indirect DMG at all. These listings only inherit the RES /
- * Reaction Bonus / reaction-CRIT plumbing below; picking the individual vs
- * solo convention and the missing buckets is a separate milestone, so do
- * not read their numbers as verified.
+ * have no indirect DMG at all.
  */
 const transInfo: Record<TransformativeReactionKey, TransInfo> = {
   overloaded: {

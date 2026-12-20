@@ -67,18 +67,30 @@ not "fix" them by copying sheets:
   only their own direct listings, never a teammate's direct hit.
 - **WR `transDef`** is a `frac` that is approximately, not exactly, 1;
   Pando ignores DEF exactly, as the live formula does.
-- **Lunar/Stellar are not re-modeled.** Live indirect DMG uses a
-  `6·EM/(EM+2000)` curve, the contributor's standard CRIT, a separate
-  Reaction Base DMG Bonus bucket (Pando kits fold `baseDmg_` /
-  `specialDmg_` into `dmg_`), and contributor ranking (highest ×0.6,
-  2nd ×0.3, 3rd/4th ×0.05); direct talent hits still go through ordinary
-  `customDmg`. Lunar-Charged stays 1.8 in Pando, which is the solo-highest
-  value of the live coefficient 3 (3 × 0.6), while WR lists the unranked 3;
-  Stellar Swirl 0.75 is the unranked initial hit (vortex 2 / 3 missing),
-  Lunar-Crystallize (live 1.6) is still 0, and Lunar-Bloom /
-  Stellar-Conduct have no indirect DMG. M1.6a only gave these listings the
-  shared RES / Reaction Bonus / reaction-CRIT plumbing; the individual vs
-  solo convention is James's call for a later milestone.
+- **Lunar-Charged is solo 1.8, locked M2.5b (James, 2026-12-20); the rest
+  of Lunar/Stellar is not re-modeled.** Live indirect DMG (Wiki "Damage",
+  https://genshin-impact.fandom.com/wiki/Damage, crawled 2026-12-20) is
+  per-contributor coefficient 3 for Lunar-Charged, ranked highest x0.6 +
+  2nd x0.3 + 3rd/4th x0.05 with missing participants omitted, so one
+  contributor is exactly 3 x 0.6 = 1.8. The Pando listing means "this
+  character alone, highest contributor"; WR lists the unranked 3, so
+  parity must allowlist the 0.6 and nobody may "fix" 1.8 back to 3. Team
+  indirect DMG is **not modeled** — no contributor detection, ranking or
+  other seats' stats, and no approximation of it inside the listing — so
+  the real team hit is higher whenever someone else contributed. Still
+  unmodeled in the solo listing itself, because it rides the classic
+  plumbing: the `6·EM/(EM+2000)` Lunar/Stellar EM curve (it uses classic
+  16), the contributor's standard CRIT (only reaction-specific CRIT is
+  read and Lunar-Charged has no such writer, so it never CRITs), the
+  separate Reaction Base DMG Bonus and Elevation/special buckets (kits
+  fold `baseDmg_` / `specialDmg_` into `dmg_`), and any flat additive
+  term; direct talent hits still go through ordinary `customDmg`. M2.5b
+  audited Electro `postRes` + shred, `dmg_.lunarcharged`-only Reaction
+  Bonus, DEF ignored and the level multiplier as correct, and pinned them
+  as convention/plumbing goldens, not live-exact numbers. Stellar Swirl
+  0.75 is still the unranked initial hit (vortex 2 / 3 missing, no solo
+  convention picked), Lunar-Crystallize (live 1.6) is still 0, and
+  Lunar-Bloom / Stellar-Conduct have no indirect DMG.
 
 ## What parity may claim
 
