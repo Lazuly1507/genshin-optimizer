@@ -24,6 +24,7 @@ export * from './formulaCatalogBuild'
 export * from './formulaRef'
 export * from './formulaText'
 export * from './meta'
+export * from './optTarget'
 export * from './util'
 
 {

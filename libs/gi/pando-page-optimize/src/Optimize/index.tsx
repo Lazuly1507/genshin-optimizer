@@ -13,9 +13,8 @@ import {
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import {
-  pandoTeamForceOnFieldPreset,
   useGiCalcContext,
-  useResolvedOptTarget,
+  useOptTargetDerivation,
 } from '@genshin-optimizer/gi/formula-ui'
 import { createOptimizeConfig } from '@genshin-optimizer/gi/pando-solver'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
@@ -61,12 +60,14 @@ function OptimizeWrapper() {
     useOptimizePage()
   const database = useDatabase()
   const calc = useGiCalcContext()
-  const { tag: optTag } = useResolvedOptTarget()
-  const pandoTeam = useRequiredPandoTeam()
-  // The objective frame carries forceOnField; createOptimizeConfig puts
-  // the (single-target) stat filters in the same preset. The stats table
-  // stays in the team context.
-  const targetPreset = pandoTeamForceOnFieldPreset(pandoTeam)
+  useRequiredPandoTeam()
+  // One derivation for solver, preview and warnings (M2b): disabled
+  // Multi-Opt is the old single frame bit for bit; several rows are
+  // several frames in this one config (one detach, one objective node),
+  // each read in its own field context. Stat filters follow a single
+  // forced frame and otherwise stay in the team context
+  // (`statFilterPreset`); the stats table always stays in the team context.
+  const { frames: optFrames, error: optError } = useOptTargetDerivation()
   const { character } = useContext(CharacterContext)
   const characterKey = character.key
   const locKey = charKeyToLocCharKey(characterKey)
@@ -114,10 +115,13 @@ function OptimizeWrapper() {
 
   const currentSolver = useRef<Solver<string> | null>(null)
   const cfg = useMemo(() => {
-    if (!calc || !optTag) return
+    // A controlled derivation error (no target / no valid row / zero total
+    // weight) means no config at all: Generate stays disabled and the
+    // Multi-Opt panel says why, instead of optimizing a silent fall-back.
+    if (!calc || optError || !optFrames.length) return
     return createOptimizeConfig({
       calc,
-      frames: [{ tag: optTag, multiplier: 1, preset: targetPreset }],
+      frames: optFrames,
       statFilters: (optConfig.statFilters ?? []).filter((s) => !s.disabled),
       setFilter2: optConfig.setFilter2,
       setFilter4: optConfig.setFilter4,
@@ -130,8 +134,8 @@ function OptimizeWrapper() {
     })
   }, [
     calc,
-    optTag,
-    targetPreset,
+    optFrames,
+    optError,
     optConfig.statFilters,
     optConfig.setFilter2,
     optConfig.setFilter4,
