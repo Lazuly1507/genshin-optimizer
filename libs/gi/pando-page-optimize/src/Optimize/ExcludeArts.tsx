@@ -63,6 +63,9 @@ export function ExcludeArtsSection({ disabled }: { disabled?: boolean }) {
             {locations.length ? (
               <>
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                  {/* Locked = filled red + closed lock; unlocked = plain
+                      outline + open lock. Green unlocked chips read as
+                      "everything is locked" at a glance (M1.5a). */}
                   {locations.map((lk) => {
                     const locked = excludedLocations.includes(lk)
                     return (
@@ -72,7 +75,7 @@ export function ExcludeArtsSection({ disabled }: { disabled?: boolean }) {
                         size="small"
                         aria-pressed={locked}
                         variant={locked ? 'contained' : 'outlined'}
-                        color={locked ? 'error' : 'success'}
+                        color={locked ? 'error' : 'inherit'}
                         startIcon={locked ? <LockIcon /> : <LockOpenIcon />}
                         onClick={() =>
                           set({

@@ -170,7 +170,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('c6Cond'),
       fields: [
         {
-          title: stg('dmg'),
+          title: st('fieldLabel.stellarconduct_dmgInc'),
           fieldRef: formula.c6_stellarconduct_dmgInc.tag,
         },
       ],

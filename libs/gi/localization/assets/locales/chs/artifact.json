@@ -1,4 +1,6 @@
 {
+  "builds_one": "{{count}} 套配装",
+  "builds_other": "{{count}} 套配装",
   "editor": {
     "title": "圣遗物编辑器",
     "substat": {

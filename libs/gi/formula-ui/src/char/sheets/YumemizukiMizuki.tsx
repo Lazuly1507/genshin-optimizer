@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -163,11 +163,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('c1Awaiting_swirl_dmgInc'),
+          title: st('fieldLabel.swirl_dmgInc'),
           fieldRef: formula.c1Awaiting_swirl_dmgInc.tag,
         },
         {
-          title: ct.ch('c1Awaiting_stellarswirl_dmgInc'),
+          title: st('fieldLabel.stellarswirl_dmgInc'),
           fieldRef: formula.c1Awaiting_stellarswirl_dmgInc.tag,
         },
         {
@@ -205,11 +205,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('c6_critRate_'),
+          title: statLabel('critRate_'),
           fieldRef: formula.c6_critRate_.tag,
         },
         {
-          title: ct.ch('c6_critDMG_'),
+          title: statLabel('critDMG_'),
           fieldRef: formula.c6_critDMG_.tag,
         },
       ],

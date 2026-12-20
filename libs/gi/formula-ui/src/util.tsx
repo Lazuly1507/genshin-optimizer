@@ -16,6 +16,16 @@ export const st = (
 export const stg = (strKey: string) => (
   <Translate ns="sheet_gen" key18={strKey} />
 )
+/**
+ * Localized stat name (`statKey_gen`, vi/en/chs/...) for a stat path such as
+ * `normal_dmgInc` or `critRate_`. Sheet field titles that are just a stat
+ * must use this, never an invented `char_*` key: i18next renders a missing
+ * key verbatim (e.g. `char_Furina:c6_normal_dmgInc` on screen, M1.5a).
+ * `sheetI18nKeys.test.ts` checks every literal key used by the sheets.
+ */
+export const statLabel = (statKey: string) => (
+  <Translate ns="statKey_gen" key18={statKey} />
+)
 
 type Translated = [
   trg: (i18key: string) => ReactNode,

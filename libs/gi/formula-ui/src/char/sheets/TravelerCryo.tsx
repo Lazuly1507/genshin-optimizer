@@ -4,7 +4,7 @@ import type {
   CharacterSheetKey,
 } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -149,7 +149,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           fieldValue: '',
         },
         {
-          title: stg('eleMas'),
+          title: statLabel('eleMas'),
           fieldRef: formula.a4_eleMas.tag,
         },
       ],

@@ -171,7 +171,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: st('dmgRed_'),
+          title: st('fieldLabel.dmgRed_'),
           fieldRef: formula.c4_dmgRed_.tag,
           unit: '%',
         },

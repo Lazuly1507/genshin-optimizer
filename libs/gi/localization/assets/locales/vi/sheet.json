@@ -194,5 +194,27 @@
     "changes": "Sau khi Khế Ước Sinh Mệnh tăng hoặc giảm",
     "increases": "Sau khi Khế Ước Sinh Mệnh tăng",
     "percentOf": "% Khế Ước Sinh Mệnh"
+  },
+  "fieldLabel": {
+    "dmgRed_": "Giảm sát thương nhận vào",
+    "staminaSprintDec_": "Giảm thể lực tiêu hao khi chạy nhanh",
+    "staminaGlidingDec_": "Giảm thể lực tiêu hao khi bay",
+    "burstDefIgn_": "Bỏ qua Phòng Ngự của Kỹ Năng Nộ",
+    "burstDefIgnDark_": "Bỏ qua Phòng Ngự của Kỹ Năng Nộ (hình thái tối)",
+    "lunarcharged_dmgInc": "Sát thương cộng phẳng Nguyệt-Điện Cảm",
+    "lunarbloom_dmgInc": "Sát thương cộng phẳng Nguyệt-Sum Suê",
+    "lunarcrystallize_dmgInc": "Sát thương cộng phẳng Nguyệt-Kết Tinh",
+    "lunarcharged_dmg_": "Tăng ST Nguyệt-Điện Cảm",
+    "swirl_dmgInc": "Sát thương cộng phẳng Khuếch Tán",
+    "stellarswirl_dmgInc": "Sát thương cộng phẳng Tinh-Khuếch Tán",
+    "stellarconduct_dmgInc": "Sát thương cộng phẳng Tinh-Siêu Dẫn",
+    "stellarswirl_dmg_": "Tăng ST Tinh-Khuếch Tán",
+    "stellarswirl_critDMG_": "ST Bạo Kích Tinh-Khuếch Tán",
+    "stellarswirl_baseDmg_": "Hệ số sát thương cơ bản Tinh-Khuếch Tán",
+    "stellarswirl_specialDmg_": "Tăng ST đặc biệt Tinh-Khuếch Tán",
+    "stellarconductDmg": "Sát thương Tinh-Siêu Dẫn",
+    "stellarswirlDmg": "Sát thương Tinh-Khuếch Tán",
+    "stellarMult_": "Hệ số sát thương phản ứng Tinh",
+    "dmgN": "Sát thương {{n}}"
   }
 }

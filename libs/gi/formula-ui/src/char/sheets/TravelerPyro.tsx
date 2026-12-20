@@ -50,7 +50,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           fieldRef: formula.charged_2.tag,
         },
         {
-          title: ct.ch('charged_stamina'),
+          title: ct.chg('auto.skillParams.6'),
           fieldRef: formula.charged_stamina.tag,
           unit: '/s',
         },
@@ -133,7 +133,8 @@ const sheet: UISheet<TalentSheetElementKey> = {
   ]),
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
-  passive3: ct.talentTem('passive3'),
+  // No utility passive in the `_gen` data; an empty `passive3` section
+  // would render the raw `passive3.name` key (M1.5a).
   constellation1: ct.talentTem('constellation1', [
     charConditionalDocument(charKey, cond.c1SkillActive, { teamBuff: true }),
     charConditionalDocument(charKey, cond.c1Ns, { teamBuff: true }),

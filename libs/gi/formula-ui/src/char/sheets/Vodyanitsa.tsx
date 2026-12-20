@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -171,15 +171,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('a4LeadVocalCond'),
       fields: [
         {
-          title: st('dmgInc.hydro'),
+          title: statLabel('hydro_dmgInc'),
           fieldRef: formula.a4LeadVocal_hydro_dmgInc.tag,
         },
         {
-          title: st('dmgInc.cryo'),
+          title: statLabel('cryo_dmgInc'),
           fieldRef: formula.a4LeadVocal_cryo_dmgInc.tag,
         },
         {
-          title: st('dmgInc.stellarswirl'),
+          title: st('fieldLabel.stellarswirl_dmgInc'),
           fieldRef: formula.a4LeadVocal_stellarswirl_dmgInc.tag,
         },
       ],
@@ -189,15 +189,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('a4ChorusCond'),
       fields: [
         {
-          title: st('dmgInc.hydro'),
+          title: statLabel('hydro_dmgInc'),
           fieldRef: formula.a4Chorus_hydro_dmgInc.tag,
         },
         {
-          title: st('dmgInc.cryo'),
+          title: statLabel('cryo_dmgInc'),
           fieldRef: formula.a4Chorus_cryo_dmgInc.tag,
         },
         {
-          title: st('dmgInc.stellarswirl'),
+          title: st('fieldLabel.stellarswirl_dmgInc'),
           fieldRef: formula.a4Chorus_stellarswirl_dmgInc.tag,
         },
       ],
@@ -210,7 +210,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('c1Cond'),
       fields: [
         {
-          title: ct.ch('c1Heal_atk'),
+          title: statLabel('atk'),
           fieldRef: formula.c1Heal_atk.tag,
         },
       ],
@@ -222,15 +222,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('c2Cond'),
       fields: [
         {
-          title: st('critDMG_.hydro'),
+          title: statLabel('hydro_critDMG_'),
           fieldRef: formula.c2State_hydro_critDMG_.tag,
         },
         {
-          title: st('critDMG_.cryo'),
+          title: statLabel('cryo_critDMG_'),
           fieldRef: formula.c2State_cryo_critDMG_.tag,
         },
         {
-          title: st('critDMG_.stellarswirl'),
+          title: st('fieldLabel.stellarswirl_critDMG_'),
           fieldRef: formula.c2State_stellarswirl_critDMG_.tag,
         },
       ],
@@ -248,7 +248,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           fieldRef: formula.c4State_heal_.tag,
         },
         {
-          title: st('hp_'),
+          title: statLabel('hp_'),
           fieldRef: formula.c4State_hp_.tag,
         },
       ],
@@ -265,15 +265,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('skillSongCond'),
       fields: [
         {
-          title: st('dmg_.hydro'),
+          title: statLabel('hydro_dmg_'),
           fieldRef: formula.c6Song_hydro_dmg_.tag,
         },
         {
-          title: st('dmg_.cryo'),
+          title: statLabel('cryo_dmg_'),
           fieldRef: formula.c6Song_cryo_dmg_.tag,
         },
         {
-          title: st('dmg_.stellarswirl'),
+          title: st('fieldLabel.stellarswirl_specialDmg_'),
           fieldRef: formula.c6Song_stellarswirl_specialDMG_.tag,
         },
       ],

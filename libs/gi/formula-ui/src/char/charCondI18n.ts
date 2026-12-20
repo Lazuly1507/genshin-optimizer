@@ -82,6 +82,13 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     on: { sheet: 'elementalReaction.polestar.inside' },
     ss: { sheet: 'elementalReaction.stellarswirl' },
   },
+  Furina: {
+    // WR sheet names, not humanized formula keys ("burst Fanfare", "c 6").
+    skillHpConsumeStacks: { ch: 'numOffer' },
+    burstFanfare: { ch: 'fanfarePoints' },
+    c2Overstack: { ch: 'c2Points' },
+    c6: { sheet: 'afterUse.skill' },
+  },
   Bennett: {
     activeInArea: { sheet: 'activeCharField' },
     underHP: { sheet: 'lessPercentHP', values: { percent: 70 } },
@@ -519,11 +526,19 @@ export function charCondI18nCandidates(
 }
 
 export function humanizeCharCondName(name: string): string {
-  return name
+  // Constellation / ascension / passive shorthands stay compact and
+  // uppercase: `c6` is the C6 tick, not "c 6" (M1.5a); same for a
+  // leading `c6Pneuma`-style prefix.
+  const shorthand = /^([cap])(\d)(?=$|[A-Z_])/.exec(name)
+  const head = shorthand
+    ? `${shorthand[1].toUpperCase()}${shorthand[2]}`
+    : ''
+  const rest = (shorthand ? name.slice(2) : name)
     .replace(/_/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
     .replace(/(\d+)([A-Za-z])/g, '$1 $2')
     .replace(/([A-Za-z])(\d+)/g, '$1 $2')
     .trim()
+  return head && rest ? `${head} ${rest}` : head || rest
 }

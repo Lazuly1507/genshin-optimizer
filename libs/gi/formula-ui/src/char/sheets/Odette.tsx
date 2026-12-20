@@ -162,7 +162,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('a4_stellar_mult_'),
+          title: st('fieldLabel.stellarMult_'),
           fieldRef: formula.a4_stellar_mult_.tag,
         },
       ],
@@ -196,11 +196,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
           unit: 's',
         },
         {
-          title: ct.chg('constellation4.skillParams.0'),
+          title: st('fieldLabel.stellarconductDmg'),
           fieldRef: formula.c4_stellarconduct_dmg.tag,
         },
         {
-          title: ct.chg('constellation4.skillParams.1'),
+          title: st('fieldLabel.stellarswirlDmg'),
           fieldRef: formula.c4_stellarswirl_dmg.tag,
         },
       ],

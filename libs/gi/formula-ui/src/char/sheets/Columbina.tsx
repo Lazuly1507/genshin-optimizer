@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { stg } from '../../util'
+import { st, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -155,11 +155,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation1.skillParams.0'),
+          title: st('dmgAbsorption.none'),
           fieldRef: formula.c1_shield.tag,
         },
         {
-          title: ct.chg('constellation1.skillParams.1'),
+          title: st('dmgAbsorption.hydro'),
           fieldRef: formula.c1_shieldHydro.tag,
         },
       ],
@@ -174,15 +174,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.c4Buff, {
       fields: [
         {
-          title: ct.ch('c4Buff_lunarcharged_dmgInc'),
+          title: st('fieldLabel.lunarcharged_dmgInc'),
           fieldRef: formula.c4Buff_lunarcharged_dmgInc.tag,
         },
         {
-          title: ct.ch('c4Buff_lunarbloom_dmgInc'),
+          title: st('fieldLabel.lunarbloom_dmgInc'),
           fieldRef: formula.c4Buff_lunarbloom_dmgInc.tag,
         },
         {
-          title: ct.ch('c4Buff_lunarcrystallize_dmgInc'),
+          title: st('fieldLabel.lunarcrystallize_dmgInc'),
           fieldRef: formula.c4Buff_lunarcrystallize_dmgInc.tag,
         },
         {

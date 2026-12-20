@@ -192,7 +192,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: st('staminaSprintDec_'),
+          title: st('fieldLabel.staminaSprintDec_'),
           fieldRef: formula.p3_staminaSprintDec_.tag,
           unit: '%',
         },

@@ -3,8 +3,6 @@
     "vi": {
       "missing": [
         "artifactUsage",
-        "builds_one",
-        "builds_other",
         "editor.substat.RollCount_one",
         "editor.substat.initialRoll",
         "editor.unactivated",
@@ -25,8 +23,6 @@
     "chs": {
       "missing": [
         "artifactUsage",
-        "builds_one",
-        "builds_other",
         "button.unequipArtifact",
         "editor.confirmDelete",
         "editor.delete",
@@ -134,7 +130,6 @@
     "vi": {
       "missing": [
         "locationsTooltip",
-        "refinement",
         "showingNum_one",
         "tcBuild",
         "weaponFilterTitle",
@@ -154,7 +149,6 @@
         "cantDeleteLock",
         "equippedWeapon",
         "locationsTooltip",
-        "refinement",
         "showingNum_one",
         "showingNum_other",
         "subheadings.general",

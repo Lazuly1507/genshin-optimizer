@@ -151,5 +151,27 @@
   "percentCurrentHP": "%当前生命值",
   "interval": "间隔",
   "stack_one": "{{count}}层",
-  "stack_other": "{{count}}层"
+  "stack_other": "{{count}}层",
+  "fieldLabel": {
+    "dmgRed_": "伤害减免",
+    "staminaSprintDec_": "冲刺体力消耗降低",
+    "staminaGlidingDec_": "滑翔体力消耗降低",
+    "burstDefIgn_": "元素爆发无视防御",
+    "burstDefIgnDark_": "元素爆发无视防御（暗形态）",
+    "lunarcharged_dmgInc": "月感电伤害提升",
+    "lunarbloom_dmgInc": "月绽放伤害提升",
+    "lunarcrystallize_dmgInc": "月结晶伤害提升",
+    "lunarcharged_dmg_": "月感电伤害加成",
+    "swirl_dmgInc": "扩散伤害提升",
+    "stellarswirl_dmgInc": "星扩散伤害提升",
+    "stellarconduct_dmgInc": "星超导伤害提升",
+    "stellarswirl_dmg_": "星扩散伤害加成",
+    "stellarswirl_critDMG_": "星扩散暴击伤害",
+    "stellarswirl_baseDmg_": "星扩散基础伤害倍率",
+    "stellarswirl_specialDmg_": "星扩散特殊伤害加成",
+    "stellarconductDmg": "星超导伤害",
+    "stellarswirlDmg": "星扩散伤害",
+    "stellarMult_": "星反应伤害倍率",
+    "dmgN": "伤害 {{n}}"
+  }
 }

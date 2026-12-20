@@ -1,4 +1,6 @@
 {
+  "builds_one": "{{count}} Build",
+  "builds_other": "{{count}} Build",
   "editor": {
     "title": "Trình chỉnh sửa Thánh Di Vật",
     "substat": {

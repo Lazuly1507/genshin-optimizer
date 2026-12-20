@@ -36,7 +36,8 @@
       "copy": "Clipboard",
       "delete": "Delete",
       "upload": "Upload",
-      "swap": "Swap"
+      "swap": "Swap",
+      "devData": "Add Dev Data"
     },
     "currentDB": "Current Database"
   },

@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -157,7 +157,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('a4_eleMas'),
+          title: statLabel('eleMas'),
           fieldRef: formula.a4_eleMas.tag,
         },
       ],
@@ -185,7 +185,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation4.skillParams.0'),
+          title: ct.ch('c4StellarDmg'),
           fieldRef: formula.c4.tag,
         },
         {
@@ -194,7 +194,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           unit: 's',
         },
         {
-          title: ct.chg('constellation4.skillParams.1'),
+          title: ct.ch('c4StellarSwirlDmg'),
           fieldRef: formula.c4_ssDmg.tag,
         },
       ],
@@ -206,15 +206,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation6.skillParams.0'),
+          title: ct.ch('c6Dmg'),
           fieldRef: formula.c6.tag,
         },
         {
-          title: ct.chg('constellation6.skillParams.1'),
+          title: ct.ch('c6StellarDmg'),
           fieldRef: formula.c6_dmg2.tag,
         },
         {
-          title: ct.chg('constellation6.skillParams.2'),
+          title: ct.ch('c6StellarSwirlDmg'),
           fieldRef: formula.c6_ssDmg.tag,
         },
       ],

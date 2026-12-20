@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -214,11 +214,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('c6Cond'),
       fields: [
         {
-          title: ct.ch('c6Imperishable_normal_dmgInc'),
+          title: statLabel('normal_dmgInc'),
           fieldRef: formula.c6Imperishable_normal_dmgInc.tag,
         },
         {
-          title: ct.ch('c6Imperishable_plunging_dmgInc'),
+          title: statLabel('plunging_dmgInc'),
           fieldRef: formula.c6Imperishable_plunging_dmgInc.tag,
         },
         {

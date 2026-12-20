@@ -10,7 +10,7 @@ import { infoManager } from '@genshin-optimizer/gi/wr'
 // Stat paths with a localized name in statKey_gen (vi/en/chs/...).
 // KeyMap only has English names, so prefer statKey_gen for these paths;
 // other paths keep the KeyMap fallback.
-const localizedStatPaths = new Set([
+export const localizedStatPaths = new Set([
   'hp',
   'hp_',
   'atk',

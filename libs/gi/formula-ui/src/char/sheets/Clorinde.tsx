@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -147,12 +147,12 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: st('afterUse.skill'),
       fields: [
         {
-          title: ct.ch('c6AfterSkill_critRate_'),
+          title: statLabel('critRate_'),
           fieldValue: '',
           unit: '%',
         },
         {
-          title: ct.ch('c6AfterSkill_critDMG_'),
+          title: statLabel('critDMG_'),
           fieldValue: '',
           unit: '%',
         },
@@ -193,7 +193,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: st('bond.current'),
       fields: [
         {
-          title: ct.ch('c4_burst_dmg_'),
+          title: statLabel('burst_dmg_'),
           fieldValue: '',
           unit: '%',
         },
@@ -205,11 +205,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: st('teamHitOp.electroReaction'),
       fields: [
         {
-          title: ct.ch('a1Reactions_normal_dmgInc'),
+          title: statLabel('normal_dmgInc'),
           fieldValue: '',
         },
         {
-          title: ct.ch('a1Reactions_burst_dmgInc'),
+          title: statLabel('burst_dmgInc'),
           fieldValue: '',
         },
         {
@@ -225,7 +225,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: st('bond.changes'),
       fields: [
         {
-          title: ct.ch('a4BondChanges_critRate_'),
+          title: statLabel('critRate_'),
           fieldValue: '',
           unit: '%',
         },

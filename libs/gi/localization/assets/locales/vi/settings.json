@@ -55,7 +55,8 @@
       "copy": "Lưu vào bộ nhớ tạm",
       "delete": "Xóa",
       "upload": "Tải lên",
-      "swap": "Đổi"
+      "swap": "Đổi",
+      "devData": "Thêm Dữ Liệu Dev"
     },
     "currentDB": "Cơ sở dữ liệu đã chọn"
   },

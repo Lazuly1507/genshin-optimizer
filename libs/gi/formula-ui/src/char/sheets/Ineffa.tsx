@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -145,7 +145,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: st('afterUse.burst'),
       fields: [
         {
-          title: ct.ch('a4AfterBurst_eleMasDisp'),
+          title: statLabel('eleMas'),
           fieldRef: formula.a4AfterBurst_eleMasDisp.tag,
         },
         {
@@ -174,7 +174,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('c1Cond'),
       fields: [
         {
-          title: ct.ch('c1AfterShield_lc_dmg_'),
+          title: st('fieldLabel.lunarcharged_dmg_'),
           fieldRef: formula.c1AfterShield_lc_dmg_.tag,
         },
         {

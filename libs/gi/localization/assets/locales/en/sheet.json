@@ -299,5 +299,27 @@
   },
   "revelation": {
     "done": "After completing <strong>Witch's Revelation</strong>"
+  },
+  "fieldLabel": {
+    "dmgRed_": "DMG Reduction",
+    "staminaSprintDec_": "Sprinting Stamina Consumption Decrease",
+    "staminaGlidingDec_": "Gliding Stamina Consumption Decrease",
+    "burstDefIgn_": "Elemental Burst DEF Ignore",
+    "burstDefIgnDark_": "Elemental Burst DEF Ignore (Dark form)",
+    "lunarcharged_dmgInc": "Lunar-Charged DMG Increase",
+    "lunarbloom_dmgInc": "Lunar-Bloom DMG Increase",
+    "lunarcrystallize_dmgInc": "Lunar-Crystallize DMG Increase",
+    "lunarcharged_dmg_": "Lunar-Charged DMG Bonus",
+    "swirl_dmgInc": "Swirl DMG Increase",
+    "stellarswirl_dmgInc": "Stellar Swirl DMG Increase",
+    "stellarconduct_dmgInc": "Stellar-Conduct DMG Increase",
+    "stellarswirl_dmg_": "Stellar Swirl DMG Bonus",
+    "stellarswirl_critDMG_": "Stellar Swirl CRIT DMG",
+    "stellarswirl_baseDmg_": "Stellar Swirl Base DMG Multiplier",
+    "stellarswirl_specialDmg_": "Stellar Swirl Special DMG Bonus",
+    "stellarconductDmg": "Stellar-Conduct DMG",
+    "stellarswirlDmg": "Stellar Swirl DMG",
+    "stellarMult_": "Stellar Reaction DMG Multiplier",
+    "dmgN": "DMG {{n}}"
   }
 }

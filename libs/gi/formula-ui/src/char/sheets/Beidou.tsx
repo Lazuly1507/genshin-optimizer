@@ -114,7 +114,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       teamBuff: true,
       fields: [
         {
-          title: st('dmgRed_'),
+          title: st('fieldLabel.dmgRed_'),
           fieldRef: formula.burst_dmgRed_.tag,
           unit: '%',
         },

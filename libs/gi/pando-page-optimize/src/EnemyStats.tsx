@@ -52,12 +52,14 @@ export function EnemyStatsSection({
               }}
               onChange={(v) => set({ enemyLvl: v })}
             />
+            {/* 10em, not 6em: the MUI floating label is clipped to the
+                input width ("Giảm Phòng Ng…" in vi, M1.5a). */}
             <NumberInputLazy
               label={t('enemyDefRed')}
               float
               value={toPercent(pandoTeam.enemyDefRed_)}
               slotProps={{
-                htmlInput: { min: 0, max: 100, step: 5, sx: { width: '6em' } },
+                htmlInput: { min: 0, max: 100, step: 5, sx: { width: '10em' } },
               }}
               onChange={(v) => set({ enemyDefRed_: v / 100 })}
             />
@@ -66,7 +68,7 @@ export function EnemyStatsSection({
               float
               value={toPercent(pandoTeam.enemyDefIgn)}
               slotProps={{
-                htmlInput: { min: 0, max: 100, step: 5, sx: { width: '6em' } },
+                htmlInput: { min: 0, max: 100, step: 5, sx: { width: '10em' } },
               }}
               onChange={(v) => set({ enemyDefIgn: v / 100 })}
             />

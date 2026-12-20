@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -176,7 +176,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('c2Stacks_atk_'),
+          title: statLabel('atk_'),
           fieldRef: formula.c2Stacks_atk_.tag,
         },
       ],
@@ -187,11 +187,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('a4Radiance_atk_'),
+          title: statLabel('atk_'),
           fieldRef: formula.a4Radiance_atk_.tag,
         },
         {
-          title: ct.ch('a4Radiance_eleMas'),
+          title: statLabel('eleMas'),
           fieldRef: formula.a4Radiance_eleMas.tag,
         },
       ],
@@ -202,7 +202,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('a0_stellarswirl_baseDmg_'),
+          title: st('fieldLabel.stellarswirl_baseDmg_'),
           fieldRef: formula.a0_stellarswirl_baseDmg_.tag,
         },
       ],
@@ -228,7 +228,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: ct.ch('skillArmedCond'),
       fields: [
         {
-          title: ct.ch('c1Armed_stellarswirl_dmg_'),
+          title: st('fieldLabel.stellarswirl_dmg_'),
           fieldRef: formula.c1Armed_stellarswirl_dmg_.tag,
         },
       ],
@@ -270,7 +270,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('c6_stellarswirl_specialDmg_'),
+          title: st('fieldLabel.stellarswirl_specialDmg_'),
           fieldRef: formula.c6_stellarswirl_specialDmg_.tag,
         },
       ],

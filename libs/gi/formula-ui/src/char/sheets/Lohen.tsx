@@ -76,7 +76,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('skill_castam'),
+          title: ct.chg('skill.skillParams.6'),
           fieldRef: formula.skill_castam.tag,
         },
         {

@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -147,7 +147,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('a1Conva_skill_dmgInc'),
+          title: statLabel('skill_dmgInc'),
           fieldRef: formula.a1Conva_skill_dmgInc.tag,
         },
         {
@@ -166,12 +166,12 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: stg('critRate_'),
+          title: statLabel('burst_critRate_'),
           fieldRef: formula.c6AfterHeal_burst_critRate_.tag,
           unit: '%',
         },
         {
-          title: stg('critDMG_'),
+          title: statLabel('burst_critDMG_'),
           fieldRef: formula.c6AfterHeal_burst_critDMG_.tag,
           unit: '%',
         },

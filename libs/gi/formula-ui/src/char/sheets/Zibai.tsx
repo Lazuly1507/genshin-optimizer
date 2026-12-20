@@ -148,7 +148,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.a1Moonfall, {
       fields: [
         {
-          title: ct.ch('a1Moonfall_stride_dmgInc'),
+          title: ct.ch('stride_dmgInc'),
           fieldRef: formula.a1Moonfall_stride_dmgInc.tag,
         },
         {

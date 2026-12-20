@@ -168,11 +168,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('a1PyroRobotDmg'),
+          title: ct.ch('robotDmg_mult_'),
           fieldRef: formula.a1_pyro_robot_dmg_mult_.tag,
         },
         {
-          title: ct.ch('a1HydroRobotHeal'),
+          title: ct.ch('robotHeal_mult_'),
           fieldRef: formula.a1_hydro_robot_heal_mult_.tag,
         },
       ],

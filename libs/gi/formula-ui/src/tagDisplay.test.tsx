@@ -16,9 +16,13 @@ import {
 import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import { hitMoves } from '@genshin-optimizer/gi/keymap'
 import { render, waitFor } from '@testing-library/react'
+import i18n from 'i18next'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { ReactNode } from 'react'
 import { isValidElement } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { initReactI18next } from 'react-i18next'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { tagFieldSubset } from './char/tagFieldMap'
 import { talentSheetElement, talentSheetElementIcon } from './char/util'
 import { FullTagDisplay, TagDisplay } from './components/TagDisplay'
@@ -32,6 +36,29 @@ import {
   tagTitleColor,
   warnUnresolvedTagLabel,
 } from './tagLabel'
+
+// M1.5a: stat labels come from the localized `statKey_gen`, not the
+// English-only KeyMap, so the test i18n must carry the real en bundle
+// (assertions below stay the en strings; vi/chs render their own).
+beforeAll(async () => {
+  const statKey_gen = JSON.parse(
+    readFileSync(
+      join(
+        __dirname,
+        '../../dm-localization/assets/locales/en/statKey_gen.json'
+      ),
+      'utf8'
+    )
+  )
+  await i18n.use(initReactI18next).init({
+    lng: 'en',
+    fallbackLng: 'en',
+    ns: ['statKey_gen'],
+    resources: { en: { statKey_gen } },
+    interpolation: { escapeValue: false },
+    react: { useSuspense: false },
+  })
+})
 
 describe('catalogListingDisplayTitle', () => {
   it('humanizes custom listing names without a dedicated label', () => {

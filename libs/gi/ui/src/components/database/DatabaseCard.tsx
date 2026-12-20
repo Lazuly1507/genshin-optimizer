@@ -257,7 +257,7 @@ function DataCard({ index, readOnly }: { index: number; readOnly: boolean }) {
                     disabled={readOnly}
                     onClick={onAddDevData}
                   >
-                    Add Dev Data
+                    {t('DatabaseCard.button.devData')}
                   </Button>
                 </Grid>
               )}

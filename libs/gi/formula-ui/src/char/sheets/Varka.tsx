@@ -172,7 +172,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation2.skillParams.0'),
+          title: st('dmg'),
           fieldRef: formula.c2.tag,
         },
       ],

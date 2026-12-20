@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -178,7 +178,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           unit: '%',
         },
         {
-          title: st('dmg.charged'),
+          title: statLabel('charged_dmg_'),
           fieldRef: formula.c2_charged_dmg_.tag,
           unit: '%',
         },

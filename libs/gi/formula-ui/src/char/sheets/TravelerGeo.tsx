@@ -128,7 +128,8 @@ const sheet: UISheet<TalentSheetElementKey> = {
   ]),
   passive1: ct.talentTem('passive1'),
   passive2: ct.talentTem('passive2'),
-  passive3: ct.talentTem('passive3'),
+  // No utility passive in the `_gen` data; an empty `passive3` section
+  // would render the raw `passive3.name` key (M1.5a).
   constellation1: ct.talentTem('constellation1', [
     charConditionalDocument(charKey, cond.lockedPassive, { teamBuff: true }),
   ]),

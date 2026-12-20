@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -200,7 +200,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           unit: 's',
         },
         {
-          title: ct.ch('a4_member_dmg_'),
+          title: ct.ch('a4MemberDmg'),
           fieldRef: formula.a4_member_dmg_.tag,
         },
       ],
@@ -228,7 +228,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation6.skillParams.0'),
+          title: ct.ch('c6Healing'),
           fieldRef: formula.c6_heal.tag,
         },
       ],
@@ -241,15 +241,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
           fieldValue: '',
         },
         {
-          title: ct.ch('c6_normal_dmgInc'),
+          title: statLabel('normal_dmgInc'),
           fieldValue: '',
         },
         {
-          title: ct.ch('c6_charged_dmgInc'),
+          title: statLabel('charged_dmgInc'),
           fieldValue: '',
         },
         {
-          title: ct.ch('c6_plunging_dmgInc'),
+          title: statLabel('plunging_dmgInc'),
           fieldValue: '',
         },
       ],
@@ -257,15 +257,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.c6Pneuma, {
       fields: [
         {
-          title: ct.ch('c6Pneuma_normal_dmgInc'),
+          title: statLabel('normal_dmgInc'),
           fieldValue: '',
         },
         {
-          title: ct.ch('c6Pneuma_charged_dmgInc'),
+          title: statLabel('charged_dmgInc'),
           fieldValue: '',
         },
         {
-          title: ct.ch('c6Pneuma_plunging_impact_dmgInc'),
+          title: statLabel('plunging_impact_dmgInc'),
           fieldValue: '',
         },
       ],

@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { stg } from '../../util'
+import { st, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -184,7 +184,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation1.skillParams.0'),
+          title: stg('healing'),
           fieldRef: formula.c1_heal.tag,
         },
         {
@@ -193,7 +193,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
           unit: 's',
         },
         {
-          title: ct.ch('c1_spiritStam_red_'),
+          title: st('staminaDec_'),
           fieldRef: formula.c1_spiritStam_red_.tag,
         },
       ],
@@ -208,11 +208,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation6.skillParams.0'),
+          title: st('fieldLabel.dmgN', { n: 1 }),
           fieldRef: formula.c6_dmg1.tag,
         },
         {
-          title: ct.chg('constellation6.skillParams.1'),
+          title: st('fieldLabel.dmgN', { n: 2 }),
           fieldRef: formula.c6_dmg2.tag,
         },
       ],

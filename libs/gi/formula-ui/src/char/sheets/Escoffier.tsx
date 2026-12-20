@@ -119,7 +119,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('passive1.skillParams.0'),
+          title: stg('healing'),
           fieldRef: formula.a1_heal.tag,
         },
       ],

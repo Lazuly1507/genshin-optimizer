@@ -4,7 +4,7 @@ import type {
   CharacterSheetKey,
 } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { stg } from '../../util'
+import { st, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -141,7 +141,8 @@ const sheet: UISheet<TalentSheetElementKey> = {
   passive2: ct.talentTem('passive2', [
     charConditionalDocument(charKey, cond.a4HpConsumedPercent),
   ]),
-  passive3: ct.talentTem('passive3'),
+  // No utility passive in the `_gen` data; an empty `passive3` section
+  // would render the raw `passive3.name` key (M1.5a).
   constellation1: ct.talentTem('constellation1'),
   constellation2: ct.talentTem('constellation2'),
   constellation3: ct.talentTem('constellation3'),
@@ -150,11 +151,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation4.skillParams.0'),
+          title: st('dmgAbsorption.hydro'),
           fieldRef: formula.c4_hydroShield.tag,
         },
         {
-          title: ct.chg('constellation4.skillParams.1'),
+          title: st('dmgAbsorption.none'),
           fieldRef: formula.c4_shield.tag,
         },
       ],
@@ -166,7 +167,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.chg('constellation6.skillParams.0'),
+          title: stg('healing'),
           fieldRef: formula.c6_heal.tag,
         },
       ],

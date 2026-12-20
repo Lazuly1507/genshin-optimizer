@@ -205,11 +205,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('c6_burst_defIgn_'),
+          title: st('fieldLabel.burstDefIgn_'),
           fieldRef: formula.c6_burst_defIgn_.tag,
         },
         {
-          title: ct.ch('c6_dark_burst_defIgn_'),
+          title: st('fieldLabel.burstDefIgnDark_'),
           fieldRef: formula.c6_dark_burst_defIgn_.tag,
         },
       ],

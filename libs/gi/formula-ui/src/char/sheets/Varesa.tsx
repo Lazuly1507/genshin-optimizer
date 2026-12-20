@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { stg } from '../../util'
+import { statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -167,11 +167,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.a1Rainbow, {
       fields: [
         {
-          title: ct.ch('a1Rainbow_impact_dmgInc'),
+          title: statLabel('plunging_impact_dmgInc'),
           fieldRef: formula.a1Rainbow_impact_dmgInc.tag,
         },
         {
-          title: ct.ch('a1Rainbow_fpImpact_dmgInc'),
+          title: ct.ch('fpImpact_dmgInc'),
           fieldRef: formula.a1Rainbow_fpImpact_dmgInc.tag,
         },
         {
@@ -202,7 +202,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.c4Diligent, {
       fields: [
         {
-          title: ct.ch('c4Diligent_impact_dmgInc'),
+          title: statLabel('plunging_impact_dmgInc'),
           fieldRef: formula.c4Diligent_impact_dmgInc.tag,
         },
         {

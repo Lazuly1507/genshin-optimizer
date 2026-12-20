@@ -181,7 +181,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: ct.ch('p3_staminaGlidingDec_'),
+          title: st('fieldLabel.staminaGlidingDec_'),
           fieldRef: formula.p3_staminaGlidingDec_.tag,
         },
       ],

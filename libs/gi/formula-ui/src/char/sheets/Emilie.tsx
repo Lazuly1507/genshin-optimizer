@@ -1,7 +1,7 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { st, stg } from '../../util'
+import { st, statLabel, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -127,7 +127,7 @@ const sheet: UISheet<TalentSheetElementKey> = {
       label: st('enemyState.burning'),
       fields: [
         {
-          title: ct.ch('a4_dmg_'),
+          title: statLabel('all_dmg_'),
           fieldRef: formula.a4_dmg_.tag,
         },
       ],
@@ -154,11 +154,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
           fieldValue: '',
         },
         {
-          title: ct.ch('c6_normal_dmgInc'),
+          title: statLabel('normal_dmgInc'),
           fieldRef: formula.c6_normal_dmgInc.tag,
         },
         {
-          title: ct.ch('c6_charged_dmgInc'),
+          title: statLabel('charged_dmgInc'),
           fieldRef: formula.c6_charged_dmgInc.tag,
         },
         {
