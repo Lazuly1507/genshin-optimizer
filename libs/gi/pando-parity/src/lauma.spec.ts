@@ -5,7 +5,9 @@
  * Num `skillVerdantDew` 1–3 (WR lookup). Bools `skillAfterHit` / `burstPaleHymn`
  * / `a1AfterSkill` `'on'`. C3 burst / C5 skill (matches WR; atypical).
  * skillAfterHit is WR teamBuff dendro/hydro_enemyRes_ → enemy preRes (sign kept).
- * Pale Hymn / C2 bloom dmgInc are customParam (no *_dmgInc tag); lunarbloom
+ * Pale Hymn / C2 Bloom-family flat is `trans.dmgInc` since M2.5a (params
+ * remain for display; reaction hits are pinned in transformative.spec.ts,
+ * not here); lunarbloom
  * flat is also formula.base on lunar listings. A0 / C2 lunarbloom_dmg_ are
  * teamBuff (hidden in solo UIData). C6 specialMult_ is ownBuff dmg_.lunarbloom
  * (needs gleam; solo moonsign is 1). A4 skill_dmg_ is ownBuff (not DEFAULT_FINALS).

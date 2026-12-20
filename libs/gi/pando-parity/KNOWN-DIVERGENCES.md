@@ -47,10 +47,24 @@ Amplifying and Catalyze bonuses are connected the same way. Remaining,
 deliberate gaps — a parity assert on reaction hits must allowlist these,
 not "fix" them by copying sheets:
 
-- **Flat Reaction Additive Base DMG Bonus** (`*_dmgInc` in WR) has no Pando
-  tag yet: Lauma's Pale Hymn Bloom/Hyperbloom/Burgeon flat and Yumemizuki
-  Mizuki C1 Swirl flat are display params only, so those hits are low when
-  the ticks are on.
+- **Flat Reaction Additive Base DMG Bonus, classic transformative: fixed
+  in M2.5a (2026-12-20).** `trans.dmgInc` is added after
+  `coeff x level x (1 + EM + Reaction Bonus)` and before RES / reaction
+  CRIT (Wiki "Damage" and the WR oracle agree; link in `prep.ts`). A sweep
+  of the frozen sheets found exactly two classic writers — Lauma Pale Hymn
+  (+C2) Bloom/Hyperbloom/Burgeon and Yumemizuki Mizuki C1 Swirl — and both
+  are connected, team-wide, once per hit. This agrees with WR, so it is not
+  a divergence; it is recorded here because the previous entry said those
+  hits were low. **Lunar/Stellar flat is still not connected** and must not
+  be wired into `trans.dmgInc` by analogy: WR separates `_dmgInc` /
+  `_reactionDmgInc` / `_directDmgInc`, the Wiki's indirect formula lists no
+  additive term, and the listings here are unmodeled (below). Affected:
+  Mizuki C1 Stellar Swirl (param only), Illuga Lunar-Crystallize _direct_
+  flat, Qiqi C6 Stellar-Conduct (WR also has a Stellar Swirl half Pando
+  lacks), Valeriy Stellar-Conduct and Vodyanitsa Stellar Swirl — the last
+  four still sit in `formula.base.<reaction>`, which no reaction formula
+  reads. Lauma / Columbina C4 / Linnea C1 / Zibai / Cyno A4 flat reaches
+  only their own direct listings, never a teammate's direct hit.
 - **WR `transDef`** is a `frac` that is approximately, not exactly, 1;
   Pando ignores DEF exactly, as the live formula does.
 - **Lunar/Stellar are not re-modeled.** Live indirect DMG uses a

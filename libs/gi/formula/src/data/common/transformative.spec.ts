@@ -465,3 +465,222 @@ describe('team writers and the optimizer graph', () => {
     expect(graph).not.toContain('pyro_dmg_')
   })
 })
+
+/**
+ * M2.5a — Reaction Additive Base DMG Bonus (`trans.dmgInc`, WR
+ * `<reaction>_dmgInc`). Live structure checked 2026-12-20 (Wiki "Damage",
+ * link in `prep.ts`): `(coeff x level x (1 + EM + Reaction Bonus) + flat)
+ * x RES x reaction CRIT`. The flat is therefore NOT scaled by the
+ * coefficient, the EM curve or the Reaction Bonus, and never takes DMG
+ * Bonus or DEF. Expected values below are computed from that formula.
+ */
+describe('reaction flat DMG (trans.dmgInc)', () => {
+  const base = (coeff: number, em: number, bonus = 0) =>
+    coeff * L90 * (1 + emBonus(em) + bonus)
+
+  test('crittable: flat after EM/bonus, before RES and reaction CRIT, once', () => {
+    const calc = calcFor({
+      em: 1000,
+      res: 0.1,
+      member: [
+        ownBuff.trans.dmgInc.bloom.add(5000),
+        ownBuff.premod.dmg_.bloom.add(percent(0.4)),
+        ownBuff.premod.critRate_.bloom.add(percent(0.2)),
+        ownBuff.premod.critDMG_.bloom.add(percent(1)),
+        // Talent Additive Base DMG must not enter a reaction either.
+        ownBuff.formula.base.normal.add(9999),
+        ownBuff.formula.base.add(7777),
+      ],
+    })
+    expect(hit(calc, 'bloom')).toBeCloseTo(
+      (base(2, 1000, 0.4) + 5000) * 0.9 * 1.2,
+      6
+    )
+    // Neighbours sharing element/trigger, and the other Bloom family hits.
+    for (const [name, c] of [
+      ['hyperbloom', 3],
+      ['burgeon', 3],
+      ['burning', 0.25],
+      ['overloaded', 2.75],
+    ] as const)
+      expect(hit(calc, name)).toBeCloseTo(trans(c, 1000, 0, 0.1), 6)
+  })
+
+  test('non-crittable and two writers: summed, each exactly once', () => {
+    const calc = calcFor({
+      em: 500,
+      res: -0.3,
+      critMode: 'crit',
+      member: [
+        ownBuff.trans.dmgInc.overloaded.add(3000),
+        ownBuff.trans.dmgInc.overloaded.add(2000),
+        ownBuff.premod.critDMG_.overloaded.add(percent(1)),
+      ],
+    })
+    // RES -30% -> x1.15; Overloaded still cannot CRIT.
+    expect(hit(calc, 'overloaded')).toBeCloseTo(
+      (base(2.75, 500) + 5000) * 1.15,
+      6
+    )
+  })
+
+  test('Swirl chain: flat takes the Amplifying Multiplier, Catalyze adds beside it', () => {
+    const vap = calcFor({
+      res: 0.1,
+      amp: 'vaporize',
+      member: [
+        ownBuff.trans.dmgInc.swirl.add(4000),
+        ownBuff.premod.dmg_.swirl.add(percent(0.6)),
+      ],
+    })
+    expect(hit(vap, 'swirl_pyro')).toBeCloseTo(
+      (0.6 * L90 * 1.6 + 4000) * 0.9 * 1.5,
+      6
+    )
+    const agg = calcFor({
+      res: 0.1,
+      cata: 'aggravate',
+      member: [ownBuff.trans.dmgInc.swirl.add(4000)],
+    })
+    expect(hit(agg, 'swirl_electro')).toBeCloseTo(
+      (0.6 * L90 + 4000 + 1.15 * L90) * 0.9,
+      6
+    )
+    // A Swirl flat is not element-scoped, but stays out of Stellar Swirl.
+    expect(hit(agg, 'swirl_cryo')).toBeCloseTo((0.6 * L90 + 4000) * 0.9, 6)
+    expect(hit(agg, 'stellarswirl', 'anemo')).toBeCloseTo(0.75 * L90 * 0.9, 6)
+  })
+
+  // Real kits. The flat amount is read from the kit's own display param, so
+  // these pin the wiring (once, xRES, right hits) without copying skill
+  // params; the synthetic tests above pin the formula itself.
+  const weapon: IWeapon = {
+    key: 'SacrificialFragments',
+    level: 90,
+    ascension: 6,
+    refinement: 1,
+    location: '',
+    lock: false,
+  }
+  const char = (key: ICharacter['key'], constellation: number): ICharacter => ({
+    key,
+    level: 90,
+    talent: { auto: 8, skill: 8, burst: 10 },
+    ascension: 6,
+    constellation,
+  })
+  const solo = (c: ICharacter, conds: [string, string][] = []) =>
+    genshinCalculatorWithEntries([
+      ...teamData(['0']),
+      ...withMember(
+        '0',
+        ...charData(c),
+        ...weaponData(weapon),
+        ...artifactsData([])
+      ),
+      enemyDebuff.common.lvl.add(90),
+      enemyDebuff.common.preRes.add(0.1),
+      enemyDebuff.reaction.amp.add(''),
+      enemyDebuff.reaction.cata.add(''),
+      ownBuff.common.critMode.add('avg'),
+      ...conds.map(([sheet, k]) =>
+        conditionalEntries(sheet as never, '0', null)(k, 1)
+      ),
+    ]).withTag({ src: '0' })
+
+  test('real Lauma Pale Hymn: Bloom/Hyperbloom/Burgeon +flat xRES, nothing else moves', () => {
+    const off = solo(char('Lauma', 0))
+    const on = solo(char('Lauma', 0), [['Lauma', 'burstPaleHymn']])
+    const flat = hit(on, 'burstPaleHymn_bloom_dmgInc')
+    expect(flat).toBeGreaterThan(0)
+    // Burst Lv.10 is 500% of her EM (live kit text, checked 2026-12-20;
+    // the stored skill param is 499.97%, hence the loose precision).
+    const em = on.compute(own.final.eleMas).val as number
+    expect(flat).toBeCloseTo(5 * em, 0)
+    // Hyperbloom is not listed for a Dendro character (Electro triggers
+    // it); the teammate test below covers that hit.
+    for (const name of ['bloom', 'burgeon'])
+      expect(hit(on, name) - hit(off, name)).toBeCloseTo(flat * 0.9, 6)
+    for (const name of ['burning', 'overloaded', 'lunarbloom', 'normal_0'])
+      expect(hit(on, name)).toBeCloseTo(hit(off, name), 9)
+  })
+
+  test('real Lauma C2 adds its flat on top, still once per hit', () => {
+    const off = solo(char('Lauma', 2))
+    const on = solo(char('Lauma', 2), [['Lauma', 'burstPaleHymn']])
+    const flat =
+      hit(on, 'burstPaleHymn_bloom_dmgInc') + hit(on, 'c2PaleHymn_bloom_dmgInc')
+    expect(hit(on, 'c2PaleHymn_bloom_dmgInc')).toBeGreaterThan(0)
+    for (const name of ['bloom', 'burgeon'])
+      expect(hit(on, name) - hit(off, name)).toBeCloseTo(flat * 0.9, 6)
+  })
+
+  test("real Lauma flat reaches a teammate's trigger, scaled by her EM", () => {
+    const team = (on: boolean) =>
+      genshinCalculatorWithEntries([
+        ...teamData(['0', '1']),
+        ...withMember(
+          '0',
+          own.char.lvl.add(90),
+          ownBuff.char.ele.add('electro'),
+          ownBuff.premod.eleMas.add(1000)
+        ),
+        ...withMember(
+          '1',
+          ...charData(char('Lauma', 0)),
+          ...weaponData(weapon),
+          ...artifactsData([])
+        ),
+        enemyDebuff.common.lvl.add(90),
+        enemyDebuff.common.preRes.add(0.1),
+        enemyDebuff.reaction.amp.add(''),
+        enemyDebuff.reaction.cata.add(''),
+        ownBuff.common.critMode.add('avg'),
+        ...(on
+          ? [conditionalEntries('Lauma', '1', null)('burstPaleHymn', 1)]
+          : []),
+      ])
+    const on = team(true)
+    const flat = hit(on.withTag({ src: '1' }), 'burstPaleHymn_bloom_dmgInc')
+    expect(flat).toBeGreaterThan(0)
+    // Trigger EM is 1000, Lauma's is not: the delta is her flat, xRES.
+    expect(
+      hit(on.withTag({ src: '0' }), 'hyperbloom') -
+        hit(team(false).withTag({ src: '0' }), 'hyperbloom')
+    ).toBeCloseTo(flat * 0.9, 6)
+    expect(hit(on.withTag({ src: '0' }), 'hyperbloom')).toBeCloseTo(
+      (base(3, 1000) + flat) * 0.9,
+      6
+    )
+  })
+
+  test('real Mizuki C1: every Swirl +flat xRES, Stellar Swirl and talents untouched', () => {
+    const off = solo(char('YumemizukiMizuki', 1))
+    const on = solo(char('YumemizukiMizuki', 1), [
+      ['YumemizukiMizuki', 'c1Awaiting'],
+    ])
+    const flat = hit(on, 'c1Awaiting_swirl_dmgInc')
+    const em = on.compute(own.final.eleMas).val as number
+    // C1 is 1,100% of her EM (live kit text, checked 2026-12-20).
+    expect(flat).toBeCloseTo(11 * em, 6)
+    for (const ele of ['pyro', 'hydro', 'electro', 'cryo'])
+      expect(hit(on, `swirl_${ele}`) - hit(off, `swirl_${ele}`)).toBeCloseTo(
+        flat * 0.9,
+        6
+      )
+    // Stellar Swirl flat is unmodeled on purpose (KNOWN-DIVERGENCES.md).
+    expect(hit(on, 'stellarswirl', 'anemo')).toBeCloseTo(
+      hit(off, 'stellarswirl', 'anemo'),
+      9
+    )
+    expect(hit(on, 'normal_0')).toBeCloseTo(hit(off, 'normal_0'), 9)
+    // C0 with the tick on gains nothing.
+    const c0 = solo(char('YumemizukiMizuki', 0), [
+      ['YumemizukiMizuki', 'c1Awaiting'],
+    ])
+    expect(hit(c0, 'swirl_pyro')).toBeCloseTo(
+      hit(solo(char('YumemizukiMizuki', 0)), 'swirl_pyro'),
+      9
+    )
+  })
+})

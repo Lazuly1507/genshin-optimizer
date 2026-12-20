@@ -159,6 +159,15 @@ export const ownTag = {
     critRate_: agg,
     critDMG_: agg,
     critMulti: fixed,
+    /**
+     * Reaction Additive Base DMG Bonus (WR `<reaction>_dmgInc`): flat DMG
+     * added after `coeff x level x (1 + EM + Reaction Bonus)`, before RES
+     * and reaction CRIT. Writers MUST carry a `trans` tag
+     * (`teamBuff.trans.dmgInc.bloom`); an untagged writer would reach every
+     * transformative listing. Classic transformative only for now —
+     * Lunar/Stellar flat stays unmodeled (see KNOWN-DIVERGENCES.md).
+     */
+    dmgInc: agg,
   },
   dmg: { out: fixed, inDmg: fixed, def_mult_: fixed, critMulti: fixed },
   prep: { ele: prep, move: prep, amp: prep, cata: prep, trans: prep },

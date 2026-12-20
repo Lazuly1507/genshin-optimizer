@@ -243,6 +243,22 @@ export default register(
   // A1 Gleam — WR teamBuff lunarbloom crit
   teamBuff.premod.critRate_.lunarbloom.add(a1AfterSkill_lunarBloom_critRate_),
   teamBuff.premod.critDMG_.lunarbloom.add(a1AfterSkill_lunarBloom_critDMG_),
+  // Pale Hymn (+ C2) — WR teamBuff bloom/hyperbloom/burgeon_dmgInc, the
+  // Reaction Additive Base DMG Bonus read by `formula.transCrit` (M2.5a).
+  // Same flat for all three, exactly once per hit; the tick means a stack
+  // is consumed by this hit, as in WR. Lunar-Bloom has no indirect DMG, so
+  // `lunarbloom_dmgInc` is NOT written here: Lauma's own direct listings
+  // below already add it, and a teammate's direct Lunar-Bloom hit missing
+  // it is the unmodeled Lunar/Stellar direct formula (KNOWN-DIVERGENCES).
+  teamBuff.trans.dmgInc.bloom.add(
+    sum(burstPaleHymn_bloom_dmgInc, c2PaleHymn_bloom_dmgInc)
+  ),
+  teamBuff.trans.dmgInc.hyperbloom.add(
+    sum(burstPaleHymn_bloom_dmgInc, c2PaleHymn_bloom_dmgInc)
+  ),
+  teamBuff.trans.dmgInc.burgeon.add(
+    sum(burstPaleHymn_bloom_dmgInc, c2PaleHymn_bloom_dmgInc)
+  ),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>

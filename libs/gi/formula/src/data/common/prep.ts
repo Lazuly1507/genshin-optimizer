@@ -36,13 +36,28 @@ const data: TagMapNodeEntries = [
   // `postRes` is that element's RES multiplier, shred included; DEF and
   // ordinary DMG Bonus never apply. Coefficients, EM curve, Reaction Bonus
   // and reaction CRIT live in `reaction.ts`.
+  //
+  // `trans.dmgInc` is the Reaction Additive Base DMG Bonus (M2.5a,
+  // live-checked 2026-12-20, root `AGENTS.md` rule 11; beta 7.3.50
+  // untouched): Genshin Impact Wiki "Damage"
+  // (https://genshin-impact.fandom.com/wiki/Damage, crawled 2026-12-20)
+  // puts it inside the parentheses, added AFTER
+  // `coeff x level x (1 + EM Bonus + Reaction Bonus)` and before the RES
+  // and transformative CRIT multipliers — it is not scaled by the EM curve
+  // or the coefficient, and it is not talent Additive Base DMG
+  // (`formula.base`, which takes DMG Bonus and DEF). The frozen WR oracle
+  // (`libs/gi/wr/src/reaction/trans.ts`) has the same structure, including
+  // Swirl chain reactions: Catalyze is added to the same flat term and the
+  // Amplifying Multiplier multiplies the whole hit, flat included.
   ownBuff.formula.trans.add(
-    prod(own.trans.multi, own.reaction.transBase, enemy.common.postRes)
+    prod(
+      sum(prod(own.trans.multi, own.reaction.transBase), own.trans.dmgInc),
+      enemy.common.postRes
+    )
   ),
   ownBuff.formula.transCrit.add(
     prod(
-      own.trans.multi,
-      own.reaction.transBase,
+      sum(prod(own.trans.multi, own.reaction.transBase), own.trans.dmgInc),
       own.trans.critMulti,
       enemy.common.postRes
     )
@@ -52,6 +67,7 @@ const data: TagMapNodeEntries = [
       prod(
         sum(
           prod(own.trans.multi, own.reaction.transBase),
+          own.trans.dmgInc,
           own.reaction.cataAddi
         ),
         // Swirl CRIT only from reaction writers (Yumemizuki Mizuki C6);
