@@ -135,8 +135,9 @@ export function WeaponCardObj({
               >
                 <ImgIcon size={2} src={imgAssets.weaponTypes[weaponTypeKey]} />
                 <Typography
-                  noWrap
                   sx={{
+                    minWidth: 0,
+                    overflowWrap: 'anywhere',
                     textAlign: 'center',
                     backgroundColor: 'rgba(100,100,100,0.35)',
                     borderRadius: '1em',

@@ -172,5 +172,7 @@
   "useExcludedArts": "Tạm dùng cả thánh di vật bị loại trừ",
   "excludeArtsClear": "Bỏ loại trừ tất cả",
   "excludeArtExclude": "Loại trừ thánh di vật này",
-  "excludeArtInclude": "Đang bị loại trừ — bỏ loại trừ"
+  "excludeArtInclude": "Đang bị loại trừ — bỏ loại trừ",
+  "resoAuto": "tự động áp dụng, không cần tick",
+  "resoNeedFour": "Cộng hưởng chỉ kích hoạt khi đội đủ 4 nhân vật và có ít nhất 2 nhân vật cùng nguyên tố."
 }

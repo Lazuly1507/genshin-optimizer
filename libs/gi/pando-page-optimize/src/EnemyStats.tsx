@@ -133,6 +133,8 @@ export function EnemyStatsSection({
             })}
           </Box>
           <Typography variant="caption">{t('enemyResNote')}</Typography>
+          {/* 14em: 10em clipped the vi floating label to
+              "Phản ứng khuếc..." (M1.6b). */}
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <TextField
               select
@@ -140,7 +142,7 @@ export function EnemyStatsSection({
               label={t('enemyAmp')}
               value={pandoTeam.amp}
               onChange={(e) => set({ amp: e.target.value as PandoTeam['amp'] })}
-              sx={{ minWidth: '10em' }}
+              sx={{ flex: '1 1 14em', minWidth: '14em' }}
             >
               <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
               {allAmplifyingReactionKeys.map((k) => (
@@ -157,7 +159,7 @@ export function EnemyStatsSection({
               onChange={(e) =>
                 set({ cata: e.target.value as PandoTeam['cata'] })
               }
-              sx={{ minWidth: '10em' }}
+              sx={{ flex: '1 1 14em', minWidth: '14em' }}
             >
               <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
               {allCatalyzeReactionKeys.map((k) => (

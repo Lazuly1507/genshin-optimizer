@@ -172,5 +172,7 @@
   "useExcludedArts": "临时也使用被排除的圣遗物",
   "excludeArtsClear": "清除全部排除",
   "excludeArtExclude": "排除此圣遗物",
-  "excludeArtInclude": "已排除 — 取消排除"
+  "excludeArtInclude": "已排除 — 取消排除",
+  "resoAuto": "自动生效，无需勾选",
+  "resoNeedFour": "元素共鸣仅在队伍满4人且至少有2名相同元素角色时生效。"
 }

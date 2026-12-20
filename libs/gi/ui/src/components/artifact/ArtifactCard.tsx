@@ -271,8 +271,11 @@ export function ArtifactCardObj({
                 {!slotName && <Skeleton variant="text" width={100} />}
                 {slotName && (
                   <Typography
-                    noWrap
                     sx={{
+                      // M1.6b: long localized piece names wrap instead of
+                      // ellipsizing in a 3-column equipped grid.
+                      minWidth: 0,
+                      overflowWrap: 'anywhere',
                       textAlign: 'center',
                       backgroundColor: 'rgba(100,100,100,0.35)',
                       borderRadius: '1em',

@@ -321,5 +321,28 @@
     "stellarswirlDmg": "Stellar Swirl DMG",
     "stellarMult_": "Stellar Reaction DMG Multiplier",
     "dmgN": "DMG {{n}}"
+  },
+  "dimLabel": {
+    "dmg": "DMG",
+    "heal": "Heal",
+    "shield": "Shield",
+    "param": "Param",
+    "final": "Final",
+    "common": "Common"
+  },
+  "extraStatLabel": {
+    "char_lvl": "Character Level",
+    "weapon_lvl": "Weapon Level",
+    "resMulti_": "Enemy DMG RES Multiplier",
+    "enemyLevel": "Enemy Level",
+    "critMulti": "Crit Multiplier",
+    "physical_resMulti_": "Enemy Physical DMG RES Multiplier",
+    "anemo_resMulti_": "Enemy Anemo DMG RES Multiplier",
+    "geo_resMulti_": "Enemy Geo DMG RES Multiplier",
+    "electro_resMulti_": "Enemy Electro DMG RES Multiplier",
+    "hydro_resMulti_": "Enemy Hydro DMG RES Multiplier",
+    "pyro_resMulti_": "Enemy Pyro DMG RES Multiplier",
+    "cryo_resMulti_": "Enemy Cryo DMG RES Multiplier",
+    "dendro_resMulti_": "Enemy Dendro DMG RES Multiplier"
   }
 }

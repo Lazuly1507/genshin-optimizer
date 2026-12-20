@@ -7,6 +7,7 @@ import { pandoCardSx } from '../pandoCardSx'
 import type { TalentSheetElementKey } from './consts'
 import { uiSheets } from './sheets'
 import { TalentSheetElementHeading } from './TalentSheetElementHeading'
+import { withTalentBadge } from './talentBadge'
 
 /** Kit conditionals marked `teamBuff` for a teammate slot. */
 export function TeammateBuffSheetDisplay({
@@ -66,7 +67,7 @@ export function TeammateBuffSheetDisplay({
             {documents.map((document, i) => (
               <DocumentDisplay
                 key={i}
-                document={document}
+                document={withTalentBadge(document, talentKey)}
                 typoVariant="body2"
                 collapse
               />

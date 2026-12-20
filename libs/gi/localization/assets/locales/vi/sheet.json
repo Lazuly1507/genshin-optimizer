@@ -216,5 +216,28 @@
     "stellarswirlDmg": "Sát thương Tinh-Khuếch Tán",
     "stellarMult_": "Hệ số sát thương phản ứng Tinh",
     "dmgN": "Sát thương {{n}}"
+  },
+  "dimLabel": {
+    "dmg": "Sát thương",
+    "heal": "Trị liệu",
+    "shield": "Khiên",
+    "param": "Thông số",
+    "final": "Chỉ số cuối",
+    "common": "Chung"
+  },
+  "extraStatLabel": {
+    "char_lvl": "Cấp nhân vật",
+    "weapon_lvl": "Cấp vũ khí",
+    "resMulti_": "Hệ số kháng sát thương của địch",
+    "enemyLevel": "Cấp địch",
+    "critMulti": "Hệ số bạo kích",
+    "physical_resMulti_": "Hệ số kháng Vật Lý của địch",
+    "anemo_resMulti_": "Hệ số kháng nguyên tố Phong của địch",
+    "geo_resMulti_": "Hệ số kháng nguyên tố Nham của địch",
+    "electro_resMulti_": "Hệ số kháng nguyên tố Lôi của địch",
+    "hydro_resMulti_": "Hệ số kháng nguyên tố Thủy của địch",
+    "pyro_resMulti_": "Hệ số kháng nguyên tố Hỏa của địch",
+    "cryo_resMulti_": "Hệ số kháng nguyên tố Băng của địch",
+    "dendro_resMulti_": "Hệ số kháng nguyên tố Thảo của địch"
   }
 }

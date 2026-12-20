@@ -16,7 +16,7 @@ import { memo, useCallback, useMemo } from 'react'
 import type { CatalogJoinedRow } from '../catalogListing'
 import { dimReadForDisplay } from '../catalogListing'
 import { TagDisplay } from '../components/TagDisplay'
-import { dimLabel } from '../dimLabels'
+import { useDimLabel } from '../dimLabels'
 import { useCharCatalogRows, useGiCalcContext } from '../hooks'
 import { OptFormulaSections } from '../OptFormulaSections'
 import { pandoCardSx } from '../pandoCardSx'
@@ -73,6 +73,7 @@ const CatalogFieldRow = memo(function CatalogFieldRow({
 }: {
   row: CatalogJoinedRow
 }) {
+  const dimLabel = useDimLabel()
   const displayed = useMemo((): DisplayedDim[] => {
     const dims: DisplayedDim[] = []
     for (const dim of orderCatalogDimKeys(row.reads.keys())) {

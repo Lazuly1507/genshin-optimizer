@@ -14,10 +14,18 @@ const extraStatLabels: Record<string, string> = {
   weapon_lvl: 'Weapon Level',
   resMulti_: 'Enemy DMG RES Multiplier',
   critMulti: 'Crit Multiplier',
+  enemyLevel: 'Enemy Level',
 }
 for (const [ele, { name }] of Object.entries(elementalData)) {
   extraStatLabels[`${ele}_resMulti_`] = `Enemy ${name} DMG RES Multiplier`
 }
+
+/**
+ * Keys localized in `sheet.extraStatLabel` (vi/en/chs, M1.6b). The English
+ * map above stays only as the plain-text/search fallback (`tagLabelStr`);
+ * anything rendered goes through i18n in `TagLabel`.
+ */
+export const extraStatLabelKeys = new Set(Object.keys(extraStatLabels))
 
 const chargedListingLabels: Record<string, string> = {
   charged_cyclic: 'Cyclic Charged Attack DMG',

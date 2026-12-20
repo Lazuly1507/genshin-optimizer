@@ -195,9 +195,11 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: stg('healing'),
+          // Percent reduction of the healing interval (-9.5%), not a
+          // duration: `unit: 's'` rendered "-0.095s" (M1.6b).
+          title: ct.ch('a4HealInterval'),
           fieldRef: formula.a4_healInterval.tag,
-          unit: 's',
+          unit: '%',
         },
         {
           title: ct.ch('a4MemberDmg'),

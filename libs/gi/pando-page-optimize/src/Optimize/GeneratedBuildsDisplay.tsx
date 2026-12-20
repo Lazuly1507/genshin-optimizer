@@ -20,8 +20,8 @@ import {
 import {
   CharCalcProvider,
   CharStatsDisplay,
-  optTargetShortValueLabel,
   pandoCardSx,
+  useDimLabel,
   useEquippedOptTargetValue,
   useRequiredGiCalcContext,
   useResolvedOptTarget,
@@ -66,10 +66,8 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
   )
   const baseValue = useEquippedOptTargetValue()
   const { ref } = useResolvedOptTarget()
-  const valueLabel = useMemo(
-    () => optTargetShortValueLabel(ref?.dim, ref?.name),
-    [ref]
-  )
+  const dimLabel = useDimLabel()
+  const valueLabel = ref?.dim ? dimLabel(ref.dim) : (ref?.name ?? '')
   const builds = useMemo(() => {
     const list = [...(generatedBuildList?.builds ?? [])]
     list.sort((a, b) => b.value - a.value)

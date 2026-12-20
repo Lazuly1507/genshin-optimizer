@@ -173,5 +173,28 @@
     "stellarswirlDmg": "星扩散伤害",
     "stellarMult_": "星反应伤害倍率",
     "dmgN": "伤害 {{n}}"
+  },
+  "dimLabel": {
+    "dmg": "伤害",
+    "heal": "治疗",
+    "shield": "护盾",
+    "param": "参数",
+    "final": "最终",
+    "common": "通用"
+  },
+  "extraStatLabel": {
+    "char_lvl": "角色等级",
+    "weapon_lvl": "武器等级",
+    "resMulti_": "敌人伤害抗性倍率",
+    "enemyLevel": "敌人等级",
+    "critMulti": "暴击倍率",
+    "physical_resMulti_": "敌人物理抗性倍率",
+    "anemo_resMulti_": "敌人风元素抗性倍率",
+    "geo_resMulti_": "敌人岩元素抗性倍率",
+    "electro_resMulti_": "敌人雷元素抗性倍率",
+    "hydro_resMulti_": "敌人水元素抗性倍率",
+    "pyro_resMulti_": "敌人火元素抗性倍率",
+    "cryo_resMulti_": "敌人冰元素抗性倍率",
+    "dendro_resMulti_": "敌人草元素抗性倍率"
   }
 }

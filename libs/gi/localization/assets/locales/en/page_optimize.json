@@ -172,5 +172,7 @@
   "useExcludedArts": "Temporarily use excluded artifacts too",
   "excludeArtsClear": "Clear all exclusions",
   "excludeArtExclude": "Exclude this artifact",
-  "excludeArtInclude": "Excluded — include again"
+  "excludeArtInclude": "Excluded — include again",
+  "resoAuto": "always active, no tick needed",
+  "resoNeedFour": "Resonance only activates with a full 4-member party and at least 2 characters of the same element."
 }

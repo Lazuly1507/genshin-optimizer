@@ -131,7 +131,7 @@ describe('resonance ticks UI', () => {
     expect(stats()[3]).toBe(100)
   })
 
-  test('unconditional rows show; under 4 or missing element shows nothing', async () => {
+  test('unconditional rows say auto; under 4 hints, no element shows nothing', async () => {
     const chs = locale('chs')
     const { unmount } = await renderIn('chs', [
       'Amber',
@@ -139,12 +139,20 @@ describe('resonance ticks UI', () => {
       'Sucrose',
       'Jean',
     ])
-    expect(screen.getByText(chs.resoPyro!)).toBeTruthy()
-    expect(screen.getByText(chs.resoAnemo!)).toBeTruthy()
+    // M1.6b: unconditional resonance says so instead of looking like a
+    // tick that failed to render.
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'P' &&
+          (el.textContent ?? '').startsWith(chs.resoPyro!)
+      )
+    ).toBeTruthy()
+    expect(screen.getAllByText(`(${chs.resoAuto})`)).toHaveLength(2)
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     unmount()
     const trio = await renderIn('chs', ['Noelle', 'Ningguang', 'Kaeya'])
-    expect(screen.queryByText(chs.resonanceTitle!)).toBeNull()
+    expect(screen.getByText(chs.resoNeedFour!)).toBeTruthy()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
     trio.unmount()
     await renderIn('chs', ['Noelle', 'Lisa', 'Amber', 'Kaeya'])
@@ -153,7 +161,7 @@ describe('resonance ticks UI', () => {
 
   test('vi/en/chs all carry every resonance key, no English leftovers', () => {
     const keys = Object.keys(locale('en')).filter((k) => k.startsWith('reso'))
-    expect(keys).toHaveLength(12)
+    expect(keys).toHaveLength(14)
     for (const l of ['vi', 'chs'])
       for (const k of keys) {
         expect(locale(l)[k], `${l}:${k}`).toBeTruthy()

@@ -149,6 +149,12 @@ export function TextFieldDisplay({
   component?: ElementType
 }) {
   const { title, subtitle, variant, toFixed, fieldValue, unit } = field
+  // Sheet placeholders with no value at all (405 `fieldValue: ''` rows in
+  // the GI sheets) rendered as a bare unit -- "Thời gian chờ: s",
+  // "% Giới Hạn HP" with no number (M1.6b). The description above the
+  // fields already states these; a row with no value says nothing.
+  if (fieldValue === '' || fieldValue === undefined || fieldValue === null)
+    return null
   const titleEle = <span>{title}</span>
   const subtitleEle = subtitle && <span> {subtitle}</span>
   return (
@@ -307,7 +313,8 @@ export function MultiTagFieldDisplay({
                 : compareCalcValue
             if (!showZero && !calcValue && !compareValue) return null
             const tag = fieldRead.tag ?? fieldRef
-            const unit = getUnitStr(tag['name'] || tag['q'] || '')
+            const unit =
+              getUnitStr(tag['q'] || '') || getUnitStr(tag['name'] || '')
             return (
               <Box
                 key={`${tag['sheet']}_${tag['name']}_${tag['q']}`}
@@ -404,7 +411,11 @@ export function TagFieldDisplay({
   if (!showZero && !calcValue && !compareValue) return null
 
   const unitTag = fieldRead.tag ?? field.fieldRef
-  const unit = unitOverride ?? getUnitStr(unitTag['q'] || unitTag['name'] || '')
+  // `_` percent marker sits on `q` for stats but on `name` for custom
+  // params (`a4_member_dmg_`, q='param' rendered 0.167 instead of 16.7%).
+  const unit =
+    unitOverride ??
+    (getUnitStr(unitTag['q'] || '') || getUnitStr(unitTag['name'] || ''))
 
   const fieldVal = (
     <CompareValueDisplay

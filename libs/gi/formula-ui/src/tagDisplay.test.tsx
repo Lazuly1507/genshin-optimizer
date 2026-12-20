@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { FormulaText } from '@genshin-optimizer/game-opt/sheet-ui'
 import {
   artifactsData,
@@ -17,8 +19,6 @@ import type { ICharacter, IWeapon } from '@genshin-optimizer/gi/good'
 import { hitMoves } from '@genshin-optimizer/gi/keymap'
 import { render, waitFor } from '@testing-library/react'
 import i18n from 'i18next'
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import type { ReactNode } from 'react'
 import { isValidElement } from 'react'
 import { initReactI18next } from 'react-i18next'
@@ -50,11 +50,18 @@ beforeAll(async () => {
       'utf8'
     )
   )
+  // M1.6b: extra Pando stat labels live in `sheet.extraStatLabel`.
+  const sheet = JSON.parse(
+    readFileSync(
+      join(__dirname, '../../localization/assets/locales/en/sheet.json'),
+      'utf8'
+    )
+  )
   await i18n.use(initReactI18next).init({
     lng: 'en',
     fallbackLng: 'en',
-    ns: ['statKey_gen'],
-    resources: { en: { statKey_gen } },
+    ns: ['statKey_gen', 'sheet'],
+    resources: { en: { statKey_gen, sheet } },
     interpolation: { escapeValue: false },
     react: { useSuspense: false },
   })

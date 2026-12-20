@@ -6,6 +6,7 @@ import { pandoCardSx } from '../pandoCardSx'
 import type { TalentSheetElementKey } from './consts'
 import { uiSheets } from './sheets'
 import { TalentSheetElementHeading } from './TalentSheetElementHeading'
+import { withTalentBadge } from './talentBadge'
 
 export function CharSheetDisplay({
   characterKey,
@@ -43,7 +44,10 @@ export function CharSheetDisplay({
               {element.documents.map((doc, i) => (
                 <DocumentDisplay
                   key={i}
-                  document={doc}
+                  document={withTalentBadge(
+                    doc,
+                    talentKey as TalentSheetElementKey
+                  )}
                   typoVariant="body2"
                   collapse
                 />

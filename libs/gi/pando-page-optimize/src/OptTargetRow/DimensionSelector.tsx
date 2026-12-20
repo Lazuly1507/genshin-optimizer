@@ -1,7 +1,7 @@
 import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { withDim } from '@genshin-optimizer/gi/formula'
 import {
-  dimLabel,
+  useDimLabel,
   useResolvedOptTarget,
 } from '@genshin-optimizer/gi/formula-ui'
 import { ToggleButton, ToggleButtonGroup } from '@mui/material'
@@ -11,6 +11,7 @@ export function DimensionSelector() {
   const database = useDatabase()
   const { character } = useContext(CharacterContext)
   const { ref, entry } = useResolvedOptTarget()
+  const dimLabel = useDimLabel()
   const dims = entry ? Object.keys(entry.dims) : []
   if (!ref || !entry || dims.length < 2) return null
 

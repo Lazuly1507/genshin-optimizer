@@ -68,7 +68,18 @@ export function ResonanceTicksView({
 }) {
   const { t } = useTranslation('page_optimize')
   const active = activeResonanceElements(party)
-  if (!active.length) return null
+  // M1.6b: ticks were never missing -- Pyro/Hydro/Anemo resonance has no
+  // game state to tick (the 5 ticks are Cryo 1 + Geo 2 + Dendro 2), and
+  // under 4 members the section vanished silently. Say both out loud.
+  if (!active.length)
+    return party.filter(Boolean).length < 4 ? (
+      <Stack sx={{ gap: 0.5 }}>
+        <Typography variant="subtitle2">{t('resonanceTitle')}</Typography>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {t('resoNeedFour')}
+        </Typography>
+      </Stack>
+    ) : null
   return (
     <Stack sx={{ gap: 0.5 }}>
       <Typography variant="subtitle2">{t('resonanceTitle')}</Typography>
@@ -76,7 +87,19 @@ export function ResonanceTicksView({
         .filter((r) => active.includes(r.ele))
         .map((r) => (
           <Stack key={r.ele} sx={{ gap: 0 }}>
-            <Typography variant="body2">{t(r.label)}</Typography>
+            <Typography variant="body2">
+              {t(r.label)}
+              {!r.ticks.length && (
+                <Typography
+                  component="span"
+                  variant="body2"
+                  sx={{ color: 'text.secondary' }}
+                >
+                  {' '}
+                  ({t('resoAuto')})
+                </Typography>
+              )}
+            </Typography>
             {r.ticks.map(({ key, label }) => (
               <FormControlLabel
                 key={key}

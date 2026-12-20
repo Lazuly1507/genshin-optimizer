@@ -10,7 +10,7 @@ import {
   EquippedGrid,
 } from '@genshin-optimizer/gi/formula-ui'
 import { Box, Grid, Stack, useMediaQuery, useTheme } from '@mui/material'
-import { useCallback, useContext } from 'react'
+import { type ReactNode, useCallback, useContext } from 'react'
 import { BonusStatsSection } from './BonusStats'
 import { useOptimizePage } from './context/OptimizePageContext'
 import {
@@ -38,6 +38,18 @@ import { TeammatesSection } from './Teammates'
 
 export function CharacterOptDisplay() {
   const { editorKey, closeBuildEditor } = useOptimizePage()
+  const theme = useTheme()
+  const isLg = useMediaQuery(theme.breakpoints.up('lg'))
+  const trailing = (
+    <>
+      <SectionAnchor sectionId={OPT_SECTION_IDS.opt}>
+        <Optimize />
+      </SectionAnchor>
+      <SectionAnchor sectionId={OPT_SECTION_IDS.builds}>
+        <GeneratedBuildsDisplay />
+      </SectionAnchor>
+    </>
+  )
 
   return (
     <Stack
@@ -48,13 +60,15 @@ export function CharacterOptDisplay() {
     >
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0 }}>
         <Stack spacing={2} sx={{ flex: 1, minWidth: 0 }}>
-          <CharacterOverview />
-          <SectionAnchor sectionId={OPT_SECTION_IDS.opt}>
-            <Optimize />
-          </SectionAnchor>
-          <SectionAnchor sectionId={OPT_SECTION_IDS.builds}>
-            <GeneratedBuildsDisplay />
-          </SectionAnchor>
+          {/* M1.6b: on lg+ Optimize + Builds live in the right column,
+              so the stats column (and its sticky table) runs the whole
+              page instead of releasing at the end of the overview --
+              measured top=-612 at the page bottom, only the table tail
+              left beside Các Build. Below lg the right column is too
+              narrow for the optimizer, so they stay full-width under
+              the overview as before. Crossing lg remounts Optimize. */}
+          <CharacterOverview trailing={isLg ? trailing : undefined} />
+          {!isLg && trailing}
         </Stack>
         <DesktopSectionRail />
       </Box>
@@ -65,7 +79,7 @@ export function CharacterOptDisplay() {
   )
 }
 
-function CharacterOverview() {
+function CharacterOverview({ trailing }: { trailing?: ReactNode }) {
   const { character } = useContext(CharacterContext)
   const { key: characterKey } = character
   const pandoTeam = useRequiredPandoTeam()
@@ -198,6 +212,7 @@ function CharacterOverview() {
             <SectionAnchor sectionId={OPT_SECTION_IDS.mechanics}>
               <CharSheetDisplay characterKey={characterKey} />
             </SectionAnchor>
+            {trailing}
           </Stack>
         </Grid>
       </Grid>

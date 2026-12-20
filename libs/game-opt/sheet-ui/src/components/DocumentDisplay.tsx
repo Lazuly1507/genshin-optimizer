@@ -3,9 +3,18 @@ import { CardThemed } from '@genshin-optimizer/common/ui'
 import { evalIfFunc } from '@genshin-optimizer/common/util'
 import { CalcContext, TagContext } from '@genshin-optimizer/game-opt/formula-ui'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import type { SxProps, Theme, TypographyOwnProps } from '@mui/material'
-import { Box, Collapse, Typography } from '@mui/material'
-import { createContext, type ReactNode, useContext, useState } from 'react'
+import { Box, Button, Typography } from '@mui/material'
+import {
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { Document, FieldsDocument, TextDocument } from '../types'
 import { ConditionalsDisplay } from './ConditionalDisplay'
 import { FieldsDisplay } from './FieldDisplay'
@@ -125,9 +134,14 @@ function FieldsSectionContent({
 function TextSectionDisplay({
   textDocument,
   typoVariant,
+  clampLines,
+  bodyRef,
 }: {
   textDocument: TextDocument
   typoVariant?: TypographyOwnProps['variant']
+  /** Collapsed preview: whole lines only, cut by line-clamp (no fade). */
+  clampLines?: number
+  bodyRef?: RefObject<HTMLDivElement>
 }) {
   const calculator = useContext(CalcContext)
   const tag = useContext(TagContext)
@@ -148,10 +162,22 @@ function TextSectionDisplay({
         <Typography
           component="div"
           variant={typoVariant}
+          ref={bodyRef}
           sx={{
             px: 2,
             pb: grouped ? 1 : 2,
             pt: textDocument.header ? 0 : 2,
+            ...(clampLines
+              ? {
+                  display: '-webkit-box',
+                  WebkitBoxOrient: 'vertical',
+                  WebkitLineClamp: clampLines,
+                  overflow: 'hidden',
+                  // Padding inside the clamp box lets half of the next
+                  // line peek out under the ellipsis (seen in DOM QA).
+                  pb: 0,
+                }
+              : {}),
           }}
         >
           {body}
@@ -169,50 +195,43 @@ function TextSectionDisplayCollapse({
   typoVariant?: TypographyOwnProps['variant']
 }) {
   const [expanded, setExpanded] = useState(false)
-  const [hover, setHover] = useState(false)
+  const [overflowing, setOverflowing] = useState(false)
+  const bodyRef = useRef<HTMLDivElement>(null)
+  // Only offer the toggle when the clamped preview really hides text;
+  // re-measure on width changes (slot count / breakpoint reflow).
+  useLayoutEffect(() => {
+    const el = bodyRef.current
+    if (!el || expanded) return
+    const measure = () => setOverflowing(el.scrollHeight > el.clientHeight + 1)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [expanded, textDocument])
   return (
-    <Box sx={{ position: 'relative' }}>
-      {!expanded && (
-        <Box
-          sx={{
-            pointerEvents: 'none',
-            position: 'absolute',
-            mx: 'auto',
-            width: '100%',
-            display: 'flex',
-            justifyContent: 'center',
-            height: '100%',
-            alignItems: 'flex-end',
-            zIndex: '10',
-            transition: 'transform 0.3s ease',
-            transform: hover ? 'translate(0,-5px)' : undefined,
-          }}
+    <Box>
+      {/* M1.6b: no fade mask at all. The old Collapse+mask cut a line in
+          half and ghosted the description behind the slider below it;
+          the preview is now whole lines via line-clamp, with a real
+          in-flow chevron button instead of an overlaid icon. */}
+      <TextSectionDisplay
+        textDocument={textDocument}
+        typoVariant={typoVariant}
+        clampLines={expanded ? undefined : 3}
+        bodyRef={bodyRef}
+      />
+      {(overflowing || expanded) && (
+        <Button
+          fullWidth
+          size="small"
+          color="inherit"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((e) => !e)}
+          sx={{ minHeight: 28, py: 0, color: 'text.secondary' }}
         >
-          <KeyboardArrowDownIcon />
-        </Box>
+          {expanded ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+        </Button>
       )}
-      <Collapse
-        onMouseEnter={() => setHover(true)}
-        onMouseLeave={() => setHover(false)}
-        collapsedSize={76}
-        onClick={() => setExpanded((e) => !e)}
-        in={expanded}
-        sx={{
-          cursor: 'pointer',
-          position: 'relative',
-          // M1.5b: only the last line fades (was black 0%, i.e. the
-          // whole preview washed out and cut mid-sentence); the
-          // chevron below stays the expand affordance, click opens all.
-          maskImage: expanded
-            ? undefined
-            : 'linear-gradient(to bottom, black calc(100% - 22px), transparent 100%)',
-        }}
-      >
-        <TextSectionDisplay
-          textDocument={textDocument}
-          typoVariant={typoVariant}
-        />
-      </Collapse>
     </Box>
   )
 }
