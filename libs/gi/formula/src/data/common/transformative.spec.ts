@@ -4,6 +4,7 @@ import { genshinCalculatorWithEntries } from '../../index'
 import {
   artifactsData,
   charData,
+  dynIsActiveEntry,
   teamData,
   weaponData,
   withMember,
@@ -667,7 +668,7 @@ describe('reaction flat DMG (trans.dmgInc)', () => {
     )
   })
 
-  test('real Mizuki C1: every Swirl +flat xRES, Stellar Swirl and talents untouched', () => {
+  test('real Mizuki C1: Swirl and Stellar Swirl +own flat xRES, talents untouched (M3.6b)', () => {
     const off = solo(char('YumemizukiMizuki', 1))
     const on = solo(char('YumemizukiMizuki', 1), [
       ['YumemizukiMizuki', 'c1Awaiting'],
@@ -681,11 +682,11 @@ describe('reaction flat DMG (trans.dmgInc)', () => {
         flat * 0.9,
         6
       )
-    // Stellar Swirl flat is unmodeled on purpose (KNOWN-DIVERGENCES.md).
-    expect(hit(on, 'stellarswirl', 'anemo')).toBeCloseTo(
-      hit(off, 'stellarswirl', 'anemo'),
-      9
-    )
+    const ssFlat = hit(on, 'c1Awaiting_stellarswirl_dmgInc')
+    expect(ssFlat).toBeGreaterThan(0)
+    expect(
+      hit(on, 'stellarswirl', 'anemo') - hit(off, 'stellarswirl', 'anemo')
+    ).toBeCloseTo(ssFlat * 0.9, 6)
     expect(hit(on, 'normal_0')).toBeCloseTo(hit(off, 'normal_0'), 9)
     // C0 with the tick on gains nothing.
     const c0 = solo(char('YumemizukiMizuki', 0), [
@@ -695,6 +696,26 @@ describe('reaction flat DMG (trans.dmgInc)', () => {
       hit(solo(char('YumemizukiMizuki', 0)), 'swirl_pyro'),
       9
     )
+  })
+  test('real Vodyanitsa A4: Stellar Swirl flat to active teammate, classic untouched (M3.6b)', () => {
+    const team = (on: boolean) =>
+      genshinCalculatorWithEntries([
+        ...teamData(['0', '1']),
+        ...withMember('0', own.char.lvl.add(90), ownBuff.char.ele.add('anemo'), ownBuff.premod.eleMas.add(500)),
+        ...withMember('1', ...charData(char('Vodyanitsa', 0)), ...weaponData(weapon), ...artifactsData([]), ownBuff.premod.hp.add(30000)),
+        enemyDebuff.common.lvl.add(90), enemyDebuff.common.preRes.add(0.1),
+        enemyDebuff.reaction.amp.add(''), enemyDebuff.reaction.cata.add(''),
+        ownBuff.common.critMode.add('nonCrit'), dynIsActiveEntry('0'),
+        ...(on ? [conditionalEntries('Vodyanitsa', '1', null)('a4LeadVocal', 1)] : []),
+      ])
+    const on = team(true), off = team(false)
+    const flat = hit(on.withTag({ src: '1' }), 'a4LeadVocal_stellarswirl_dmgInc')
+    expect(flat).toBeGreaterThan(0)
+    expect(hit(on.withTag({src:'0'}),'stellarswirl','anemo') - hit(off.withTag({src:'0'}),'stellarswirl','anemo')).toBeCloseTo(flat * 0.9, 6)
+    expect(hit(on.withTag({src:'0'}),'swirl_cryo')).toBeCloseTo(hit(off.withTag({src:'0'}),'swirl_cryo'), 9)
+    // multi:0 reactions never gain a fake flat.
+    for (const n of ['lunarbloom','lunarcrystallize','stellarconduct'])
+      expect(hit(on.withTag({src:'0'}), n)).toBeCloseTo(0, 9)
   })
 })
 

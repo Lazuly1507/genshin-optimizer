@@ -256,15 +256,17 @@ export default register(
   teamBuff.premod.dmg_.swirl.add(skillDream_swirl_dmg_),
   teamBuff.premod.dmg_.stellarswirl.add(skillDream_stellarswirl_dmg_),
   teamBuff.final.eleMas.add(lockDream_eleMas),
-  // WR teamBuff.premod.swirl_dmgInc — Reaction Additive Base DMG Bonus,
-  // read by `formula.swirl` (M2.5a). It used to sit in `formula.base.swirl`,
-  // which no reaction formula reads. The Stellar Swirl half (550% EM) is
-  // deliberately NOT connected: indirect Lunar/Stellar is unmodeled
-  // (contributor ranking, 6xEM curve, standard CRIT, base-DMG bucket) and
-  // the Wiki's indirect formula does not even list an additive term, so
-  // adding it to the 0.75 listing would invent a formula. The param below
-  // still shows the amount; see KNOWN-DIVERGENCES.md.
+  // WR teamBuff.premod.swirl_dmgInc / stellarswirl_dmgInc (plain
+  // `_dmgInc`, neither `_directDmgInc` nor `_reactionDmgInc`; WR
+  // `special.ts` reads `_dmgInc + _reactionDmgInc` for indirect).
+  // M3.6b connects the Stellar Swirl half (550% EM) to the 0.75 indirect
+  // listing only. Repo source: frozen WR sheets + skill params. Chưa xác
+  // minh (rule 11, 2026-12-21): Wiki "Damage" table lists a Reaction
+  // Additive Base Bonus for indirect Lunar/Stellar, but its indirect
+  // equation omits the term and contributor ranking is unmodeled, so this
+  // flat is unranked like the 0.75 it rides on.
   teamBuff.trans.dmgInc.swirl.add(c1Awaiting_swirl_dmgInc),
+  teamBuff.trans.dmgInc.stellarswirl.add(c1Awaiting_stellarswirl_dmgInc),
   ...absorbableEle.map((ele) => teamBuff.premod.dmg_[ele].add(c2Dream_dmg_)),
   // WR teamBuff.premod.<ele>_enemyRes_ (attacker tag); Pando enemy preRes.
   ...[...absorbableEle, 'anemo' as const].map((ele) =>

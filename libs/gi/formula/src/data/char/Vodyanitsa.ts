@@ -284,7 +284,11 @@ export default register(
   teamBuff.formula.base.cryo.add(
     sum(a4LeadVocal_cryo_dmgInc, a4Chorus_cryo_dmgInc)
   ),
-  teamBuff.formula.base.stellarswirl.add(
+  // M3.6b: WR plain `stellarswirl_dmgInc` (indirect-readable, not
+  // directDmgInc) was dead in formula.base; now the 0.75 indirect flat,
+  // keeping the lead-active / chorus-inactive dest gates. Same Wiki
+  // equation caveat as Mizuki C1.
+  teamBuff.trans.dmgInc.stellarswirl.add(
     sum(a4LeadVocal_stellarswirl_dmgInc, a4Chorus_stellarswirl_dmgInc)
   ),
   teamBuff.premod.critDMG_.hydro.add(c2State_hydro_critDMG_),
