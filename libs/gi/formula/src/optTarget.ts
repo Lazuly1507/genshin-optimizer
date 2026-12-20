@@ -21,8 +21,11 @@ import { fieldContextForForceOnField, presetForFieldContext } from './util'
  *   the team `forceOnField` flag, so the frame (and therefore the detached
  *   solver nodes and the top build) is bit-identical to the old code.
  * - One enabled row at weight 1 is that same single target for its ref and
- *   flag, stat filters included (`statFilterPreset` in gi/pando-solver
- *   follows a single explicit-preset frame).
+ *   context, stat filters included (`statFilterPreset` in gi/pando-solver
+ *   follows a single explicit-preset frame, `offField`/`preset5` too).
+ * - M2.5c tri-state per row: `team` / `onField` / `offField` (nobody
+ *   on-field, see `OFF_FIELD_PRESET`). The single target keeps its boolean,
+ *   so Multi-Opt off stays bit-identical; `offField` is a row-only context.
  * - Several rows are several frames in ONE solver config: one `detach`,
  *   one objective node `sum(weight x read)`, one compile per worker. Each
  *   read pins its own preset, so a forced row eats on-field-only buffs and
@@ -44,7 +47,7 @@ export type OptTargetRowInput = {
   id?: string
   ref: { sheet: string; name: string; dim: string }
   weight: number
-  forceOnField: boolean
+  field: FieldContext
 }
 export type OptTargetInput = {
   ref?: { sheet: string; name: string; dim: string }
@@ -61,7 +64,6 @@ export type ResolvedOptTargetRow = {
   entry: FormulaCatalogEntry
   tag: Tag
   weight: number
-  forceOnField: boolean
   fieldContext: FieldContext
   /** `undefined` = team context, exactly as the solver frames expect. */
   preset: Preset | undefined
@@ -91,7 +93,7 @@ function resolveRow(
   if (!Number.isFinite(row.weight) || row.weight < 0) return undefined
   const looked = lookupFormulaRef(validateFormulaRef(row.ref))
   if (!looked) return undefined
-  const fieldContext = fieldContextForForceOnField(row.forceOnField)
+  const fieldContext = row.field
   return {
     index,
     ...(row.id ? { id: row.id } : {}),
@@ -99,7 +101,6 @@ function resolveRow(
     entry: looked.entry,
     tag: looked.tag,
     weight: row.weight,
-    forceOnField: row.forceOnField,
     fieldContext,
     preset: presetForFieldContext(fieldContext, memberKeys, activeMember),
   }
@@ -110,7 +111,11 @@ export function deriveOptTarget(input: OptTargetInput): OptTargetDerivation {
   if (!input.multiOpt.enabled) {
     const row = input.ref
       ? resolveRow(
-          { ref: input.ref, weight: 1, forceOnField: input.forceOnField },
+          {
+            ref: input.ref,
+            weight: 1,
+            field: fieldContextForForceOnField(input.forceOnField),
+          },
           0,
           memberKeys,
           activeMember

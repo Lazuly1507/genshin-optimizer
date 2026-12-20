@@ -196,7 +196,17 @@
   "multiOptMoveUp": "Move row up",
   "multiOptMoveDown": "Move row down",
   "multiOptStatFilterTeamNote": "Several Multi-Opt rows: filters use the team context",
-  "multiOptBuildDetailNote": "Only Multi-Opt rows with On-field on use the on-field context; the stat filters and stats table show the team context.",
+  "multiOptBuildDetailNote": "Each Multi-Opt row uses its own field context (Team / On-field / Off-field); the stat filters and stats table show the team context.",
   "multiOptBuildRowsTitle": "Multi-Opt rows (vs. equipped)",
-  "multiOptSummary": "Multi-Opt · {{count}} row(s)"
+  "multiOptSummary": "Multi-Opt · {{count}} row(s)",
+  "multiOptFieldTeam": "Team",
+  "multiOptFieldOff": "Off-field",
+  "multiOptFieldTip": "This row's own field context. Team: as saved. On-field: this character is on-field and receives on-field-only buffs (e.g. Bennett's Burst). Off-field: nobody is on-field at all. Other rows and the stats table do not change.",
+  "multiOptFieldAlreadyTip": "This character is already on-field in the saved team, so Team and On-field give the same result; Off-field still differs — nobody is on-field.",
+  "multiOptOffFieldNote": "Off-field = nobody on-field: that row receives no teammate buff meant only for the on-field character (e.g. Bennett's Burst), and no teammate counts as active. Team-wide effects (resonance, RES shred) still apply.",
+  "multiOptOffFieldStatFilterNote": "Filters are evaluated in the Off-field context (nobody on-field)",
+  "multiOptOffFieldBuildDetailNote": "Stat filters & the optimization target are evaluated in the Off-field context (nobody on-field); the stats table shows the team context.",
+  "commandAddMultiOptRow": "Add Multi-Opt row",
+  "commandAddMultiOptRowHint": "Multi-Opt is on: pick a formula to add a new row (weight 1, Team). The single target is not changed.",
+  "buildsStale": "The configuration has changed since these builds were generated, so they may no longer match. Generate again to update them — the old builds are kept as they are."
 }

@@ -5,6 +5,8 @@ import {
   activePreset,
   dynIsActiveEntry,
   forceOnFieldPreset,
+  OFF_FIELD_PRESET,
+  presetForFieldContext,
   pandoContextEntries,
   resolveActiveMember,
   TEAM_PRESET,
@@ -198,5 +200,30 @@ describe('preset active contexts', () => {
         forceOnField: true,
       })
     ).toBe('preset1')
+  })
+  test('M2.5c preset5: isActive false for member 0, no teammate injected', () => {
+    expect(OFF_FIELD_PRESET).toBe('preset5')
+    for (const memberKeys of [['0'], ['0', '1', '2', '3'], ['0', '3']] as const)
+      for (const active of ['0', '1', '3', undefined])
+        expect(presetForFieldContext('offField', memberKeys, active)).toBe(
+          'preset5'
+        )
+    expect(presetForFieldContext('team', ['0', '1'], '1')).toBeUndefined()
+    const entries = pandoContextEntries({
+      memberKeys: ['0', '1', '2', '3'],
+      activeMember: '0',
+      presetActives: true,
+    })
+    // Nothing is ever scoped to preset5 -- that absence IS the context.
+    expect(entries.some(({ tag }) => tag.preset === 'preset5')).toBe(false)
+    const calc = genshinCalculatorWithEntries([
+      ...teamData(['0', '1', '2', '3']),
+      ...entries,
+    ])
+    const active = (src: string, preset: string) =>
+      calc.withTag({ src, preset } as never).compute(isActive.ifOn(1)).val
+    for (const src of ['0', '1', '2', '3'])
+      expect(active(src, 'preset5')).toBe(0)
+    expect(active('0', 'preset0')).toBe(1) // saved team untouched
   })
 })

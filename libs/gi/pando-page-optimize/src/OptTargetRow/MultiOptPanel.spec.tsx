@@ -118,13 +118,13 @@ async function renderPanel(lng: string, activeMember: Member) {
           id: 'a',
           ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
           weight: 2.5,
-          forceOnField: true,
+          field: 'onField' as const,
         },
         {
           id: 'b',
           ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
           weight: 1,
-          forceOnField: false,
+          field: 'team' as const,
         },
       ],
     },
@@ -202,10 +202,10 @@ describe('Multi-Opt panel UI', () => {
     expect(parts(1).contribution).toBeCloseTo(team.value * 0.5, -1)
 
     // Toggling the team row on-field raises it to the forced value.
-    fireEvent.click(screen.getByTestId('multiOptOnField-1'))
-    expect(
-      database.pandoTeams.get('Xiangling')?.multiOpt.rows[1]?.forceOnField
-    ).toBe(true)
+    fireEvent.click(screen.getByTestId('multiOptField-1-onField'))
+    expect(database.pandoTeams.get('Xiangling')?.multiOpt.rows[1]?.field).toBe(
+      'onField'
+    )
     expect(parts(1).value).toBeCloseTo(forced.value, -1)
 
     // Duplicate, then delete everything: controlled warning, no total.
@@ -218,6 +218,39 @@ describe('Multi-Opt panel UI', () => {
       locale('vi').multiOptEmpty
     )
     expect(screen.queryByTestId('multiOptTotal')).toBeNull()
+  })
+
+  test('M2.5c tri-state: slot 0 active, team=onField, offField drops Bennett Q, labels+note vi', async () => {
+    const { database } = await renderPanel('vi', '0')
+    const vi = locale('vi')
+    for (const [field, label] of [
+      ['team', vi.multiOptFieldTeam],
+      ['onField', vi.multiOptOnField],
+      ['offField', vi.multiOptFieldOff],
+    ] as const)
+      expect(screen.getByTestId(`multiOptField-1-${field}`).textContent).toBe(
+        label
+      )
+    expect(screen.getByTestId('multiOptOffFieldNote').textContent).toBe(
+      vi.multiOptOffFieldNote
+    )
+    // Already on-field: the team row and the onField row agree exactly,
+    // and the control is NOT disabled -- offField still differs.
+    expect(parts(1).value).toBe(parts(0).value)
+    fireEvent.click(screen.getByTestId('multiOptField-1-offField'))
+    expect(database.pandoTeams.get('Xiangling')?.multiOpt.rows[1]?.field).toBe(
+      'offField'
+    )
+    expect(parts(1).value).toBeLessThan(parts(0).value)
+    const off = parts(1).value
+    fireEvent.click(screen.getByTestId('multiOptField-1-team'))
+    expect(parts(1).value).toBe(parts(0).value)
+    fireEvent.click(screen.getByTestId('multiOptField-1-offField'))
+    expect(parts(1).value).toBe(off)
+    // Mixed contexts: filters still say team, never on-field.
+    expect(screen.getByTestId('forceOnFieldStatFilterNote').textContent).toBe(
+      vi.multiOptStatFilterTeamNote
+    )
   })
 
   test('zero total weight warns; delta carries absolute and percent', async () => {

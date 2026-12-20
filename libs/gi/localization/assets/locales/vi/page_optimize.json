@@ -196,7 +196,17 @@
   "multiOptMoveUp": "Đưa dòng lên",
   "multiOptMoveDown": "Đưa dòng xuống",
   "multiOptStatFilterTeamNote": "Nhiều dòng Multi-Opt: bộ lọc đang tính theo ngữ cảnh đội",
-  "multiOptBuildDetailNote": "Chỉ dòng Multi-Opt bật Đứng sân mới tính theo ngữ cảnh Đứng sân; bộ lọc chỉ số và bảng chỉ số đang hiện theo ngữ cảnh đội.",
+  "multiOptBuildDetailNote": "Mỗi dòng Multi-Opt tính theo ngữ cảnh riêng của nó (Theo đội / Đứng sân / Ngoài sân); bộ lọc chỉ số và bảng chỉ số đang hiện theo ngữ cảnh đội.",
   "multiOptBuildRowsTitle": "Từng dòng Multi-Opt (so với đang trang bị)",
-  "multiOptSummary": "Multi-Opt · {{count}} dòng"
+  "multiOptSummary": "Multi-Opt · {{count}} dòng",
+  "multiOptFieldTeam": "Theo đội",
+  "multiOptFieldOff": "Ngoài sân",
+  "multiOptFieldTip": "Ngữ cảnh đứng sân của riêng dòng này. Theo đội: như đội đã lưu. Đứng sân: nhân vật này đứng sân, nhận buff chỉ dành cho nhân vật ra trận (vd. Nộ của Bennett). Ngoài sân: không ai đứng sân cả. Các dòng khác và bảng chỉ số không đổi.",
+  "multiOptFieldAlreadyTip": "Nhân vật này đã đứng sân trong đội đã lưu nên Theo đội và Đứng sân cho cùng kết quả; Ngoài sân vẫn khác — không ai đứng sân cả.",
+  "multiOptOffFieldNote": "Ngoài sân = không ai đứng sân: dòng đó không nhận buff đồng đội chỉ dành cho nhân vật đứng sân (vd. Nộ của Bennett), và không đồng đội nào được coi là đang ra trận. Buff toàn đội (cộng hưởng, giảm kháng) vẫn tính.",
+  "multiOptOffFieldStatFilterNote": "Bộ lọc đang tính theo ngữ cảnh Ngoài sân (không ai đứng sân)",
+  "multiOptOffFieldBuildDetailNote": "Bộ lọc chỉ số & mục tiêu tối ưu đang tính theo ngữ cảnh Ngoài sân (không ai đứng sân); bảng chỉ số đang hiện theo ngữ cảnh đội.",
+  "commandAddMultiOptRow": "Thêm dòng Multi-Opt",
+  "commandAddMultiOptRowHint": "Multi-Opt đang bật: chọn một công thức để thêm dòng mới (trọng số 1, Theo đội). Mục tiêu đơn không bị sửa.",
+  "buildsStale": "Cấu hình đã thay đổi kể từ lần tạo build này, nên các build dưới đây có thể không còn khớp. Hãy tạo lại để cập nhật — build cũ vẫn được giữ nguyên."
 }

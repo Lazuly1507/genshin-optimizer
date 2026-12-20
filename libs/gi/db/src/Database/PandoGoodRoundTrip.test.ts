@@ -124,11 +124,11 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         activeMember: '1',
         // M1c: manual bonus stats, oracle units (percent points / flat).
         bonusStats: { atk_: 20, eleMas: 100, geo_dmg_: 30, critDMG_: 50 },
-        // M2: Multi-Opt rows mixing field contexts and a decimal weight.
+        // M2/M2.5c: tri-state row plus a pre-tri-state legacy boolean row.
         multiOpt: {
           enabled: true,
           rows: [
-            { id: 'r1', ref, weight: 2.5, forceOnField: true },
+            { id: 'r1', ref, weight: 2.5, field: 'offField' },
             {
               ref: { sheet: 'Noelle', name: 'skill', dim: 'dmg' },
               weight: 0,
@@ -175,11 +175,11 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(team.multiOpt).toEqual({
       enabled: true,
       rows: [
-        { id: 'r1', ref, weight: 2.5, forceOnField: true },
+        { id: 'r1', ref, weight: 2.5, field: 'offField' },
         {
           ref: { sheet: 'Noelle', name: 'skill', dim: 'dmg' },
           weight: 0,
-          forceOnField: false,
+          field: 'team',
         },
       ],
     })

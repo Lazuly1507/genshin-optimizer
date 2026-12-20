@@ -158,15 +158,19 @@ function persistBonusStats(
   )
 }
 
-/** Multi-Opt (M2): a weighted sum of formula rows, each optionally forced
- * on-field. Crit mode, reaction, bonus stats, enemy and every tick stay
- * team-global (the MVP row carries no overrides), so a row is exactly a
- * ref, a weight and the field flag. `id` is a UI identity only. */
+/** Multi-Opt (M2): a weighted sum of formula rows. Crit mode, reaction,
+ * bonus stats, enemy and every tick stay team-global (the row carries no
+ * overrides), so a row is exactly a ref, a weight and its field context
+ * (M2.5c tri-state: saved team / forced on-field / nobody on-field --
+ * the same strings as `FieldContext` in gi/formula, restated here because
+ * gi/db must not depend on gi/formula). `id` is a UI identity only. */
+export const pandoMultiOptFields = ['team', 'onField', 'offField'] as const
+export type PandoMultiOptField = (typeof pandoMultiOptFields)[number]
 export type PandoMultiOptRow = {
   id?: string
   ref: { sheet: string; name: string; dim: string }
   weight: number
-  forceOnField: boolean
+  field: PandoMultiOptField
 }
 export type PandoMultiOpt = { enabled: boolean; rows: PandoMultiOptRow[] }
 export const pandoMultiOptDefault: PandoMultiOpt = { enabled: false, rows: [] }
@@ -175,7 +179,8 @@ export const pandoMultiOptDefault: PandoMultiOpt = { enabled: false, rows: [] }
 // `conditionals` shape (`z.array(...).catch([])` wipes the whole array over
 // one bad element): one malformed row drops only itself, the good rows
 // around it and the rest of the team survive. Inside a row, a bad
-// `forceOnField`/`id` falls back on its own, and a weight that is missing,
+// field/`id` falls back on its own (see `persistMultiOptField`), and a
+// weight that is missing,
 // NaN, infinite, negative or not a number takes the safe default 1 instead
 // of dropping a row whose ref is fine (weight 0 is kept: a row the user
 // muted; a zero total is a controlled error at derivation time, M2b).
@@ -185,7 +190,12 @@ const multiOptRowSchema = z
     id: z.string().optional().catch(undefined),
     ref: z.object({ sheet: z.string(), name: z.string(), dim: z.string() }),
     weight: z.number().finite().min(0).catch(1),
-    forceOnField: z.boolean().catch(false),
+    // Unknown on purpose: migration must tell "absent" (pre-M2.5c save,
+    // read the legacy boolean below) from "present but malformed" (that
+    // row alone falls back to `team`, never a guessed context).
+    field: z.unknown().optional(),
+    // Pre-M2.5c per-row boolean. Read only to seed `field`; never written.
+    forceOnField: z.boolean().optional().catch(undefined),
   })
   .optional()
   .catch(undefined)
@@ -196,9 +206,31 @@ const multiOptSchema = z
   })
   .catch({ enabled: false, rows: [] })
 
+/** One row's field context: a valid stored tri-state wins; a malformed
+ * one makes THAT row `team` (rows around it and the team survive); a
+ * pre-M2.5c row migrates its boolean (`true` -> `onField`, `false` or
+ * missing -> `team`). `validate` writes only `field` back, so migration
+ * happens once. */
+function persistMultiOptField(row: {
+  field?: unknown
+  forceOnField?: boolean
+}): PandoMultiOptField {
+  if (row.field !== undefined)
+    return (pandoMultiOptFields as readonly unknown[]).includes(row.field)
+      ? (row.field as PandoMultiOptField)
+      : 'team'
+  return row.forceOnField ? 'onField' : 'team'
+}
+
 function persistMultiOpt(raw: {
   enabled: boolean
-  rows: Array<PandoMultiOptRow | undefined>
+  rows: Array<
+    | (Omit<PandoMultiOptRow, 'field'> & {
+        field?: unknown
+        forceOnField?: boolean
+      })
+    | undefined
+  >
 }): PandoMultiOpt {
   return {
     enabled: raw.enabled,
@@ -209,7 +241,7 @@ function persistMultiOpt(raw: {
           ...(row.id ? { id: row.id } : {}),
           ref: { ...row.ref },
           weight: row.weight,
-          forceOnField: row.forceOnField,
+          field: persistMultiOptField(row),
         },
       ]
     }),

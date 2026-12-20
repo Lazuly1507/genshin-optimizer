@@ -196,7 +196,17 @@
   "multiOptMoveUp": "上移行",
   "multiOptMoveDown": "下移行",
   "multiOptStatFilterTeamNote": "多行多目标：筛选按队伍环境计算",
-  "multiOptBuildDetailNote": "只有开启「站场」的多目标行按站场环境计算；属性筛选与属性表显示队伍环境。",
+  "multiOptBuildDetailNote": "每个多目标行按自己的环境计算（按队伍 / 站场 / 后台）；属性筛选与属性表显示队伍环境。",
   "multiOptBuildRowsTitle": "多目标各行（与当前装备对比）",
-  "multiOptSummary": "多目标优化 · {{count}} 行"
+  "multiOptSummary": "多目标优化 · {{count}} 行",
+  "multiOptFieldTeam": "按队伍",
+  "multiOptFieldOff": "后台",
+  "multiOptFieldTip": "此行自己的站场环境。按队伍：与已保存队伍相同。站场：该角色站场，吃到只对站场角色生效的增益（如班尼特的元素爆发）。后台：没有任何人站场。其他行与属性表不变。",
+  "multiOptFieldAlreadyTip": "该角色在已保存队伍中已站场，因此「按队伍」与「站场」结果相同；「后台」仍不同——没有任何人站场。",
+  "multiOptOffFieldNote": "后台 = 没有任何人站场：此行吃不到只给站场角色的队友增益（如班尼特的元素爆发），也没有队友被视为在场。全队效果（共鸣、减抗）仍然生效。",
+  "multiOptOffFieldStatFilterNote": "属性筛选正按后台环境计算（没有任何人站场）",
+  "multiOptOffFieldBuildDetailNote": "属性筛选与优化目标正按后台环境计算（没有任何人站场）；属性表仍按已保存队伍显示。",
+  "commandAddMultiOptRow": "添加多目标行",
+  "commandAddMultiOptRowHint": "多目标优化已开启：选择一个公式添加新行（权重 1，按队伍）。单一目标不会被修改。",
+  "buildsStale": "自生成这些配装以来配置已发生变化，它们可能不再匹配。重新生成即可更新——旧配装会原样保留。"
 }

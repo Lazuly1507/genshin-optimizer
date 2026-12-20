@@ -58,7 +58,7 @@ export function OptTargetRow() {
                             id: 'single',
                             ref: singleRef,
                             weight: 1,
-                            forceOnField: team.forceOnField,
+                            field: team.forceOnField ? 'onField' : 'team',
                           },
                         ]
                       : rows,

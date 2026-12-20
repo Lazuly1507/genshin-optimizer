@@ -39,6 +39,10 @@ export function ForceOnFieldContextNote({
   const { t } = useTranslation('page_optimize')
   const { frames, rows } = useOptTargetDerivation()
   const singleForced = frames.length === 1 && !!frames[0]?.preset
+  // The one weighted row behind a single explicit-preset frame: an
+  // `offField` row (nobody on-field) must not be labelled on-field.
+  const singleOff =
+    singleForced && rows.find((r) => r.weight > 0)?.fieldContext === 'offField'
   const mixedForced = !singleForced && rows.some((r) => r.preset)
   if (!singleForced && !mixedForced) return null
   const { key, testId } = notes[variant]
@@ -53,7 +57,11 @@ export function ForceOnFieldContextNote({
           ? variant === 'statFilter'
             ? 'multiOptStatFilterTeamNote'
             : 'multiOptBuildDetailNote'
-          : key
+          : singleOff
+            ? variant === 'statFilter'
+              ? 'multiOptOffFieldStatFilterNote'
+              : 'multiOptOffFieldBuildDetailNote'
+            : key
       )}
       sx={{
         height: 'auto',

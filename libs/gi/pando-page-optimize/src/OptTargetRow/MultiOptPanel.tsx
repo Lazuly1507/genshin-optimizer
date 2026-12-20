@@ -1,6 +1,10 @@
 import { DropdownButton } from '@genshin-optimizer/common/ui'
 import { valueString } from '@genshin-optimizer/common/util'
-import type { PandoMultiOptRow } from '@genshin-optimizer/gi/db'
+import type {
+  PandoMultiOptField,
+  PandoMultiOptRow,
+} from '@genshin-optimizer/gi/db'
+import { pandoMultiOptFields } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
   useDatabase,
@@ -193,6 +197,13 @@ export function MultiOptPanel() {
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         {t('multiOptNote')}
       </Typography>
+      <Typography
+        variant="caption"
+        data-testid="multiOptOffFieldNote"
+        sx={{ color: 'text.secondary' }}
+      >
+        {t('multiOptOffFieldNote')}
+      </Typography>
       {rows.map((row, i) => {
         const ref = validateFormulaRef(row.ref)
         const entry = ref ? lookupFormulaRef(ref)?.entry : undefined
@@ -250,29 +261,49 @@ export function MultiOptPanel() {
             />
             <Tooltip
               title={t(
-                alreadyOnField ? 'forceOnFieldAlready' : 'multiOptOnFieldTip'
+                alreadyOnField ? 'multiOptFieldAlreadyTip' : 'multiOptFieldTip'
               )}
             >
-              <span>
-                <ToggleButton
-                  value="onField"
-                  size="small"
-                  data-testid={`multiOptOnField-${i}`}
-                  selected={alreadyOnField || row.forceOnField}
-                  disabled={alreadyOnField}
-                  onChange={() => patch(i, { forceOnField: !row.forceOnField })}
-                  sx={{
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={row.field}
+                data-testid={`multiOptField-${i}`}
+                onChange={(_, field: PandoMultiOptField | null) => {
+                  if (field) patch(i, { field })
+                }}
+                sx={{
+                  flexShrink: 0,
+                  '& .MuiToggleButton-root': {
+                    px: 0.75,
+                    py: 0.5,
+                    fontSize: '0.75rem',
+                    lineHeight: 1.4,
                     textWrap: 'nowrap',
-                    '&.Mui-selected': {
-                      bgcolor: 'primary.main',
-                      color: 'primary.contrastText',
-                      '&:hover': { bgcolor: 'primary.dark' },
-                    },
-                  }}
-                >
-                  {t('multiOptOnField')}
-                </ToggleButton>
-              </span>
+                  },
+                  '& .Mui-selected': {
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
+                    '&:hover': { bgcolor: 'primary.dark' },
+                  },
+                }}
+              >
+                {pandoMultiOptFields.map((field) => (
+                  <ToggleButton
+                    key={field}
+                    value={field}
+                    data-testid={`multiOptField-${i}-${field}`}
+                  >
+                    {t(
+                      field === 'team'
+                        ? 'multiOptFieldTeam'
+                        : field === 'onField'
+                          ? 'multiOptOnField'
+                          : 'multiOptFieldOff'
+                    )}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
             </Tooltip>
             {seen && (
               <Typography
@@ -363,7 +394,7 @@ export function MultiOptPanel() {
           onSelect={(ref) =>
             setRows([
               ...rows,
-              { id: newRowId(), ref, weight: 1, forceOnField: false },
+              { id: newRowId(), ref, weight: 1, field: 'team' },
             ])
           }
         />
@@ -379,7 +410,7 @@ export function MultiOptPanel() {
                   id: newRowId(),
                   ref: singleRef,
                   weight: 1,
-                  forceOnField: team.forceOnField,
+                  field: team.forceOnField ? 'onField' : 'team',
                 },
               ])
             }

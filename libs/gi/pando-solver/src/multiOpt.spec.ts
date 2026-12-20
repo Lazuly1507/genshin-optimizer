@@ -37,7 +37,7 @@ import { createSolverConfig } from './index'
 const srcs = ['0', '1', '2', '3'] as const
 const party = ['Xiangling', 'Bennett', 'Yelan', 'Ganyu'] as const
 const weapons = { 0: 'FavoniusLance', 1: 'FavoniusSword' } as const
-function buildCalc() {
+function buildCalc(activeMember: (typeof srcs)[number] = '1', bennettQ = true) {
   return genshinCalculatorWithEntries([
     ...teamData(srcs),
     ...party.flatMap((key, i) =>
@@ -72,11 +72,13 @@ function buildCalc() {
     ownBuff.common.critMode.add('avg'),
     ...pandoContextEntries({
       memberKeys: srcs,
-      activeMember: '1',
+      activeMember,
       presetActives: true,
     }),
     beta7350Entry(true),
-    conditionalEntries('Bennett' as never, '1', null)('activeInArea', 1),
+    ...(bennettQ
+      ? [conditionalEntries('Bennett' as never, '1', null)('activeInArea', 1)]
+      : []),
     conditionalEntries('Yelan' as never, '2', null)('a4Stacks', 9),
     ...resonanceEntries({}),
   ]).withTag({ src: '0', dst: null, preset: TEAM_PRESET })
@@ -87,8 +89,12 @@ const skill = { sheet: 'Xiangling', name: 'skill', dim: 'dmg' }
 const row = (
   ref: typeof burst,
   weight: number,
-  forceOnField: boolean
-): OptTargetRowInput => ({ ref, weight, forceOnField })
+  field: boolean | 'team' | 'onField' | 'offField'
+): OptTargetRowInput => ({
+  ref,
+  weight,
+  field: typeof field === 'boolean' ? (field ? 'onField' : 'team') : field,
+})
 const derive = (over: Partial<Parameters<typeof deriveOptTarget>[0]> = {}) =>
   deriveOptTarget({
     ref: burst,
@@ -125,9 +131,9 @@ const filters = [
     isMax: false,
   },
 ]
-function solverConfig(frames: OptTargetFrame[]) {
+function solverConfig(frames: OptTargetFrame[], calcArg = calc) {
   return createSolverConfig({
-    calc,
+    calc: calcArg,
     frames,
     statFilters: filters,
     setFilter2: [],
@@ -153,8 +159,8 @@ function solverConfig(frames: OptTargetFrame[]) {
   })
 }
 /** ONE compile of the whole config, evaluated on the first candidate set. */
-const values = (frames: OptTargetFrame[]) => {
-  const cfg = solverConfig(frames)
+const values = (frames: OptTargetFrame[], calcArg = calc) => {
+  const cfg = solverConfig(frames, calcArg)
   return compile(
     cfg.nodes,
     'q',
@@ -315,5 +321,102 @@ describe('M2b deriveOptTarget golden', () => {
       activeMember: '0',
     })
     expect(already.frames[0]?.preset).toBeUndefined()
+  })
+})
+
+describe('M2.5c tri-state golden (team / onField / offField=preset5)', () => {
+  const deriveFor = (activeMember: string, rows: OptTargetRowInput[]) =>
+    deriveOptTarget({
+      ref: burst,
+      forceOnField: false,
+      multiOpt: { enabled: true, rows },
+      memberKeys: srcs,
+      activeMember,
+    })
+  const one = (
+    active: '0' | '1',
+    field: 'team' | 'onField' | 'offField',
+    calcArg = buildCalc(active)
+  ) => {
+    const d = deriveFor(active, [row(burst, 1, field)])
+    return { d, vals: values(d.frames, calcArg) }
+  }
+
+  test('slot 0 on-field: team and onField eat Bennett Q, offField does not, no teammate leak', () => {
+    const team = one('0', 'team')
+    const on = one('0', 'onField')
+    const off = one('0', 'offField')
+    expect(team.d.frames[0]?.preset).toBeUndefined()
+    expect(on.d.frames[0]?.preset).toBeUndefined() // already there: no-op
+    expect(off.d.frames[0]?.preset).toBe('preset5')
+    expect(on.vals[0]).toBe(team.vals[0])
+    expect(off.vals[0]).toBeLessThan(team.vals[0]!)
+    // No leak in either direction: with Bennett Q unticked the offField
+    // value does not move by one bit (his on-field ATK reaches nobody and
+    // he is not injected as active), while the team value drops.
+    const noQ = buildCalc('0', false)
+    expect(one('0', 'offField', noQ).vals[0]).toBe(off.vals[0])
+    expect(one('0', 'team', noQ).vals[0]).toBeLessThan(team.vals[0]!)
+    // Single explicit-preset frame: the MIN ATK filter follows it into
+    // preset5 (M2 stat-filter rule kept), so it loses Bennett Q too.
+    expect(off.vals[1]).toBeLessThan(team.vals[1]!)
+    expect(off.vals[1]).toBe(one('0', 'team', noQ).vals[1])
+  })
+
+  test('slot 0 not on-field: team no, onField yes, offField no; offField ignores who is saved active', () => {
+    const team = one('1', 'team')
+    const on = one('1', 'onField')
+    const off = one('1', 'offField')
+    expect([team, on, off].map((x) => x.d.frames[0]?.preset)).toEqual([
+      undefined,
+      'preset1',
+      'preset5',
+    ])
+    expect(on.vals[0]).toBeGreaterThan(team.vals[0]!)
+    // Xiangling inactive either way here, and nobody-active changes
+    // nothing else for her: exact equality, Bennett Q ticked or not.
+    expect(off.vals[0]).toBe(team.vals[0])
+    expect(one('1', 'offField', buildCalc('1', false)).vals[0]).toBe(
+      off.vals[0]
+    )
+    // The decisive preset5 property: the same row is bit-identical
+    // whichever member the saved team has on-field.
+    expect(one('0', 'offField').vals[0]).toBe(off.vals[0])
+    expect(one('0', 'onField').vals[0]).toBe(on.vals[0])
+  })
+
+  test('all three contexts in one compile: linear total, filters stay team', () => {
+    for (const active of ['0', '1'] as const) {
+      const c = buildCalc(active)
+      const rows = [
+        row(burst, 1, 'team'),
+        row(burst, 2, 'onField'),
+        row(burst, 3, 'offField'),
+        row(skill, 0.5, 'offField'),
+      ]
+      const mixed = deriveFor(active, rows)
+      expect(mixed.rows.map((r) => r.fieldContext)).toEqual([
+        'team',
+        'onField',
+        'offField',
+        'offField',
+      ])
+      const cfg = solverConfig(mixed.frames, c)
+      // One compile unit however many contexts: 1 objective + 1 filter +
+      // 2 set nodes, each read pinning its own preset.
+      expect(cfg.nodes).toHaveLength(4)
+      const singles = rows.map(
+        (r) => values(deriveFor(active, [r]).frames, c)[0]! / r.weight
+      )
+      const vals = values(mixed.frames, c)
+      expect(vals[0]).toBeCloseTo(
+        weightedOptTotal(
+          rows.map((r, i) => ({ weight: r.weight, value: singles[i]! }))
+        ),
+        6
+      )
+      // Several frames: MIN ATK filter is the team context bit for bit.
+      expect(vals[1]).toBe(one(active, 'team', c).vals[1])
+    }
   })
 })

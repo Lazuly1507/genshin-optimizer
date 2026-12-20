@@ -63,7 +63,7 @@ describe('PandoTeam multiOpt', () => {
       )?.multiOpt
     ).toEqual({
       enabled: false,
-      rows: [{ ref, weight: 2, forceOnField: true }],
+      rows: [{ ref, weight: 2, field: 'onField' }],
     })
   })
 
@@ -87,8 +87,8 @@ describe('PandoTeam multiOpt', () => {
     expect(team?.multiOpt).toEqual({
       enabled: true,
       rows: [
-        { id: 'a', ref, weight: 2.5, forceOnField: true },
-        { id: 'b', ref: ref2, weight: 0, forceOnField: false },
+        { id: 'a', ref, weight: 2.5, field: 'onField' },
+        { id: 'b', ref: ref2, weight: 0, field: 'team' },
       ],
     })
     expect(team?.conditionals).toEqual([conditional])
@@ -134,7 +134,7 @@ describe('PandoTeam multiOpt', () => {
           },
         })
       )?.multiOpt.rows
-    ).toEqual([{ ref, weight: 3, forceOnField: false }])
+    ).toEqual([{ ref, weight: 3, field: 'team' }])
   })
 
   it('survives setMultiOpt, reload and GOOD import/export', () => {
@@ -142,8 +142,8 @@ describe('PandoTeam multiOpt', () => {
     const multiOpt = {
       enabled: true,
       rows: [
-        { id: 'a', ref, weight: 2.5, forceOnField: true },
-        { id: 'b', ref: ref2, weight: 1, forceOnField: false },
+        { id: 'a', ref, weight: 2.5, field: 'onField' as const },
+        { id: 'b', ref: ref2, weight: 1, field: 'offField' as const },
       ],
     }
     database.pandoTeams.setMultiOpt('Xiangling', multiOpt)
@@ -165,5 +165,57 @@ describe('PandoTeam multiOpt', () => {
       rows: [],
     })
     expect(importedOld.pandoTeams.get('Xiangling')?.ref).toEqual(ref)
+  })
+
+  it('M2.5c: legacy boolean migrates, malformed field is team for that row only', () => {
+    const team = teamOf(
+      savedTeam({
+        multiOpt: {
+          enabled: true,
+          rows: [
+            { id: 't', ref, weight: 1, forceOnField: true },
+            { id: 'f', ref, weight: 1, forceOnField: false },
+            { id: 'm', ref, weight: 1 },
+            {
+              id: 'bad',
+              ref,
+              weight: 1,
+              field: 'sideways',
+              forceOnField: true,
+            },
+            { id: 'bad2', ref, weight: 1, field: 7 },
+            { id: 'bad3', ref, weight: 1, field: null },
+            {
+              id: 'off',
+              ref: ref2,
+              weight: 2,
+              field: 'offField',
+              forceOnField: true,
+            },
+            { id: 'on', ref: ref2, weight: 1, field: 'onField' },
+            { id: 'tm', ref: ref2, weight: 1, field: 'team' },
+          ],
+        },
+      })
+    )
+    // true->onField, false/missing->team, malformed->team for that row
+    // alone (never the legacy boolean, never a dropped row), and a valid
+    // tri-state wins over a stale boolean. Nothing else is lost.
+    expect(team?.multiOpt.rows.map((r) => [r.id, r.field])).toEqual([
+      ['t', 'onField'],
+      ['f', 'team'],
+      ['m', 'team'],
+      ['bad', 'team'],
+      ['bad2', 'team'],
+      ['bad3', 'team'],
+      ['off', 'offField'],
+      ['on', 'onField'],
+      ['tm', 'team'],
+    ])
+    expect(team?.conditionals).toEqual([conditional])
+    expect(team?.teammates).toEqual(['Bennett', '', ''])
+    expect(team?.ref).toEqual(ref)
+    // The legacy key is never written back.
+    expect(JSON.stringify(team?.multiOpt)).not.toContain('forceOnField')
   })
 })

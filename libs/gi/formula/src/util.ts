@@ -74,13 +74,19 @@ export function activePreset(member: Member): Preset {
  * that keeps the flag-off calc and solver nodes exactly the old ones.
  */
 /**
- * The active-member context one objective row is read in. The MVP stores a
- * boolean per row; this is the ONE place that boolean becomes a context, so
- * a later tri-state (`'offField'` = some other member on-field, which needs
- * one of the still-free `preset5`-`preset9` or a teammate `activePreset`)
- * widens this type and this function instead of every caller.
+ * The active-member context one objective row is read in (M2.5c tri-state).
+ * `'team'` is the saved team, `'onField'` forces member `0` on-field, and
+ * `'offField'` has NOBODY on-field: `preset5` carries no `isActive` entry
+ * at all (`pandoContextEntries` only scopes `preset0` and one
+ * `activePreset` per member, `preset1`-`preset4`), so the optimized
+ * character is inactive and no teammate is injected as active either --
+ * on-field-only teammate buffs (Bennett Q) reach nobody, while team-wide
+ * entries (resonance, shreds, off-field shares) stay, exactly as in game.
+ * The single target still stores its old boolean; this is the ONE place
+ * that boolean becomes a context.
  */
-export type FieldContext = 'team' | 'onField'
+export type FieldContext = 'team' | 'onField' | 'offField'
+export const OFF_FIELD_PRESET: Preset = 'preset5'
 export function fieldContextForForceOnField(
   forceOnField: boolean
 ): FieldContext {
@@ -97,6 +103,9 @@ export function presetForFieldContext(
   memberKeys: readonly Member[],
   activeMember?: string
 ): Preset | undefined {
+  // Nobody on-field is never the team context, solo included: the saved
+  // team always has exactly one active member.
+  if (context === 'offField') return OFF_FIELD_PRESET
   if (context !== 'onField') return undefined
   if (resolveActiveMember(memberKeys, activeMember) === '0') return undefined
   return activePreset('0')
