@@ -1,8 +1,15 @@
-import { prod } from '@genshin-optimizer/pando/engine'
+import { detach, prod } from '@genshin-optimizer/pando/engine'
 import { genshinCalculatorWithEntries } from '../../index'
-import { teamData, withMember } from '../../util'
-import type { TagMapNodeEntries } from '../util'
-import { customSpecial, enemyDebuff, own, ownBuff, percent } from '../util'
+import { artifactsData, teamData, withMember } from '../../util'
+import type { Tag, TagMapNodeEntries } from '../util'
+import {
+  customSpecial,
+  enemyDebuff,
+  own,
+  ownBuff,
+  percent,
+  tagToStat,
+} from '../util'
 
 /**
  * M3.7a — direct Lunar/Stellar pipeline (`formula.special`) and the
@@ -280,5 +287,155 @@ describe('indirect flat lock (trans.indirectFlat)', () => {
       (2 * L90 * (1 + (16 * 1000) / 3000) + 500) * 0.9,
       6
     )
+  })
+})
+
+/**
+ * M3.7a second half — indirect buckets and standard CRIT. WR
+ * `special.ts`: CR = `total + <variant> + <resist>` clamped 0..1, CD the
+ * same sum unclamped (plus `stellarconduct_electro_critDMG_` on the
+ * Electro half); classic `trans.ts` has neither bucket nor standard CRIT.
+ */
+describe('indirect buckets and standard CRIT (M3.7a)', () => {
+  test('WR indirect golden: buckets, scoped flat and standard CRIT once each', () => {
+    const member = [
+      ownBuff.premod.dmg_.lunarcharged.add(percent(0.2)),
+      ownBuff.trans.baseDmg_.lunarcharged.add(percent(0.14)),
+      ownBuff.trans.specialDmg_.lunarcharged.add(percent(0.3)),
+      ownBuff.trans.dmgInc.lunarcharged.add(500),
+      ownBuff.trans.reactionDmgInc.lunarcharged.add(700),
+      ownBuff.trans.directDmgInc.lunarcharged.add(9999),
+      ownBuff.premod.critRate_.add(percent(0.7)),
+      ownBuff.premod.critDMG_.add(percent(1.5)),
+      ownBuff.premod.dmg_.electro.add(percent(0.466)),
+    ]
+    const plain = (1.8 * L90 * curve6(1000, 0.2) * 1.14 + 1200) * 1.3 * 0.9
+    const at = (critMode: 'crit' | 'nonCrit' | 'avg') =>
+      hit(calcFor({ em: 1000, res: 0.1, critMode, member }), 'lunarcharged')
+    expect(at('nonCrit')).toBeCloseTo(plain, 6)
+    expect(at('crit')).toBeCloseTo(plain * 2.5, 6)
+    expect(at('avg')).toBeCloseTo(plain * (1 + 0.7 * 1.5), 6)
+  })
+
+  test('classic has no bucket and no standard CRIT, even from stray writers', () => {
+    const member = [
+      ownBuff.trans.baseDmg_.bloom.add(percent(0.5)),
+      ownBuff.trans.specialDmg_.bloom.add(percent(0.5)),
+      ownBuff.premod.critRate_.add(percent(0.8)),
+      ownBuff.premod.critDMG_.add(percent(2)),
+      ownBuff.premod.critRate_.dendro.add(percent(0.15)),
+    ]
+    for (const critMode of ['nonCrit', 'crit', 'avg'] as const)
+      expect(
+        hit(calcFor({ em: 1000, res: 0.1, critMode, member }), 'bloom')
+      ).toBeCloseTo(2 * L90 * (1 + (16 * 1000) / 3000) * 0.9, 6)
+  })
+
+  test('standard CRIT is own + element + variant, never move CRIT, no double count', () => {
+    const member = [
+      ...customSpecial('skill', 'lunarcharged', 'electro', 'skill', base1000),
+      ownBuff.premod.critRate_.add(percent(0.5)),
+      ownBuff.premod.critRate_.electro.add(percent(0.1)),
+      ownBuff.premod.critRate_.lunarcharged.add(percent(0.1)),
+      ownBuff.premod.critDMG_.add(percent(1)),
+      ownBuff.premod.critDMG_.electro.add(percent(0.2)),
+      ownBuff.premod.critDMG_.lunarcharged.add(percent(0.3)),
+      // The listing stamps move:skill, but WR reads no move CRIT; a
+      // neighbour element/variant must not enter either.
+      ownBuff.premod.critRate_.skill.add(percent(0.4)),
+      ownBuff.premod.critDMG_.skill.add(percent(1)),
+      ownBuff.premod.critRate_.pyro.add(percent(0.4)),
+      ownBuff.premod.critDMG_.lunarbloom.add(percent(1)),
+    ]
+    const at = (critMode: 'crit' | 'nonCrit' | 'avg') =>
+      hit(calcFor({ critMode, member }), 'skill')
+    expect(at('nonCrit')).toBeCloseTo(3000, 9)
+    expect(at('crit')).toBeCloseTo(3000 * 2.5, 9)
+    expect(at('avg')).toBeCloseTo(3000 * (1 + 0.7 * 1.5), 9)
+  })
+
+  test('CR clamps at both ends, CD does not clamp at all', () => {
+    const listing = customSpecial(
+      'burst',
+      'lunarbloom',
+      'dendro',
+      'skill',
+      base1000
+    )
+    const over = [
+      ...listing,
+      ownBuff.premod.critRate_.add(percent(1.5)),
+      ownBuff.premod.critDMG_.add(percent(3)),
+    ]
+    expect(
+      hit(calcFor({ critMode: 'avg', member: over }), 'burst')
+    ).toBeCloseTo(4000, 9)
+    const under = [
+      ...listing,
+      ownBuff.premod.critRate_.add(percent(-0.2)),
+      ownBuff.premod.critDMG_.add(percent(-0.5)),
+    ]
+    expect(
+      hit(calcFor({ critMode: 'avg', member: under }), 'burst')
+    ).toBeCloseTo(1000, 9)
+    expect(
+      hit(calcFor({ critMode: 'crit', member: under }), 'burst')
+    ).toBeCloseTo(500, 9)
+  })
+
+  test('stellarconduct_electro CRIT DMG reaches only the Electro half', () => {
+    const calc = calcFor({
+      critMode: 'crit',
+      member: [
+        ...customSpecial(
+          'skill',
+          'stellarconduct',
+          'electro',
+          'skill',
+          base1000
+        ),
+        ...customSpecial('burst', 'stellarconduct', 'cryo', 'skill', base1000),
+        ownBuff.premod.critDMG_.add(percent(1)),
+        // Valeriy C6's writer shape.
+        ownBuff.premod.critDMG_.stellarconduct.electro.add(percent(0.6)),
+      ],
+    })
+    expect(hit(calc, 'skill')).toBeCloseTo(1000 * 2.6, 9)
+    expect(hit(calc, 'burst')).toBeCloseTo(1000 * 2, 9)
+  })
+
+  test('detached Lunar-Charged target keeps EM and CRIT, drops the goblet', () => {
+    const calc = calcFor({
+      res: 0.1,
+      critMode: 'avg',
+      member: artifactsData([
+        {
+          set: 'ThunderingFury',
+          stats: [
+            { key: 'eleMas', value: 187 },
+            { key: 'electro_dmg_', value: 0.466 },
+            { key: 'critRate_', value: 0.3 },
+            { key: 'critDMG_', value: 0.6 },
+            { key: 'atk', value: 311 },
+          ],
+        },
+      ]),
+    })
+    const read = calc
+      .listFormulas(own.listing.formulas)
+      .find((x) => x.tag.name === 'lunarcharged')!
+    const graph = JSON.stringify(
+      detach([read], calc, (tag: Tag) => {
+        if (tag['src'] !== '0' || tag['et'] !== 'own') return undefined
+        if (tag['sheet'] === 'dyn' && tag['qt'] === 'premod')
+          return { q: tagToStat(tag) }
+        if (tag['q'] === 'count') return { q: tag['sheet']! }
+        return undefined
+      })
+    )
+    expect(graph).toContain('eleMas')
+    expect(graph).toContain('critRate_')
+    expect(graph).toContain('critDMG_')
+    expect(graph).not.toContain('electro_dmg_')
   })
 })

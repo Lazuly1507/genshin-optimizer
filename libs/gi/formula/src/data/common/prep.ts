@@ -1,5 +1,10 @@
 import { tagVal } from '@genshin-optimizer/game-opt/engine'
 import {
+  allLunarReactionKeys,
+  allStellarReactionKeys,
+  allTransformativeReactionKeys,
+} from '@genshin-optimizer/gi/consts'
+import {
   cmpEq,
   dynTag,
   lookup,
@@ -10,6 +15,10 @@ import type { TagMapNodeEntries } from '../util'
 import { enemy, own, ownBuff, percent } from '../util'
 
 const { ele, amp, cata } = own.prep
+const lunarStellar = new Set<string>([
+  ...allLunarReactionKeys,
+  ...allStellarReactionKeys,
+])
 
 const data: TagMapNodeEntries = [
   // Formulas
@@ -61,14 +70,40 @@ const data: TagMapNodeEntries = [
       enemy.common.postRes
     )
   ),
-  ownBuff.formula.transCrit.add(
-    prod(
-      sum(
-        prod(own.trans.multi, own.reaction.transBase),
-        own.trans.indirectFlat
-      ),
-      own.trans.critMulti,
-      enemy.common.postRes
+  // Crittable indirect, per reaction (M3.7a) so the buckets are
+  // structural, not conventional: Lunar/Stellar get WR `special.ts`
+  // with a reaction base — `(coeff x level x (1 + 6EM + bonus) x
+  // (1 + baseDmg_) + indirectFlat) x CRIT x (1 + specialDmg_) x RES`
+  // (no `transDef`, see `formula.special` below) — while a classic hit
+  // has no such bucket in WR `trans.ts` and cannot gain one from a stray
+  // writer. Both buckets are empty until kits migrate, so this is
+  // `x(1+0)` today; the `multi: 0` listings stay 0 through
+  // `indirectFlat`. CRIT itself is resolved per reaction in
+  // `reaction.ts` (classic reaction-only, Lunar/Stellar standard).
+  ...allTransformativeReactionKeys.map((trans) =>
+    ownBuff.formula.transCrit[trans].add(
+      lunarStellar.has(trans)
+        ? prod(
+            sum(
+              prod(
+                own.trans.multi,
+                own.reaction.transBase,
+                sum(percent(1), own.trans.baseDmg_)
+              ),
+              own.trans.indirectFlat
+            ),
+            own.trans.critMulti,
+            sum(percent(1), own.trans.specialDmg_),
+            enemy.common.postRes
+          )
+        : prod(
+            sum(
+              prod(own.trans.multi, own.reaction.transBase),
+              own.trans.indirectFlat
+            ),
+            own.trans.critMulti,
+            enemy.common.postRes
+          )
     )
   ),
   ownBuff.formula.swirl.add(

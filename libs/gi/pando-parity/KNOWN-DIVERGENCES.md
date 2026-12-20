@@ -90,8 +90,14 @@ not "fix" them by copying sheets:
   listing's own plumbing has since been fixed in stages: the
   `6·EM/(EM+2000)` curve in M3.6a (classic 16 untouched), and in M3.7a the
   WR `special.ts` pipeline — separate `baseDmg_` (coefficient part only)
-  and `specialDmg_` (outside, after CRIT) buckets, scoped flats, and the
-  direct `formula.special` / `customSpecial` hit. What remains is kit
+  and `specialDmg_` (outside, after CRIT) buckets, scoped flats, the
+  direct `formula.special` / `customSpecial` hit, and standard CRIT
+  (`total + variant + resist`, CR clamped 0..1, CD unclamped,
+  `stellarconduct_electro` on the Electro half only; classic stays
+  reaction-only). Standard CRIT is the one M3.7a change that moves real
+  numbers today: Lunar-Charged / Stellar Swirl avg and crit listings now
+  take the trigger's CRIT stats, and artifact CRIT enters their solver
+  graph. What remains is kit
   migration, not plumbing: no kit writes the new buckets yet (the folded
   `baseDmg_` / `specialDmg_` amounts stay in `dmg_`, additive with the EM
   curve, so indirect reads `x(1+0)` and nothing is lost or

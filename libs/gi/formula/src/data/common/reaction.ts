@@ -307,11 +307,13 @@ type TransInfo = {
  * 1.8 whenever anyone else contributed.
  *
  * M3.6a fixed ONLY the indirect EM curve (6·EM/(EM+2000), separate
- * branch below; classic 16 untouched). Deliberately NOT migrated in
- * M3.6 (James, 2026-12-21): standard CRIT (reaction-specific CRIT only,
- * so Lunar-Charged still never CRITs), Reaction Base DMG / Elevation
- * buckets (kits still fold `baseDmg_`/`specialDmg_` into `dmg_`), the
- * direct talent pipeline, and contributor ranking. The kit list is in
+ * branch below; classic 16 untouched). M3.7a (2026-12-21) added the
+ * rest of the WR `special.ts` pipeline — standard CRIT, `baseDmg_` /
+ * `specialDmg_` buckets (WR has no `elevated_`), scoped flats and the
+ * direct `formula.special` hit — but migrated NO kit: kits still fold
+ * `baseDmg_`/`specialDmg_` into `dmg_` and their direct hits are still
+ * `customDmg`, so the new buckets are empty (`x(1+0)`) and contributor
+ * ranking / Polestar remain open. The kit list is in
  * KNOWN-DIVERGENCES.md.
  *
  * The rest is unchanged: Stellar Swirl 0.75 is the unranked initial hit
@@ -522,12 +524,39 @@ const data: TagMapNodeEntries = [
       ['stellarswirl', 1],
     ] as const
   ).map(([trans, multi]) => ownBuff.trans.directMulti[trans].add(multi)),
-  // Transformative CRIT comes only from reaction-specific writers (Nahida
-  // C2 Burning/Bloom/Hyperbloom/Burgeon, Lauma, Yumemizuki Mizuki C6 Swirl,
-  // …), never from the character's own CRIT stats. Lunar/Stellar standard
-  // CRIT is a later migration, not M3.6.
-  ownBuff.trans.critRate_.add(reactionOnly(own.final.critRate_, 'trans', true)),
-  ownBuff.trans.critDMG_.add(reactionOnly(own.final.critDMG_, 'trans', true)),
+  // CRIT, per reaction (M3.7a). Classic transformative keeps
+  // reaction-specific writers only (Nahida C2, Lauma, Yumemizuki Mizuki
+  // C6 Swirl, …), never the character's own CRIT stats. Lunar/Stellar
+  // take standard CRIT, WR `special.ts` verbatim:
+  // `total.critRate_ + <variant>_critRate_ + <resist>_critRate_` (same
+  // for CRIT DMG, plus `stellarconduct_electro_critDMG_` on the Electro
+  // half). In Pando that sum is ONE bare `final` read in `trans` + `ele`
+  // context — untagged, variant, element and variant+element writers are
+  // exactly its subsets, so nothing is added twice and no
+  // `reactionOnly` difference is needed. `name`/`move`/`region`/`amp`/
+  // `cata` are erased because WR reads no move CRIT (a direct skill hit
+  // stamps `move: skill`), no listing-scoped CRIT and no chain-reaction
+  // CRIT into a special hit. CR is clamped 0..1 in
+  // `trans.cappedCritRate_` (`common/index.ts`), CD is not clamped, and
+  // the modes stay non 1 / crit 1+CD / avg 1+clampedCRxCD.
+  ...allTransformativeReactionKeys.flatMap((trans) => {
+    const standard = (read: Read) =>
+      read.withTag({
+        name: null,
+        move: null,
+        region: null,
+        amp: null,
+        cata: null,
+      })
+    const crit = (read: Read) =>
+      lunarStellar.has(trans)
+        ? standard(read)
+        : reactionOnly(read, 'trans', true)
+    return [
+      ownBuff.trans.critRate_[trans].add(crit(own.final.critRate_)),
+      ownBuff.trans.critDMG_[trans].add(crit(own.final.critDMG_)),
+    ]
+  }),
   ownBuff.trans.critMulti.add(
     lookup(own.common.critMode, {
       crit: sum(1, own.trans.critDMG_),

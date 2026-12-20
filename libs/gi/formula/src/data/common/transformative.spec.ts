@@ -25,9 +25,11 @@ import {
  * the live formula checked 2026-12-20, not copied from the implementation:
  * `coeff × levelMulti × (1 + 16·EM/(EM+2000) + Reaction Bonus) × RES`,
  * Genshin Impact Wiki "Damage" / KQM TCL / gcsim (links in `reaction.ts`).
- * Lunar/Stellar listings are only pinned for the shared RES/bonus plumbing
- * and their unchanged coefficients; their own formula (6·EM curve, standard
- * CRIT, base-DMG bucket, contributor ranking) is not modeled yet.
+ * Lunar/Stellar have since gained their own formula in stages (6·EM curve
+ * M3.6a, buckets / standard CRIT / direct pipeline M3.7a, see
+ * special.spec.ts); contributor ranking and kit migration remain open.
+ * Synthetic calcs here carry no base CRIT unless a test adds it, so the
+ * avg-mode goldens below are crit-free by construction.
  */
 const L90 = 1446.8535
 const emBonus = (em: number) => (16 * em) / (em + 2000)
@@ -684,9 +686,15 @@ describe('reaction flat DMG (trans.dmgInc)', () => {
       )
     const ssFlat = hit(on, 'c1Awaiting_stellarswirl_dmgInc')
     expect(ssFlat).toBeGreaterThan(0)
+    // M3.7a standard CRIT: this calc is avg mode, so the Stellar Swirl
+    // delta also takes 1 + clamped CR x CD, read from the graph (base
+    // 5% / 50% here, no variant or Anemo CRIT writer on). Classic Swirl
+    // above stayed reaction-only, hence no such factor there.
+    const cr = on.compute(own.final.critRate_).val as number
+    const cd = on.compute(own.final.critDMG_).val as number
     expect(
       hit(on, 'stellarswirl', 'anemo') - hit(off, 'stellarswirl', 'anemo')
-    ).toBeCloseTo(ssFlat * 0.9, 6)
+    ).toBeCloseTo(ssFlat * 0.9 * (1 + Math.min(1, Math.max(0, cr)) * cd), 6)
     expect(hit(on, 'normal_0')).toBeCloseTo(hit(off, 'normal_0'), 9)
     // C0 with the tick on gains nothing.
     const c0 = solo(char('YumemizukiMizuki', 0), [
@@ -743,8 +751,8 @@ describe('reaction flat DMG (trans.dmgInc)', () => {
  * M2.5b — Lunar-Charged solo convention: 1.8 = 3 x 0.6, locked by James
  * 2026-12-20 (live ranking and what stays unmodeled are in `reaction.ts`
  * and KNOWN-DIVERGENCES.md). These are convention and plumbing goldens,
- * Rewritten in M3.6a: EM expectations use the Lunar/Stellar 6xEM curve;
- * reaction-only CRIT and folded base/special buckets remain known gaps.
+ * Rewritten in M3.6a (6xEM curve) and M3.7a (standard CRIT); the kits'
+ * folded base/special amounts remain a known gap until they migrate.
  */
 describe('Lunar-Charged solo 1.8 (M2.5b)', () => {
   test('coefficient is 3 x 0.6, never the unranked 3', () => {
@@ -826,21 +834,22 @@ describe('Lunar-Charged solo 1.8 (M2.5b)', () => {
     expect(hit(calc, 'burning')).toBeCloseTo(trans(0.25, 500, 0, 0.1), 6)
   })
 
-  test('CRIT: standard CRIT still ignored (M3.6 scope), reaction CRIT plumbing works', () => {
+  test('CRIT: standard CRIT since M3.7a (own + element + variant, clamped)', () => {
     const ownCrit = [
       ownBuff.premod.critRate_.add(0.8),
       ownBuff.premod.critDMG_.add(2),
       ownBuff.premod.critRate_.electro.add(percent(0.15)),
     ]
-    for (const [critMode, x] of [['nonCrit',1],['crit',1],['avg',1]] as const)
+    // WR special.ts: CR = total 80% + resist (Electro) 15% = 95%, CD 200%.
+    for (const [critMode, x] of [['nonCrit',1],['crit',3],['avg',1 + 0.95 * 2]] as const)
       expect(
         hit(
           calcFor({ em: 1000, res: 0.1, critMode, member: ownCrit }),
           'lunarcharged'
         )
       ).toBeCloseTo(ls(1.8, 1000, 0, 0.1) * x, 6)
-    // No kit writes Lunar-Charged reaction CRIT today; a synthetic writer
-    // proves the bucket is connected if one ever appears.
+    // Variant writers add on top, once: CR 95%+50% clamps to 100% in avg,
+    // CD 200%+100% is not clamped. Classic next door still never CRITs.
     const rxnCrit = [
       ...ownCrit,
       ownBuff.premod.critRate_.lunarcharged.add(percent(0.5)),
@@ -851,13 +860,13 @@ describe('Lunar-Charged solo 1.8 (M2.5b)', () => {
         calcFor({ em: 1000, res: 0.1, critMode: 'avg', member: rxnCrit }),
         'lunarcharged'
       )
-    ).toBeCloseTo(ls(1.8, 1000, 0, 0.1) * 1.5, 6)
+    ).toBeCloseTo(ls(1.8, 1000, 0, 0.1) * (1 + 1 * 3), 6)
     expect(
       hit(
         calcFor({ em: 1000, res: 0.1, critMode: 'crit', member: rxnCrit }),
         'lunarcharged'
       )
-    ).toBeCloseTo(ls(1.8, 1000, 0, 0.1) * 2, 6)
+    ).toBeCloseTo(ls(1.8, 1000, 0, 0.1) * 4, 6)
     expect(
       hit(
         calcFor({ em: 1000, res: 0.1, critMode: 'avg', member: rxnCrit }),
@@ -881,8 +890,9 @@ describe('Lunar-Charged solo 1.8 (M2.5b)', () => {
  * M3.6a — Lunar/Stellar indirect formula, live-checked 2026-12-21 (Wiki
  * "Damage", KQM Lunar guide, WR `special.ts`; links in `reaction.ts`):
  * coeff x level x (1 + 6EM/(EM+2000) + Reaction Bonus) x RES for the
- * indirect listing. baseDmg_/specialDmg_/standard CRIT/direct are
- * explicitly out of M3.6 scope (James, 2026-12-21).
+ * indirect listing. M3.7a added the baseDmg_/specialDmg_ buckets,
+ * standard CRIT and the direct pipeline (special.spec.ts); the kits'
+ * folded amounts below are still unmigrated.
  */
 describe('Lunar/Stellar indirect (M3.6a)', () => {
   test.each(lsReactions)('%s EM 0 / 500 / 1000 on 6x curve, not 16x', (name, ele, c) => {
@@ -891,16 +901,18 @@ describe('Lunar/Stellar indirect (M3.6a)', () => {
     // The old classic plumbing at 1000 EM was about double.
     expect(ls(c, 1000, 0, 0.1)).toBeLessThan(trans(c, 1000, 0, 0.1) * 0.6)
   })
-  test('scope: baseDmg_/specialDmg_ still folded in dmg_, standard CRIT ignored', () => {
+  test('scope: kit amounts still folded in dmg_, buckets empty, standard CRIT live', () => {
     // A kit A0/C6 amount today arrives as dmg_.lunarcharged, i.e. additive
-    // with the EM curve. M3.6 pins that known gap instead of migrating it.
+    // with the EM curve, and the M3.7a buckets read x(1+0) until that kit
+    // migrates — nothing lost, nothing double-counted. Standard CRIT is
+    // the only number that moved: 80% / 200%.
     const member = [
       ownBuff.premod.dmg_.lunarcharged.add(percent(0.14)),
       ownBuff.premod.critRate_.add(percent(0.8)),
       ownBuff.premod.critDMG_.add(percent(2)),
     ]
-    for (const critMode of ['crit', 'avg', 'nonCrit'] as const)
-      expect(hit(calcFor({ em: 1000, res: 0.1, critMode, member }), 'lunarcharged')).toBeCloseTo(ls(1.8, 1000, 0.14, 0.1), 6)
+    for (const [critMode, x] of [['crit', 3], ['avg', 1 + 0.8 * 2], ['nonCrit', 1]] as const)
+      expect(hit(calcFor({ em: 1000, res: 0.1, critMode, member }), 'lunarcharged')).toBeCloseTo(ls(1.8, 1000, 0.14, 0.1) * x, 6)
     expect(hit(calcFor({ em: 1000, res: 0.1, member }), 'electrocharged')).toBeCloseTo(trans(2, 1000, 0, 0.1), 6)
   })
   test('no indirect DMG invented for Lunar-Bloom / Stellar-Conduct / Lunar-Crystallize', () => {
