@@ -116,6 +116,9 @@
       "@genshin-optimizer/gi/page-weapons": [
         "./libs/gi/page-weapons/src/index.tsx"
       ],
+      "@genshin-optimizer/gi/pando-page-artifacts": [
+        "./libs/gi/pando-page-artifacts/src/index.tsx"
+      ],
       "@genshin-optimizer/gi/pando-page-optimize": [
         "./libs/gi/pando-page-optimize/src/index.tsx"
       ],

@@ -1,0 +1,18 @@
+{
+  "name": "gi-pando-page-artifacts",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/gi/pando-page-artifacts/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "test": {
+      "executor": "@nx/vitest:test",
+      "outputs": [
+        "{options.reportsDirectory}"
+      ],
+      "options": {
+        "reportsDirectory": "{workspaceRoot}/coverage/libs/gi/pando-page-artifacts"
+      }
+    }
+  }
+}

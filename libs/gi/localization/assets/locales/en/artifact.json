@@ -151,5 +151,32 @@
       "levelRange": "Level must be between 0 and {{max}}.",
       "setSlot": "This set has no piece for this slot."
     }
+  },
+  "pando": {
+    "sort": {
+      "level": "Level",
+      "rarity": "Rarity",
+      "set": "Set",
+      "slot": "Slot",
+      "efficiency": "Current roll value",
+      "mefficiency": "Maximum roll value"
+    },
+    "perPage": "{{n}} per page",
+    "confirmDelete": "Delete this artifact?",
+    "confirmDeleteEquipped": "This artifact is equipped on a character. Delete it anyway?",
+    "excludedNote": "Excluded = excluded in at least one Pando optimization config.",
+    "editorTitle": "Artifact",
+    "save": "Save",
+    "cancel": "Cancel",
+    "lock": "Locked",
+    "invalid": "Invalid artifact: check set, slot, level, main stat and substats (no duplicates, substat must differ from main stat).",
+    "empty": "No artifacts match. Import GOOD in Settings or quick-create a set.",
+    "slotName": {
+      "flower": "Flower",
+      "plume": "Plume",
+      "sands": "Sands",
+      "goblet": "Goblet",
+      "circlet": "Circlet"
+    }
   }
 }

@@ -35,8 +35,19 @@ const PageSettings = lazy(
     }>
 )
 
+const PageArtifacts = lazy(
+  () =>
+    import('@genshin-optimizer/gi/pando-page-artifacts') as unknown as Promise<{
+      default: ComponentType<any>
+    }>
+)
 // M3a: one tiny lazy placeholder chunk for routes landing in M3b-d.
-const ComingSoon = lazy(() => import('./ComingSoon.js'))
+const ComingSoon = lazy(
+  () =>
+    import('./ComingSoon.js') as unknown as Promise<{
+      default: ComponentType<{ tab: string }>
+    }>
+)
 
 setDebugMode(isDev)
 
@@ -103,7 +114,7 @@ function Content() {
           <Routes>
             <Route index element={<Navigate to="/optimize" replace />} />
             <Route path="/optimize/:characterKey?" element={<PageOptimize />} />
-            <Route path="/artifacts" element={<ComingSoon tab="artifacts" />} />
+            <Route path="/artifacts" element={<PageArtifacts />} />
             <Route path="/weapons" element={<ComingSoon tab="weapons" />} />
             <Route
               path="/characters"

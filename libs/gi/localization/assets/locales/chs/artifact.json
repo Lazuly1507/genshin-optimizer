@@ -119,5 +119,32 @@
       "levelRange": "等级须在 0–{{max}} 之间。",
       "setSlot": "该套装没有此部位。"
     }
+  },
+  "pando": {
+    "sort": {
+      "level": "等级",
+      "rarity": "稀有度",
+      "set": "套装",
+      "slot": "部位",
+      "efficiency": "当前副词条评分",
+      "mefficiency": "最高副词条评分"
+    },
+    "perPage": "每页 {{n}} 件",
+    "confirmDelete": "删除这件圣遗物？",
+    "confirmDeleteEquipped": "这件圣遗物正被角色装备。仍要删除吗？",
+    "excludedNote": "已排除 = 在至少一个 Pando 优化配置中被排除。",
+    "editorTitle": "圣遗物",
+    "save": "保存",
+    "cancel": "取消",
+    "lock": "已锁定",
+    "invalid": "圣遗物无效：请检查套装、部位、等级、主词条和副词条（不能重复，副词条须与主词条不同）。",
+    "empty": "没有匹配的圣遗物。在设置中导入 GOOD，或快速创建一套。",
+    "slotName": {
+      "flower": "生之花",
+      "plume": "死之羽",
+      "sands": "时之沙",
+      "goblet": "空之杯",
+      "circlet": "理之冠"
+    }
   }
 }

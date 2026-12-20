@@ -131,5 +131,32 @@
       "levelRange": "Cấp độ phải trong khoảng 0–{{max}}.",
       "setSlot": "Bộ này không có món ở vị trí này."
     }
+  },
+  "pando": {
+    "sort": {
+      "level": "Cấp",
+      "rarity": "Độ hiếm",
+      "set": "Bộ",
+      "slot": "Vị trí",
+      "efficiency": "Chất lượng dòng phụ hiện tại",
+      "mefficiency": "Chất lượng dòng phụ tối đa"
+    },
+    "perPage": "{{n}} món/trang",
+    "confirmDelete": "Xóa thánh di vật này?",
+    "confirmDeleteEquipped": "Món này đang được nhân vật mặc. Vẫn xóa?",
+    "excludedNote": "Loại trừ = bị loại trừ trong ít nhất một cấu hình tối ưu Pando.",
+    "editorTitle": "Thánh di vật",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "lock": "Đã khóa",
+    "invalid": "Thánh di vật không hợp lệ: kiểm tra bộ, vị trí, cấp, dòng chính và dòng phụ (không trùng nhau, dòng phụ khác dòng chính).",
+    "empty": "Không có món nào khớp. Nhập GOOD ở Cài Đặt hoặc tạo nhanh một bộ.",
+    "slotName": {
+      "flower": "Hoa",
+      "plume": "Lông Vũ",
+      "sands": "Đồng Hồ",
+      "goblet": "Ly",
+      "circlet": "Mũ"
+    }
   }
 }
