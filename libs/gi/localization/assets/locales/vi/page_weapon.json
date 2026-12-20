@@ -17,5 +17,30 @@
   "subheadings": {
     "general": "Tổng Quan",
     "inventory": "Túi"
+  },
+  "pando": {
+    "quickCreate": "Tạo nhanh vũ khí",
+    "filter": "Lọc vũ khí",
+    "lockFilter": "Khóa",
+    "equipFilter": "Trang bị",
+    "lock": {
+      "all": "Tất cả",
+      "locked": "Đã khóa",
+      "unlocked": "Chưa khóa"
+    },
+    "equip": {
+      "all": "Tất cả",
+      "equipped": "Đang có người cầm",
+      "inventory": "Trong kho"
+    },
+    "sort": {
+      "rarity": "Độ hiếm",
+      "level": "Cấp",
+      "refinement": "Tinh luyện",
+      "name": "Tên"
+    },
+    "perPage": "{{n}} vũ khí/trang",
+    "cantDeleteEquipped": "Không xóa được {{value}}: đang là vũ khí nhân vật cầm. Cho nhân vật cầm vũ khí cùng loại khác trước rồi mới xóa.",
+    "empty": "Không có vũ khí nào khớp. Nhập GOOD ở Cài Đặt hoặc tạo nhanh một vũ khí."
   }
 }

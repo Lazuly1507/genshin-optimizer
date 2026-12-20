@@ -3,5 +3,31 @@
   "edit": "编辑武器",
   "weaponName": "武器名称",
   "removeWeapon": "你确定要移除{{value}}吗？",
-  "addWeapon": "添加新武器"
+  "addWeapon": "添加新武器",
+  "cantDeleteLock": "武器已锁定，无法删除",
+  "pando": {
+    "quickCreate": "快速创建武器",
+    "filter": "武器筛选",
+    "lockFilter": "锁定",
+    "equipFilter": "装备状态",
+    "lock": {
+      "all": "全部",
+      "locked": "已锁定",
+      "unlocked": "未锁定"
+    },
+    "equip": {
+      "all": "全部",
+      "equipped": "已装备",
+      "inventory": "在背包中"
+    },
+    "sort": {
+      "rarity": "稀有度",
+      "level": "等级",
+      "refinement": "精炼",
+      "name": "名称"
+    },
+    "perPage": "每页 {{n}} 件武器",
+    "cantDeleteEquipped": "无法删除 {{value}}：角色正在装备它。请先换上同类型的其他武器再删除。",
+    "empty": "没有符合的武器。请在设置中导入 GOOD，或快速创建一件武器。"
+  }
 }

@@ -125,6 +125,9 @@
       "@genshin-optimizer/gi/pando-page-settings": [
         "./libs/gi/pando-page-settings/src/index.tsx"
       ],
+      "@genshin-optimizer/gi/pando-page-weapons": [
+        "./libs/gi/pando-page-weapons/src/index.tsx"
+      ],
       "@genshin-optimizer/gi/pando-parity": [
         "./libs/gi/pando-parity/src/index.ts"
       ],

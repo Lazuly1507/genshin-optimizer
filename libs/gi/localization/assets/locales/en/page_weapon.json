@@ -28,5 +28,30 @@
     "bow": "Bow",
     "catalyst": "Catalyst"
   },
-  "tcBuild": "TC Build"
+  "tcBuild": "TC Build",
+  "pando": {
+    "quickCreate": "Quick Create Weapon",
+    "filter": "Weapon Filter",
+    "lockFilter": "Lock",
+    "equipFilter": "Equipped",
+    "lock": {
+      "all": "All",
+      "locked": "Locked",
+      "unlocked": "Unlocked"
+    },
+    "equip": {
+      "all": "All",
+      "equipped": "Equipped",
+      "inventory": "In inventory"
+    },
+    "sort": {
+      "rarity": "Rarity",
+      "level": "Level",
+      "refinement": "Refinement",
+      "name": "Name"
+    },
+    "perPage": "{{n}} weapons/page",
+    "cantDeleteEquipped": "Cannot delete {{value}}: a character is holding it. Equip another weapon of the same type first, then delete it.",
+    "empty": "No weapons match. Import GOOD in Settings or quick-create a weapon."
+  }
 }
