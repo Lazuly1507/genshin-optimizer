@@ -17,7 +17,7 @@ import {
   sum,
   sumfrac,
 } from '@genshin-optimizer/pando/engine'
-import type { TagMapNodeEntries } from '../util'
+import type { Read, TagMapNodeEntries } from '../util'
 import { own, ownBuff, percent } from '../util'
 
 const transLvlMultis = [
@@ -211,12 +211,59 @@ const cryLvlMultis = [
 const {
   final: { eleMas },
   char: { lvl },
-  reaction: { ampBase, cataBase, bonus },
+  reaction: { ampBase, cataBase },
 } = own
 
-function eleMasMulti(a: number, b: number): NumNode {
-  return sum(percent(1), prod(a, sumfrac(eleMas, b)), bonus)
+/**
+ * Reaction-only part of a stat whose kit writers are tagged with a reaction
+ * dimension (`premod.dmg_.swirl`, `premod.dmg_.vaporize`,
+ * `premod.critRate_.bloom`, …).
+ *
+ * A plain read in reaction context would also gather every untagged entry
+ * (Brave Heart's all-DMG%, the character's own CRIT Rate, …) and, with `ele`
+ * in context, elemental DMG% — none of which belong in a reaction bucket.
+ * Pando has no "only entries carrying this dimension" gather, so isolate by
+ * difference: the read that keeps `dim` from the context minus the same read
+ * with `dim` erased (`null` removes a category when tags combine). The
+ * second gather is a subset of the first, so the difference is exactly the
+ * entries tagged with the context's `dim` value. `name`/`move`/`region` and
+ * the other reaction dimensions are erased in both reads: a Swirl context
+ * can carry `trans` + `amp` + `cata` at once (chain reaction), and each
+ * bucket must see only its own writers. This is also why there is no single
+ * `reaction.bonus` node feeding every formula.
+ *
+ * `keepEle` is for transformative CRIT, where a writer may be element-scoped
+ * (`critDMG_.stellarconduct.electro`); elemental CRIT writers then appear in
+ * both reads and cancel. Reaction DMG% writers are never element-scoped, so
+ * `ele` is erased there and the solver never sees the goblet variable.
+ * Known cost: untagged dynamic CRIT stats appear in both CRIT reads and
+ * cancel numerically, which only widens the prune bound of a `transCrit`
+ * target; it cannot change the computed value.
+ */
+function reactionOnly(
+  read: Read,
+  dim: 'trans' | 'amp' | 'cata',
+  keepEle = false
+): NumNode {
+  const erase = {
+    name: null,
+    move: null,
+    region: null,
+    trans: null,
+    amp: null,
+    cata: null,
+    ...(keepEle ? {} : { ele: null }),
+  }
+  const { [dim]: _kept, ...eraseOthers } = erase
+  return sum(read.withTag(eraseOthers), prod(-1, read.withTag(erase)))
 }
+
+/** `1 + EM bonus + Reaction Bonus` for the reaction in context. */
+function eleMasMulti(a: number, b: number, bonus?: NumNode): NumNode {
+  return sum(percent(1), prod(a, sumfrac(eleMas, b)), ...(bonus ? [bonus] : []))
+}
+const reactionDmgBonus = (dim: 'trans' | 'amp' | 'cata') =>
+  reactionOnly(own.final.dmg_, dim)
 
 const _crystallizeHit = prod(
   subscript(lvl, cryLvlMultis),
@@ -229,21 +276,49 @@ type TransInfo = {
   triggeredBy: ElementWithPhyKey[]
   variants: ElementWithPhyKey[]
 }
+/**
+ * Base reaction coefficients, live-checked 2026-12-20 (root `AGENTS.md`
+ * rule 11; beta 7.3.50 data untouched). Genshin Impact Wiki "Damage"
+ * (https://genshin-impact.fandom.com/wiki/Damage, crawled 2026-12-20; its
+ * change history dates the Overloaded 2→2.75, Electro-Charged 1.2→2,
+ * Superconduct 0.5→1.5 and Shatter 1.5→3 raises to Version 5.2), KQM TCL
+ * (https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions)
+ * and gcsim (https://github.com/genshinsim/gcsim/pull/2275) agree with each
+ * other and with the frozen WR oracle (`libs/gi/keymap` `transformativeReactions`)
+ * on all nine classic transformative reactions and on the structure
+ * `coeff × levelMulti × (1 + 16·EM/(EM+2000) + Reaction Bonus) × RES`,
+ * ignoring DEF and ordinary DMG Bonus, CRIT only from reaction-specific
+ * sources. Reaction Bonus is additive with the EM bonus (e.g. Viridescent
+ * Venerer's 60% Swirl DMG, https://genshin-impact.fandom.com/wiki/Viridescent_Venerer).
+ *
+ * Lunar/Stellar are NOT classic transformative and are not re-modeled here:
+ * the Wiki gives them a 6·EM/(EM+2000) EM bonus, the contributor's standard
+ * CRIT stats, a separate Reaction Base DMG Bonus bucket, and indirect DMG
+ * ranked across contributors (highest ×0.6, 2nd ×0.3, 3rd/4th ×0.05).
+ * Indirect Lunar-Charged is coefficient 3 per contributor, so the 1.8 below
+ * is exactly the solo-highest value (3 × 0.6) while WR lists the unranked 3;
+ * Stellar Swirl 0.75 is the unranked initial hit (vortex 2 / 3 missing),
+ * Lunar-Crystallize 1.6 is still 0 here, and Lunar-Bloom / Stellar-Conduct
+ * have no indirect DMG at all. These listings only inherit the RES /
+ * Reaction Bonus / reaction-CRIT plumbing below; picking the individual vs
+ * solo convention and the missing buckets is a separate milestone, so do
+ * not read their numbers as verified.
+ */
 const transInfo: Record<TransformativeReactionKey, TransInfo> = {
   overloaded: {
-    multi: 2,
+    multi: 2.75,
     canCrit: false,
     triggeredBy: ['pyro'],
     variants: ['pyro'],
   },
   shattered: {
-    multi: 1.5,
+    multi: 3,
     canCrit: false,
     triggeredBy: ['physical'],
     variants: ['physical'],
   },
   electrocharged: {
-    multi: 1.2,
+    multi: 2,
     canCrit: false,
     triggeredBy: ['electro'],
     variants: ['electro'],
@@ -255,7 +330,7 @@ const transInfo: Record<TransformativeReactionKey, TransInfo> = {
     variants: ['electro'],
   },
   superconduct: {
-    multi: 0.5,
+    multi: 1.5,
     canCrit: false,
     triggeredBy: ['cryo'],
     variants: ['cryo'],
@@ -344,13 +419,19 @@ function trigger(
 }
 
 const data: TagMapNodeEntries = [
-  ownBuff.reaction.ampBase.add(eleMasMulti(25 / 9, 1400)),
+  // Amplifying / Catalyze / transformative EM curves, each plus only its own
+  // Reaction Bonus writers (Crimson Witch Vaporize/Melt, Thundering Fury
+  // Aggravate, Baizhu, Mona C1, …). Catalyze stays a flat additive term in
+  // `dmg.out`; it is not a transformative hit and takes no RES of its own.
+  ownBuff.reaction.ampBase.add(
+    eleMasMulti(25 / 9, 1400, reactionDmgBonus('amp'))
+  ),
   ownBuff.reaction.ampMulti.melt.cryo.add(prod(1.5, ampBase)),
   ownBuff.reaction.ampMulti.melt.pyro.add(prod(2.0, ampBase)),
   ownBuff.reaction.ampMulti.vaporize.pyro.add(prod(1.5, ampBase)),
   ownBuff.reaction.ampMulti.vaporize.hydro.add(prod(2.0, ampBase)),
 
-  ownBuff.reaction.cataBase.add(eleMasMulti(5, 1200)),
+  ownBuff.reaction.cataBase.add(eleMasMulti(5, 1200, reactionDmgBonus('cata'))),
   ownBuff.reaction.cataAddi.spread.dendro.add(
     prod(subscript(own.char.lvl, transLvlMultis), 1.25, cataBase)
   ),
@@ -359,8 +440,16 @@ const data: TagMapNodeEntries = [
   ),
 
   ownBuff.reaction.transBase.add(
-    prod(subscript(lvl, transLvlMultis), eleMasMulti(16, 2000))
+    prod(
+      subscript(lvl, transLvlMultis),
+      eleMasMulti(16, 2000, reactionDmgBonus('trans'))
+    )
   ),
+  // Transformative CRIT comes only from reaction-specific writers (Nahida
+  // C2 Burning/Bloom/Hyperbloom/Burgeon, Lauma, Yumemizuki Mizuki C6 Swirl,
+  // …), never from the character's own CRIT stats.
+  ownBuff.trans.critRate_.add(reactionOnly(own.final.critRate_, 'trans', true)),
+  ownBuff.trans.critDMG_.add(reactionOnly(own.final.critDMG_, 'trans', true)),
   ownBuff.trans.critMulti.add(
     lookup(own.common.critMode, {
       crit: sum(1, own.trans.critDMG_),

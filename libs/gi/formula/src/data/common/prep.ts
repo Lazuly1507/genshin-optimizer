@@ -31,10 +31,21 @@ const data: TagMapNodeEntries = [
   ownBuff.formula.param.add(own.formula.base),
 
   // Transformative reactions
-  // `prep.trans` and `prep.ele` are fixed on `trans`, `transCrit`, and `swirl`
-  ownBuff.formula.trans.add(prod(own.trans.multi, own.reaction.transBase)),
+  // `prep.trans` and `prep.ele` are fixed on `trans`, `transCrit`, and `swirl`.
+  // `ele` is the element the reaction deals (see `transInfo.variants`), so
+  // `postRes` is that element's RES multiplier, shred included; DEF and
+  // ordinary DMG Bonus never apply. Coefficients, EM curve, Reaction Bonus
+  // and reaction CRIT live in `reaction.ts`.
+  ownBuff.formula.trans.add(
+    prod(own.trans.multi, own.reaction.transBase, enemy.common.postRes)
+  ),
   ownBuff.formula.transCrit.add(
-    prod(own.trans.multi, own.reaction.transBase, own.trans.critMulti)
+    prod(
+      own.trans.multi,
+      own.reaction.transBase,
+      own.trans.critMulti,
+      enemy.common.postRes
+    )
   ),
   ownBuff.formula.swirl.add(
     dynTag(
@@ -43,6 +54,9 @@ const data: TagMapNodeEntries = [
           prod(own.trans.multi, own.reaction.transBase),
           own.reaction.cataAddi
         ),
+        // Swirl CRIT only from reaction writers (Yumemizuki Mizuki C6);
+        // 1 when there are none, in every crit mode.
+        own.trans.critMulti,
         enemy.common.postRes,
         own.reaction.ampMulti
       ),

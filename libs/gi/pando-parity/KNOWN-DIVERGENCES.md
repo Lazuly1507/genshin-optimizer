@@ -34,6 +34,38 @@ Pando bugs: parity expectations must allowlist them, and no independent
 multiplier may be invented where the text does not state "X% of original
 DMG".
 
+## Reactions after M1.6a (2026-12-20)
+
+Classic transformative DMG in Pando now follows the live formula checked
+against the Genshin Impact Wiki, KQM TCL and gcsim (links and date in
+`libs/gi/formula/src/data/common/reaction.ts`), which agrees with the WR
+oracle coefficients: Overloaded 2.75, Shattered 3, Electro-Charged 2,
+Superconduct 1.5, Swirl 0.6, Burning 0.25, Bloom 2, Burgeon/Hyperbloom 3,
+times level multiplier, `1 + 16·EM/(EM+2000) + Reaction Bonus`, the RES
+multiplier of the element dealt, and reaction-specific CRIT only.
+Amplifying and Catalyze bonuses are connected the same way. Remaining,
+deliberate gaps — a parity assert on reaction hits must allowlist these,
+not "fix" them by copying sheets:
+
+- **Flat Reaction Additive Base DMG Bonus** (`*_dmgInc` in WR) has no Pando
+  tag yet: Lauma's Pale Hymn Bloom/Hyperbloom/Burgeon flat and Yumemizuki
+  Mizuki C1 Swirl flat are display params only, so those hits are low when
+  the ticks are on.
+- **WR `transDef`** is a `frac` that is approximately, not exactly, 1;
+  Pando ignores DEF exactly, as the live formula does.
+- **Lunar/Stellar are not re-modeled.** Live indirect DMG uses a
+  `6·EM/(EM+2000)` curve, the contributor's standard CRIT, a separate
+  Reaction Base DMG Bonus bucket (Pando kits fold `baseDmg_` /
+  `specialDmg_` into `dmg_`), and contributor ranking (highest ×0.6,
+  2nd ×0.3, 3rd/4th ×0.05); direct talent hits still go through ordinary
+  `customDmg`. Lunar-Charged stays 1.8 in Pando, which is the solo-highest
+  value of the live coefficient 3 (3 × 0.6), while WR lists the unranked 3;
+  Stellar Swirl 0.75 is the unranked initial hit (vortex 2 / 3 missing),
+  Lunar-Crystallize (live 1.6) is still 0, and Lunar-Bloom /
+  Stellar-Conduct have no indirect DMG. M1.6a only gave these listings the
+  shared RES / Reaction Bonus / reaction-CRIT plumbing; the individual vs
+  solo convention is James's call for a later milestone.
+
 ## What parity may claim
 
 - **Top-1** from the WR/sheets side is trustworthy. **Top-5/10 across
