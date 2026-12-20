@@ -1,13 +1,8 @@
 import {
   allArtifactSlotKeys,
   allSubstatKeys,
-  artMaxLevel,
-  artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
-import { validateArtifact } from '@genshin-optimizer/gi/db'
-import type { IArtifact } from '@genshin-optimizer/gi/good'
-import { getArtSetStat } from '@genshin-optimizer/gi/stats'
 import { getArtifactEfficiency } from '@genshin-optimizer/gi/util'
 
 export const pandoArtifactSortKeys = [
@@ -59,19 +54,4 @@ export function sortArtifacts(
  * would silently clamp/drop are checked up front, then the real
  * `validateArtifact` (Zod GOOD schema + db rules) has the last word.
  */
-export function validateDraft(draft: IArtifact): IArtifact | undefined {
-  const stat = getArtSetStat(draft.setKey)
-  if (!stat.slots.includes(draft.slotKey)) return undefined
-  if (!stat.rarities.includes(draft.rarity)) return undefined
-  if (draft.level < 0 || draft.level > artMaxLevel[draft.rarity])
-    return undefined
-  if (!artSlotMainKeys[draft.slotKey].includes(draft.mainStatKey))
-    return undefined
-  const subs = draft.substats.filter((s) => s.key)
-  if (subs.some((s) => !Number.isFinite(s.value) || s.value <= 0))
-    return undefined
-  const keys = subs.map((s) => s.key)
-  if (new Set(keys).size !== keys.length) return undefined
-  if (keys.includes(draft.mainStatKey as never)) return undefined
-  return validateArtifact(draft)
-}
+export { validateArtifactDraft as validateDraft } from '@genshin-optimizer/gi/db'

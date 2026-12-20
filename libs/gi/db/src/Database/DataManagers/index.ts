@@ -1,5 +1,9 @@
 import type { ICachedArtifact, ICachedSubstat } from './ArtifactDataManager'
-import { cachedArtifact, validateArtifact } from './ArtifactDataManager'
+import {
+  cachedArtifact,
+  validateArtifact,
+  validateArtifactDraft,
+} from './ArtifactDataManager'
 import type { BuildTc, BuildTcArtifactSlot } from './BuildTcDataManager'
 import { initCharTC, toBuildTc } from './BuildTcDataManager'
 import type { ICachedCharacter } from './CharacterDataManager'
@@ -169,5 +173,6 @@ export {
   pandoTeamSrcKeys,
   toBuildTc,
   validateArtifact,
+  validateArtifactDraft,
   validateCustomMultiTarget,
 }

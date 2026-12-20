@@ -23,7 +23,7 @@ import {
 } from '@genshin-optimizer/gi/schema'
 import {
   ArtifactCard,
-  ArtifactEditor,
+  ArtifactEditorSlim,
   ArtifactFilterDisplay,
 } from '@genshin-optimizer/gi/ui'
 import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
@@ -140,15 +140,14 @@ export function PandoArtifactSwapModal({
       containerProps={{ maxWidth: 'xl' }}
     >
       <CardThemed>
-        <Suspense fallback={false}>
-          <ArtifactEditor
-            artifactIdToEdit={showEditor ? 'new' : ''}
-            cancelEdit={onHideEditor}
-            allowUpload
-            allowEmpty
-            fixedSlotKey={filterOption.slotKeys[0]}
-          />
-        </Suspense>
+        {/* M3e: slim editor, no OCR in /optimize (Scanner page owns
+            OCR). A freshly created piece becomes the selection. */}
+        <ArtifactEditorSlim
+          artifactId={showEditor ? 'new' : undefined}
+          onClose={onHideEditor}
+          fixedSlotKey={filterOption.slotKeys[0]}
+          onSaved={setSwapArtId}
+        />
         <CardContent
           sx={{
             py: 1,

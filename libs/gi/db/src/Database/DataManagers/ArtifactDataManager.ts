@@ -666,3 +666,30 @@ export function validateArtifact(
     unactivatedSubstats: finalUnactivated,
   }
 }
+
+/**
+ * Strict editor-draft validation (M3b, moved to gi/db in M3e so the slim
+ * editor can live in gi/ui): unlike `validateArtifact` it never silently
+ * repairs the main stat, and rejects duplicate/non-positive substats.
+ */
+export function validateArtifactDraft(draft: IArtifact): IArtifact | undefined {
+  const stat = allStats.art.data[draft.setKey]
+  if (!stat) return undefined
+  if (!stat.slots.includes(draft.slotKey)) return undefined
+  if (!stat.rarities.includes(draft.rarity)) return undefined
+  if (draft.level < 0 || draft.level > artMaxLevel[draft.rarity])
+    return undefined
+  if (
+    !(artSlotMainKeys[draft.slotKey] as unknown as MainStatKey[]).includes(
+      draft.mainStatKey
+    )
+  )
+    return undefined
+  const subs = draft.substats.filter((s) => s.key)
+  if (subs.some((s) => !Number.isFinite(s.value) || s.value <= 0))
+    return undefined
+  const keys = subs.map((s) => s.key)
+  if (new Set(keys).size !== keys.length) return undefined
+  if (keys.includes(draft.mainStatKey as never)) return undefined
+  return validateArtifact(draft)
+}

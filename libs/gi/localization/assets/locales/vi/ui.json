@@ -86,6 +86,51 @@
     "teamBuff": "đội"
   },
   "compareTo": "So với",
-  "comingSoon": "Trang này sẽ được làm ở bước M3 sau. Dữ liệu của bạn đã nằm trong DB và dùng được ngay ở /optimize.",
-  "scannerHint": "Scanner / OCR sẽ đi cùng Công Cụ ở bước M3 sau."
+  "pandoScanner": {
+    "intro": "Quét ảnh chụp thẻ thánh di vật ngay trong trình duyệt (OCR), rồi duyệt từng món trước khi lưu. Không có gì được lưu tự động.",
+    "howto": "Chụp màn hình thẻ thánh di vật trong game (thấy đủ tên bộ, chỉ số chính và dòng phụ, chữ tiếng Anh cho kết quả tốt nhất), chọn một hoặc nhiều ảnh. OCR chỉ được tải khi bạn chọn ảnh; lần quét đầu cần mạng để tải bộ máy OCR. Sai sót là bình thường — hãy kiểm tra lại từng món ở bước duyệt.",
+    "pick": "Chọn ảnh để quét",
+    "loadingOcr": "Đang tải bộ máy OCR…",
+    "error": "Không tải được bộ máy OCR. Kiểm tra mạng rồi thử lại, hoặc dùng scanner ngoài rồi nhập file GOOD.",
+    "status": "Đang quét: {{scanning}} · Chờ: {{waiting}} · Xong, chờ duyệt: {{done}} · Đã lưu: {{saved}}",
+    "reviewHint": "Mở bản quét để kiểm tra và sửa trước khi lưu vào kho.",
+    "review": "Duyệt và lưu",
+    "skip": "Bỏ qua",
+    "externalTitle": "Scanner toàn kho (bên ngoài)",
+    "externalHint": "Để quét cả kho nhân vật / vũ khí / thánh di vật một lần, dùng một scanner dưới đây, xuất file GOOD rồi nhập ở Cài Đặt. Các công cụ này không nằm trong trang này.",
+    "importGood": "Nhập file GOOD ở Cài Đặt"
+  },
+  "pandoTools": {
+    "intro": "Các cách đưa dữ liệu vào và những việc nên làm quanh kho của bạn. Mỗi thẻ dẫn tới đúng trang làm việc đó.",
+    "good": {
+      "title": "Nhập file GOOD",
+      "body": "Cách nhanh và chính xác nhất: nhập file GOOD (JSON) từ scanner hoặc từ bản xuất cũ, hoặc dán thẳng JSON. Nhập vào đúng ô dữ liệu bạn đang dùng và xem tóm tắt gộp trước khi xác nhận.",
+      "action": "Tới Cài Đặt"
+    },
+    "scanner": {
+      "title": "Quét ảnh thánh di vật",
+      "body": "OCR từng ảnh chụp thẻ thánh di vật ngay trong trình duyệt, duyệt từng món trước khi lưu. Hợp khi chỉ thêm vài món mới.",
+      "action": "Mở Scanner"
+    },
+    "manual": {
+      "title": "Tạo nhanh bằng tay",
+      "body": "Thánh di vật, vũ khí và nhân vật đều có nút tạo nhanh trên trang của chúng, không cần file hay ảnh.",
+      "action": "Tới Thánh Di Vật"
+    },
+    "backup": {
+      "title": "Sao lưu dữ liệu",
+      "body": "Dữ liệu nằm trong trình duyệt này. Hãy xuất file GOOD định kỳ, nhất là trước khi nhập gộp hoặc đổi máy / trình duyệt.",
+      "action": "Xuất ở Cài Đặt"
+    },
+    "beta": {
+      "title": "Dữ liệu beta",
+      "body": "Nội dung beta (Unreleased) bật sẵn và có nhãn Beta. Tắt hoặc bật hàng loạt ở Cài Đặt; tắt đi thì số liệu chính thức được khôi phục.",
+      "action": "Tới Cài Đặt"
+    },
+    "optimize": {
+      "title": "Tối ưu",
+      "body": "Kho đã sẵn sàng thì dựng đội, chọn mục tiêu (kể cả Multi-Opt nhiều mục tiêu) và tạo build.",
+      "action": "Mở Tối Ưu"
+    }
+  }
 }

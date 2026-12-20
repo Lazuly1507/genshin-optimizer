@@ -12,10 +12,10 @@ import {
   artMaxLevel,
   artSlotMainKeys,
 } from '@genshin-optimizer/gi/consts'
+import { validateArtifactDraft } from '@genshin-optimizer/gi/db'
 import { useDatabase } from '@genshin-optimizer/gi/db-ui'
 import type { IArtifact } from '@genshin-optimizer/gi/good'
 import { getArtSetStat } from '@genshin-optimizer/gi/stats'
-import { ArtifactSetAutocomplete } from '@genshin-optimizer/gi/ui'
 import {
   Alert,
   Box,
@@ -32,14 +32,16 @@ import {
 } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { validateDraft } from './logic'
+import { ArtifactSetAutocomplete } from './ArtifactSetAutocomplete'
 
 /**
- * M3b slim Pando editor. The legacy `ArtifactEditor` cannot be reused:
- * it statically imports `gi/art-scanner` + `tesseract.js` (OCR) and its
- * upload images. This covers create/edit of one artifact; OCR lands
- * with Tools/Scanner. Location changes stay on the card, where
- * `gi/db` swaps the previously equipped piece safely.
+ * Slim Pando editor (M3b; moved to gi/ui in M3e so /optimize, the
+ * artifacts page and the Scanner share it). The legacy `ArtifactEditor`
+ * statically imports `gi/art-scanner` + `tesseract.js` (OCR) and its
+ * upload images, which used to ride into the /optimize first load; OCR
+ * now loads only on the Scanner page and hands its result in as
+ * `scannedDraft`. Location changes stay on the card, where `gi/db`
+ * swaps the previously equipped piece safely.
  */
 const emptySubs = () =>
   Array.from({ length: 4 }, () => ({ key: '' as SubstatKey | '', value: 0 }))
@@ -65,10 +67,18 @@ function initialDraft(): IArtifact {
 export function ArtifactEditorSlim({
   artifactId,
   onClose,
+  fixedSlotKey,
+  scannedDraft,
+  onSaved,
 }: {
   /** undefined = closed, 'new' = create, otherwise edit that id */
   artifactId?: string
   onClose: () => void
+  /** Create-only: preset and lock the slot (swap modal). */
+  fixedSlotKey?: ArtifactSlotKey
+  /** Create-only: OCR result to review before saving (Scanner). */
+  scannedDraft?: IArtifact
+  onSaved?: (id: string) => void
 }) {
   const database = useDatabase()
   if (!artifactId) return null
@@ -78,6 +88,8 @@ export function ArtifactEditorSlim({
     <EditorForm
       key={artifactId}
       artifactId={artifactId}
+      fixedSlotKey={existing ? undefined : fixedSlotKey}
+      onSaved={onSaved}
       initial={
         existing
           ? {
@@ -93,7 +105,29 @@ export function ArtifactEditorSlim({
               location: existing.location ?? '',
               lock: existing.lock,
             }
-          : initialDraft()
+          : scannedDraft
+            ? {
+                ...scannedDraft,
+                location: '',
+                substats: [
+                  ...scannedDraft.substats.map(({ key, value }) => ({
+                    key,
+                    value,
+                  })),
+                  ...emptySubs(),
+                ].slice(0, 4),
+              }
+            : fixedSlotKey
+              ? {
+                  ...initialDraft(),
+                  slotKey: fixedSlotKey,
+                  mainStatKey: artSlotMainKeys[fixedSlotKey][0],
+                  // default subs must not collide with the main stat
+                  substats: initialDraft().substats.filter(
+                    (sub) => sub.key !== artSlotMainKeys[fixedSlotKey][0]
+                  ),
+                }
+              : initialDraft()
       }
       onClose={onClose}
     />
@@ -104,10 +138,14 @@ function EditorForm({
   artifactId,
   initial,
   onClose,
+  fixedSlotKey,
+  onSaved,
 }: {
   artifactId: string
   initial: IArtifact
   onClose: () => void
+  fixedSlotKey?: ArtifactSlotKey
+  onSaved?: (id: string) => void
 }) {
   const { t } = useTranslation(['artifact', 'statKey_gen'])
   const database = useDatabase()
@@ -121,9 +159,9 @@ function EditorForm({
   const changeSlot = (slotKey: ArtifactSlotKey) =>
     patch({ slotKey, mainStatKey: artSlotMainKeys[slotKey][0] })
   const save = () => {
-    const valid = validateDraft(draft)
+    const valid = validateArtifactDraft(draft)
     if (!valid) return setError(true)
-    if (artifactId === 'new') database.arts.new(valid)
+    if (artifactId === 'new') onSaved?.(database.arts.new(valid))
     else
       database.arts.set(artifactId, {
         ...valid,
@@ -131,6 +169,7 @@ function EditorForm({
         // unequip and let the card re-equip (db swap) explicitly.
         location: valid.slotKey === initial.slotKey ? valid.location : '',
       })
+    if (artifactId !== 'new') onSaved?.(artifactId)
     onClose()
   }
   return (
@@ -148,9 +187,11 @@ function EditorForm({
               if (!key) return
               const s = getArtSetStat(key)
               const rarity = Math.max(...s.rarities) as ArtifactRarity
-              const slotKey = s.slots.includes(draft.slotKey)
-                ? draft.slotKey
-                : s.slots[0]
+              const slotKey = fixedSlotKey
+                ? fixedSlotKey
+                : s.slots.includes(draft.slotKey)
+                  ? draft.slotKey
+                  : s.slots[0]
               patch({
                 setKey: key,
                 rarity,
@@ -170,10 +211,11 @@ function EditorForm({
               <Select
                 label={t('artifact:pando.sort.slot')}
                 value={draft.slotKey}
+                disabled={!!fixedSlotKey}
                 onChange={(e) => changeSlot(e.target.value as ArtifactSlotKey)}
               >
                 {allArtifactSlotKeys
-                  .filter((s) => stat.slots.includes(s))
+                  .filter((s) => stat.slots.includes(s) || s === draft.slotKey)
                   .map((s) => (
                     <MenuItem key={s} value={s}>
                       {t(`artifact:pando.slotName.${s}`)}

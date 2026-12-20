@@ -1,4 +1,5 @@
 export * from './ArtifactCard'
+export * from './ArtifactEditorSlim'
 export * from './ArtifactCardNano'
 export * from './ArtifactCardPico'
 export * from './ArtifactFilterDisplay'

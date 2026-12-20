@@ -12,7 +12,7 @@ import { getCharStat } from '@genshin-optimizer/gi/stats'
 import { SlotIcon } from '@genshin-optimizer/gi/svgicons'
 import {
   ArtifactCard,
-  ArtifactEditor,
+  ArtifactEditorSlim,
   WeaponCard,
   WeaponEditorBase,
 } from '@genshin-optimizer/gi/ui'
@@ -93,12 +93,13 @@ export function EquippedGrid() {
           }
         />
       </Suspense>
-      <Suspense fallback={false}>
-        <ArtifactEditor
-          artifactIdToEdit={artifactIdToEdit}
-          cancelEdit={() => setArtifactIdToEdit(undefined)}
-        />
-      </Suspense>
+      {/* M3e: slim editor — the legacy one dragged tesseract OCR +
+          art-scanner + upload images into the /optimize first load.
+          OCR lives on the Scanner page, lazy. */}
+      <ArtifactEditorSlim
+        artifactId={artifactIdToEdit}
+        onClose={() => setArtifactIdToEdit(undefined)}
+      />
       <Grid columns={columns} container spacing={1}>
         <Grid
           size={1}

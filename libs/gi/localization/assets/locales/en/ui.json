@@ -87,6 +87,51 @@
     "teamBuff": "Team"
   },
   "compareTo": "Compare to",
-  "comingSoon": "This page is being built in a later M3 step. Your data is already in the database and usable on /optimize.",
-  "scannerHint": "Scanner / OCR import lands with Tools in a later M3 step."
+  "pandoScanner": {
+    "intro": "Scan artifact card screenshots right in the browser (OCR), then review each piece before saving. Nothing is saved automatically.",
+    "howto": "Screenshot the artifact card in game (set name, main stat and substats fully visible; English text works best) and pick one or more images. OCR is only downloaded when you pick images; the first scan needs network for the OCR engine. Mistakes are normal — check every piece in the review step.",
+    "pick": "Pick images to scan",
+    "loadingOcr": "Loading the OCR engine…",
+    "error": "Could not load the OCR engine. Check your network and retry, or use an external scanner and import the GOOD file.",
+    "status": "Scanning: {{scanning}} · Waiting: {{waiting}} · Done, to review: {{done}} · Saved: {{saved}}",
+    "reviewHint": "Open the scan to check and fix it before it enters your inventory.",
+    "review": "Review and save",
+    "skip": "Skip",
+    "externalTitle": "Full-inventory scanners (external)",
+    "externalHint": "To scan characters, weapons and artifacts in one pass, use one of these scanners, export a GOOD file and import it in Settings. They are not bundled into this page.",
+    "importGood": "Import GOOD in Settings"
+  },
+  "pandoTools": {
+    "intro": "Ways to get data in, and the housekeeping worth doing around your inventory. Each card leads to the page that actually does it.",
+    "good": {
+      "title": "Import a GOOD file",
+      "body": "The fastest and most accurate way: import a GOOD (JSON) file from a scanner or an old export, or paste the JSON directly. Import into the database slot you use and check the merge summary first.",
+      "action": "Go to Settings"
+    },
+    "scanner": {
+      "title": "Scan artifact screenshots",
+      "body": "OCR artifact card screenshots in the browser and review each piece before saving. Best for adding a few new pieces.",
+      "action": "Open Scanner"
+    },
+    "manual": {
+      "title": "Quick Create by hand",
+      "body": "Artifacts, weapons and characters each have Quick Create on their page — no file or screenshot needed.",
+      "action": "Go to Artifacts"
+    },
+    "backup": {
+      "title": "Back up your data",
+      "body": "Your data lives in this browser. Export a GOOD file regularly, especially before a merge import or switching machine/browser.",
+      "action": "Export in Settings"
+    },
+    "beta": {
+      "title": "Beta data",
+      "body": "Unreleased beta content is on by default and labeled Beta. Toggle it in bulk in Settings; turning it off restores official numbers.",
+      "action": "Go to Settings"
+    },
+    "optimize": {
+      "title": "Optimize",
+      "body": "Once the inventory is ready, build a team, pick targets (including Multi-Opt) and generate builds.",
+      "action": "Open Optimize"
+    }
+  }
 }

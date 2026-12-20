@@ -34,6 +34,38 @@ function stripAllStatMaterial() {
   }
 }
 
+/**
+ * M3e: drop emitted assets no chunk/CSS references. Barrel imports make
+ * Rolldown parse the legacy artifact editor even though tree-shaking
+ * removes all of its JS, and its upload screenshots (fullscreen.png
+ * 7.9 MB, scanned.png) were still copied into dist. An asset whose
+ * hashed file name appears in no chunk or stylesheet cannot be fetched
+ * at runtime, so removing it is safe; static-copy files (locales,
+ * OCR traineddata) are not bundle assets and are untouched.
+ */
+function dropUnreferencedAssets() {
+  return {
+    name: 'drop-unreferenced-assets',
+    generateBundle(_options: unknown, bundle: Record<string, any>) {
+      const code = Object.values(bundle)
+        .map(
+          (o: any) =>
+            o.code ?? (o.fileName?.endsWith('.css') ? String(o.source) : '')
+        )
+        .join('\n')
+      for (const [name, o] of Object.entries(bundle) as [string, any][])
+        if (
+          o.type === 'asset' &&
+          !o.fileName.endsWith('.html') &&
+          !o.fileName.endsWith('.css') &&
+          !o.fileName.endsWith('.map') &&
+          !code.includes(o.fileName.split('/').pop())
+        )
+          delete bundle[name]
+    },
+  }
+}
+
 export default defineConfig(() => ({
   base: '',
   root: __dirname,
@@ -54,6 +86,7 @@ export default defineConfig(() => ({
 
   plugins: [
     stripAllStatMaterial(),
+    dropUnreferencedAssets(),
     react(),
     nxViteTsPaths(),
     viteStaticCopy({
@@ -79,6 +112,15 @@ export default defineConfig(() => ({
         {
           src: normalizePath(
             resolve('../../libs/gi/silly-wisher-names/assets/locales')
+          ),
+          dest: 'assets',
+        },
+        {
+          // M3e Scanner OCR traineddata (fetched by tesseract only when
+          // a scan starts; never part of any JS chunk). Single source of
+          // truth stays the legacy assets folder.
+          src: normalizePath(
+            resolve('../frontend/assets/genshin_fast_09_04_21.traineddata.gz')
           ),
           dest: 'assets',
         },

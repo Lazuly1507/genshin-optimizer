@@ -8,6 +8,7 @@ import {
   ArtifactCard,
   ArtifactFilterDisplay,
   QuickCreateArtifactSet,
+  ArtifactEditorSlim,
 } from '@genshin-optimizer/gi/ui'
 import { artifactFilterConfigs } from '@genshin-optimizer/gi/util'
 import AddIcon from '@mui/icons-material/Add'
@@ -28,7 +29,6 @@ import {
 } from '@mui/material'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArtifactEditorSlim } from './ArtifactEditorSlim'
 import type { PandoArtifactSortKey } from './logic'
 import { pandoArtifactSortKeys, sortArtifacts } from './logic'
 

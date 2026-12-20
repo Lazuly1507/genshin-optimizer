@@ -55,11 +55,16 @@ const PageCharacters = lazy(
       default: ComponentType<any>
     }>
 )
-// M3a: one tiny lazy placeholder chunk for routes landing in M3b-d.
-const ComingSoon = lazy(
+const PageTools = lazy(
   () =>
-    import('./ComingSoon.js') as unknown as Promise<{
-      default: ComponentType<{ tab: string }>
+    import('./PageTools.js') as unknown as Promise<{
+      default: ComponentType<any>
+    }>
+)
+const PageScanner = lazy(
+  () =>
+    import('./PageScanner.js') as unknown as Promise<{
+      default: ComponentType<any>
     }>
 )
 
@@ -131,8 +136,8 @@ function Content() {
             <Route path="/artifacts" element={<PageArtifacts />} />
             <Route path="/weapons" element={<PageWeapons />} />
             <Route path="/characters" element={<PageCharacters />} />
-            <Route path="/tools" element={<ComingSoon tab="tools" />} />
-            <Route path="/scanner" element={<ComingSoon tab="scanner" />} />
+            <Route path="/tools" element={<PageTools />} />
+            <Route path="/scanner" element={<PageScanner />} />
             <Route path="/settings" element={<PageSettings />} />
             <Route path="*" element={<Navigate to="/optimize" replace />} />
           </Routes>
