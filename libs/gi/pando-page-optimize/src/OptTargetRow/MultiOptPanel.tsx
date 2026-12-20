@@ -48,10 +48,8 @@ import {
 } from '@mui/material'
 import { type ReactNode, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { newMultiOptRowId as newRowId } from './multiOptRow'
 import { OptTargetFieldMenuItem } from './OptTargetFieldMenuItem'
-
-const newRowId = () =>
-  `m${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`
 
 export function deltaString(value: number, base: number | undefined): string {
   if (base === undefined) return ''

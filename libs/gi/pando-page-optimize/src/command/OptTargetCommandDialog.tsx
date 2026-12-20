@@ -1,5 +1,9 @@
 import { ModalWrapper } from '@genshin-optimizer/common/ui'
-import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import {
+  CharacterContext,
+  useDatabase,
+  usePandoTeam,
+} from '@genshin-optimizer/gi/db-ui'
 import type { FormulaRef } from '@genshin-optimizer/gi/formula'
 import { sameFormula } from '@genshin-optimizer/gi/formula'
 import type { CatalogJoinedRow } from '@genshin-optimizer/gi/formula-ui'
@@ -32,6 +36,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CritModeSelector } from '../OptTargetRow/CritModeSelector'
+import { commandTargetAction } from '../OptTargetRow/multiOptRow'
 import { DimensionSelector } from '../OptTargetRow/DimensionSelector'
 import { OptTargetFieldMenuItem } from '../OptTargetRow/OptTargetFieldMenuItem'
 import {
@@ -63,6 +68,9 @@ export function OptTargetCommandDialog({
   const database = useDatabase()
   const calc = useGiCalcContext()
   const { ref: currentRef, tag } = useResolvedOptTarget()
+  const team = usePandoTeam(characterKey)
+  const multiOpt = team?.multiOpt
+  const addingRow = !!multiOpt?.enabled
   const { statRows, categorySections, otherRows } = useCharCatalogRows(
     characterKey,
     calc
@@ -106,8 +114,14 @@ export function OptTargetCommandDialog({
 
   if (!characterKey) return null
 
+  // M2.5d: with Multi-Opt on this dialog ADDS a row (weight 1, team
+  // context) and never rewrites the single target; off, the old pick.
+  // Ctrl+K itself still switches character -- this dialog is Ctrl+Shift+K.
   const onSelectRef = (formulaRef: FormulaRef) => {
-    database.pandoTeams.set(characterKey, { ref: formulaRef })
+    const action = commandTargetAction(multiOpt, formulaRef)
+    if (action.kind === 'addRow')
+      database.pandoTeams.setMultiOpt(characterKey, action.multiOpt)
+    else database.pandoTeams.set(characterKey, { ref: action.ref })
     onClose()
   }
 
@@ -128,7 +142,9 @@ export function OptTargetCommandDialog({
         }}
       >
         <Box>
-          <Typography variant="subtitle1">{t('commandPickTarget')}</Typography>
+          <Typography variant="subtitle1" data-testid="commandTargetTitle">
+            {t(addingRow ? 'commandAddMultiOptRow' : 'commandPickTarget')}
+          </Typography>
           <Typography
             variant="caption"
             sx={{
@@ -137,6 +153,15 @@ export function OptTargetCommandDialog({
           >
             {t('commandShortcutTarget')}
           </Typography>
+          {addingRow && (
+            <Typography
+              variant="caption"
+              data-testid="commandAddMultiOptRowHint"
+              sx={{ color: 'text.secondary', display: 'block' }}
+            >
+              {t('commandAddMultiOptRowHint')}
+            </Typography>
+          )}
         </Box>
 
         <Stack
@@ -159,7 +184,9 @@ export function OptTargetCommandDialog({
               {t('optTarget')}
             </Typography>
             <Typography variant="body2" noWrap>
-              {currentRef && tag ? (
+              {addingRow ? (
+                t('multiOptSummary', { count: multiOpt.rows.length })
+              ) : currentRef && tag ? (
                 <OptTargetSelectedLabel formulaRef={currentRef} />
               ) : (
                 <Typography
@@ -174,7 +201,9 @@ export function OptTargetCommandDialog({
               )}
             </Typography>
           </Box>
-          <DimensionSelector />
+          {/* The dimension selector edits the single ref; a new row takes
+              the catalog dimension and is adjusted in the panel. */}
+          {!addingRow && <DimensionSelector />}
           <CritModeSelector />
         </Stack>
 
@@ -215,7 +244,9 @@ export function OptTargetCommandDialog({
                     <OptTargetFieldMenuItem
                       key={`${formulaRef.sheet}:${formulaRef.name}:${formulaRef.dim}`}
                       formulaRef={formulaRef}
-                      selected={sameFormula(currentRef, formulaRef)}
+                      selected={
+                        !addingRow && sameFormula(currentRef, formulaRef)
+                      }
                       onSelect={() => onSelectRef(formulaRef)}
                     />
                   )

@@ -46,6 +46,7 @@ import { filterArtsBySlot } from './artSearchSet'
 import { BuildsSelector, WorkerSelector } from './BuildsWorkerSelectors'
 import { createProgressStore, OptimizeProgress } from './OptimizeProgress'
 import { StatFilterCard } from './StatFilterCard'
+import { useOptSignature } from './useOptSignature'
 import { WeaponFilter } from './WeaponFilter'
 
 export default function Optimize() {
@@ -78,6 +79,9 @@ function OptimizeWrapper() {
   const [progressStore] = useState(createProgressStore)
   const setProgress = progressStore.set
   const { optConfig, optConfigId } = useContext(PandoOptConfigContext)
+  // Signature of the config this Generate runs under, stored with the
+  // list so the builds section can flag later config changes (M2.5d).
+  const configSignature = useOptSignature()
   const arts = useDataManagerValues(database.arts)
   const artsBySlot = useMemo(
     () => filterArtsBySlot(arts, optConfig, locKey),
@@ -182,9 +186,17 @@ function OptimizeWrapper() {
         value,
       })),
       buildDate: Date.now(),
+      configSignature,
     })
     scrollToSection(OPT_SECTION_IDS.builds)
-  }, [cfg, database.pandoOptConfigs, optConfigId, scrollToSection, setProgress])
+  }, [
+    cfg,
+    configSignature,
+    database.pandoOptConfigs,
+    optConfigId,
+    scrollToSection,
+    setProgress,
+  ])
 
   const onCancel = useCallback(() => {
     cancelToken.current()

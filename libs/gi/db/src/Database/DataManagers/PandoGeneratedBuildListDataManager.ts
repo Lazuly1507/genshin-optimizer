@@ -41,6 +41,11 @@ export type PandoArtIds = Record<ArtifactSlotKey, string | undefined>
 const pandoGeneratedBuildListSchema = z.object({
   builds: z.array(pandoGeneratedBuildSchema).catch([]),
   buildDate: z.number().int().catch(0),
+  // M2.5d config signature at Generate time (see `optSignature` in the
+  // optimize page). Optional + `.catch(undefined)`: a pre-M2.5d list, or a
+  // malformed signature, keeps every build and simply shows no stale
+  // banner -- never a crash, never a deletion.
+  configSignature: z.string().optional().catch(undefined),
 })
 
 export type PandoGeneratedBuildList = z.infer<
@@ -67,7 +72,7 @@ export class PandoGeneratedBuildListDataManager extends DataManager<
     const result = pandoGeneratedBuildListSchema.safeParse(obj)
     if (!result.success) return undefined
 
-    const { builds: rawBuilds, buildDate } = result.data
+    const { builds: rawBuilds, buildDate, configSignature } = result.data
 
     const builds: PandoGeneratedBuild[] = rawBuilds.map((build) => {
       const { artIds: artIdsRaw, value } = build
@@ -87,6 +92,7 @@ export class PandoGeneratedBuildListDataManager extends DataManager<
     return {
       builds,
       buildDate,
+      configSignature,
     }
   }
 

@@ -30,6 +30,7 @@ import CheckroomIcon from '@mui/icons-material/Checkroom'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
+  Alert,
   Box,
   Button,
   CardContent,
@@ -58,6 +59,8 @@ import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
 import { deltaString, MultiOptBuildRows } from '../OptTargetRow/MultiOptPanel'
 import { ForceOnFieldContextNote } from './ForceOnFieldContextNote'
+import { buildsAreStale } from './optSignature'
+import { useOptSignature } from './useOptSignature'
 
 const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
   const { t } = useTranslation('page_optimize')
@@ -82,10 +85,22 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
     return list
   }, [generatedBuildList?.builds])
 
+  const currentSignature = useOptSignature()
   if (!builds.length) return <BuildsEmpty />
+  // M2.5d: warn, never delete. A pre-M2.5d list has no signature and is
+  // not flagged; changing the config back, or generating again, clears it.
+  const stale = buildsAreStale(
+    generatedBuildList?.configSignature,
+    currentSignature
+  )
 
   return (
     <Stack spacing={1}>
+      {stale && (
+        <Alert severity="warning" data-testid="buildsStale">
+          {t('buildsStale')}
+        </Alert>
+      )}
       <Table size="small" sx={{ display: { xs: 'none', md: 'table' } }}>
         <TableHead>
           <TableRow>
