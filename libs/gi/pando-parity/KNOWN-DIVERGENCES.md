@@ -99,3 +99,30 @@ not "fix" them by copying sheets:
   stable enough to assert against.
 - The parity suite pins the WR side to the Official beta state and locks
   solo finals; it does not prove team-context or snapshot behaviour.
+
+## M3.6 (2026-12-21) — indirect EM curve + Stellar Swirl flat only
+
+Live check 2026-12-21: Wiki "Damage"
+(https://genshin-impact.fandom.com/wiki/Damage), KQM Lunar guide
+(https://keqingmains.com/misc/lunar/, Luna VI), WR `special.ts`. Lunar and
+Stellar DO exist live and share `6*EM/(EM+2000)`; indirect coefficients
+LC 3, LCrys 1.6, SS initial 0.75 / vortex 2 / 3, ranked 0.6/0.3/0.05/0.05;
+Lunar-Bloom and Stellar-Conduct have no indirect DMG. Done: separate
+per-reaction `transBase` branch (classic 16 untouched, solo LC 1.8 kept,
+SS 0.75 unranked, LCrys/LB/SC still 0), and plain-`_dmgInc` Stellar Swirl
+flats Mizuki C1, Vodyanitsa A4, Qiqi C6 half (WR gates: C6+Revelation+tick+
+active teammate; `lockStellarRadianceSc` does not gate it). Caveat: Wiki's
+component table lists an indirect Reaction Additive Base Bonus but its
+indirect equation omits it, and ranking is unmodeled — flats ride unranked.
+
+Explicitly NOT done in M3.6 (James's scope stop), list only:
+- 7 Lunar kits whose `baseDmg_`/`specialDmg_` still fold into `dmg_`, with
+  standard CRIT and direct hits unmigrated: **Columbina, Flins, Ineffa,
+  Lauma, Nefer, Zibai, Linnea** (Stellar analogues Odette, Sandrone,
+  TravelerCryo, Vesna, Mitya, Vodyanitsa C6 likewise).
+- Direct/`directDmgInc` flats: Illuga LCrys direct, Lauma/Columbina/Zibai/
+  Cyno own direct overlays, Qiqi C6 + Valeriy Stellar-Conduct (multi 0 —
+  never wire into `trans.dmgInc`), Linnea C1 LCrys (listing 0 until a solo
+  convention for 1.6 is picked), SS vortex 2/3, contributor ranking.
+- Beta 7.3.50 kits (Pingmo/Qingping etc.) untouched; no live source was
+  used to overwrite beta data.

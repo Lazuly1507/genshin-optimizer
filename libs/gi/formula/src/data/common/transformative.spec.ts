@@ -717,6 +717,26 @@ describe('reaction flat DMG (trans.dmgInc)', () => {
     for (const n of ['lunarbloom','lunarcrystallize','stellarconduct'])
       expect(hit(on.withTag({src:'0'}), n)).toBeCloseTo(0, 9)
   })
+  test('real Qiqi C6 Stellar Swirl half: C5 nothing, C6 flat to active teammate (M3.6c)', () => {
+    const team = (c: number) =>
+      genshinCalculatorWithEntries([
+        ...teamData(['0', '1']),
+        ...withMember('0', own.char.lvl.add(90), ownBuff.char.ele.add('anemo'), ownBuff.premod.eleMas.add(500)),
+        ...withMember('1', ...charData(char('Qiqi', c)), ...weaponData(weapon), ...artifactsData([])),
+        enemyDebuff.common.lvl.add(90), enemyDebuff.common.preRes.add(0.1),
+        enemyDebuff.reaction.amp.add(''), enemyDebuff.reaction.cata.add(''),
+        ownBuff.common.critMode.add('nonCrit'), dynIsActiveEntry('0'),
+        conditionalEntries('Qiqi', '1', null)('lockRevelation', 1),
+        conditionalEntries('Qiqi', '1', null)('QiqiC6', 1),
+      ])
+    const c6 = team(6), c5 = team(5)
+    const flat = hit(c6.withTag({ src: '1' }), 'c6_stellarconduct_dmgInc')
+    expect(flat).toBeGreaterThan(0)
+    expect(hit(c6.withTag({src:'0'}),'stellarswirl','anemo') - hit(c5.withTag({src:'0'}),'stellarswirl','anemo')).toBeCloseTo(flat * 0.9, 6)
+    // Stellar-Conduct stays 0 (no indirect), classic Swirl untouched.
+    expect(hit(c6.withTag({src:'0'}),'stellarconduct')).toBeCloseTo(0, 9)
+    expect(hit(c6.withTag({src:'0'}),'swirl_cryo')).toBeCloseTo(hit(c5.withTag({src:'0'}),'swirl_cryo'), 9)
+  })
 })
 
 /**

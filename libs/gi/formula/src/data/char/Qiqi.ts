@@ -126,7 +126,16 @@ const lkSc_dmg_ = QiqiLk.ifOn(
 const lkSs_dmg_ = QiqiLk.ifOn(
   lockRevelation.ifOn(prod(percent(dm.lockedPassive.sc_dmg_), radianceSs))
 )
-// WR teamBuff.premod.stellarconduct_dmgInc; no flat dmgInc tag.
+// WR (frozen sheets Qiqi): the SAME node is written as both
+// `stellarconduct_dmgInc` and `stellarswirl_dmgInc`, gated only by C6 +
+// lockRevelation + QiqiC6 tick + active-teammate; `lockStellarRadianceSc`
+// (on=sc / ss) does NOT gate either half in WR. M3.6c adds the missing
+// Stellar Swirl half to the indirect listing. Stellar-Conduct has no
+// indirect DMG (multi 0), so its half stays direct-only/dead below until
+// a direct pipeline exists — never wired into trans.dmgInc. Chưa xác minh
+// (rule 11, 2026-12-21): live Wiki confirms no indirect Stellar-Conduct,
+// but its indirect equation omits the flat term its table lists; the flat
+// amount/gates here are repo (WR + skill params), not live-checked.
 const c6_stellarconduct_dmgIncDisp = QiqiC6.ifOn(
   lockRevelation.ifOn(
     cmpGE(
@@ -164,6 +173,7 @@ export default register(
   teamBuff.premod.dmg_.stellarswirl.add(lkSs_dmg_),
   // WR active ≠ Qiqi; notOwnBuff is teammates-only.
   notOwnBuff.formula.base.stellarconduct.add(c6_stellarconduct_dmgInc),
+  notOwnBuff.trans.dmgInc.stellarswirl.add(c6_stellarconduct_dmgInc),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
