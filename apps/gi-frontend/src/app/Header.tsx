@@ -1,16 +1,19 @@
+import { AnvilIcon } from '@genshin-optimizer/common/svgicons'
 import { shouldShowDevComponents } from '@genshin-optimizer/common/util'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
-import { Settings } from '@mui/icons-material'
-import BuildIcon from '@mui/icons-material/Build'
-import CalculateIcon from '@mui/icons-material/Calculate'
-import DiamondIcon from '@mui/icons-material/Diamond'
-import DocumentScannerIcon from '@mui/icons-material/DocumentScanner'
+import { FlowerIcon } from '@genshin-optimizer/gi/svgicons'
+import { SillyContext } from '@genshin-optimizer/gi/ui'
+import ConstructionIcon from '@mui/icons-material/Construction'
 import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
-import SportsMartialArtsIcon from '@mui/icons-material/SportsMartialArts'
+import ScannerIcon from '@mui/icons-material/Scanner'
+import SettingsIcon from '@mui/icons-material/Settings'
+import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import {
   AppBar,
+  Avatar,
   Box,
+  Button,
   Chip,
   Drawer,
   IconButton,
@@ -24,10 +27,27 @@ import {
   useTheme,
 } from '@mui/material'
 import type { ReactElement, ReactNode } from 'react'
-import { Suspense, useState } from 'react'
+import { Suspense, useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useMatch } from 'react-router-dom'
+import go_icon from './go_icon.png'
+import silly_icon from './silly_icon.png'
 
+/**
+ * M3.5a: logo and nav icons are the original apps/frontend set, not
+ * lookalikes. Artifacts FlowerIcon (libs/gi/svgicons), Weapons
+ * AnvilIcon (libs/common/svgicons), Characters PeopleIcon, Tools
+ * ConstructionIcon, Scanner ScannerIcon, Settings SettingsIcon and
+ * the GO/silly Avatar + pageTitle are verbatim from
+ * apps/frontend/src/app/Header.tsx (go_icon.png / silly_icon.png copied
+ * next to this file; both svgicon packages are pure SVG, 0 sheets).
+ * The original has no Optimize header tab (the logo is home); our
+ * /optimize tab uses TrendingUpIcon, the icon the original gives its
+ * Optimize tab in libs/gi/page-team CharacterDisplay/Content.tsx.
+ * Characters therefore stays PeopleIcon: that IS the original icon.
+ * Original tally chips (artifact/weapon/character counts) are not
+ * ported here; only the database chip this header already had.
+ */
 type ITab = {
   i18Key: string
   icon: ReactNode
@@ -38,14 +58,14 @@ type ITab = {
 
 const optimize: ITab = {
   i18Key: 'tabs.optimize',
-  icon: <CalculateIcon />,
+  icon: <TrendingUpIcon />,
   to: '/optimize',
   value: 'optimize',
 }
 
 const settings: ITab = {
   i18Key: 'tabs.setting',
-  icon: <Settings />,
+  icon: <SettingsIcon />,
   to: '/settings',
   value: 'settings',
   textSuffix: <DBChip />,
@@ -56,7 +76,8 @@ function DBChip() {
   return <Chip label={name} />
 }
 
-// M3a full nav; pages land lazy per route in M3b-d (placeholder until then).
+// Tools stays: PageTools still has 6 non-OCR cards (GOOD, scanners,
+// manual entry, backup, beta, optimize).
 const tab = (value: string, icon: ReactNode): ITab => ({
   i18Key: `tabs.${value}`,
   icon,
@@ -65,11 +86,11 @@ const tab = (value: string, icon: ReactNode): ITab => ({
 })
 const maincontent = [
   optimize,
-  tab('artifacts', <DiamondIcon />),
-  tab('weapons', <SportsMartialArtsIcon />),
+  tab('artifacts', <FlowerIcon />),
+  tab('weapons', <AnvilIcon />),
   tab('characters', <PeopleIcon />),
-  tab('tools', <BuildIcon />),
-  tab('scanner', <DocumentScannerIcon />),
+  tab('tools', <ConstructionIcon />),
+  tab('scanner', <ScannerIcon />),
   settings,
 ] as const
 
@@ -97,6 +118,27 @@ function HeaderContent({ anchor }: { anchor: string }) {
   return <DesktopHeader anchor={anchor} currentTab={validTab ?? ''} />
 }
 
+function GoLogo() {
+  const { silly } = useContext(SillyContext)
+  return (
+    <Avatar
+      src={silly ? silly_icon : go_icon}
+      variant="rounded"
+      sx={(theme) => ({
+        height: '24px',
+        width: '24px',
+        boxShadow: `0 0 10px 1px ${theme.palette.brand500.main}`,
+      })}
+    />
+  )
+}
+
+function usePageTitle() {
+  const { t } = useTranslation('ui')
+  const { silly } = useContext(SillyContext)
+  return t(silly ? 'sillyPageTitle' : 'pageTitle')
+}
+
 function DesktopHeader({
   anchor,
   currentTab,
@@ -107,6 +149,7 @@ function DesktopHeader({
   const theme = useTheme()
   const isXL = useMediaQuery(theme.breakpoints.up('xl'))
   const { t } = useTranslation('ui')
+  const pageTitle = usePageTitle()
   return (
     <AppBar
       position="static"
@@ -144,8 +187,9 @@ function DesktopHeader({
                 alignItems: 'center',
               }}
             >
+              <GoLogo />
               <Typography variant="h6" sx={{ px: 1, fontWeight: 'Normal' }}>
-                GI Pando
+                {pageTitle}
               </Typography>
               {shouldShowDevComponents && (
                 <Typography variant="body1">(Dev Mode)</Typography>
@@ -202,47 +246,105 @@ function MobileHeader({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { t } = useTranslation('ui')
+  const pageTitle = usePageTitle()
+  const toggle = () => setMobileOpen(!mobileOpen)
   return (
     <>
-      <AppBar position="fixed" sx={{ bgcolor: 'neutral900.main' }} id={anchor}>
+      <AppBar
+        position="fixed"
+        sx={{ bgcolor: 'neutral900.main' }}
+        elevation={0}
+      >
+        <Drawer
+          anchor="right"
+          variant="temporary"
+          open={mobileOpen}
+          onClose={toggle}
+          ModalProps={{ keepMounted: true }}
+          slotProps={{
+            paper: {
+              sx: (theme) => ({
+                backgroundImage: `linear-gradient(to right, ${theme.palette.neutral700.main}, ${theme.palette.neutral700.main})`,
+              }),
+            },
+          }}
+        >
+          <Tabs
+            value={currentTab}
+            orientation="vertical"
+            variant="scrollable"
+            scrollButtons={false}
+            sx={(theme) => ({
+              '& .Mui-selected': {
+                backgroundImage: `linear-gradient(to right, ${theme.palette.brand500.main}, ${theme.palette.neutral700.main})`,
+                color: `${theme.palette.neutral100.main} !important`,
+              },
+            })}
+            slotProps={{ indicator: { sx: { left: 0, width: '4px' } } }}
+          >
+            <Tab
+              value=""
+              component={RouterLink}
+              nativeButton={false}
+              to="/optimize"
+              onClick={toggle}
+              icon={<GoLogo />}
+              iconPosition="start"
+              label={<Typography>{pageTitle}</Typography>}
+            />
+            {maincontent.map(({ i18Key, value, to, icon, textSuffix }) => (
+              <Tab
+                key={value}
+                value={value}
+                component={RouterLink}
+                nativeButton={false}
+                to={to}
+                onClick={toggle}
+                icon={icon as ReactElement}
+                iconPosition="start"
+                label={
+                  <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+                    <Typography>{t(i18Key)}</Typography>
+                    {textSuffix}
+                  </Box>
+                }
+                sx={{ justifyContent: 'flex-start' }}
+              />
+            ))}
+          </Tabs>
+        </Drawer>
         <Toolbar>
+          <Button
+            variant="text"
+            sx={(theme) => ({
+              color: `${theme.palette.neutral200.main} !important`,
+            })}
+            component={RouterLink}
+            nativeButton={false}
+            to="/optimize"
+            startIcon={<GoLogo />}
+          >
+            <Typography variant="h6" noWrap component="div" sx={{ px: 1 }}>
+              {pageTitle}
+            </Typography>
+            {shouldShowDevComponents && (
+              <Typography variant="body1">(Dev Mode)</Typography>
+            )}
+          </Button>
+          <Box sx={{ flexGrow: 1 }} />
           <IconButton
             color="inherit"
-            onClick={() => setMobileOpen(true)}
-            edge="start"
+            aria-label="open drawer"
+            edge="end"
+            onClick={toggle}
+            size="large"
           >
             <MenuIcon />
           </IconButton>
-          <Typography variant="h6" noWrap>
-            GI Pando
-          </Typography>
         </Toolbar>
       </AppBar>
-      <Toolbar />
-      <Drawer
-        anchor="left"
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-      >
-        <Tabs
-          value={currentTab}
-          orientation="vertical"
-          onChange={() => setMobileOpen(false)}
-        >
-          {maincontent.map(({ i18Key, value, to, icon }) => (
-            <Tab
-              key={value}
-              value={value}
-              component={RouterLink}
-              nativeButton={false}
-              to={to}
-              icon={icon as ReactElement}
-              iconPosition="start"
-              label={t(i18Key)}
-            />
-          ))}
-        </Tabs>
-      </Drawer>
+      {/* blank toolbar keeps space and provides a scroll anchor */}
+      <Toolbar id={anchor} />
     </>
   )
 }

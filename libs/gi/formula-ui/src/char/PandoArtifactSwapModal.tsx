@@ -140,8 +140,8 @@ export function PandoArtifactSwapModal({
       containerProps={{ maxWidth: 'xl' }}
     >
       <CardThemed>
-        {/* M3e: slim editor, no OCR in /optimize (Scanner page owns
-            OCR). A freshly created piece becomes the selection. */}
+        {/* M3e: slim editor, no OCR (removed entirely in M3.5a).
+            A freshly created piece becomes the selection. */}
         <ArtifactEditorSlim
           artifactId={showEditor ? 'new' : undefined}
           onClose={onHideEditor}

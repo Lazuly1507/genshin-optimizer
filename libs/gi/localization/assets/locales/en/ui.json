@@ -87,20 +87,6 @@
     "teamBuff": "Team"
   },
   "compareTo": "Compare to",
-  "pandoScanner": {
-    "intro": "Scan artifact card screenshots right in the browser (OCR), then review each piece before saving. Nothing is saved automatically.",
-    "howto": "Screenshot the artifact card in game (set name, main stat and substats fully visible; English text works best) and pick one or more images. OCR is only downloaded when you pick images; the first scan needs network for the OCR engine. Mistakes are normal — check every piece in the review step.",
-    "pick": "Pick images to scan",
-    "loadingOcr": "Loading the OCR engine…",
-    "error": "Could not load the OCR engine. Check your network and retry, or use an external scanner and import the GOOD file.",
-    "status": "Scanning: {{scanning}} · Waiting: {{waiting}} · Done, to review: {{done}} · Saved: {{saved}}",
-    "reviewHint": "Open the scan to check and fix it before it enters your inventory.",
-    "review": "Review and save",
-    "skip": "Skip",
-    "externalTitle": "Full-inventory scanners (external)",
-    "externalHint": "To scan characters, weapons and artifacts in one pass, use one of these scanners, export a GOOD file and import it in Settings. They are not bundled into this page.",
-    "importGood": "Import GOOD in Settings"
-  },
   "pandoTools": {
     "intro": "Ways to get data in, and the housekeeping worth doing around your inventory. Each card leads to the page that actually does it.",
     "good": {
@@ -109,9 +95,9 @@
       "action": "Go to Settings"
     },
     "scanner": {
-      "title": "Scan artifact screenshots",
-      "body": "OCR artifact card screenshots in the browser and review each piece before saving. Best for adding a few new pieces.",
-      "action": "Open Scanner"
+      "title": "Community scanners",
+      "body": "External inventory scanners (Artiscan, Inventory Kamera, AdeptiScanner, Irminsul) export a GOOD file to import in Settings. This site does not scan images itself.",
+      "action": "Open Scanners"
     },
     "manual": {
       "title": "Quick Create by hand",

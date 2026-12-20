@@ -95,7 +95,7 @@ export function EquippedGrid() {
       </Suspense>
       {/* M3e: slim editor — the legacy one dragged tesseract OCR +
           art-scanner + upload images into the /optimize first load.
-          OCR lives on the Scanner page, lazy. */}
+          In-browser OCR was removed in M3.5a. */}
       <ArtifactEditorSlim
         artifactId={artifactIdToEdit}
         onClose={() => setArtifactIdToEdit(undefined)}

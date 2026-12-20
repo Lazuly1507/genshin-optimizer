@@ -86,20 +86,6 @@
     "teamBuff": "đội"
   },
   "compareTo": "So với",
-  "pandoScanner": {
-    "intro": "Quét ảnh chụp thẻ thánh di vật ngay trong trình duyệt (OCR), rồi duyệt từng món trước khi lưu. Không có gì được lưu tự động.",
-    "howto": "Chụp màn hình thẻ thánh di vật trong game (thấy đủ tên bộ, chỉ số chính và dòng phụ, chữ tiếng Anh cho kết quả tốt nhất), chọn một hoặc nhiều ảnh. OCR chỉ được tải khi bạn chọn ảnh; lần quét đầu cần mạng để tải bộ máy OCR. Sai sót là bình thường — hãy kiểm tra lại từng món ở bước duyệt.",
-    "pick": "Chọn ảnh để quét",
-    "loadingOcr": "Đang tải bộ máy OCR…",
-    "error": "Không tải được bộ máy OCR. Kiểm tra mạng rồi thử lại, hoặc dùng scanner ngoài rồi nhập file GOOD.",
-    "status": "Đang quét: {{scanning}} · Chờ: {{waiting}} · Xong, chờ duyệt: {{done}} · Đã lưu: {{saved}}",
-    "reviewHint": "Mở bản quét để kiểm tra và sửa trước khi lưu vào kho.",
-    "review": "Duyệt và lưu",
-    "skip": "Bỏ qua",
-    "externalTitle": "Scanner toàn kho (bên ngoài)",
-    "externalHint": "Để quét cả kho nhân vật / vũ khí / thánh di vật một lần, dùng một scanner dưới đây, xuất file GOOD rồi nhập ở Cài Đặt. Các công cụ này không nằm trong trang này.",
-    "importGood": "Nhập file GOOD ở Cài Đặt"
-  },
   "pandoTools": {
     "intro": "Các cách đưa dữ liệu vào và những việc nên làm quanh kho của bạn. Mỗi thẻ dẫn tới đúng trang làm việc đó.",
     "good": {
@@ -108,8 +94,8 @@
       "action": "Tới Cài Đặt"
     },
     "scanner": {
-      "title": "Quét ảnh thánh di vật",
-      "body": "OCR từng ảnh chụp thẻ thánh di vật ngay trong trình duyệt, duyệt từng món trước khi lưu. Hợp khi chỉ thêm vài món mới.",
+      "title": "Scanner cộng đồng",
+      "body": "Công cụ quét kho bên ngoài (Artiscan, Inventory Kamera, AdeptiScanner, Irminsul) xuất file GOOD để nhập ở Cài Đặt. Trang này không tự quét ảnh.",
       "action": "Mở Scanner"
     },
     "manual": {

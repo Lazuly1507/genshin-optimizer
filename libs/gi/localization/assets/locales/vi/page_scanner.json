@@ -18,12 +18,23 @@
     "materials": "Nguyên Liệu",
     "characters": "Nhân Vật",
     "weapons": "Vũ Khí",
-    "achievements": "Thành Tựu"
+    "achievements": "Thành Tựu",
+    "packetCap": "Bắt gói tin mạng",
+    "addlArti": "Tính năng TDV bổ sung"
   },
   "nb": {
     "title": "Artiscan",
     "p1": "Đây là một scanner gốc web có khả năng ghi hình màn hình game của bạn, scan từ ảnh chụp hoặc video. Các ảnh chụp/video cần scan có thể giữ nguyên định dạng toàn màn hình mà không cần phải chỉnh sửa gì thêm.",
-    "p2": "Nền tảng Di động/PlayStation chỉ có thể scan được thông qua hình ảnh hoặc video."
+    "p2": "Nền tảng Di động/PlayStation chỉ có thể scan được thông qua hình ảnh hoặc video.",
+    "p3": "Scanner này cần bạn tự chuyển giữa các thánh di vật."
   },
-  "seelieme": "Ứng dụng này cũng có thể scan nguyên liệu cho <1>Seelie.me</1>"
+  "seelieme": "Ứng dụng này cũng có thể scan nguyên liệu cho <1>Seelie.me</1>",
+  "tosStrongWarn": "Scanner bắt gói tin/mạng <1>có thể có rủi ro khi sử dụng.</1> Người dùng nên cân nhắc trước khi sử dụng.",
+  "addlArtiText": "Hỗ trợ quét dòng phụ chưa kích hoạt và số lần nhảy dòng khi có thể",
+  "is": {
+    "title": "Irminsul",
+    "p1": "Nghe gói tin mạng để quét tất cả nhân vật, vũ khí, thánh di vật và nguyên liệu trong túi của bạn.",
+    "p2": "Ứng dụng này cũng có thể quét thành tựu cho <1>Paimon.moe</1> và <3>Seelie.me</3>."
+  },
+  "good": "Ứng dụng này xuất sang định dạng <1>GOOD</1>."
 }

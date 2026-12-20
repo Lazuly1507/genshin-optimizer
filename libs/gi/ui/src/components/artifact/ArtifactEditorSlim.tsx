@@ -35,12 +35,12 @@ import { useTranslation } from 'react-i18next'
 import { ArtifactSetAutocomplete } from './ArtifactSetAutocomplete'
 
 /**
- * Slim Pando editor (M3b; moved to gi/ui in M3e so /optimize, the
- * artifacts page and the Scanner share it). The legacy `ArtifactEditor`
- * statically imports `gi/art-scanner` + `tesseract.js` (OCR) and its
- * upload images, which used to ride into the /optimize first load; OCR
- * now loads only on the Scanner page and hands its result in as
- * `scannedDraft`. Location changes stay on the card, where `gi/db`
+ * Slim Pando editor (M3b; moved to gi/ui in M3e so /optimize and the
+ * artifacts page share it). The legacy `ArtifactEditor` statically
+ * imports `gi/art-scanner` + `tesseract.js` (OCR) and its upload
+ * images, which used to ride into the /optimize first load; in-browser
+ * OCR was removed entirely in M3.5a (/scanner links external tools).
+ * Location changes stay on the card, where `gi/db`
  * swaps the previously equipped piece safely.
  */
 const emptySubs = () =>
@@ -68,7 +68,6 @@ export function ArtifactEditorSlim({
   artifactId,
   onClose,
   fixedSlotKey,
-  scannedDraft,
   onSaved,
 }: {
   /** undefined = closed, 'new' = create, otherwise edit that id */
@@ -76,8 +75,6 @@ export function ArtifactEditorSlim({
   onClose: () => void
   /** Create-only: preset and lock the slot (swap modal). */
   fixedSlotKey?: ArtifactSlotKey
-  /** Create-only: OCR result to review before saving (Scanner). */
-  scannedDraft?: IArtifact
   onSaved?: (id: string) => void
 }) {
   const database = useDatabase()
@@ -105,29 +102,17 @@ export function ArtifactEditorSlim({
               location: existing.location ?? '',
               lock: existing.lock,
             }
-          : scannedDraft
+          : fixedSlotKey
             ? {
-                ...scannedDraft,
-                location: '',
-                substats: [
-                  ...scannedDraft.substats.map(({ key, value }) => ({
-                    key,
-                    value,
-                  })),
-                  ...emptySubs(),
-                ].slice(0, 4),
+                ...initialDraft(),
+                slotKey: fixedSlotKey,
+                mainStatKey: artSlotMainKeys[fixedSlotKey][0],
+                // default subs must not collide with the main stat
+                substats: initialDraft().substats.filter(
+                  (sub) => sub.key !== artSlotMainKeys[fixedSlotKey][0]
+                ),
               }
-            : fixedSlotKey
-              ? {
-                  ...initialDraft(),
-                  slotKey: fixedSlotKey,
-                  mainStatKey: artSlotMainKeys[fixedSlotKey][0],
-                  // default subs must not collide with the main stat
-                  substats: initialDraft().substats.filter(
-                    (sub) => sub.key !== artSlotMainKeys[fixedSlotKey][0]
-                  ),
-                }
-              : initialDraft()
+            : initialDraft()
       }
       onClose={onClose}
     />

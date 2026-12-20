@@ -40,8 +40,8 @@ function stripAllStatMaterial() {
  * removes all of its JS, and its upload screenshots (fullscreen.png
  * 7.9 MB, scanned.png) were still copied into dist. An asset whose
  * hashed file name appears in no chunk or stylesheet cannot be fetched
- * at runtime, so removing it is safe; static-copy files (locales,
- * OCR traineddata) are not bundle assets and are untouched.
+ * at runtime, so removing it is safe; static-copy files (locales)
+ * are not bundle assets and are untouched.
  */
 function dropUnreferencedAssets() {
   return {
@@ -112,15 +112,6 @@ export default defineConfig(() => ({
         {
           src: normalizePath(
             resolve('../../libs/gi/silly-wisher-names/assets/locales')
-          ),
-          dest: 'assets',
-        },
-        {
-          // M3e Scanner OCR traineddata (fetched by tesseract only when
-          // a scan starts; never part of any JS chunk). Single source of
-          // truth stays the legacy assets folder.
-          src: normalizePath(
-            resolve('../frontend/assets/genshin_fast_09_04_21.traineddata.gz')
           ),
           dest: 'assets',
         },
