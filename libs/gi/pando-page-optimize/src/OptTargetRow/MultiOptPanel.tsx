@@ -1,0 +1,449 @@
+import { DropdownButton } from '@genshin-optimizer/common/ui'
+import { valueString } from '@genshin-optimizer/common/util'
+import type { PandoMultiOptRow } from '@genshin-optimizer/gi/db'
+import {
+  CharacterContext,
+  useDatabase,
+  useRequiredPandoTeam,
+} from '@genshin-optimizer/gi/db-ui'
+import type { FormulaRef } from '@genshin-optimizer/gi/formula'
+import {
+  lookupFormulaRef,
+  sameFormula,
+  validateFormulaRef,
+  withDim,
+} from '@genshin-optimizer/gi/formula'
+import type { EquippedOptTargetRow } from '@genshin-optimizer/gi/formula-ui'
+import {
+  OptFormulaSections,
+  OptTargetSelectedLabel,
+  pandoTeamAlreadyOnField,
+  refFromJoinedRow,
+  useCharCatalogRows,
+  useDimLabel,
+  useEquippedOptTargetRows,
+  useGiCalcContext,
+  useResolvedOptTarget,
+} from '@genshin-optimizer/gi/formula-ui'
+import AddIcon from '@mui/icons-material/Add'
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
+import ContentCopyIcon from '@mui/icons-material/ContentCopy'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined'
+import {
+  Alert,
+  Box,
+  Button,
+  IconButton,
+  Stack,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import { type ReactNode, useContext, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { OptTargetFieldMenuItem } from './OptTargetFieldMenuItem'
+
+const newRowId = () =>
+  `m${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`
+
+export function deltaString(value: number, base: number | undefined): string {
+  if (base === undefined) return ''
+  const delta = value - base
+  const sign = delta >= 0 ? '+' : '-'
+  const pct =
+    base !== 0 ? ` (${sign}${valueString(Math.abs(delta / base), '%', 1)})` : ''
+  return `${sign}${valueString(Math.abs(delta), '')}${pct}`
+}
+
+/** The single-target formula menu, reused verbatim for every row and for
+ * adding one: same clean labels, same sections, no second listing. */
+function RowRefMenu({
+  title,
+  current,
+  onSelect,
+  testId,
+  fullWidth,
+}: {
+  title: ReactNode
+  current?: FormulaRef
+  onSelect: (ref: FormulaRef) => void
+  testId: string
+  fullWidth?: boolean
+}) {
+  const { character } = useContext(CharacterContext)
+  const calc = useGiCalcContext()
+  const { statRows, categorySections, otherRows } = useCharCatalogRows(
+    character?.key,
+    calc
+  )
+  return (
+    <DropdownButton
+      title={title}
+      variant="outlined"
+      size="small"
+      data-testid={testId}
+      sx={{
+        minWidth: 0,
+        width: fullWidth ? '100%' : undefined,
+        maxWidth: '100%',
+        justifyContent: 'flex-start',
+        textWrap: 'nowrap',
+        overflow: 'hidden',
+      }}
+    >
+      {character?.key && (
+        <OptFormulaSections
+          characterKey={character.key}
+          statRows={statRows}
+          otherRows={otherRows}
+          categorySections={categorySections}
+          renderRow={(row) => {
+            const formulaRef = refFromJoinedRow(row)
+            if (!formulaRef) return null
+            return (
+              <OptTargetFieldMenuItem
+                key={`${formulaRef.sheet}:${formulaRef.name}`}
+                formulaRef={formulaRef}
+                selected={sameFormula(current, formulaRef)}
+                onSelect={() => onSelect(formulaRef)}
+              />
+            )
+          }}
+        />
+      )}
+    </DropdownButton>
+  )
+}
+
+function WeightField({
+  weight,
+  onWeight,
+  testId,
+}: {
+  weight: number
+  onWeight: (weight: number) => void
+  testId: string
+}) {
+  const { t } = useTranslation('page_optimize')
+  // Local text so "2." and "" are typeable; only a finite >= 0 number is
+  // ever stored, so the saved config cannot become the malformed shape the
+  // DB schema has to sanitise. An uncommitted text shows as a field error.
+  const [text, setText] = useState<string | undefined>(undefined)
+  const shown = text ?? String(weight)
+  const parsed = shown.trim() === '' ? Number.NaN : Number(shown)
+  const valid = Number.isFinite(parsed) && parsed >= 0
+  return (
+    <TextField
+      size="small"
+      type="number"
+      label={t('multiOptWeight')}
+      value={shown}
+      error={!valid}
+      helperText={valid ? undefined : t('multiOptWeightError')}
+      slotProps={{
+        htmlInput: { min: 0, step: 0.1, 'data-testid': testId },
+      }}
+      onChange={(e) => {
+        setText(e.target.value)
+        const next =
+          e.target.value.trim() === '' ? Number.NaN : Number(e.target.value)
+        if (Number.isFinite(next) && next >= 0) onWeight(next)
+      }}
+      onBlur={() => setText(undefined)}
+      sx={{ width: 104, flexShrink: 0 }}
+    />
+  )
+}
+
+/**
+ * Multi-Opt panel (M2c). Everything shown -- per-row value, contribution,
+ * weighted total, the warning that disables Generate -- comes from the one
+ * derivation the solver frames come from (`useEquippedOptTargetRows`), so
+ * the preview is the objective, not a parallel calculation.
+ */
+export function MultiOptPanel() {
+  const { t } = useTranslation('page_optimize')
+  const database = useDatabase()
+  const team = useRequiredPandoTeam()
+  const { character } = useContext(CharacterContext)
+  const { ref: singleRef } = useResolvedOptTarget()
+  const { derivation, rows: preview, total } = useEquippedOptTargetRows()
+  const dimLabel = useDimLabel()
+  const { rows } = team.multiOpt
+  const alreadyOnField = pandoTeamAlreadyOnField(team)
+  const setRows = (next: PandoMultiOptRow[]) =>
+    database.pandoTeams.setMultiOpt(character.key, {
+      enabled: true,
+      rows: next,
+    })
+  const patch = (i: number, over: Partial<PandoMultiOptRow>) =>
+    setRows(rows.map((r, j) => (j === i ? { ...r, ...over } : r)))
+  const move = (i: number, by: number) => {
+    const next = [...rows]
+    const [row] = next.splice(i, 1)
+    next.splice(i + by, 0, row!)
+    setRows(next)
+  }
+
+  return (
+    <Stack spacing={1} data-testid="multiOptPanel">
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {t('multiOptNote')}
+      </Typography>
+      {rows.map((row, i) => {
+        const ref = validateFormulaRef(row.ref)
+        const entry = ref ? lookupFormulaRef(ref)?.entry : undefined
+        const dims = entry ? Object.keys(entry.dims) : []
+        const seen = preview.find((r) => r.index === i)
+        return (
+          <Box
+            key={row.id ?? i}
+            data-testid={`multiOptRow-${i}`}
+            sx={{
+              display: 'flex',
+              gap: 1,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              minWidth: 0,
+            }}
+          >
+            <Box sx={{ flex: '1 1 200px', minWidth: 0 }}>
+              <RowRefMenu
+                testId={`multiOptRef-${i}`}
+                fullWidth
+                current={ref}
+                title={
+                  ref ? (
+                    <OptTargetSelectedLabel formulaRef={ref} />
+                  ) : (
+                    t('multiOptInvalidRow')
+                  )
+                }
+                onSelect={(next) => patch(i, { ref: next })}
+              />
+            </Box>
+            {ref && dims.length >= 2 && (
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={ref.dim}
+                onChange={(_, dim: string | null) => {
+                  if (!dim) return
+                  const next = withDim(ref, dim)
+                  if (next) patch(i, { ref: next })
+                }}
+              >
+                {dims.map((dim) => (
+                  <ToggleButton key={dim} value={dim}>
+                    {dimLabel(dim)}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            )}
+            <WeightField
+              weight={row.weight}
+              testId={`multiOptWeight-${i}`}
+              onWeight={(weight) => patch(i, { weight })}
+            />
+            <Tooltip
+              title={t(
+                alreadyOnField ? 'forceOnFieldAlready' : 'multiOptOnFieldTip'
+              )}
+            >
+              <span>
+                <ToggleButton
+                  value="onField"
+                  size="small"
+                  data-testid={`multiOptOnField-${i}`}
+                  selected={alreadyOnField || row.forceOnField}
+                  disabled={alreadyOnField}
+                  onChange={() => patch(i, { forceOnField: !row.forceOnField })}
+                  sx={{
+                    textWrap: 'nowrap',
+                    '&.Mui-selected': {
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                      '&:hover': { bgcolor: 'primary.dark' },
+                    },
+                  }}
+                >
+                  {t('multiOptOnField')}
+                </ToggleButton>
+              </span>
+            </Tooltip>
+            {seen && (
+              <Typography
+                variant="body2"
+                data-testid={`multiOptPreview-${i}`}
+                sx={{ textWrap: 'nowrap' }}
+              >
+                {t('multiOptRowPreview', {
+                  value: valueString(seen.value, ''),
+                  weight: String(seen.weight),
+                  contribution: valueString(seen.contribution, ''),
+                })}
+              </Typography>
+            )}
+            <Box sx={{ display: 'flex', ml: 'auto' }}>
+              <IconButton
+                size="small"
+                aria-label={t('multiOptMoveUp')}
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+              >
+                <ArrowUpwardIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                aria-label={t('multiOptMoveDown')}
+                disabled={i === rows.length - 1}
+                onClick={() => move(i, 1)}
+              >
+                <ArrowDownwardIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                aria-label={t('multiOptDuplicate')}
+                data-testid={`multiOptDuplicate-${i}`}
+                onClick={() =>
+                  setRows([
+                    ...rows.slice(0, i + 1),
+                    { ...row, id: newRowId() },
+                    ...rows.slice(i + 1),
+                  ])
+                }
+              >
+                <ContentCopyIcon fontSize="small" />
+              </IconButton>
+              <IconButton
+                size="small"
+                aria-label={t('multiOptDelete')}
+                data-testid={`multiOptDelete-${i}`}
+                onClick={() => setRows(rows.filter((_, j) => j !== i))}
+              >
+                <DeleteOutlineIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          </Box>
+        )
+      })}
+      {derivation.error && (
+        <Alert severity="warning" data-testid="multiOptError">
+          {t(
+            derivation.error === 'zeroWeight'
+              ? 'multiOptZeroWeight'
+              : 'multiOptEmpty'
+          )}
+        </Alert>
+      )}
+      {derivation.invalidCount > 0 && !derivation.error && (
+        <Alert severity="warning" data-testid="multiOptInvalid">
+          {t('multiOptInvalidRows', { count: derivation.invalidCount })}
+        </Alert>
+      )}
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 1,
+          flexWrap: 'wrap',
+          alignItems: 'center',
+        }}
+      >
+        <RowRefMenu
+          testId="multiOptAddRow"
+          title={
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+              <AddIcon fontSize="small" />
+              {t('multiOptAddRow')}
+            </Box>
+          }
+          onSelect={(ref) =>
+            setRows([
+              ...rows,
+              { id: newRowId(), ref, weight: 1, forceOnField: false },
+            ])
+          }
+        />
+        {singleRef && (
+          <Button
+            size="small"
+            variant="outlined"
+            data-testid="multiOptLoadSingle"
+            onClick={() =>
+              setRows([
+                ...rows,
+                {
+                  id: newRowId(),
+                  ref: singleRef,
+                  weight: 1,
+                  forceOnField: team.forceOnField,
+                },
+              ])
+            }
+          >
+            {t('multiOptLoadSingle')}
+          </Button>
+        )}
+        {total !== undefined && (
+          <Typography
+            variant="subtitle2"
+            data-testid="multiOptTotal"
+            sx={{ ml: 'auto', textWrap: 'nowrap' }}
+          >
+            {t('multiOptTotal', { value: valueString(total, '') })}
+          </Typography>
+        )}
+      </Box>
+    </Stack>
+  )
+}
+
+/**
+ * Per-row breakdown inside one generated build. Rendered under that build's
+ * `CharCalcProvider`, so the same hook that previews the equipped build
+ * evaluates this build's rows in their own field contexts; `base` is the
+ * equipped rows captured outside the provider. Contribution deltas sum to
+ * the total delta in the builds table.
+ */
+export function MultiOptBuildRows({ base }: { base: EquippedOptTargetRow[] }) {
+  const { t } = useTranslation('page_optimize')
+  const { derivation, rows, total } = useEquippedOptTargetRows()
+  if (!derivation.enabled || derivation.error || !rows.length) return null
+  const baseTotal = base.reduce((s, r) => s + r.contribution, 0)
+  return (
+    <Stack spacing={0.5} data-testid="multiOptBuildRows" sx={{ mb: 1 }}>
+      <Typography variant="subtitle2">{t('multiOptBuildRowsTitle')}</Typography>
+      {rows.map((row) => (
+        <Box
+          key={row.index}
+          data-testid={`multiOptBuildRow-${row.index}`}
+          sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', minWidth: 0 }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <OptTargetSelectedLabel formulaRef={row.ref} />
+          </Box>
+          <Typography variant="body2" sx={{ ml: 'auto', textWrap: 'nowrap' }}>
+            {t('multiOptRowPreview', {
+              value: valueString(row.value, ''),
+              weight: String(row.weight),
+              contribution: valueString(row.contribution, ''),
+            })}{' '}
+            {deltaString(
+              row.contribution,
+              base.find((r) => r.index === row.index)?.contribution
+            )}
+          </Typography>
+        </Box>
+      ))}
+      {total !== undefined && (
+        <Typography variant="subtitle2" data-testid="multiOptBuildTotal">
+          {t('multiOptTotalLabel')}: {valueString(total, '')}{' '}
+          {deltaString(total, base.length ? baseTotal : undefined)}
+        </Typography>
+      )}
+    </Stack>
+  )
+}

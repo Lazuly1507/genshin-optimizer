@@ -1,4 +1,7 @@
-import { useResolvedOptTarget } from '@genshin-optimizer/gi/formula-ui'
+import {
+  useOptTargetDerivation,
+  useResolvedOptTarget,
+} from '@genshin-optimizer/gi/formula-ui'
 import FlagIcon from '@mui/icons-material/Flag'
 import { Box, Button, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +12,10 @@ export function OptTargetHero() {
   const { tag } = useResolvedOptTarget()
   const { openTargetPicker } = useOptimizePage()
 
-  if (tag) return null
+  const { enabled } = useOptTargetDerivation()
+  // Enabled Multi-Opt warns in its own panel; the single-target hero would
+  // point at a selector that is not on screen.
+  if (tag || enabled) return null
 
   return (
     <Box

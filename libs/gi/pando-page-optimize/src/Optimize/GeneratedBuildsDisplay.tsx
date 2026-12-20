@@ -22,7 +22,7 @@ import {
   CharStatsDisplay,
   pandoCardSx,
   useDimLabel,
-  useEquippedOptTargetValue,
+  useEquippedOptTargetRows,
   useRequiredGiCalcContext,
   useResolvedOptTarget,
 } from '@genshin-optimizer/gi/formula-ui'
@@ -56,6 +56,7 @@ import { useTranslation } from 'react-i18next'
 import { BuildEquipGrid } from '../BuildEquipGrid'
 import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
+import { deltaString, MultiOptBuildRows } from '../OptTargetRow/MultiOptPanel'
 import { ForceOnFieldContextNote } from './ForceOnFieldContextNote'
 
 const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
@@ -64,10 +65,17 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
   const generatedBuildList = usePandoGeneratedBuildList(
     optConfig.generatedBuildListId ?? ''
   )
-  const baseValue = useEquippedOptTargetValue()
+  // One derivation: disabled this is the single equipped value, enabled the
+  // weighted total, so the table delta always compares the objective the
+  // builds were actually scored with.
+  const { derivation, total: baseValue } = useEquippedOptTargetRows()
   const { ref } = useResolvedOptTarget()
   const dimLabel = useDimLabel()
-  const valueLabel = ref?.dim ? dimLabel(ref.dim) : (ref?.name ?? '')
+  const valueLabel = derivation.enabled
+    ? t('multiOptTotalLabel')
+    : ref?.dim
+      ? dimLabel(ref.dim)
+      : (ref?.name ?? '')
   const builds = useMemo(() => {
     const list = [...(generatedBuildList?.builds ?? [])]
     list.sort((a, b) => b.value - a.value)
@@ -280,13 +288,15 @@ function DeltaPercent({
   value: number
   baseValue: number | undefined
 }) {
-  if (baseValue === undefined || baseValue === 0) return <>—</>
-  const pct = ((value - baseValue) / baseValue) * 100
-  const sign = pct >= 0 ? '+' : ''
+  if (baseValue === undefined) return <>—</>
   return (
-    <Typography component="span" color={pct >= 0 ? 'success' : 'error'}>
-      {sign}
-      {pct.toFixed(1)}%
+    <Typography
+      component="span"
+      color={value >= baseValue ? 'success' : 'error'}
+      data-testid="buildDelta"
+      sx={{ textWrap: 'nowrap' }}
+    >
+      {deltaString(value, baseValue)}
     </Typography>
   )
 }
@@ -381,6 +391,8 @@ function BuildDetail({ build }: { build: PandoGeneratedBuild }) {
   const { character } = useContext(CharacterContext)
   const pandoTeam = useRequiredPandoTeam()
   const baseCalc = useRequiredGiCalcContext()
+  // Equipped rows, captured outside the build's calc provider below.
+  const { rows: baseRows } = useEquippedOptTargetRows()
   const equippedArtifacts = useMemo(
     () => objKeyMap(allArtifactSlotKeys, (slot) => build.artIds[slot]),
     [build.artIds]
@@ -399,6 +411,7 @@ function BuildDetail({ build }: { build: PandoGeneratedBuild }) {
           <Box sx={{ mb: 1, '&:empty': { display: 'none' } }}>
             <ForceOnFieldContextNote variant="buildDetail" />
           </Box>
+          <MultiOptBuildRows base={baseRows} />
           <Grid container spacing={1}>
             <Grid
               size={{

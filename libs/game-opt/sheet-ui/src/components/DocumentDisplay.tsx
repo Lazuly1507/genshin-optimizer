@@ -204,6 +204,8 @@ function TextSectionDisplayCollapse({
     if (!el || expanded) return
     const measure = () => setOverflowing(el.scrollHeight > el.clientHeight + 1)
     measure()
+    // jsdom has no ResizeObserver; the one measurement above still stands.
+    if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(el)
     return () => observer.disconnect()

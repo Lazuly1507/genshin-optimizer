@@ -156,7 +156,7 @@ export function DesktopDashboardHeader({
             >
               {t('optimizeTarget')}
             </Typography>
-            {currentRef && tag ? (
+            {pandoTeam.multiOpt.enabled || (currentRef && tag) ? (
               <Typography
                 variant="body2"
                 noWrap
@@ -164,7 +164,13 @@ export function DesktopDashboardHeader({
                   fontWeight: 500,
                 }}
               >
-                <OptTargetSelectedLabel formulaRef={currentRef} />
+                {pandoTeam.multiOpt.enabled ? (
+                  t('multiOptSummary', {
+                    count: pandoTeam.multiOpt.rows.length,
+                  })
+                ) : currentRef ? (
+                  <OptTargetSelectedLabel formulaRef={currentRef} />
+                ) : null}
               </Typography>
             ) : (
               <Typography

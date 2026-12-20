@@ -250,7 +250,7 @@ function OptimizeContextControls({
           <ContextChip
             label={t('optimizeTarget')}
             onClick={run(openTargetPicker)}
-            color={tag ? 'success' : 'warning'}
+            color={tag || pandoTeam.multiOpt.enabled ? 'success' : 'warning'}
             fullWidth={isColumn}
             sx={
               isColumn
@@ -262,9 +262,15 @@ function OptimizeContextControls({
             }
           >
             <Stack spacing={0} sx={{ minWidth: 0, width: '100%' }}>
-              {currentRef && tag ? (
+              {pandoTeam.multiOpt.enabled || (currentRef && tag) ? (
                 <Typography variant="body2" noWrap>
-                  <OptTargetSelectedLabel formulaRef={currentRef} />
+                  {pandoTeam.multiOpt.enabled ? (
+                    t('multiOptSummary', {
+                      count: pandoTeam.multiOpt.rows.length,
+                    })
+                  ) : currentRef ? (
+                    <OptTargetSelectedLabel formulaRef={currentRef} />
+                  ) : null}
                 </Typography>
               ) : (
                 <Typography

@@ -4,7 +4,7 @@ import {
   useDatabase,
   usePandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
-import { useResolvedOptTarget } from '@genshin-optimizer/gi/formula-ui'
+import { useOptTargetDerivation } from '@genshin-optimizer/gi/formula-ui'
 import { useMediaQuery, useTheme } from '@mui/material'
 import { useContext, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,7 +23,8 @@ export function useOptimizeReadiness() {
   const { character } = useContext(CharacterContext)
   const database = useDatabase()
   const arts = useDataManagerValues(database.arts)
-  const { tag } = useResolvedOptTarget()
+  // Runnable objective, single or Multi-Opt, from the one derivation.
+  const { error: optError } = useOptTargetDerivation()
   const pandoTeam = usePandoTeam(character.key)
   const { openTargetPicker, scrollToSection, setFiltersOpen } =
     useOptimizePage()
@@ -34,7 +35,7 @@ export function useOptimizeReadiness() {
     () => [
       {
         id: 'target',
-        done: Boolean(tag),
+        done: !optError,
         label: t('readinessTarget'),
         action: openTargetPicker,
       },
@@ -55,7 +56,7 @@ export function useOptimizeReadiness() {
       },
     ],
     [
-      tag,
+      optError,
       arts.length,
       pandoTeam?.optConfigId,
       t,
