@@ -159,5 +159,18 @@
   "bonus_charged_dmg_": "重击伤害 (%)",
   "bonus_plunging_dmg_": "下落攻击伤害 (%)",
   "bonus_skill_dmg_": "元素战技伤害 (%)",
-  "bonus_burst_dmg_": "元素爆发伤害 (%)"
+  "bonus_burst_dmg_": "元素爆发伤害 (%)",
+  "artSearchEmpty": "某个圣遗物部位在筛选/排除后已无可用圣遗物，无法生成配装。请放宽筛选或取消排除。",
+  "excludeLocations": "按角色锁定圣遗物",
+  "excludeLocationsDesc": "被锁定的角色（红色）其装备的圣遗物不会参与搜索。正在优化的角色自身的圣遗物永远不会被锁定。",
+  "excludeLocationsOffDesc": "“使用已装备圣遗物”已关闭，其他角色的圣遗物本来就已被排除；此处的锁定将在重新开启后生效。",
+  "excludeLocationsUnlockAll": "全部解锁",
+  "excludeLocationsLockAll": "全部锁定",
+  "excludeLocationsNone": "没有其他角色装备了圣遗物。",
+  "excludeArts": "已排除的圣遗物（{{count}}）",
+  "excludeArtsDesc": "在已生成的配装中，用圣遗物卡片下方的按钮逐件排除，然后重新运行。被排除的圣遗物永远不会进入搜索。",
+  "useExcludedArts": "临时也使用被排除的圣遗物",
+  "excludeArtsClear": "清除全部排除",
+  "excludeArtExclude": "排除此圣遗物",
+  "excludeArtInclude": "已排除 — 取消排除"
 }

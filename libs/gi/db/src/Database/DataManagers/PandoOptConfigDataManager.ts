@@ -15,6 +15,7 @@ import type {
 import {
   allArtifactSetKeys,
   allElementWithPhyKeys,
+  allLocationCharacterKeys,
   artSlotMainKeys,
   defaultOptArtifactLevel,
 } from '@genshin-optimizer/gi/consts'
@@ -92,6 +93,13 @@ const pandoOptConfigSchema = z.object({
   >,
   allowRainbow: zodBoolean(),
   useEquipped: zodBoolean(),
+  // M1d, same three fields as the legacy oracle config: characters whose
+  // equipped artifacts are locked out of the search, individual excluded
+  // artifact ids, and the oracle's temporary "use excluded artifacts
+  // anyway" switch. Empty/false defaults keep old saves bit-for-bit.
+  excludedLocations: zodFilteredArray(allLocationCharacterKeys, []),
+  artExclusion: z.array(z.string()).catch([]),
+  useExcludedArts: zodBoolean(),
 
   optWeapon: zodBoolean(),
   wlevelLow: z.number().int().min(0).max(90).catch(0),
@@ -129,11 +137,26 @@ export class PandoOptConfigDataManager extends DataManager<
     const {
       statFilters: rawStatFilters,
       generatedBuildListId: rawGeneratedBuildListId,
+      artExclusion: rawArtExclusion,
+      excludedLocations: rawExcludedLocations,
       sands,
       goblet,
       circlet,
       ...rest
     } = result.data
+
+    // Oracle business logic: only ids/characters that still exist. The
+    // oracle also drops self here, but a Pando config key is a generated
+    // id, not a character key, so self is guarded at the filter site
+    // (the optimized character's own location is never locked out).
+    // Import order is chars -> arts -> pandoOptConfigs, so GOOD refs
+    // already exist when this runs.
+    const artExclusion = [...new Set(rawArtExclusion)].filter((id) =>
+      this.database.arts.keys.includes(id)
+    )
+    const excludedLocations = rawExcludedLocations.filter((lk) =>
+      this.database.chars.get(this.database.chars.LocationToCharacterKey(lk))
+    )
 
     const statFilters = rawStatFilters.map((statFilter) => {
       const { tag, value, isMax, disabled } = statFilter
@@ -167,6 +190,8 @@ export class PandoOptConfigDataManager extends DataManager<
       goblet: goblet.length ? goblet : [...artSlotMainKeys.goblet],
       circlet: circlet.length ? circlet : [...artSlotMainKeys.circlet],
       statFilters,
+      artExclusion,
+      excludedLocations,
       generatedBuildListId,
     }
   }

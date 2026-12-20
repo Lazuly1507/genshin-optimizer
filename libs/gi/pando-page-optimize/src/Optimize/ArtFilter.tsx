@@ -35,6 +35,7 @@ import { Suspense, useCallback, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArtLevelFilter } from './ArtLevelFilter'
 import { ArtSetFilter } from './ArtSetFilter'
+import { ExcludeArtsSection } from './ExcludeArts'
 
 export function ArtFilter({
   artsBySlot,
@@ -59,6 +60,11 @@ export function ArtFilter({
             onClose={onClose}
             artsBySlot={artsBySlot}
           />
+          {allArtifactSlotKeys.some((key) => !artsBySlot[key].length) && (
+            <Typography color="error" variant="body2">
+              {t('artSearchEmpty')}
+            </Typography>
+          )}
           <Button color="info" fullWidth onClick={onOpen}>
             {t('artFilterConfig')}
           </Button>
@@ -161,6 +167,7 @@ function ArtFilterModal({
               >
                 {t('allowRainbowDesc')}
               </Typography>
+              <ExcludeArtsSection disabled={disabled} />
               <SetFilter artsBySlot={artsBySlot} disabled={disabled} />
             </Stack>
           </Suspense>

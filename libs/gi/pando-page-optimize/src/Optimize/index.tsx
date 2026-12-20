@@ -2,12 +2,10 @@ import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
 import { objKeyMap } from '@genshin-optimizer/common/util'
 import type { BuildResult } from '@genshin-optimizer/game-opt/solver'
 import { Solver } from '@genshin-optimizer/game-opt/solver'
-import type { ArtifactSlotKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
-import type { ICachedArtifact } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
   PandoOptConfigContext,
@@ -45,6 +43,7 @@ import { useTranslation } from 'react-i18next'
 import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
 import { ArtFilter } from './ArtFilter'
+import { filterArtsBySlot } from './artSearchSet'
 import { BuildsSelector, WorkerSelector } from './BuildsWorkerSelectors'
 import { createProgressStore, OptimizeProgress } from './OptimizeProgress'
 import { StatFilterCard } from './StatFilterCard'
@@ -79,44 +78,10 @@ function OptimizeWrapper() {
   const setProgress = progressStore.set
   const { optConfig, optConfigId } = useContext(PandoOptConfigContext)
   const arts = useDataManagerValues(database.arts)
-  const artsBySlot = useMemo(() => {
-    const slotKeyMap = {
-      sands: optConfig.sands,
-      goblet: optConfig.goblet,
-      circlet: optConfig.circlet,
-    } as const
-    const isFilteredSlot = (
-      slotKey: ArtifactSlotKey
-    ): slotKey is 'sands' | 'goblet' | 'circlet' =>
-      slotKey === 'sands' || slotKey === 'goblet' || slotKey === 'circlet'
-
-    return arts.reduce(
-      (artsBySlot, art) => {
-        const { slotKey, mainStatKey, level, location } = art
-        if (level < optConfig.levelLow || level > optConfig.levelHigh)
-          return artsBySlot
-        if (location && !optConfig.useEquipped && location !== locKey)
-          return artsBySlot
-        if (
-          isFilteredSlot(slotKey) &&
-          !slotKeyMap[slotKey].includes(mainStatKey)
-        )
-          return artsBySlot
-        artsBySlot[art.slotKey].push(art)
-        return artsBySlot
-      },
-      objKeyMap(allArtifactSlotKeys, () => [] as ICachedArtifact[])
-    )
-  }, [
-    optConfig.sands,
-    optConfig.goblet,
-    optConfig.circlet,
-    optConfig.levelLow,
-    optConfig.levelHigh,
-    optConfig.useEquipped,
-    arts,
-    locKey,
-  ])
+  const artsBySlot = useMemo(
+    () => filterArtsBySlot(arts, optConfig, locKey),
+    [arts, optConfig, locKey]
+  )
   const weapons = useDataManagerValues(database.weapons)
   const charWeaponType = getCharStat(characterKey).weaponType
   const filteredWeapons = useMemo(() => {

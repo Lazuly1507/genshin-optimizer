@@ -1,7 +1,8 @@
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { PandoGeneratedBuild } from '@genshin-optimizer/gi/db'
 import { ArtifactCard, WeaponCard } from '@genshin-optimizer/gi/ui'
-import { Grid } from '@mui/material'
+import { Grid, Stack } from '@mui/material'
+import { ArtExclusionButton } from './Optimize/ExcludeArts'
 
 const columns = {
   xs: 1,
@@ -15,9 +16,12 @@ const columns = {
 export function BuildEquipGrid({
   artIds,
   weaponId,
+  excludable = false,
 }: {
   artIds: PandoGeneratedBuild['artIds']
   weaponId: string | undefined
+  /** M1d: per-artifact exclude button under each card (generated builds). */
+  excludable?: boolean
 }) {
   return (
     <Grid container columns={columns} spacing={1}>
@@ -31,7 +35,10 @@ export function BuildEquipGrid({
         if (!artId) return null
         return (
           <Grid key={slot} size={1}>
-            <ArtifactCard artifactId={artId} hideLocation />
+            <Stack spacing={0.5}>
+              <ArtifactCard artifactId={artId} hideLocation />
+              {excludable && <ArtExclusionButton artifactId={artId} />}
+            </Stack>
           </Grid>
         )
       })}

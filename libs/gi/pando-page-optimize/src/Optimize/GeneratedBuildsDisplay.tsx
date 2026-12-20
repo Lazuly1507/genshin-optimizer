@@ -418,7 +418,11 @@ function BuildDetail({ build }: { build: PandoGeneratedBuild }) {
                 lg: 9,
               }}
             >
-              <BuildEquipGrid artIds={build.artIds} weaponId={build.weaponId} />
+              <BuildEquipGrid
+                artIds={build.artIds}
+                weaponId={build.weaponId}
+                excludable
+              />
             </Grid>
           </Grid>
         </Box>

@@ -159,5 +159,18 @@
   "bonus_charged_dmg_": "Sát Thương Trọng Kích (%)",
   "bonus_plunging_dmg_": "Sát Thương Tấn Công Khi Đáp (%)",
   "bonus_skill_dmg_": "Sát Thương Kỹ Năng Nguyên Tố (%)",
-  "bonus_burst_dmg_": "Sát Thương Kỹ Năng Nộ (%)"
+  "bonus_burst_dmg_": "Sát Thương Kỹ Năng Nộ (%)",
+  "artSearchEmpty": "Một vị trí thánh di vật không còn món nào sau bộ lọc/loại trừ, nên không thể tạo build. Hãy nới bộ lọc hoặc bỏ loại trừ.",
+  "excludeLocations": "Khóa Thánh Di Vật Theo Nhân Vật",
+  "excludeLocationsDesc": "Nhân vật bị khóa (đỏ) sẽ không bị lấy thánh di vật đang mặc. Thánh di vật của chính nhân vật đang tối ưu không bao giờ bị khóa.",
+  "excludeLocationsOffDesc": "\"Dùng thánh di vật đang trang bị\" đang tắt nên thánh di vật người khác mặc vốn đã bị loại; khóa ở đây sẽ có tác dụng khi bật lại.",
+  "excludeLocationsUnlockAll": "Mở khóa tất cả",
+  "excludeLocationsLockAll": "Khóa tất cả",
+  "excludeLocationsNone": "Không có nhân vật nào khác đang mặc thánh di vật.",
+  "excludeArts": "Thánh Di Vật Bị Loại Trừ ({{count}})",
+  "excludeArtsDesc": "Loại từng món bằng nút dưới thẻ thánh di vật trong build đã tạo, rồi chạy lại. Món bị loại không bao giờ lọt vào tìm kiếm.",
+  "useExcludedArts": "Tạm dùng cả thánh di vật bị loại trừ",
+  "excludeArtsClear": "Bỏ loại trừ tất cả",
+  "excludeArtExclude": "Loại trừ thánh di vật này",
+  "excludeArtInclude": "Đang bị loại trừ — bỏ loại trừ"
 }

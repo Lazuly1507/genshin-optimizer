@@ -27,6 +27,9 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       'sands',
     ])
 
+    const lockedLocation = input.characters.find(
+      (c: any) => !c.key.startsWith('Traveler')
+    ).key as string
     const ref = { sheet: 'Noelle', name: 'normal_0', dim: 'dmg' }
     const conditional = {
       sheet: 'Nahida',
@@ -83,6 +86,11 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
           },
         ],
         generatedBuildListId: 'pandoGeneratedBuildList_0',
+        // M1d: real fixture character and artifact id, so validate's
+        // existing-refs filter is exercised, not bypassed.
+        excludedLocations: [lockedLocation],
+        artExclusion: [artIds['flower']],
+        useExcludedArts: true,
       },
     ]
     input.pandoTeams = [
@@ -159,6 +167,9 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(config?.levelLow).toBe(5)
     expect(config?.maxBuildsToShow).toBe(10)
     expect(config?.statFilters).toHaveLength(1)
+    expect(config?.excludedLocations).toEqual([lockedLocation])
+    expect(config?.artExclusion).toEqual([artIds['flower']])
+    expect(config?.useExcludedArts).toBe(true)
 
     const list = firstExport.pandoGeneratedBuildList?.find(
       (l: any) => l.id === 'pandoGeneratedBuildList_0'
