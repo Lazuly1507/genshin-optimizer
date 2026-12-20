@@ -12,7 +12,7 @@ import {
   WeaponSheetDisplay,
 } from '@genshin-optimizer/gi/formula-ui'
 import { CharacterName } from '@genshin-optimizer/gi/ui'
-import { Box, Grid, Stack } from '@mui/material'
+import { Box, Grid } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useContext, useMemo } from 'react'
 
@@ -138,12 +138,25 @@ export function EquippedConditionals({
   ]
   if (!cards.length) return null
   if (layout === 'stack')
+    // M1.5b: teammate slots vary from full width (1 teammate) to a
+    // third (3), so flow cards by available width instead of a fixed
+    // single column of full-width cards.
     return (
-      <Stack spacing={1}>
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 1,
+          alignItems: 'start',
+          gridTemplateColumns:
+            'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+        }}
+      >
         {cards.map(({ key, card }) => (
-          <Box key={key}>{card}</Box>
+          <Box key={key} sx={{ minWidth: 0 }}>
+            {card}
+          </Box>
         ))}
-      </Stack>
+      </Box>
     )
   return (
     <Box>

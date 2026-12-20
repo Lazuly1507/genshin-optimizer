@@ -20,7 +20,14 @@ import {
   CharacterName,
   CharacterSingleSelectionModal,
 } from '@genshin-optimizer/gi/ui'
-import { Button, Grid, Stack, ToggleButton, Typography } from '@mui/material'
+import {
+  Box,
+  Button,
+  Grid,
+  Stack,
+  ToggleButton,
+  Typography,
+} from '@mui/material'
 import { Suspense, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -35,6 +42,15 @@ export function TeammatesSection() {
   const { character } = useContext(CharacterContext)
   const pandoTeam = useRequiredPandoTeam()
   const [pickingSlot, setPickingSlot] = useState<0 | 1 | 2>()
+  const slots = pandoTeammateMembers.map((member, slot) => ({
+    member,
+    slot,
+    teammateKey: pandoTeam.teammates[slot] ?? '',
+  }))
+  const occupied = slots.filter(
+    (x): x is typeof x & { teammateKey: CharacterKey } => !!x.teammateKey
+  )
+  const empty = slots.filter((x) => !x.teammateKey)
 
   return (
     <Stack
@@ -44,36 +60,61 @@ export function TeammatesSection() {
     >
       <OnFieldSelector />
       <ResonanceTicksSection />
-      <Grid container spacing={1} columns={{ xs: 1, md: 3 }}>
-        <Suspense fallback={false}>
-          <CharacterSingleSelectionModal
-            show={pickingSlot !== undefined}
-            onHide={() => setPickingSlot(undefined)}
-            onSelect={(ck) => {
-              if (pickingSlot === undefined) return
-              database.chars.getWithInitWeapon(ck)
-              database.pandoTeams.setTeammate(character.key, pickingSlot, ck)
-              setPickingSlot(undefined)
-            }}
-          />
-        </Suspense>
-        {pandoTeammateMembers.map((member, slot) => (
-          <TeammateSlotColumn
-            key={member}
-            member={member}
-            teammateKey={pandoTeam.teammates[slot] ?? ''}
-            onPick={() => setPickingSlot(slot as 0 | 1 | 2)}
-            onClear={() =>
-              database.pandoTeams.setTeammate(
-                character.key,
-                slot as 0 | 1 | 2,
-                ''
-              )
-            }
-            addLabel={t('addTeammate', { n: slot + 1 })}
-          />
-        ))}
-      </Grid>
+      <Suspense fallback={false}>
+        <CharacterSingleSelectionModal
+          show={pickingSlot !== undefined}
+          onHide={() => setPickingSlot(undefined)}
+          onSelect={(ck) => {
+            if (pickingSlot === undefined) return
+            database.chars.getWithInitWeapon(ck)
+            database.pandoTeams.setTeammate(character.key, pickingSlot, ck)
+            setPickingSlot(undefined)
+          }}
+        />
+      </Suspense>
+      {/* M1.5b: occupied slots share the full row (1 teammate = full
+          width, 2 = halves, 3 = thirds) instead of always pinning one
+          teammate into a third with two empty columns; empty slots are
+          just add buttons in a row below. */}
+      {occupied.length > 0 && (
+        <Grid
+          container
+          spacing={1}
+          columns={{ xs: 1, md: occupied.length }}
+          sx={{ alignItems: 'flex-start' }}
+        >
+          {occupied.map(({ member, slot, teammateKey }) => (
+            <TeammateSlotColumn
+              key={member}
+              member={member}
+              teammateKey={teammateKey}
+              onPick={() => setPickingSlot(slot as 0 | 1 | 2)}
+              onClear={() =>
+                database.pandoTeams.setTeammate(
+                  character.key,
+                  slot as 0 | 1 | 2,
+                  ''
+                )
+              }
+            />
+          ))}
+        </Grid>
+      )}
+      {empty.length > 0 && (
+        <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+          {empty.map(({ slot }) => (
+            <Button
+              key={slot}
+              color="primary"
+              variant="outlined"
+              onClick={() => setPickingSlot(slot as 0 | 1 | 2)}
+              sx={{ flex: { xs: '1 1 100%', sm: '0 1 auto' } }}
+            >
+              {t('addTeammate', { n: slot + 1 })}
+            </Button>
+          ))}
+        </Box>
+      )}
     </Stack>
   )
 }
@@ -133,43 +174,26 @@ function TeammateSlotColumn({
   teammateKey,
   onPick,
   onClear,
-  addLabel,
 }: {
   member: (typeof pandoTeammateMembers)[number]
-  teammateKey: CharacterKey | ''
+  teammateKey: CharacterKey
   onPick: () => void
   onClear: () => void
-  addLabel: string
 }) {
   const { t } = useTranslation('page_optimize')
   const { gender } = useDBMeta()
   return (
     <Grid size={1}>
-      <Stack
-        sx={{
-          gap: 1,
-          height: '100%',
-        }}
-      >
-        <Button
-          fullWidth
-          color={teammateKey ? 'success' : 'primary'}
-          onClick={onPick}
-        >
-          {teammateKey ? (
+      <Stack sx={{ gap: 1, minWidth: 0 }}>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button color="success" onClick={onPick} sx={{ flex: 1 }}>
             <CharacterName characterKey={teammateKey} gender={gender ?? 'F'} />
-          ) : (
-            addLabel
-          )}
-        </Button>
-        {teammateKey ? (
-          <>
-            <Button color="error" variant="outlined" onClick={onClear}>
-              {t('removeTeammate')}
-            </Button>
-            <TeammateBuffs member={member} teammateKey={teammateKey} />
-          </>
-        ) : null}
+          </Button>
+          <Button color="error" variant="outlined" onClick={onClear}>
+            {t('removeTeammate')}
+          </Button>
+        </Box>
+        <TeammateBuffs member={member} teammateKey={teammateKey} />
       </Stack>
     </Grid>
   )

@@ -1,7 +1,7 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { DocumentDisplay } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { CardContent, Stack, Typography } from '@mui/material'
+import { Box, CardContent, Typography } from '@mui/material'
 import { useTranslation } from 'react-i18next'
 import { pandoCardSx } from '../pandoCardSx'
 import type { TalentSheetElementKey } from './consts'
@@ -38,7 +38,17 @@ export function TeammateBuffSheetDisplay({
   }
 
   return (
-    <Stack spacing={1}>
+    // M1.5b: cards flow into as many ~300px columns as the slot width
+    // allows, so one full-width teammate is a short grid instead of a
+    // long single column, and three narrow slots stay one card wide.
+    <Box
+      sx={{
+        display: 'grid',
+        gap: 1,
+        alignItems: 'start',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
+      }}
+    >
       {sections.map(({ talentKey, documents }) => (
         <CardThemed key={talentKey} bgt="light" sx={pandoCardSx}>
           <CardContent>
@@ -64,6 +74,6 @@ export function TeammateBuffSheetDisplay({
           </CardContent>
         </CardThemed>
       ))}
-    </Stack>
+    </Box>
   )
 }

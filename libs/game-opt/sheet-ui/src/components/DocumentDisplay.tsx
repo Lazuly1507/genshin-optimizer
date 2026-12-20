@@ -194,20 +194,18 @@ function TextSectionDisplayCollapse({
       <Collapse
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
-        collapsedSize={55}
+        collapsedSize={76}
         onClick={() => setExpanded((e) => !e)}
         in={expanded}
         sx={{
           cursor: 'pointer',
           position: 'relative',
+          // M1.5b: only the last line fades (was black 0%, i.e. the
+          // whole preview washed out and cut mid-sentence); the
+          // chevron below stays the expand affordance, click opens all.
           maskImage: expanded
             ? undefined
-            : 'linear-gradient(to bottom, black 0%, transparent 100%)',
-          '&:hover': {
-            maskImage: expanded
-              ? undefined
-              : 'linear-gradient(to bottom, black 50%, transparent 100%)',
-          },
+            : 'linear-gradient(to bottom, black calc(100% - 22px), transparent 100%)',
         }}
       >
         <TextSectionDisplay

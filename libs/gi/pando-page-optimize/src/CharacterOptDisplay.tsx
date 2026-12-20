@@ -85,7 +85,15 @@ function CharacterOverview() {
         sx={{ flexWrap: 'wrap', overflow: 'visible' }}
       >
         <Grid
-          sx={{ height: isNotXs ? '100%' : undefined, overflow: 'visible' }}
+          sx={
+            isNotXs
+              ? {
+                  overflow: 'visible',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }
+              : { overflow: 'visible' }
+          }
           size={{
             xs: 12,
             sm: 7,
@@ -94,8 +102,27 @@ function CharacterOverview() {
             xl: 3,
           }}
         >
-          <SectionAnchor sectionId={OPT_SECTION_IDS.character}>
-            <Stack spacing={1} sx={isNotXs ? { height: '100%' } : undefined}>
+          {/* M1.5b: the whole chain Grid item -> anchor -> stack must
+              stretch to the row height, otherwise the sticky stats box
+              has zero travel room (measured: anchor 1196px in a 6376px
+              row, sticky parent exactly the table height). */}
+          <SectionAnchor
+            sectionId={OPT_SECTION_IDS.character}
+            sx={
+              isNotXs
+                ? {
+                    flex: 1,
+                    minHeight: 0,
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }
+                : undefined
+            }
+          >
+            <Stack
+              spacing={1}
+              sx={isNotXs ? { flex: 1, minHeight: 0 } : undefined}
+            >
               <CharacterCard characterKey={characterKey} onClick={onClick} />
               <Box sx={{ flexGrow: 1 }}>
                 <Box
@@ -103,8 +130,16 @@ function CharacterOverview() {
                     isNotXs
                       ? {
                           position: 'sticky',
-                          top: headerHeight + STATS_STICKY_PAD_PX + 44,
-                          bottom: 0,
+                          // Desktop chrome measures ~100px while
+                          // headerHeight reports 88; +16 clears it
+                          // without the old dead 44px title offset.
+                          top: headerHeight + STATS_STICKY_PAD_PX + 16,
+                          // Table is ~900px: cap to the viewport and
+                          // scroll inside instead of clipping the tail.
+                          maxHeight: `calc(100vh - ${
+                            headerHeight + STATS_STICKY_PAD_PX + 24
+                          }px)`,
+                          overflowY: 'auto',
                         }
                       : undefined
                   }

@@ -1,3 +1,4 @@
+import type { SxProps, Theme } from '@mui/material'
 import { Box, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useContext, useEffect, useRef } from 'react'
@@ -10,10 +11,12 @@ export function SectionAnchor({
   sectionId,
   children,
   showTitle = true,
+  sx,
 }: {
   sectionId: OptimizeSectionId
   children: ReactNode
   showTitle?: boolean
+  sx?: SxProps<Theme>
 }) {
   const { t } = useTranslation('page_optimize')
   const headerHeight = useContext(TeamHeaderHeightContext)
@@ -33,9 +36,10 @@ export function SectionAnchor({
     <Box
       ref={ref}
       id={sectionId}
-      sx={{
-        scrollMarginTop: headerHeight + 8,
-      }}
+      sx={[
+        { scrollMarginTop: headerHeight + 8 },
+        ...(Array.isArray(sx) ? sx : sx ? [sx] : []),
+      ]}
     >
       {showTitle && (
         <Typography variant="h6" sx={{ mb: 1 }}>
