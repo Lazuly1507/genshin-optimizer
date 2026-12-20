@@ -306,19 +306,13 @@ type TransInfo = {
  * approximated inside this listing; in a real team the hit is higher than
  * 1.8 whenever anyone else contributed.
  *
- * What the 1.8 listing still gets wrong, deliberately unmodeled until
- * Lunar/Stellar is its own milestone (KNOWN-DIVERGENCES.md): it rides the
- * classic plumbing below, so the EM bonus is 16·EM/(EM+2000) instead of
- * the Lunar/Stellar 6·EM/(EM+2000), CRIT comes only from reaction-specific
- * writers (none exist for Lunar-Charged today, so it never CRITs) instead
- * of the contributor's standard CRIT, Reaction Base DMG Bonus and
- * Elevation/special DMG are folded into `dmg_.lunarcharged` by the kits
- * (Ineffa/Flins A0, Flins C6, Columbina) instead of their own
- * multiplicative buckets, and there is no flat additive term. Audited
- * correct in M2.5b: Electro `postRes` with shred, `dmg_.lunarcharged`
- * Reaction Bonus only (no Electro DMG% / untagged leak), DEF ignored,
- * level multiplier. The golden tests pin this convention and plumbing,
- * not live exactness.
+ * M3.6a fixed ONLY the indirect EM curve (6·EM/(EM+2000), separate
+ * branch below; classic 16 untouched). Deliberately NOT migrated in
+ * M3.6 (James, 2026-12-21): standard CRIT (reaction-specific CRIT only,
+ * so Lunar-Charged still never CRITs), Reaction Base DMG / Elevation
+ * buckets (kits still fold `baseDmg_`/`specialDmg_` into `dmg_`), the
+ * direct talent pipeline, and contributor ranking. The kit list is in
+ * KNOWN-DIVERGENCES.md.
  *
  * The rest is unchanged: Stellar Swirl 0.75 is the unranked initial hit
  * (vortex 2 / 3 missing, and no solo convention has been picked for it),
@@ -439,6 +433,14 @@ function trigger(
       trigger(ele, trans, immediateFromEle)
 }
 
+const lunarStellar = new Set<TransformativeReactionKey>([
+  'lunarcharged',
+  'lunarbloom',
+  'lunarcrystallize',
+  'stellarconduct',
+  'stellarswirl',
+])
+
 const data: TagMapNodeEntries = [
   // Amplifying / Catalyze / transformative EM curves, each plus only its own
   // Reaction Bonus writers (Crimson Witch Vaporize/Melt, Thundering Fury
@@ -460,15 +462,28 @@ const data: TagMapNodeEntries = [
     prod(subscript(own.char.lvl, transLvlMultis), 1.15, cataBase)
   ),
 
-  ownBuff.reaction.transBase.add(
-    prod(
-      subscript(lvl, transLvlMultis),
-      eleMasMulti(16, 2000, reactionDmgBonus('trans'))
+  // M3.6a (2026-12-21): separate indirect branch per reaction, mirroring
+  // WR `libs/gi/wr/src/reaction/special.ts`. The classic 16*EM/(EM+2000)
+  // is NOT changed; Lunar/Stellar get 6*EM/(EM+2000). Sources: Wiki
+  // "Damage" https://genshin-impact.fandom.com/wiki/Damage (crawled
+  // 2026-12-21: indirect LC 3 / LCrys 1.6 / SS initial 0.75, vortex 2/3,
+  // ranked 0.6/0.3/0.05/0.05; Lunar-Bloom and Stellar-Conduct have no
+  // indirect DMG), KQM https://keqingmains.com/misc/lunar/ (Luna VI).
+  // Coefficients unchanged: solo LC 1.8, SS 0.75 unranked initial,
+  // LCrys/LB/SC 0. Scope stop (James): no baseDmg_/specialDmg_/standard
+  // CRIT/direct migration of the Lunar kits in M3.6.
+  ...allTransformativeReactionKeys.map((trans) =>
+    ownBuff.reaction.transBase[trans].add(
+      prod(
+        subscript(lvl, transLvlMultis),
+        eleMasMulti(lunarStellar.has(trans) ? 6 : 16, 2000, reactionDmgBonus('trans'))
+      )
     )
   ),
   // Transformative CRIT comes only from reaction-specific writers (Nahida
   // C2 Burning/Bloom/Hyperbloom/Burgeon, Lauma, Yumemizuki Mizuki C6 Swirl,
-  // …), never from the character's own CRIT stats.
+  // …), never from the character's own CRIT stats. Lunar/Stellar standard
+  // CRIT is a later migration, not M3.6.
   ownBuff.trans.critRate_.add(reactionOnly(own.final.critRate_, 'trans', true)),
   ownBuff.trans.critDMG_.add(reactionOnly(own.final.critDMG_, 'trans', true)),
   ownBuff.trans.critMulti.add(
