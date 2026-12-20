@@ -73,6 +73,35 @@ export function activePreset(member: Member): Preset {
  * when the flag is off or `0` is already the effective on-field member —
  * that keeps the flag-off calc and solver nodes exactly the old ones.
  */
+/**
+ * The active-member context one objective row is read in. The MVP stores a
+ * boolean per row; this is the ONE place that boolean becomes a context, so
+ * a later tri-state (`'offField'` = some other member on-field, which needs
+ * one of the still-free `preset5`-`preset9` or a teammate `activePreset`)
+ * widens this type and this function instead of every caller.
+ */
+export type FieldContext = 'team' | 'onField'
+export function fieldContextForForceOnField(
+  forceOnField: boolean
+): FieldContext {
+  return forceOnField ? 'onField' : 'team'
+}
+
+/** Preset pinning a field context, or `undefined` for the team context.
+ * `'onField'` is also `undefined` while member `0` already is the effective
+ * on-field member: forcing is then a no-op, and saying so with the team
+ * preset keeps flag-off / already-on-field solver nodes bit-identical to
+ * the pre-`forceOnField` ones instead of an equal-but-different preset. */
+export function presetForFieldContext(
+  context: FieldContext,
+  memberKeys: readonly Member[],
+  activeMember?: string
+): Preset | undefined {
+  if (context !== 'onField') return undefined
+  if (resolveActiveMember(memberKeys, activeMember) === '0') return undefined
+  return activePreset('0')
+}
+
 export function forceOnFieldPreset({
   forceOnField,
   memberKeys,
@@ -82,9 +111,11 @@ export function forceOnFieldPreset({
   memberKeys: readonly Member[]
   activeMember?: string
 }): Preset | undefined {
-  if (!forceOnField) return undefined
-  if (resolveActiveMember(memberKeys, activeMember) === '0') return undefined
-  return activePreset('0')
+  return presetForFieldContext(
+    fieldContextForForceOnField(forceOnField),
+    memberKeys,
+    activeMember
+  )
 }
 
 /** WR `conditional.Traveler.${tk.toLowerCase()}`. */

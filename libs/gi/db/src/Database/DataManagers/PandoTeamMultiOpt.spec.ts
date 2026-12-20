@@ -1,0 +1,169 @@
+import { SandboxStorage } from '@genshin-optimizer/common/database'
+import { describe, expect, it } from 'vitest'
+import { ArtCharDatabase } from '../ArtCharDatabase'
+import { initialPandoTeam } from './PandoTeamDataManager'
+
+// M2a Multi-Opt schema: layered `.catch` so no malformed slice can delete
+// more than itself -- a bad row drops only that row (never the rows around
+// it, never the team), a bad weight/flag inside a good row takes its safe
+// default, and saves predating the field are exactly single-target.
+const conditional = {
+  sheet: 'Bennett',
+  src: '1',
+  dst: null,
+  condKey: 'activeInArea',
+  condValue: 1,
+}
+const ref = { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' }
+const ref2 = { sheet: 'Xiangling', name: 'skill', dim: 'dmg' }
+function savedTeam(overrides: Record<string, unknown> = {}) {
+  return {
+    conditionals: [conditional],
+    enemyLvl: 100,
+    ref,
+    teammates: ['Bennett', '', ''],
+    activeMember: '1',
+    ...overrides,
+  }
+}
+function databaseWith(team: Record<string, unknown>) {
+  const storage = new SandboxStorage()
+  storage.set('pandoTeam_Xiangling', team)
+  return { storage, database: new ArtCharDatabase(1, storage) }
+}
+const teamOf = (t: Record<string, unknown>) =>
+  databaseWith(t).database.pandoTeams.get('Xiangling')
+
+describe('PandoTeam multiOpt', () => {
+  it('defaults disabled/empty on new, old and malformed saves, team intact', () => {
+    expect(initialPandoTeam().multiOpt).toEqual({ enabled: false, rows: [] })
+    for (const multiOpt of [
+      undefined,
+      'yes',
+      null,
+      42,
+      { enabled: 'yes', rows: 'nope' },
+      { rows: {} },
+    ]) {
+      const team = teamOf(savedTeam(multiOpt === undefined ? {} : { multiOpt }))
+      expect(team?.multiOpt).toEqual({ enabled: false, rows: [] })
+      expect(team?.conditionals).toEqual([conditional])
+      expect(team?.teammates).toEqual(['Bennett', '', ''])
+      expect(team?.ref).toEqual(ref)
+    }
+    // A malformed `enabled` alone must not take good rows with it.
+    expect(
+      teamOf(
+        savedTeam({
+          multiOpt: {
+            enabled: 1,
+            rows: [{ ref, weight: 2, forceOnField: true }],
+          },
+        })
+      )?.multiOpt
+    ).toEqual({
+      enabled: false,
+      rows: [{ ref, weight: 2, forceOnField: true }],
+    })
+  })
+
+  it('one broken row between good rows drops only itself', () => {
+    const team = teamOf(
+      savedTeam({
+        multiOpt: {
+          enabled: true,
+          rows: [
+            { id: 'a', ref, weight: 2.5, forceOnField: true },
+            { ref: 'burst', weight: 1, forceOnField: false },
+            null,
+            'row',
+            { ref: { sheet: 'Xiangling', name: '', dim: 'dmg' }, weight: 1 },
+            { ref: { sheet: 'Xiangling', name: 'skill' }, weight: 1 },
+            { id: 'b', ref: ref2, weight: 0, forceOnField: false },
+          ],
+        },
+      })
+    )
+    expect(team?.multiOpt).toEqual({
+      enabled: true,
+      rows: [
+        { id: 'a', ref, weight: 2.5, forceOnField: true },
+        { id: 'b', ref: ref2, weight: 0, forceOnField: false },
+      ],
+    })
+    expect(team?.conditionals).toEqual([conditional])
+    expect(team?.activeMember).toBe('1')
+  })
+
+  it('anomalous weights take the safe default 1, 0 and decimals kept', () => {
+    const weights = [
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      -3,
+      '',
+      '2',
+      null,
+      undefined,
+      0,
+      0.25,
+      12,
+    ]
+    const team = teamOf(
+      savedTeam({
+        multiOpt: {
+          enabled: true,
+          rows: weights.map((weight, i) => ({
+            ref: { ...ref, name: `n${i}` },
+            ...(weight === undefined ? {} : { weight }),
+            forceOnField: i % 2 === 0,
+          })),
+        },
+      })
+    )
+    expect(team?.multiOpt.rows.map((r) => r.weight)).toEqual([
+      1, 1, 1, 1, 1, 1, 1, 1, 0, 0.25, 12,
+    ])
+    // Bad flag / id inside a good row fall back on their own.
+    expect(
+      teamOf(
+        savedTeam({
+          multiOpt: {
+            enabled: true,
+            rows: [{ id: 7, ref, weight: 3, forceOnField: 'yes' }],
+          },
+        })
+      )?.multiOpt.rows
+    ).toEqual([{ ref, weight: 3, forceOnField: false }])
+  })
+
+  it('survives setMultiOpt, reload and GOOD import/export', () => {
+    const { storage, database } = databaseWith(savedTeam())
+    const multiOpt = {
+      enabled: true,
+      rows: [
+        { id: 'a', ref, weight: 2.5, forceOnField: true },
+        { id: 'b', ref: ref2, weight: 1, forceOnField: false },
+      ],
+    }
+    database.pandoTeams.setMultiOpt('Xiangling', multiOpt)
+    const reloaded = new ArtCharDatabase(1, storage)
+    expect(reloaded.pandoTeams.get('Xiangling')?.multiOpt).toEqual(multiOpt)
+    const exported = reloaded.exportGOOD()
+    const imported = new ArtCharDatabase(1, new SandboxStorage())
+    imported.importGOOD(structuredClone(exported), false, false, false)
+    expect(imported.pandoTeams.get('Xiangling')?.multiOpt).toEqual(multiOpt)
+    // An export written before M2 imports as plain single-target.
+    const oldExport = structuredClone(exported)
+    delete (oldExport['pandoTeams'] as Array<Record<string, unknown>>)[0]![
+      'multiOpt'
+    ]
+    const importedOld = new ArtCharDatabase(1, new SandboxStorage())
+    importedOld.importGOOD(oldExport, false, false, false)
+    expect(importedOld.pandoTeams.get('Xiangling')?.multiOpt).toEqual({
+      enabled: false,
+      rows: [],
+    })
+    expect(importedOld.pandoTeams.get('Xiangling')?.ref).toEqual(ref)
+  })
+})

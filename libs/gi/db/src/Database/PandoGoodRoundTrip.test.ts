@@ -124,6 +124,18 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         activeMember: '1',
         // M1c: manual bonus stats, oracle units (percent points / flat).
         bonusStats: { atk_: 20, eleMas: 100, geo_dmg_: 30, critDMG_: 50 },
+        // M2: Multi-Opt rows mixing field contexts and a decimal weight.
+        multiOpt: {
+          enabled: true,
+          rows: [
+            { id: 'r1', ref, weight: 2.5, forceOnField: true },
+            {
+              ref: { sheet: 'Noelle', name: 'skill', dim: 'dmg' },
+              weight: 0,
+              forceOnField: false,
+            },
+          ],
+        },
       },
     ]
 
@@ -158,6 +170,18 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       eleMas: 100,
       geo_dmg_: 30,
       critDMG_: 50,
+    })
+
+    expect(team.multiOpt).toEqual({
+      enabled: true,
+      rows: [
+        { id: 'r1', ref, weight: 2.5, forceOnField: true },
+        {
+          ref: { sheet: 'Noelle', name: 'skill', dim: 'dmg' },
+          weight: 0,
+          forceOnField: false,
+        },
+      ],
     })
 
     const config = firstExport.pandoOptConfigs?.find(

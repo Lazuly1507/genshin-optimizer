@@ -158,6 +158,64 @@ function persistBonusStats(
   )
 }
 
+/** Multi-Opt (M2): a weighted sum of formula rows, each optionally forced
+ * on-field. Crit mode, reaction, bonus stats, enemy and every tick stay
+ * team-global (the MVP row carries no overrides), so a row is exactly a
+ * ref, a weight and the field flag. `id` is a UI identity only. */
+export type PandoMultiOptRow = {
+  id?: string
+  ref: { sheet: string; name: string; dim: string }
+  weight: number
+  forceOnField: boolean
+}
+export type PandoMultiOpt = { enabled: boolean; rows: PandoMultiOptRow[] }
+export const pandoMultiOptDefault: PandoMultiOpt = { enabled: false, rows: [] }
+
+// Per-row `.optional().catch(undefined)`, deliberately NOT the
+// `conditionals` shape (`z.array(...).catch([])` wipes the whole array over
+// one bad element): one malformed row drops only itself, the good rows
+// around it and the rest of the team survive. Inside a row, a bad
+// `forceOnField`/`id` falls back on its own, and a weight that is missing,
+// NaN, infinite, negative or not a number takes the safe default 1 instead
+// of dropping a row whose ref is fine (weight 0 is kept: a row the user
+// muted; a zero total is a controlled error at derivation time, M2b).
+// Only a malformed `ref` drops the row -- there is nothing safe to guess.
+const multiOptRowSchema = z
+  .object({
+    id: z.string().optional().catch(undefined),
+    ref: z.object({ sheet: z.string(), name: z.string(), dim: z.string() }),
+    weight: z.number().finite().min(0).catch(1),
+    forceOnField: z.boolean().catch(false),
+  })
+  .optional()
+  .catch(undefined)
+const multiOptSchema = z
+  .object({
+    enabled: z.boolean().catch(false),
+    rows: z.array(multiOptRowSchema).catch([]),
+  })
+  .catch({ enabled: false, rows: [] })
+
+function persistMultiOpt(raw: {
+  enabled: boolean
+  rows: Array<PandoMultiOptRow | undefined>
+}): PandoMultiOpt {
+  return {
+    enabled: raw.enabled,
+    rows: raw.rows.flatMap((row) => {
+      if (!row?.ref.sheet || !row.ref.name || !row.ref.dim) return []
+      return [
+        {
+          ...(row.id ? { id: row.id } : {}),
+          ref: { ...row.ref },
+          weight: row.weight,
+          forceOnField: row.forceOnField,
+        },
+      ]
+    }),
+  }
+}
+
 const pandoTeamSchema = z.object({
   conditionals: z.array(pandoConditionalSchema).catch([]),
   enemyLvl: z.number().catch(100),
@@ -201,6 +259,9 @@ const pandoTeamSchema = z.object({
   activeMember: z.enum(pandoMembers).catch('0'),
   // M1c manual bonus stats; old saves parse to `{}` (no entries injected).
   bonusStats: bonusStatsSchema,
+  // M2 Multi-Opt; old saves parse to `{ enabled: false, rows: [] }`, which
+  // is exactly the single-target behaviour.
+  multiOpt: multiOptSchema,
 })
 type ParsedPandoTeam = z.infer<typeof pandoTeamSchema>
 export type PandoFormulaRef = {
@@ -216,16 +277,18 @@ export type PandoTeam = Omit<
   | 'enemyRes'
   | 'enemyPreRes'
   | 'bonusStats'
+  | 'multiOpt'
 > & {
   enemyRes: PandoEnemyRes
   ref: PandoFormulaRef | undefined
   teammates: PandoTeammates
   activeMember: PandoMember
   bonusStats: PandoBonusStats
+  multiOpt: PandoMultiOpt
 }
 
 export function initialPandoTeam(): PandoTeam {
-  const { enemyRes, enemyPreRes, bonusStats, ...parsed } =
+  const { enemyRes, enemyPreRes, bonusStats, multiOpt, ...parsed } =
     pandoTeamSchema.parse({})
   const teammates = persistTeammates(parsed.teammates)
   return {
@@ -235,6 +298,7 @@ export function initialPandoTeam(): PandoTeam {
     teammates,
     activeMember: persistActiveMember(parsed.activeMember, teammates),
     bonusStats: persistBonusStats(bonusStats),
+    multiOpt: persistMultiOpt(multiOpt),
   }
 }
 
@@ -301,6 +365,7 @@ export class PandoTeamDataManager extends DataManager<
       enemyRes: rawEnemyRes,
       enemyPreRes: legacyEnemyPreRes,
       bonusStats: rawBonusStats,
+      multiOpt: rawMultiOpt,
       ...rest
     } = result.data
     const optConfigId =
@@ -316,6 +381,7 @@ export class PandoTeamDataManager extends DataManager<
       teammates,
       activeMember: persistActiveMember(rawActiveMember, teammates),
       bonusStats: persistBonusStats(rawBonusStats),
+      multiOpt: persistMultiOpt(rawMultiOpt),
     }
   }
   override toStorageKey(key: CharacterKey): string {
@@ -364,6 +430,12 @@ export class PandoTeamDataManager extends DataManager<
       else bonusStats[stat] = value
       return { bonusStats }
     })
+  }
+  /** Replace the whole Multi-Opt config. Callers always pass the full
+   * object (`DataManager.set` merges shallowly, like `enemyRes`). */
+  setMultiOpt(key: CharacterKey, multiOpt: PandoMultiOpt) {
+    this.getOrCreate(key)
+    this.set(key, { multiOpt })
   }
   setConditional(
     key: CharacterKey,
