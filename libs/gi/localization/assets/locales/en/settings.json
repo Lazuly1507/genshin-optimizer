@@ -76,5 +76,22 @@
     "desc": "Liquid Glass white-blue is the new default (rounded boxes, light frosted glass). Classic keeps the previous dark theme. Your choice is saved on this device.",
     "glass": "Liquid Glass (new)",
     "classic": "Classic (dark)"
-  }
+  },
+  "pando": {
+    "title": "Pando data",
+    "teams": "Pando teams",
+    "optConfigs": "Optimization configs",
+    "buildLists": "Generated build lists",
+    "betaOn": "Teams on Beta 7.3.50",
+    "betaNote": "Beta 7.3.50 is stored per Pando team (there is no global switch in the database). The buttons below apply it to every saved Pando team at once; the per-team switch on /optimize still wins afterwards.",
+    "allBeta": "All teams: Beta 7.3.50",
+    "allOfficial": "All teams: Official",
+    "noTeams": "No Pando team saved yet — beta defaults to on for new teams.",
+    "warning": "Pando teams, configs and generated builds travel inside the GOOD export below (GO extension slice). Importing an old GOOD file without that slice keeps defaults instead of failing.",
+    "duplicate": "Duplicate current database",
+    "duplicateHint": "Copies the current database into the first empty slot.",
+    "noEmptySlot": "No empty database slot (all 4 slots have data).",
+    "duplicated": "Copied to slot {{slot}}."
+  },
+  "language": "Language"
 }

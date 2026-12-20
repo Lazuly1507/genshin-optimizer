@@ -238,6 +238,49 @@
     "hydro_resMulti_": "Hệ số kháng nguyên tố Thủy của địch",
     "pyro_resMulti_": "Hệ số kháng nguyên tố Hỏa của địch",
     "cryo_resMulti_": "Hệ số kháng nguyên tố Băng của địch",
-    "dendro_resMulti_": "Hệ số kháng nguyên tố Thảo của địch"
+    "dendro_resMulti_": "Hệ số kháng nguyên tố Thảo của địch",
+    "levelCurve": "Hệ số tăng trưởng theo cấp"
+  },
+  "moveBadge": {
+    "normal": "Đánh Thường",
+    "charged": "Trọng Kích",
+    "plunging": "Tấn Công Khi Đáp",
+    "plunging_collision": "Va Chạm Khi Đáp",
+    "plunging_impact": "Sát Thương Khi Đáp",
+    "elemental": "Tấn Công Nguyên Tố",
+    "skill": "Kỹ Năng Nguyên Tố",
+    "burst": "Kỹ Năng Nộ"
+  },
+  "elementBadge": {
+    "physical": "Vật Lý",
+    "anemo": "Phong",
+    "geo": "Nham",
+    "electro": "Lôi",
+    "hydro": "Thủy",
+    "pyro": "Hỏa",
+    "cryo": "Băng",
+    "dendro": "Thảo"
+  },
+  "listingLabel": {
+    "hit": "Đòn {{n}}",
+    "chargedHit": "Trọng Kích đòn {{n}}",
+    "charged_cyclic": "Sát thương Trọng Kích xoay vòng",
+    "charged_final": "Sát thương Trọng Kích kết thúc",
+    "charged_spin": "Sát thương Trọng Kích xoay",
+    "charged_spinning": "Sát thương Trọng Kích xoay",
+    "charged_aimed": "Ngắm Bắn",
+    "charged_aimedCharged": "Ngắm Bắn Tụ Lực",
+    "charged_fullyAimed": "Ngắm Bắn Tụ Lực",
+    "charged_stam": "Thể lực Trọng Kích",
+    "charged_duration": "Thời gian Trọng Kích",
+    "plunging_dmg": "Sát thương Tấn Công Khi Đáp",
+    "plunging_low": "Sát thương đáp thấp",
+    "plunging_high": "Sát thương đáp cao",
+    "skill": "Kỹ Năng Nguyên Tố",
+    "burst": "Kỹ Năng Nộ",
+    "cd": "Thời gian hồi",
+    "duration": "Thời gian duy trì",
+    "enerCost": "Năng lượng tiêu hao",
+    "stam": "Thể lực tiêu hao"
   }
 }

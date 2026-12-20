@@ -7,6 +7,8 @@ import { localizedStatPaths } from '@genshin-optimizer/gi/ui'
 import {
   extraStatLabelKeys,
   getTagLabel,
+  isGrowCurveKey,
+  listingLabelI18n,
   tagLabelStr,
   warnUnresolvedTagLabel,
 } from '../tagLabel'
@@ -24,11 +26,13 @@ export function TagLabel({ tag }: { tag: Tag }) {
   if (!key) return null
   const localized = localizedStatPaths.has(key)
   const extra = !localized && extraStatLabelKeys.has(key)
-  const mapped = localized || extra ? undefined : tagLabelStr(key)
-  if (!localized && !extra && !mapped) {
+  const listing = localized || extra ? undefined : listingLabelI18n(key)
+  const mapped = localized || extra || listing ? undefined : tagLabelStr(key)
+  if (!localized && !extra && !listing && !mapped) {
     warnUnresolvedTagLabel(tag, key)
     // Never paint the percent() dummy query as a title.
-    if (key === '_' || shouldShowDevComponents) return null
+    if (key === '_' || isGrowCurveKey(key) || shouldShowDevComponents)
+      return null
     return <>{key}</>
   }
   return (
@@ -38,6 +42,12 @@ export function TagLabel({ tag }: { tag: Tag }) {
         <Translate ns="statKey_gen" key18={key} />
       ) : extra ? (
         <Translate ns="sheet" key18={`extraStatLabel.${key}`} />
+      ) : listing ? (
+        <Translate
+          ns="sheet"
+          key18={`listingLabel.${listing.key}`}
+          values={listing.values}
+        />
       ) : (
         mapped
       )}

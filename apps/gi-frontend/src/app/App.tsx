@@ -35,6 +35,9 @@ const PageSettings = lazy(
     }>
 )
 
+// M3a: one tiny lazy placeholder chunk for routes landing in M3b-d.
+const ComingSoon = lazy(() => import('./ComingSoon.js'))
+
 setDebugMode(isDev)
 
 export default function App() {
@@ -100,7 +103,16 @@ function Content() {
           <Routes>
             <Route index element={<Navigate to="/optimize" replace />} />
             <Route path="/optimize/:characterKey?" element={<PageOptimize />} />
+            <Route path="/artifacts" element={<ComingSoon tab="artifacts" />} />
+            <Route path="/weapons" element={<ComingSoon tab="weapons" />} />
+            <Route
+              path="/characters"
+              element={<ComingSoon tab="characters" />}
+            />
+            <Route path="/tools" element={<ComingSoon tab="tools" />} />
+            <Route path="/scanner" element={<ComingSoon tab="scanner" />} />
             <Route path="/settings" element={<PageSettings />} />
+            <Route path="*" element={<Navigate to="/optimize" replace />} />
           </Routes>
         </Suspense>
       </Container>

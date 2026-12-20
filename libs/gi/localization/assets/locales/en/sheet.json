@@ -221,7 +221,7 @@
       "inside": "Character inside a Polestar Field",
       "oppInside": "Opponent inside a Polestar Field",
       "cond": "Elemental energy released by the Polestar field"
-    } ,
+    },
     "team": {
       "any": "After a party member triggers an Elemental Reaction",
       "pyro": "After a party member triggers a <pyro>Pyro-related</pyro> Elemental Reaction",
@@ -343,6 +343,49 @@
     "hydro_resMulti_": "Enemy Hydro DMG RES Multiplier",
     "pyro_resMulti_": "Enemy Pyro DMG RES Multiplier",
     "cryo_resMulti_": "Enemy Cryo DMG RES Multiplier",
-    "dendro_resMulti_": "Enemy Dendro DMG RES Multiplier"
+    "dendro_resMulti_": "Enemy Dendro DMG RES Multiplier",
+    "levelCurve": "Level growth multiplier"
+  },
+  "moveBadge": {
+    "normal": "Normal Att.",
+    "charged": "Charged Att.",
+    "plunging": "Plunging Att.",
+    "plunging_collision": "Plunging Collision",
+    "plunging_impact": "Plunging Impact",
+    "elemental": "Elemental Att.",
+    "skill": "Ele. Skill",
+    "burst": "Ele. Burst"
+  },
+  "elementBadge": {
+    "physical": "Physical",
+    "anemo": "Anemo",
+    "geo": "Geo",
+    "electro": "Electro",
+    "hydro": "Hydro",
+    "pyro": "Pyro",
+    "cryo": "Cryo",
+    "dendro": "Dendro"
+  },
+  "listingLabel": {
+    "hit": "Hit {{n}}",
+    "chargedHit": "Charged Attack Hit {{n}}",
+    "charged_cyclic": "Cyclic Charged Attack DMG",
+    "charged_final": "Final Charged Attack DMG",
+    "charged_spin": "Spinning Charged Attack DMG",
+    "charged_spinning": "Spinning Charged Attack DMG",
+    "charged_aimed": "Aimed Shot",
+    "charged_aimedCharged": "Fully-Charged Aimed Shot",
+    "charged_fullyAimed": "Fully-Charged Aimed Shot",
+    "charged_stam": "Charged Attack Stamina Cost",
+    "charged_duration": "Charged Attack Duration",
+    "plunging_dmg": "Plunging Attack DMG",
+    "plunging_low": "Low Plunge DMG",
+    "plunging_high": "High Plunge DMG",
+    "skill": "Elemental Skill",
+    "burst": "Elemental Burst",
+    "cd": "CD",
+    "duration": "Duration",
+    "enerCost": "Energy Cost",
+    "stam": "Stamina Cost"
   }
 }

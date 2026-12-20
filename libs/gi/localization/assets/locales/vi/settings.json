@@ -73,5 +73,22 @@
     "desc": "Liquid Glass trắng xanh là giao diện mặc định mới (hộp bo tròn, kính mờ nhẹ). Giao diện cổ điển giữ nguyên theme tối cũ. Lựa chọn được lưu trên máy này.",
     "glass": "Liquid Glass (mới)",
     "classic": "Cổ điển (tối)"
-  }
+  },
+  "pando": {
+    "title": "Dữ liệu Pando",
+    "teams": "Đội Pando",
+    "optConfigs": "Cấu hình tối ưu",
+    "buildLists": "Danh sách build đã tạo",
+    "betaOn": "Đội đang bật Beta 7.3.50",
+    "betaNote": "Beta 7.3.50 lưu theo từng đội Pando (DB không có công tắc toàn cục). Hai nút dưới áp cho mọi đội Pando đã lưu cùng lúc; sau đó công tắc từng đội ở /optimize vẫn là quyết định cuối.",
+    "allBeta": "Mọi đội: Beta 7.3.50",
+    "allOfficial": "Mọi đội: Chính thức",
+    "noTeams": "Chưa có đội Pando nào — đội mới mặc định bật beta.",
+    "warning": "Đội Pando, cấu hình và build đã tạo đi kèm trong file GOOD xuất ở dưới (lát mở rộng GO). Nhập file GOOD cũ không có lát này vẫn chạy với mặc định, không lỗi.",
+    "duplicate": "Nhân bản cơ sở dữ liệu hiện tại",
+    "duplicateHint": "Chép DB hiện tại vào slot trống đầu tiên.",
+    "noEmptySlot": "Không còn slot trống (cả 4 slot đều có dữ liệu).",
+    "duplicated": "Đã chép vào slot {{slot}}."
+  },
+  "language": "Ngôn ngữ"
 }

@@ -15,6 +15,7 @@ const extraStatLabels: Record<string, string> = {
   resMulti_: 'Enemy DMG RES Multiplier',
   critMulti: 'Crit Multiplier',
   enemyLevel: 'Enemy Level',
+  levelCurve: 'Level growth multiplier',
 }
 for (const [ele, { name }] of Object.entries(elementalData)) {
   extraStatLabels[`${ele}_resMulti_`] = `Enemy ${name} DMG RES Multiplier`
@@ -84,9 +85,40 @@ export function catalogListingDisplayTitle(name: string): string {
   return formulaListingLabel(name) ?? humanizeListingName(name)
 }
 
+/** Raw game-data curve ids (`GROW_CURVE_HP_S5`, …) are internal static
+ * node names, never display text (M3a). */
+export const isGrowCurveKey = (key: string) => key.startsWith('GROW_CURVE_')
+
 /** Resolve a `getTagLabel` key to the English title shown in formula text. */
 export function tagLabelStr(key: string): string | undefined {
+  if (isGrowCurveKey(key)) return extraStatLabels.levelCurve
   return KeyMap.getStr(key) ?? extraStatLabels[key] ?? formulaListingLabel(key)
+}
+
+/**
+ * Localized (`sheet.listingLabel`, vi/en/chs) form of
+ * `formulaListingLabel`, for rendered tooltips/rows. Returns undefined
+ * when KeyMap already names the key or no listing pattern matches, so
+ * the English map stays only the plain-text/search fallback.
+ */
+export function listingLabelI18n(
+  name: string
+): { key: string; values?: Record<string, number> } | undefined {
+  if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined
+  const normal = /^normal_(\d+)$/.exec(name)
+  if (normal) return { key: 'hit', values: { n: Number(normal[1]) + 1 } }
+  const chargedNum = /^charged_(\d+)$/.exec(name)
+  if (chargedNum)
+    return { key: 'chargedHit', values: { n: Number(chargedNum[1]) } }
+  if (chargedListingLabels[name] || plungingListingLabels[name])
+    return { key: name }
+  if (name === 'skill' || name === 'burst') return { key: name }
+  if (name.endsWith('_cd')) return { key: 'cd' }
+  if (name.endsWith('_duration')) return { key: 'duration' }
+  if (name.endsWith('_enerCost')) return { key: 'enerCost' }
+  if (name.endsWith('_stam') || name.endsWith('_stamina'))
+    return { key: 'stam' }
+  return undefined
 }
 
 /** Stat highlight / KeyMap key for listing stat rows (not named formula hits). */
@@ -105,7 +137,8 @@ export function getTagLabel(tag: Tag | undefined | null): string {
   if (!tag) return ''
   const { et, q, qt, name, ele } = tag
   if (et === 'own' && qt === 'formula' && q !== 'base') {
-    return name ?? q ?? ''
+    const n = name ?? q ?? ''
+    return isGrowCurveKey(n) ? 'levelCurve' : n
   }
   if (q === 'lvl') {
     if (et === 'enemy') return 'enemyLevel'
@@ -118,7 +151,9 @@ export function getTagLabel(tag: Tag | undefined | null): string {
   if (q === 'defRed_') return 'enemyDefRed_'
   if (q === 'defIgn') return 'enemyDefIgn_'
   if (q === 'critMulti') return 'critMulti'
-  return statKeyFromListingTag(tag) || q || qt || ''
+  const label = statKeyFromListingTag(tag) || q || qt || ''
+  // Static level-curve nodes are named by their raw game-data id.
+  return isGrowCurveKey(label) ? 'levelCurve' : label
 }
 
 /**

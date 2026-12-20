@@ -280,6 +280,47 @@ function checkGzip(bundle, failures) {
     )
 }
 
+/** Heavy inline base64 data URIs in a JS chunk (M3a: assetsInlineLimit 0). */
+export function heavyBase64(code) {
+  return [
+    ...code.matchAll(/data:[^;,]{0,60};base64,([A-Za-z0-9+/=]{1024,})/g),
+  ].map((m) => m[1].length)
+}
+
+/**
+ * M3a bundle hygiene over EVERY chunk (sheets=0 above already scanned
+ * all chunks, not just /optimize): no heavy base64, no single JS chunk
+ * over 800 KB gzip (lazy routes must stay lazy), solver worker chunk
+ * under 60 KB gzip, and the shell (index.html refs) size reported.
+ * `api.lunaris.moe` is reported, not gated: beta 7.3.50 icons in
+ * `libs/gi/assets/src/gen` still point there (pre-M3, gen files).
+ */
+function checkBundleHygiene(bundle, failures) {
+  let lunaris = 0
+  for (const f of bundle.js) {
+    const raw = readFileSync(path.join(bundle.assets, f))
+    const code = raw.toString('utf8')
+    const gz = gzipSync(raw, { level: 9 }).length
+    lunaris += (code.match(/api\.lunaris\.moe/g) ?? []).length
+    for (const n of heavyBase64(code))
+      failures.push(`bundle: ${f} inlines a ${n}-char base64 data URI`)
+    if (gz > 800_000)
+      failures.push(`bundle: chunk ${f} ${gz} gzip > 800000 lazy-route cap`)
+    if (/worker/i.test(f) && gz > 60_000)
+      failures.push(`bundle: worker chunk ${f} ${gz} gzip > 60000`)
+    console.log(`    chunk ${f} gzip9 ${gz}`)
+  }
+  const shell = bundle.indexRefs.reduce(
+    (a, f) =>
+      a +
+      gzipSync(readFileSync(path.join(bundle.assets, f)), { level: 9 }).length,
+    0
+  )
+  console.log(
+    `bundle: shell (index.html refs) ${shell} gzip9, api.lunaris.moe refs ${lunaris} (beta gen icons, reported only)`
+  )
+}
+
 function checkI18n(bundle, failures) {
   const baseline = JSON.parse(
     readFileSync(new URL('./i18n-baseline.json', import.meta.url), 'utf8')
@@ -371,6 +412,7 @@ function main() {
     console.log('')
     checkSheets(bundle, failures)
     checkGzip(bundle, failures)
+    checkBundleHygiene(bundle, failures)
     checkI18n(bundle, failures)
   }
 

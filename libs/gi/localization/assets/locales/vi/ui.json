@@ -85,5 +85,7 @@
     "weapon": "vũ khí",
     "teamBuff": "đội"
   },
-  "compareTo": "So với"
+  "compareTo": "So với",
+  "comingSoon": "Trang này sẽ được làm ở bước M3 sau. Dữ liệu của bạn đã nằm trong DB và dùng được ngay ở /optimize.",
+  "scannerHint": "Scanner / OCR sẽ đi cùng Công Cụ ở bước M3 sau."
 }

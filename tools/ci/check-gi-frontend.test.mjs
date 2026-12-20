@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   flatKeys,
+  heavyBase64,
   i18nRegressions,
   sheetsModules,
   staticImports,
@@ -92,5 +93,15 @@ describe('translationNamespaces', () => {
       'page_optimize',
       'ui',
     ])
+  })
+})
+
+describe('heavyBase64', () => {
+  it('catches inline assets, ignores tiny data URIs', () => {
+    assert.deepEqual(
+      heavyBase64(`x="data:image/png;base64,${'A'.repeat(2048)}"`),
+      [2048]
+    )
+    assert.deepEqual(heavyBase64('x="data:image/png;base64,iVBORw0KGgo="'), [])
   })
 })

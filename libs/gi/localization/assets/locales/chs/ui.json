@@ -79,5 +79,7 @@
     "weapon": "武器",
     "teamBuff": "队伍"
   },
-  "compareTo": "对比"
+  "compareTo": "对比",
+  "comingSoon": "此页面将在后续 M3 步骤中完成。你的数据已在数据库中，可直接在 /optimize 使用。",
+  "scannerHint": "扫描器 / OCR 将随工具在后续 M3 步骤中加入。"
 }

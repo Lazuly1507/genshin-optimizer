@@ -68,5 +68,22 @@
     "desc": "Liquid Glass 白蓝为新的默认界面（圆角盒子、轻微磨砂玻璃）。经典主题保留原深色界面。选择会保存在本机。",
     "glass": "Liquid Glass（新）",
     "classic": "经典（深色）"
-  }
+  },
+  "pando": {
+    "title": "Pando 数据",
+    "teams": "Pando 队伍",
+    "optConfigs": "优化配置",
+    "buildLists": "已生成的配装列表",
+    "betaOn": "启用 Beta 7.3.50 的队伍",
+    "betaNote": "Beta 7.3.50 按 Pando 队伍分别存储（数据库没有全局开关）。下方按钮会一次应用到所有已保存的 Pando 队伍；之后 /optimize 中的单队开关仍然优先。",
+    "allBeta": "全部队伍：Beta 7.3.50",
+    "allOfficial": "全部队伍：正式服",
+    "noTeams": "尚无 Pando 队伍——新队伍默认启用 beta。",
+    "warning": "Pando 队伍、配置和已生成的配装会包含在下方导出的 GOOD 文件中（GO 扩展部分）。导入没有该部分的旧 GOOD 文件会使用默认值，不会失败。",
+    "duplicate": "复制当前数据库",
+    "duplicateHint": "将当前数据库复制到第一个空槽位。",
+    "noEmptySlot": "没有空槽位（4 个槽位都有数据）。",
+    "duplicated": "已复制到槽位 {{slot}}。"
+  },
+  "language": "语言"
 }

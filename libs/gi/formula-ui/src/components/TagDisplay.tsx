@@ -2,6 +2,7 @@ import { ColorText, SqBadge } from '@genshin-optimizer/common/ui'
 import type { Tag } from '@genshin-optimizer/gi/formula'
 import type { Palette } from '@mui/material'
 import { isValidElement } from 'react'
+import { useTranslation } from 'react-i18next'
 import { tagFieldSubset } from '../char/tagFieldMap'
 import { elementBadgeLabel, moveBadgeLabel, tagTitleColor } from '../tagLabel'
 import { TagLabel } from './TagLabel'
@@ -36,12 +37,24 @@ export function TagDisplay({
 export function FullTagDisplay({ tag }: { tag: Tag; showPercent?: boolean }) {
   const move = tag.move
   const ele = tag.ele
+  // M3a: badges were the last English-only tooltip text (keymap
+  // `hitMoves`/`elementalData`); localized in `sheet`, keymap stays the
+  // fallback for any move/element without a translation key.
+  const { t } = useTranslation('sheet')
   return (
     <>
       <TagDisplay tag={tag} />
-      {move && <SqBadge>{moveBadgeLabel(move)}</SqBadge>}
+      {move && (
+        <SqBadge>
+          {t(`moveBadge.${move}`, { defaultValue: moveBadgeLabel(move) })}
+        </SqBadge>
+      )}
       {ele && (
-        <SqBadge color={ele as keyof Palette}>{elementBadgeLabel(ele)}</SqBadge>
+        <SqBadge color={ele as keyof Palette}>
+          {t(`elementBadge.${ele}`, {
+            defaultValue: elementBadgeLabel(ele),
+          })}
+        </SqBadge>
       )}
     </>
   )

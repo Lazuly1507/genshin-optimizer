@@ -86,5 +86,7 @@
     "weapon": "Weapon",
     "teamBuff": "Team"
   },
-  "compareTo": "Compare to"
+  "compareTo": "Compare to",
+  "comingSoon": "This page is being built in a later M3 step. Your data is already in the database and usable on /optimize.",
+  "scannerHint": "Scanner / OCR import lands with Tools in a later M3 step."
 }

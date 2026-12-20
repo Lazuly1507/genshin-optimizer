@@ -1,8 +1,13 @@
 import { shouldShowDevComponents } from '@genshin-optimizer/common/util'
 import { useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { Settings } from '@mui/icons-material'
+import BuildIcon from '@mui/icons-material/Build'
 import CalculateIcon from '@mui/icons-material/Calculate'
+import DiamondIcon from '@mui/icons-material/Diamond'
+import DocumentScannerIcon from '@mui/icons-material/DocumentScanner'
 import MenuIcon from '@mui/icons-material/Menu'
+import PeopleIcon from '@mui/icons-material/People'
+import SportsMartialArtsIcon from '@mui/icons-material/SportsMartialArts'
 import {
   AppBar,
   Box,
@@ -51,7 +56,22 @@ function DBChip() {
   return <Chip label={name} />
 }
 
-const maincontent = [optimize, settings] as const
+// M3a full nav; pages land lazy per route in M3b-d (placeholder until then).
+const tab = (value: string, icon: ReactNode): ITab => ({
+  i18Key: `tabs.${value}`,
+  icon,
+  to: `/${value}`,
+  value,
+})
+const maincontent = [
+  optimize,
+  tab('artifacts', <DiamondIcon />),
+  tab('weapons', <SportsMartialArtsIcon />),
+  tab('characters', <PeopleIcon />),
+  tab('tools', <BuildIcon />),
+  tab('scanner', <DocumentScannerIcon />),
+  settings,
+] as const
 
 export default function Header({ anchor }: { anchor: string }) {
   return (
@@ -69,9 +89,12 @@ function HeaderContent({ anchor }: { anchor: string }) {
   } = useMatch({ path: '/:currentTab', end: false }) ?? {
     params: { currentTab: '' },
   }
+  const validTab = maincontent.some(({ value }) => value === currentTab)
+    ? currentTab
+    : ''
   if (isMobile)
-    return <MobileHeader anchor={anchor} currentTab={currentTab ?? ''} />
-  return <DesktopHeader anchor={anchor} currentTab={currentTab ?? ''} />
+    return <MobileHeader anchor={anchor} currentTab={validTab ?? ''} />
+  return <DesktopHeader anchor={anchor} currentTab={validTab ?? ''} />
 }
 
 function DesktopHeader({

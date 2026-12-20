@@ -32,6 +32,8 @@ import {
   catalogListingDisplayTitle,
   formulaListingLabel,
   getTagLabel,
+  isGrowCurveKey,
+  listingLabelI18n,
   tagLabelStr,
   tagTitleColor,
   warnUnresolvedTagLabel,
@@ -275,5 +277,55 @@ describe('talentSheetElement', () => {
     expect(passive1.title).not.toBe('Ascension 1')
     expect(talentSheetElementIcon('Noelle', 'burst')).toBeTruthy()
     expect(talentSheetElementIcon('Noelle', 'auto')).toBeTruthy()
+  })
+})
+
+describe('M3a tooltip labels', () => {
+  it('never surfaces raw GROW_CURVE_* ids as display text', () => {
+    for (const id of [
+      'GROW_CURVE_HP_S5',
+      'GROW_CURVE_ATTACK_S4',
+      'GROW_CURVE_ATTACK_305',
+      'GROW_CURVE_CRITICAL_201',
+    ]) {
+      expect(isGrowCurveKey(id)).toBe(true)
+      expect(getTagLabel({ qt: 'static', q: id } as never)).toBe('levelCurve')
+      expect(tagLabelStr(id)).not.toContain('GROW_CURVE')
+      const { container } = render(
+        <TagLabel tag={{ qt: 'static', q: id } as never} />
+      )
+      expect(container.textContent).not.toContain('GROW_CURVE')
+      expect(container.textContent).toContain('Level growth multiplier')
+    }
+  })
+  it('localizes move/element badges and listing labels via sheet keys', () => {
+    expect(listingLabelI18n('normal_0')).toEqual({
+      key: 'hit',
+      values: { n: 1 },
+    })
+    expect(listingLabelI18n('burst_cd')).toEqual({ key: 'cd' })
+    for (const lang of ['en', 'vi', 'chs']) {
+      const sheet = JSON.parse(
+        readFileSync(
+          join(
+            __dirname,
+            `../../localization/assets/locales/${lang}/sheet.json`
+          ),
+          'utf8'
+        )
+      )
+      expect(Object.keys(sheet.moveBadge)).toContain('normal')
+      expect(Object.keys(sheet.elementBadge)).toContain('physical')
+      expect(sheet.extraStatLabel.levelCurve).toBeTruthy()
+      expect(JSON.stringify(sheet.moveBadge)).not.toContain('GROW_CURVE')
+    }
+    const vi = JSON.parse(
+      readFileSync(
+        join(__dirname, '../../localization/assets/locales/vi/sheet.json'),
+        'utf8'
+      )
+    )
+    expect(vi.moveBadge.normal).toBe('Đánh Thường')
+    expect(vi.elementBadge.physical).toBe('Vật Lý')
   })
 })
