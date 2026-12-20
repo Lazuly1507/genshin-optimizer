@@ -279,11 +279,6 @@ export function MultiOptPanel() {
                     lineHeight: 1.4,
                     textWrap: 'nowrap',
                   },
-                  '& .Mui-selected': {
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
-                    '&:hover': { bgcolor: 'primary.dark' },
-                  },
                 }}
               >
                 {pandoMultiOptFields.map((field) => (
@@ -291,6 +286,17 @@ export function MultiOptPanel() {
                     key={field}
                     value={field}
                     data-testid={`multiOptField-${i}-${field}`}
+                    sx={{
+                      // On the button itself, like the old chip: a group
+                      // descendant selector loses to MUI's own selected
+                      // style and the chosen context was barely visible
+                      // (16% white, caught in M2.5 DOM QA).
+                      '&.Mui-selected': {
+                        bgcolor: 'primary.main',
+                        color: 'primary.contrastText',
+                        '&:hover': { bgcolor: 'primary.dark' },
+                      },
+                    }}
                   >
                     {t(
                       field === 'team'
