@@ -114,6 +114,8 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         optConfigId: 'pandoOptConfig_0',
         teammates: ['Nahida', 'Bennett', ''],
         activeMember: '1',
+        // M1c: manual bonus stats, oracle units (percent points / flat).
+        bonusStats: { atk_: 20, eleMas: 100, geo_dmg_: 30, critDMG_: 50 },
       },
     ]
 
@@ -143,6 +145,12 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       dendro: 0.1,
     })
     expect(team.enemyPreRes).toBeUndefined()
+    expect(team.bonusStats).toEqual({
+      atk_: 20,
+      eleMas: 100,
+      geo_dmg_: 30,
+      critDMG_: 50,
+    })
 
     const config = firstExport.pandoOptConfigs?.find(
       (c: any) => c.id === 'pandoOptConfig_0'

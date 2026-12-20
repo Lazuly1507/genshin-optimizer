@@ -69,6 +69,7 @@ import { FullTagDisplay, TagDisplay } from '../components/TagDisplay'
 import { formulaText } from '../formulaText'
 import { pandoTeamMemberKeys } from '../hooks/forceOnField'
 import { tagTitleColor } from '../tagLabel'
+import { bonusStatsEntries } from './bonusStatsEntries'
 
 const EMPTY_ENTRIES: TagMapNodeEntries = []
 
@@ -172,6 +173,11 @@ export function CharCalcProvider({
         // consumes this very calc (useGiCalcContext -> createOptimizeConfig),
         // so display and Generate can never disagree on them.
         ...resonanceEntries(pandoTeam),
+        // M1c manual bonus stats for the optimized character, `custom`
+        // sheet at this one injection site: the optimizer detaches only
+        // `dyn` artifact stats from this calc, so preview, stats table
+        // and Generate share them exactly once. Empty = no entries.
+        ...withMember('0', ...bonusStatsEntries(pandoTeam.bonusStats)),
       ]).withTag({ src: '0', preset: TEAM_PRESET }),
     [
       character.key,

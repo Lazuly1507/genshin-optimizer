@@ -98,6 +98,66 @@ function persistEnemyRes(
   ) as PandoEnemyRes
 }
 
+/** Manual bonus stats ("Buff Khác", M1c) for the optimized character
+ * only, like the legacy BonusStatsCard on the optimize tab (the oracle
+ * stores them per team character, but a Pando team is keyed by its main
+ * character and teammates are references; food/Abyss-style external
+ * effects target the character being optimized). Key names and units are
+ * the oracle's `InputPremodKey` ones: a trailing `_` is percent points
+ * (`20` = 20%), everything else is flat. Only keys with a live Pando
+ * bucket are offered — see `bonusStatsEntries` in gi/formula-ui for the
+ * mapping and what was deliberately left out (flat `*_dmgInc`, reaction
+ * DMG%, talent boosts, display-only stats, enemy stats already in M1b). */
+export const pandoBonusMoves = [
+  'normal',
+  'charged',
+  'plunging',
+  'skill',
+  'burst',
+] as const
+export const pandoBonusStatKeys = [
+  'hp',
+  'hp_',
+  'atk',
+  'atk_',
+  'def',
+  'def_',
+  'eleMas',
+  'enerRech_',
+  'critRate_',
+  'critDMG_',
+  'heal_',
+  'shield_',
+  'base_hp',
+  'base_atk',
+  'base_def',
+  'all_dmg_',
+  ...allElementWithPhyKeys.map((ele) => `${ele}_dmg_` as const),
+  ...pandoBonusMoves.map((move) => `${move}_dmg_` as const),
+] as const
+export type PandoBonusStatKey = (typeof pandoBonusStatKeys)[number]
+export type PandoBonusStats = Partial<Record<PandoBonusStatKey, number>>
+
+// Per-value `.catch(undefined)`: one malformed stat must not wipe the rest
+// (a plain record of numbers would fail wholesale), and a non-object
+// `bonusStats` falls back to `{}` instead of killing the saved team.
+const bonusStatsSchema = z
+  .record(z.string(), z.number().finite().optional().catch(undefined))
+  .catch({})
+
+/** Keep only known keys with finite values. Zero is kept: it is a row the
+ * user just added and has not filled in yet (injection skips it, so the
+ * calc stays bit-for-bit at baseline). */
+function persistBonusStats(
+  raw: Record<string, number | undefined>
+): PandoBonusStats {
+  return Object.fromEntries(
+    pandoBonusStatKeys.flatMap((key) =>
+      raw[key] === undefined ? [] : [[key, raw[key]]]
+    )
+  )
+}
+
 const pandoTeamSchema = z.object({
   conditionals: z.array(pandoConditionalSchema).catch([]),
   enemyLvl: z.number().catch(100),
@@ -139,6 +199,8 @@ const pandoTeamSchema = z.object({
     .tuple([z.string().catch(''), z.string().catch(''), z.string().catch('')])
     .catch(emptyTeammates),
   activeMember: z.enum(pandoMembers).catch('0'),
+  // M1c manual bonus stats; old saves parse to `{}` (no entries injected).
+  bonusStats: bonusStatsSchema,
 })
 type ParsedPandoTeam = z.infer<typeof pandoTeamSchema>
 export type PandoFormulaRef = {
@@ -148,16 +210,23 @@ export type PandoFormulaRef = {
 }
 export type PandoTeam = Omit<
   ParsedPandoTeam,
-  'ref' | 'teammates' | 'activeMember' | 'enemyRes' | 'enemyPreRes'
+  | 'ref'
+  | 'teammates'
+  | 'activeMember'
+  | 'enemyRes'
+  | 'enemyPreRes'
+  | 'bonusStats'
 > & {
   enemyRes: PandoEnemyRes
   ref: PandoFormulaRef | undefined
   teammates: PandoTeammates
   activeMember: PandoMember
+  bonusStats: PandoBonusStats
 }
 
 export function initialPandoTeam(): PandoTeam {
-  const { enemyRes, enemyPreRes, ...parsed } = pandoTeamSchema.parse({})
+  const { enemyRes, enemyPreRes, bonusStats, ...parsed } =
+    pandoTeamSchema.parse({})
   const teammates = persistTeammates(parsed.teammates)
   return {
     ...parsed,
@@ -165,6 +234,7 @@ export function initialPandoTeam(): PandoTeam {
     ref: persistFormulaRef(parsed.ref),
     teammates,
     activeMember: persistActiveMember(parsed.activeMember, teammates),
+    bonusStats: persistBonusStats(bonusStats),
   }
 }
 
@@ -230,6 +300,7 @@ export class PandoTeamDataManager extends DataManager<
       activeMember: rawActiveMember,
       enemyRes: rawEnemyRes,
       enemyPreRes: legacyEnemyPreRes,
+      bonusStats: rawBonusStats,
       ...rest
     } = result.data
     const optConfigId =
@@ -244,6 +315,7 @@ export class PandoTeamDataManager extends DataManager<
       ref: persistFormulaRef(rawRef),
       teammates,
       activeMember: persistActiveMember(rawActiveMember, teammates),
+      bonusStats: persistBonusStats(rawBonusStats),
     }
   }
   override toStorageKey(key: CharacterKey): string {
@@ -276,6 +348,22 @@ export class PandoTeamDataManager extends DataManager<
     this.set(key, (team) => ({
       enemyRes: { ...team.enemyRes, [ele]: value },
     }))
+  }
+  /** Set or remove (`undefined`) one manual bonus stat. Like
+   * `setEnemyRes`, callers must not `set` a partial `bonusStats`
+   * themselves: `DataManager.set` merges shallowly. */
+  setBonusStat(
+    key: CharacterKey,
+    stat: PandoBonusStatKey,
+    value: number | undefined
+  ) {
+    this.getOrCreate(key)
+    this.set(key, (team) => {
+      const bonusStats = { ...team.bonusStats }
+      if (value === undefined) delete bonusStats[stat]
+      else bonusStats[stat] = value
+      return { bonusStats }
+    })
   }
   setConditional(
     key: CharacterKey,

@@ -11,6 +11,7 @@ import {
 } from '@genshin-optimizer/gi/formula-ui'
 import { Box, Grid, Stack, useMediaQuery, useTheme } from '@mui/material'
 import { useCallback, useContext } from 'react'
+import { BonusStatsSection } from './BonusStats'
 import { useOptimizePage } from './context/OptimizePageContext'
 import {
   STATS_STICKY_PAD_PX,
@@ -147,6 +148,12 @@ function CharacterOverview() {
             <SectionAnchor sectionId={OPT_SECTION_IDS.teammates}>
               <TeammatesSection />
             </SectionAnchor>
+            {/* M1c manual bonus stats, next to the enemy editor: both are
+                calc-context inputs, not gear or conditionals. */}
+            <BonusStatsSection
+              characterKey={characterKey}
+              pandoTeam={pandoTeam}
+            />
             <SectionAnchor sectionId={OPT_SECTION_IDS.enemy}>
               <EnemyStatsSection
                 characterKey={characterKey}

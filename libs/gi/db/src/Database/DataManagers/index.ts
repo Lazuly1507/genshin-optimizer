@@ -49,6 +49,8 @@ import {
   pandoStatFilterStatQtKeys,
 } from './PandoOptConfigDataManager'
 import type {
+  PandoBonusStatKey,
+  PandoBonusStats,
   PandoCritModeKey,
   PandoEnemyRes,
   PandoMember,
@@ -60,6 +62,8 @@ import type {
 import {
   initialPandoTeam,
   isPandoTeamCharacterKey,
+  pandoBonusMoves,
+  pandoBonusStatKeys,
   pandoCritModeKeys,
   pandoEnemyResDefault,
   pandoEnemyResImmunity,
@@ -102,6 +106,8 @@ export type {
   LoadoutExportSetting,
   OptConfig,
   PandoArtIds,
+  PandoBonusStatKey,
+  PandoBonusStats,
   PandoCritModeKey,
   PandoEnemyRes,
   PandoGeneratedBuild,
@@ -139,6 +145,8 @@ export {
   MAX_NAME_LENGTH,
   maxBuildsToShowList,
   newPandoStatFilterTag,
+  pandoBonusMoves,
+  pandoBonusStatKeys,
   pandoCritModeKeys,
   pandoEnemyResDefault,
   pandoEnemyResImmunity,
