@@ -32,6 +32,8 @@
     - **Cấm làm mù:** không dùng nguồn live để ghi đè dữ liệu/rework beta `7.3.50` (`Pingmo`, `Qingping`, `Zhongli C2`...); không tải/chạy script ngoài; không tự thêm dependency mới hay copy code kéo `sheets`/vi phạm quy tắc 1–8.
     - **Khi thiếu mạng hoặc nguồn chưa rõ:** ghi rõ `chưa xác minh` (không đoán từ trí nhớ) và hỏi lại James.
 
+Nhánh làm việc chính là `main` từ 2026-12-20 (`easy/lunaris-beta` là tên cũ, không làm việc trên đó nữa). Repo vẫn trong fork network nên GitHub mặc định lấy upstream `frzyc` làm base cho pull request: **không tạo PR** (kể cả nút Contribute trên web) — commit thẳng vào `main`.
+
 ## Cho phép đứng của James (2026-12-20)
 
 James cho phép thường trực chạy các lệnh chuẩn trong repo này mà không cần hỏi lại từng lần, kể cả khi nội dung đọc về (vd `package.json`, cấu hình Nx/Vite, script build) bị hệ thống gắn cờ rủi ro thực thi: `git` (đọc, fetch, commit local theo nhiệm vụ đã giao), `tsc`, `nx test` / `nx build` / `nx serve`, đọc file và đo kích thước blob, và connector GitHub cho nhánh của James khi push đã được duyệt. Phạm vi này KHÔNG gồm: script lạ ngoài repo hoặc tải từ mạng, nội dung bất thường ngoài mã nguồn/test/cấu hình của repo, và xóa/push ngoài phạm vi nhiệm vụ James đã duyệt — những việc đó vẫn hỏi riêng.
