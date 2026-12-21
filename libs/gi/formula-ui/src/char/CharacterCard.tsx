@@ -16,6 +16,11 @@ import {
   useDatabase,
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
+// Leaf module (a type import from gi/consts only, 0 sheets, no page
+// chunk): the one C3/C5 +3 table /characters uses, kept honest against
+// the Pando formula source by talentBoosts.test.ts. Imported by subpath
+// so the characters page itself never enters the /optimize bundle.
+import { displayedTalent } from '@genshin-optimizer/gi/pando-page-characters/talentBoosts'
 import { getCharEle, getCharStat } from '@genshin-optimizer/gi/stats'
 import {
   ArtifactCardPico,
@@ -37,6 +42,7 @@ import {
 } from '@mui/material'
 import type { ReactNode } from 'react'
 import { Suspense, useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { pandoCardSx } from '../pandoCardSx'
 
 export function CharacterCard({
@@ -118,6 +124,7 @@ export function CharacterCardHeaderContent({
 }: {
   characterKey: CharacterKey
 }) {
+  const { t } = useTranslation('page_character')
   const { gender } = useDBMeta()
   const character = useCharacter(characterKey)
   const charStat = getCharStat(characterKey)
@@ -189,21 +196,36 @@ export function CharacterCardHeaderContent({
           opacity: 0.85,
         }}
       >
-        <Chip
-          size="small"
-          color="secondary"
-          label={<strong>{talent.auto}</strong>}
-        />
-        <Chip
-          size="small"
-          color="secondary"
-          label={<strong>{talent.skill}</strong>}
-        />
-        <Chip
-          size="small"
-          color="secondary"
-          label={<strong>{talent.burst}</strong>}
-        />
+        {(['auto', 'skill', 'burst'] as const).map((talentKey) => {
+          // Same display as /characters: the DB keeps the base level, the
+          // chip shows base + C3/C5 +3 (the number the solver applies),
+          // boosted chips in `info` with the base level in the tooltip.
+          // /optimize used to paint the raw base levels here.
+          const shown = displayedTalent(
+            characterKey,
+            constellation,
+            talentKey,
+            talent[talentKey]
+          )
+          return (
+            <Chip
+              key={talentKey}
+              size="small"
+              color={shown.boost ? 'info' : 'secondary'}
+              data-talent={talentKey}
+              data-boost={shown.boost || undefined}
+              title={
+                shown.boost
+                  ? t('pando.talentBoosted', {
+                      base: shown.base,
+                      c: shown.from,
+                    })
+                  : undefined
+              }
+              label={<strong>{shown.total}</strong>}
+            />
+          )
+        })}
       </Box>
       <Typography
         variant="h6"
