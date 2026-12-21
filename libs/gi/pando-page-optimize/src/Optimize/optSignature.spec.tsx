@@ -342,3 +342,35 @@ describe('M2.5d config signature', () => {
     ).toBe('m25d1:deadbeef:99')
   })
 })
+
+describe('teamId records do not move the signature', () => {
+  test('name, other member configs and teamId stay out; old flat team matches', () => {
+    const input = baseInput()
+    const signature = optConfigSignature(input)
+    // What the old character-keyed cache handed this function: flat
+    // fields plus `id` = characterKey, nothing else.
+    const flat = structuredClone(input) as never as {
+      team: Record<string, unknown>
+    }
+    for (const key of [
+      'name',
+      'members',
+      'onField',
+      'primaryFor',
+      'memberConfigs',
+    ])
+      delete flat.team[key]
+    flat.team['id'] = 'Xiangling'
+    expect(optConfigSignature(flat as never)).toBe(signature)
+
+    const renamed = structuredClone(input) as never as {
+      team: Record<string, unknown>
+    }
+    renamed.team['name'] = 'National'
+    renamed.team['id'] = 'pandoTeam_7'
+    ;(renamed.team['memberConfigs'] as Record<string, unknown>)['Bennett'] = {
+      critMode: 'crit',
+    }
+    expect(optConfigSignature(renamed as never)).toBe(signature)
+  })
+})

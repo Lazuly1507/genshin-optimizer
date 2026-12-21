@@ -84,9 +84,12 @@ describe('PandoTeam forceOnField', () => {
 
     // Export written before the field existed imports with the flag off.
     const oldExport = structuredClone(exported)
-    delete (oldExport['pandoTeams'] as Array<Record<string, unknown>>)[0]![
-      'forceOnField'
-    ]
+    // Member-level field: it lives in the member's config now.
+    delete (
+      (oldExport['pandoTeams'] as Array<Record<string, any>>)[0]![
+        'memberConfigs'
+      ]['Xiangling'] as Record<string, unknown>
+    )['forceOnField']
     const importedOld = new ArtCharDatabase(1, new SandboxStorage())
     importedOld.importGOOD(oldExport, false, false, false)
     expect(importedOld.pandoTeams.get('Xiangling')?.forceOnField).toBe(false)

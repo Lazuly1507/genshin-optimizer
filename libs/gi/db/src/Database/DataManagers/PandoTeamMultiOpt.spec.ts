@@ -167,9 +167,12 @@ describe('PandoTeam multiOpt', () => {
     expect(imported.pandoTeams.get('Xiangling')?.multiOpt).toEqual(multiOpt)
     // An export written before M2 imports as plain single-target.
     const oldExport = structuredClone(exported)
-    delete (oldExport['pandoTeams'] as Array<Record<string, unknown>>)[0]![
-      'multiOpt'
-    ]
+    // Member-level field: it lives in the member's config now.
+    delete (
+      (oldExport['pandoTeams'] as Array<Record<string, any>>)[0]![
+        'memberConfigs'
+      ]['Xiangling'] as Record<string, unknown>
+    )['multiOpt']
     const importedOld = new ArtCharDatabase(1, new SandboxStorage())
     importedOld.importGOOD(oldExport, false, false, false)
     expect(importedOld.pandoTeams.get('Xiangling')?.multiOpt).toEqual({

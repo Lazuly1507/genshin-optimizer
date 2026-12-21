@@ -82,13 +82,35 @@ export function optConfigSignature({
   optConfig,
   members,
 }: OptSignatureInput): string {
-  const {
-    collapsedOptCategories: _collapsed,
-    optConfigId: _configId,
-    conditionals,
-    multiOpt,
-    ...teamRest
-  } = team
+  const { conditionals, multiOpt } = team
+  // Explicit field list, NOT a rest spread: since teams are keyed by
+  // teamId the cached object also carries `name`/`members`/`onField`/
+  // `primaryFor`/`memberConfigs`, and none of those may enter the
+  // signature -- renaming a team or editing another member's config
+  // does not change what Generate scores for this character. `id` stays
+  // the characterKey the old character-keyed cache carried, so a
+  // signature stored before the migration is still bit-for-bit valid.
+  const teamRest = {
+    id: characterKey,
+    enemyLvl: team.enemyLvl,
+    enemyRes: team.enemyRes,
+    enemyDefRed_: team.enemyDefRed_,
+    enemyDefIgn: team.enemyDefIgn,
+    amp: team.amp,
+    cata: team.cata,
+    critMode: team.critMode,
+    beta7350: team.beta7350,
+    enemyFrozen: team.enemyFrozen,
+    hasShield: team.hasShield,
+    geoResShred: team.geoResShred,
+    nearbyDendro1: team.nearbyDendro1,
+    nearbyDendro2: team.nearbyDendro2,
+    forceOnField: team.forceOnField,
+    ref: team.ref,
+    teammates: team.teammates,
+    activeMember: team.activeMember,
+    bonusStats: team.bonusStats,
+  }
   const {
     generatedBuildListId: _listId,
     maxBuildsToShow: _max,

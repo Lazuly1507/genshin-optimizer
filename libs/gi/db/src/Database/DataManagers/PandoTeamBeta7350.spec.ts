@@ -122,7 +122,7 @@ describe('PandoTeam beta7350 gate', () => {
     >
     expect(exportedTeams).toHaveLength(1)
     expect(exportedTeams[0]).toMatchObject({
-      id: 'Noelle',
+      id: 'pandoTeam_primary_Noelle',
       beta7350: false,
     })
 

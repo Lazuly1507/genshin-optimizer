@@ -57,15 +57,15 @@ describe('Pando broken refs', () => {
       const team = database.pandoTeams.get('Noelle')
       expect(team, `ref=${JSON.stringify(ref)}`).toBeDefined()
       expect(team?.ref).toBeUndefined()
-      // Everything that is not the ref survives, and the storage key was
-      // not deleted by the constructor.
+      // Everything that is not the ref survives; the legacy key migrated
+      // to the teamId record instead of being deleted by the constructor.
       expect(team?.conditionals).toEqual([conditional])
       expect(team?.teammates).toEqual(['Nahida', '', ''])
       expect(team?.activeMember).toBe('1')
       expect(team?.enemyLvl).toBe(90)
       expect(team?.critMode).toBe('crit')
       expect(team?.beta7350).toBe(false)
-      expect(storage.keys).toContain('pandoTeam_Noelle')
+      expect(storage.keys).toContain('pandoTeamById_pandoTeam_primary_Noelle')
     }
   })
 

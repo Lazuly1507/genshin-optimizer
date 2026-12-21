@@ -52,7 +52,9 @@ describe('PandoTeam per-element enemy RES (M1b)', () => {
     expect(team.enemyRes).toEqual(everyEle(0.35))
     expect(team.conditionals).toEqual([conditional])
     expect(team.teammates).toEqual(['Sucrose', '', ''])
-    const stored = storage.get('pandoTeam_Xiangling') as Record<string, unknown>
+    const stored = storage.get(
+      'pandoTeamById_pandoTeam_primary_Xiangling'
+    ) as Record<string, unknown>
     expect(stored.enemyPreRes).toBeUndefined()
     expect(stored.enemyRes).toEqual(everyEle(0.35))
     // Reloading the migrated save changes nothing.

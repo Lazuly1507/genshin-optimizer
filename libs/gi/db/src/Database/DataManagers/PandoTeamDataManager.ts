@@ -390,80 +390,625 @@ function persistActiveMember(
   return '0'
 }
 
-const storageHash = 'pandoTeam_'
+/**
+ * Many teams keyed by `teamId` (team-UI step 1). The stored record splits
+ * the old flat `PandoTeam` in two:
+ *
+ * - team level: `name`, `members` (4 slots, slot `0` is the old main),
+ *   `onField` (the old `activeMember`), `conditionals` (keyed by member
+ *   `src` slot, so teammate ticks stay with the team), enemy
+ *   level/RES/DEF, `beta7350` and the 5 resonance ticks (dedicated
+ *   booleans, never `src: null` conditional entries);
+ * - per member (`memberConfigs[characterKey]`): optimization target
+ *   `ref`, `multiOpt`, `critMode`, reaction `amp`/`cata`, `bonusStats`,
+ *   `forceOnField`, `optConfigId`, `collapsedOptCategories` — everything
+ *   that belongs to optimizing ONE character, so step 2 can switch tabs
+ *   inside a team without members overwriting each other.
+ *
+ * Equipment loadouts are deliberately NOT per team: weapon/artifacts
+ * still point at the shared `database.chars` records.
+ *
+ * `primaryFor` marks the one team the step-1 shim serves for a character
+ * (see `PandoTeamDataManager`); `''` for every other team.
+ */
+export type PandoTeamMemberConfig = Pick<
+  PandoTeam,
+  | 'amp'
+  | 'cata'
+  | 'critMode'
+  | 'forceOnField'
+  | 'ref'
+  | 'collapsedOptCategories'
+  | 'optConfigId'
+  | 'bonusStats'
+  | 'multiOpt'
+>
+export type PandoTeamMembers = [
+  CharacterKey | '',
+  CharacterKey | '',
+  CharacterKey | '',
+  CharacterKey | '',
+]
+export type PandoTeamRecord = Pick<
+  PandoTeam,
+  | 'conditionals'
+  | 'enemyLvl'
+  | 'enemyRes'
+  | 'enemyDefRed_'
+  | 'enemyDefIgn'
+  | 'beta7350'
+  | 'enemyFrozen'
+  | 'hasShield'
+  | 'geoResShred'
+  | 'nearbyDendro1'
+  | 'nearbyDendro2'
+> & {
+  name: string
+  members: PandoTeamMembers
+  onField: PandoMember
+  primaryFor: CharacterKey | ''
+  memberConfigs: Partial<Record<CharacterKey, PandoTeamMemberConfig>>
+}
+/** Cache value: the stored record plus its flat `PandoTeam` projection
+ * (the primary character's, else slot `0`'s, point of view), so every
+ * pre-step-1 caller keeps reading `teammates`/`ref`/`multiOpt`/... off
+ * the same object. `deCache` strips the projection back off, so storage
+ * and GOOD export only ever hold the record — no duplicated state. */
+export type PandoTeamCached = PandoTeamRecord & PandoTeam & { id: string }
+/** The `DataManager` generic "storage" surface: a record, optionally
+ * carrying flat shim patch fields (`set(key, { critMode })`). What is
+ * actually written to storage is `deCache`'s clean record. */
+type PandoTeamSurface = PandoTeamRecord & PandoTeam
 
+const memberConfigKeys = [
+  'amp',
+  'cata',
+  'critMode',
+  'forceOnField',
+  'ref',
+  'collapsedOptCategories',
+  'optConfigId',
+  'bonusStats',
+  'multiOpt',
+] as const
+const recordKeys = [
+  'name',
+  'members',
+  'onField',
+  'primaryFor',
+  'memberConfigs',
+  'conditionals',
+  'enemyLvl',
+  'enemyRes',
+  'enemyPreRes',
+  'enemyDefRed_',
+  'enemyDefIgn',
+  'beta7350',
+  'enemyFrozen',
+  'hasShield',
+  'geoResShred',
+  'nearbyDendro1',
+  'nearbyDendro2',
+] as const
+
+// Field schemas are picked from the legacy flat schema, not restated, so
+// every `.catch(...)` above (beta gate, ticks, per-element RES, per-row
+// Multi-Opt, ...) protects the record exactly as it protected the flat
+// team. On top of that: a malformed member config drops only that member
+// (`.optional().catch(undefined)` per entry, `.catch({})` for a
+// non-object map), a malformed `members` entry empties only that slot,
+// and teams are stored one storage key each — one broken field or one
+// broken team can never wipe the other teams.
+const memberConfigSchema = pandoTeamSchema.pick({
+  amp: true,
+  cata: true,
+  critMode: true,
+  forceOnField: true,
+  ref: true,
+  collapsedOptCategories: true,
+  optConfigId: true,
+  bonusStats: true,
+  multiOpt: true,
+})
+const pandoTeamRecordSchema = pandoTeamSchema
+  .pick({
+    conditionals: true,
+    enemyLvl: true,
+    enemyRes: true,
+    enemyPreRes: true,
+    enemyDefRed_: true,
+    enemyDefIgn: true,
+    beta7350: true,
+    enemyFrozen: true,
+    hasShield: true,
+    geoResShred: true,
+    nearbyDendro1: true,
+    nearbyDendro2: true,
+  })
+  .extend({
+    name: z.string().catch(''),
+    // An array, not a tuple: a wrong-length save keeps the slots it has
+    // (`persistMembers` pads/truncates) instead of catching wholesale.
+    members: z.array(z.string().catch('')).catch([]),
+    onField: z.enum(pandoMembers).catch('0'),
+    primaryFor: z.string().catch(''),
+    memberConfigs: z
+      .record(z.string(), memberConfigSchema.optional().catch(undefined))
+      .catch({}),
+  })
+
+function defaultMemberConfig(): PandoTeamMemberConfig {
+  const team = initialPandoTeam()
+  return Object.fromEntries(
+    memberConfigKeys.map((key) => [key, team[key]])
+  ) as PandoTeamMemberConfig
+}
+
+function persistMemberConfig(
+  raw: z.infer<typeof memberConfigSchema>,
+  optConfigExists: (id: string) => boolean
+): PandoTeamMemberConfig {
+  const { ref, optConfigId, bonusStats, multiOpt, ...rest } = raw
+  return {
+    ...rest,
+    ref: persistFormulaRef(ref),
+    optConfigId:
+      optConfigId && optConfigExists(optConfigId) ? optConfigId : undefined,
+    bonusStats: persistBonusStats(bonusStats),
+    multiOpt: persistMultiOpt(multiOpt),
+  }
+}
+
+/** Exactly 4 slots of known characters, no duplicates (first slot wins).
+ * A primary team always holds its character in slot `0` — that invariant
+ * is what makes the flat shim projection identical to the old team. */
+function persistMembers(
+  raw: readonly string[],
+  primaryFor: CharacterKey | ''
+): PandoTeamMembers {
+  const members = [0, 1, 2, 3].map((i) => {
+    const key = raw[i] ?? ''
+    return isPandoTeamCharacterKey(key) ? key : ''
+  }) as PandoTeamMembers
+  if (primaryFor) {
+    members.forEach((key, i) => {
+      if (i && key === primaryFor) members[i] = ''
+    })
+    members[0] = primaryFor
+  }
+  const seen = new Set<string>()
+  members.forEach((key, i) => {
+    if (!key) return
+    if (seen.has(key)) members[i] = ''
+    else seen.add(key)
+  })
+  return members
+}
+
+function persistOnField(raw: string, members: PandoTeamMembers): PandoMember {
+  if (members[Number(raw)]) return raw as PandoMember
+  const first = members.findIndex((key) => key)
+  return (first >= 0 ? String(first) : '0') as PandoMember
+}
+
+function persistRecord(
+  obj: unknown,
+  optConfigExists: (id: string) => boolean
+): PandoTeamRecord | undefined {
+  const result = pandoTeamRecordSchema.safeParse(obj)
+  if (!result.success) return undefined
+  const {
+    enemyRes,
+    enemyPreRes,
+    members: rawMembers,
+    onField,
+    primaryFor: rawPrimaryFor,
+    memberConfigs: rawConfigs,
+    ...rest
+  } = result.data
+  const primaryFor = isPandoTeamCharacterKey(rawPrimaryFor) ? rawPrimaryFor : ''
+  const members = persistMembers(rawMembers, primaryFor)
+  return {
+    ...rest,
+    enemyRes: persistEnemyRes(enemyRes, enemyPreRes),
+    members,
+    onField: persistOnField(onField, members),
+    primaryFor,
+    memberConfigs: Object.fromEntries(
+      Object.entries(rawConfigs).flatMap(([key, config]) =>
+        config && isPandoTeamCharacterKey(key)
+          ? [[key, persistMemberConfig(config, optConfigExists)]]
+          : []
+      )
+    ),
+  }
+}
+
+function initialRecord(primaryFor: CharacterKey | '' = ''): PandoTeamRecord {
+  const team = initialPandoTeam()
+  return {
+    name: '',
+    members: persistMembers([], primaryFor),
+    onField: '0',
+    primaryFor,
+    memberConfigs: primaryFor ? { [primaryFor]: defaultMemberConfig() } : {},
+    conditionals: team.conditionals,
+    enemyLvl: team.enemyLvl,
+    enemyRes: team.enemyRes,
+    enemyDefRed_: team.enemyDefRed_,
+    enemyDefIgn: team.enemyDefIgn,
+    beta7350: team.beta7350,
+    enemyFrozen: team.enemyFrozen,
+    hasShield: team.hasShield,
+    geoResShred: team.geoResShred,
+    nearbyDendro1: team.nearbyDendro1,
+    nearbyDendro2: team.nearbyDendro2,
+  }
+}
+
+/** Flat `PandoTeam` view of a record from its primary character's (else
+ * slot `0`'s) point of view: that member's config, the other three
+ * slots as `teammates`, `onField` as `activeMember`. For a primary team
+ * this is bit-for-bit the team the old character-keyed manager served. */
+function projectTeam(record: PandoTeamRecord): PandoTeam {
+  const perspective = record.primaryFor || record.members[0]
+  const config =
+    (perspective && record.memberConfigs[perspective]) || defaultMemberConfig()
+  const { name, members, onField, primaryFor, memberConfigs, ...teamLevel } =
+    record
+  return {
+    ...teamLevel,
+    ...config,
+    teammates: [members[1], members[2], members[3]],
+    activeMember: onField,
+  }
+}
+
+/** Apply a record patch, a flat shim patch, or a whole imported object
+ * (either shape) onto a record, then let `persistRecord` re-validate the
+ * result. Team/record fields replace directly; `teammates`/`activeMember`
+ * map onto `members`/`onField`; member fields merge into the perspective
+ * member's config only, so other members' configs are never touched. */
+function applyTeamPatch(
+  record: PandoTeamRecord,
+  patch: Record<string, unknown>
+): Record<string, unknown> {
+  const next: Record<string, unknown> = { ...record }
+  for (const key of recordKeys) if (key in patch) next[key] = patch[key]
+  // A pre-M1b object carries only the legacy single RES: the base
+  // record's default `enemyRes` must not shadow it (see
+  // `persistEnemyRes` — a stored element wins over the legacy value).
+  if ('enemyPreRes' in patch && !('enemyRes' in patch)) delete next['enemyRes']
+  if (Array.isArray(patch['teammates'])) {
+    const members = Array.isArray(next['members']) ? next['members'] : []
+    next['members'] = [members[0] ?? '', ...patch['teammates'].slice(0, 3)]
+  }
+  if ('activeMember' in patch && !('onField' in patch))
+    next['onField'] = patch['activeMember']
+  const memberPatch = Object.fromEntries(
+    memberConfigKeys.flatMap((key) => (key in patch ? [[key, patch[key]]] : []))
+  )
+  if (Object.keys(memberPatch).length) {
+    const primaryFor =
+      typeof next['primaryFor'] === 'string' ? next['primaryFor'] : ''
+    const members = Array.isArray(next['members']) ? next['members'] : []
+    const perspective = primaryFor || members[0]
+    if (isPandoTeamCharacterKey(perspective)) {
+      const configs =
+        next['memberConfigs'] && typeof next['memberConfigs'] === 'object'
+          ? { ...(next['memberConfigs'] as Record<string, unknown>) }
+          : {}
+      const existing = configs[perspective]
+      configs[perspective] = {
+        ...(existing && typeof existing === 'object' ? existing : {}),
+        ...memberPatch,
+      }
+      next['memberConfigs'] = configs
+    }
+  }
+  return next
+}
+
+const legacyStorageHash = 'pandoTeam_'
+const storageHash = 'pandoTeamById_'
+/** Deterministic id of a character's primary team: migrating the same
+ * legacy save (storage or GOOD import) twice lands on the same record,
+ * so migration is idempotent by construction. `generateKey` ids for new
+ * teams (`pandoTeam_<n>`) can never collide with it. */
+export function pandoPrimaryTeamId(characterKey: CharacterKey): string {
+  return `pandoTeam_primary_${characterKey}`
+}
+
+/**
+ * Teams keyed by `teamId`, with a step-1 compatibility shim: `get`/`set`/
+ * `remove` also accept a `characterKey` and resolve it to that
+ * character's PRIMARY team (`primaryFor`), serving/writing the flat
+ * `PandoTeam` projection, and notifying listeners registered under either
+ * key. `/optimize`, `CharCalcProvider`, `optSignature` and Generate
+ * therefore behave exactly as before.
+ *
+ * Deliberate step-1 boundary: asking for a character who is only a
+ * teammate in someone else's team still creates that character's own
+ * primary team (the old behaviour) instead of rotating slots/`src` keys
+ * to re-project the other team — conditional ticks are keyed by slot, so
+ * a guessed rotation could silently move ticks. Step 2 (team tabs) owns
+ * that decision.
+ */
 export class PandoTeamDataManager extends DataManager<
-  CharacterKey,
+  string,
   'pandoTeams',
-  PandoTeam,
-  PandoTeam,
+  PandoTeamCached,
+  PandoTeamSurface,
   ArtCharDatabase
 > {
   constructor(database: ArtCharDatabase) {
     super(database, 'pandoTeams')
-    for (const key of this.database.storage.keys) {
-      if (
-        key.startsWith(storageHash) &&
-        !this.set(key.split(storageHash)[1] as CharacterKey, {})
-      )
+    const keys = [...this.database.storage.keys]
+    // Current records first, so a legacy key left behind by an
+    // interrupted migration never overwrites the migrated team.
+    for (const key of keys) {
+      if (!key.startsWith(storageHash)) continue
+      const teamId = key.slice(storageHash.length)
+      const record = teamId && this.persist(this.database.storage.get(key))
+      // A team that does not even parse as an object is skipped, its
+      // storage key left untouched; every other team loads normally.
+      if (record) this.commit(teamId, record)
+    }
+    for (const key of keys) {
+      if (!key.startsWith(legacyStorageHash) || key.startsWith(storageHash))
+        continue
+      const characterKey = key.slice(legacyStorageHash.length)
+      if (!isPandoTeamCharacterKey(characterKey)) continue
+      const teamId = pandoPrimaryTeamId(characterKey)
+      if (this.data[teamId]) {
         this.database.storage.remove(key)
+        continue
+      }
+      const legacy = this.database.storage.get(key)
+      const record =
+        legacy &&
+        typeof legacy === 'object' &&
+        this.persist(
+          applyTeamPatch(initialRecord(characterKey), {
+            ...(legacy as Record<string, unknown>),
+          })
+        )
+      if (!record) continue
+      this.commit(teamId, record)
+      // The old key goes only after the migrated record is written.
+      this.database.storage.remove(key)
     }
   }
-  override validate(obj: unknown): PandoTeam | undefined {
-    const result = pandoTeamSchema.safeParse(obj)
-    if (!result.success) return undefined
-    const {
-      ref: rawRef,
-      optConfigId: rawOptConfigId,
-      teammates: rawTeammates,
-      activeMember: rawActiveMember,
-      enemyRes: rawEnemyRes,
-      enemyPreRes: legacyEnemyPreRes,
-      bonusStats: rawBonusStats,
-      multiOpt: rawMultiOpt,
-      ...rest
-    } = result.data
-    const optConfigId =
-      rawOptConfigId && this.database.pandoOptConfigs.get(rawOptConfigId)
-        ? rawOptConfigId
+  private persist(obj: unknown): PandoTeamRecord | undefined {
+    return persistRecord(obj, (id) => !!this.database.pandoOptConfigs.get(id))
+  }
+  private commit(
+    teamId: string,
+    record: PandoTeamRecord,
+    notify = true
+  ): PandoTeamCached {
+    const oldPrimary = this.data[teamId]?.primaryFor
+    const isNew = !this.data[teamId]
+    const cached: PandoTeamCached = {
+      ...record,
+      ...projectTeam(record),
+      id: teamId,
+    }
+    this.setCached(teamId, cached)
+    // Shim listeners follow the characterKey, record listeners the
+    // teamId; both must see every write.
+    for (const key of new Set([oldPrimary, record.primaryFor]))
+      if (key) this.trigger(key, 'update', cached)
+    if (isNew && notify) {
+      this.trigger(teamId, 'new', cached)
+      if (record.primaryFor) this.trigger(record.primaryFor, 'new', cached)
+    }
+    return cached
+  }
+  override validate(obj: unknown, key?: string): PandoTeamSurface | undefined {
+    const base = isPandoTeamCharacterKey(key)
+      ? initialRecord(key)
+      : initialRecord()
+    const record =
+      obj && typeof obj === 'object'
+        ? this.persist(applyTeamPatch(base, obj as Record<string, unknown>))
         : undefined
-    const teammates = persistTeammates(rawTeammates)
-    return {
-      ...rest,
-      enemyRes: persistEnemyRes(rawEnemyRes, legacyEnemyPreRes),
-      optConfigId,
-      ref: persistFormulaRef(rawRef),
-      teammates,
-      activeMember: persistActiveMember(rawActiveMember, teammates),
-      bonusStats: persistBonusStats(rawBonusStats),
-      multiOpt: persistMultiOpt(rawMultiOpt),
-    }
+    return record && { ...record, ...projectTeam(record) }
   }
-  override toStorageKey(key: CharacterKey): string {
+  override toStorageKey(key: string): string {
     return `${storageHash}${key}`
   }
-  override toCacheKey(key: string): CharacterKey {
-    return key.split(storageHash)[1] as CharacterKey
+  override toCacheKey(key: string): string {
+    return key.slice(storageHash.length)
   }
-  override get(key: CharacterKey): PandoTeam | undefined {
-    return this.data[key]
+  override deCache(cached: PandoTeamCached): PandoTeamSurface {
+    const {
+      id,
+      teammates,
+      activeMember,
+      amp,
+      cata,
+      critMode,
+      forceOnField,
+      ref,
+      collapsedOptCategories,
+      optConfigId,
+      bonusStats,
+      multiOpt,
+      ...record
+    } = cached
+    return record as PandoTeamSurface
   }
-  getOrCreate(key: CharacterKey): PandoTeam {
-    if (!this.keys.includes(key)) {
-      this.set(key, initialPandoTeam())
+  /** Primary team of a character, if one exists. */
+  private primaryTeam(characterKey: CharacterKey): PandoTeamCached | undefined {
+    return (
+      this.data[pandoPrimaryTeamId(characterKey)]?.primaryFor === characterKey
+        ? this.data[pandoPrimaryTeamId(characterKey)]
+        : Object.values(this.data).find(
+            (team) => team?.primaryFor === characterKey
+          )
+    ) as PandoTeamCached | undefined
+  }
+  private resolve(key: string): PandoTeamCached | undefined {
+    return (
+      this.data[key] ??
+      (isPandoTeamCharacterKey(key) ? this.primaryTeam(key) : undefined)
+    )
+  }
+  override get(key: string | '' | undefined): PandoTeamCached | undefined {
+    return key ? this.resolve(key) : undefined
+  }
+  override getStorage(key: string): PandoTeamSurface {
+    return this.database.storage.get(
+      this.toStorageKey(this.resolve(key)?.id ?? key)
+    )
+  }
+  /**
+   * One write path for records, flat shim patches and GOOD import
+   * (`importGOOD` calls `set(ele.id, ele)`): an existing teamId or a
+   * character's primary team is patched; an unknown characterKey creates
+   * its primary team (this is also where a legacy GOOD entry, whose `id`
+   * IS the characterKey, migrates); any other unknown key is a new teamId
+   * record. The merged result is always re-validated as a whole.
+   */
+  override set(
+    key: string,
+    valueOrFunc:
+      | Partial<PandoTeamSurface>
+      | ((v: PandoTeamSurface) => Partial<PandoTeamSurface> | void | false),
+    notify = true
+  ): boolean {
+    const existing = this.resolve(key)
+    if (typeof valueOrFunc === 'function' && !existing) {
+      this.trigger(key, 'invalid', valueOrFunc)
+      return false
     }
-    this.ensureOptConfigId(key)
-    return this.get(key) as PandoTeam
+    const value =
+      typeof valueOrFunc === 'function'
+        ? (valueOrFunc(existing as PandoTeamCached) ?? {})
+        : valueOrFunc
+    if (value === false) return false
+    const teamId =
+      existing?.id ??
+      (isPandoTeamCharacterKey(key) ? pandoPrimaryTeamId(key) : key)
+    const base = existing
+      ? (this.deCache(existing) as unknown as PandoTeamRecord)
+      : initialRecord(isPandoTeamCharacterKey(key) ? key : '')
+    const record = this.persist(
+      applyTeamPatch(base, value as Record<string, unknown>)
+    )
+    if (!record) {
+      this.trigger(key, 'invalid', value)
+      return false
+    }
+    this.commit(teamId, record, notify)
+    return true
   }
-  /** Every team has a solver config so Optimize and Builds share one document. */
+  override remove(key: string, notify = true) {
+    const team = this.resolve(key)
+    if (!team) return undefined
+    delete this.data[team.id]
+    this.removeStorageEntry(team.id)
+    if (notify) {
+      this.trigger(team.id, 'remove', team)
+      if (team.primaryFor && team.primaryFor !== team.id)
+        this.trigger(team.primaryFor, 'remove', team)
+    }
+    // Listeners stay registered (unlike the base class): a mounted shim
+    // hook must see the team come back if it is recreated.
+    return team
+  }
+  getOrCreate(key: CharacterKey): PandoTeamCached {
+    if (!this.primaryTeam(key)) this.set(key, {})
+    this.ensureOptConfigId(key)
+    return this.primaryTeam(key) as PandoTeamCached
+  }
+  /** Every primary team has a solver config so Optimize and Builds share one document. */
   private ensureOptConfigId(key: CharacterKey) {
-    const team = this.get(key)
+    const team = this.primaryTeam(key)
     if (!team || team.optConfigId) return
     this.set(key, { optConfigId: this.database.pandoOptConfigs.new() })
   }
+
+  // ---- Team CRUD for step 2 (no UI wired yet) ----
+  createTeam(name = '', members: readonly (CharacterKey | '')[] = []): string {
+    const teamId = this.generateKey()
+    const record = { ...initialRecord(), name, members: [...members] }
+    this.commit(teamId, this.persist(record) ?? initialRecord())
+    return teamId
+  }
+  /** Deep copy under a new id. Never primary, and each member's solver
+   * config is cloned (generated builds dropped) so optimizing the copy
+   * cannot overwrite the original's config or results. */
+  duplicateTeam(teamId: string): string | undefined {
+    const team = this.data[teamId]
+    if (!team) return undefined
+    const record = structuredClone(
+      this.deCache(team) as unknown as PandoTeamRecord
+    )
+    record.primaryFor = ''
+    record.name = record.name ? `${record.name} (2)` : ''
+    for (const config of Object.values(record.memberConfigs)) {
+      if (!config?.optConfigId) continue
+      const existing = this.database.pandoOptConfigs.get(config.optConfigId)
+      config.optConfigId = existing
+        ? this.database.pandoOptConfigs.new({
+            ...existing,
+            generatedBuildListId: undefined,
+          })
+        : undefined
+    }
+    const newId = this.generateKey()
+    this.commit(newId, this.persist(record) ?? record)
+    return newId
+  }
+  renameTeam(teamId: string, name: string): boolean {
+    return !!this.data[teamId] && this.set(teamId, { name })
+  }
+  /** Safe even for the last team (and for an unknown id): the database
+   * simply holds no teams, and `getOrCreate` can start over. */
+  deleteTeam(teamId: string): boolean {
+    return !!this.data[teamId] && !!this.remove(teamId)
+  }
+  teamsContaining(characterKey: CharacterKey): PandoTeamCached[] {
+    return this.values.filter((team) => team.members.includes(characterKey))
+  }
+  /** Set one of the 4 slots: a character already in another slot moves,
+   * conditionals of every dropped slot go with it, `onField` is repaired.
+   * A primary team's slot `0` is its character and cannot be changed
+   * here. Per-member configs of removed characters are kept, so putting
+   * a character back restores their optimization setup. */
+  setTeamMember(
+    teamId: string,
+    slot: 0 | 1 | 2 | 3,
+    characterKey: CharacterKey | ''
+  ) {
+    const team = this.data[teamId]
+    if (!team || (slot === 0 && team.primaryFor)) return
+    const members = [...team.members] as PandoTeamMembers
+    const dropped = new Set<string>()
+    if (characterKey)
+      members.forEach((key, i) => {
+        if (i !== slot && key === characterKey) {
+          members[i] = ''
+          dropped.add(String(i))
+        }
+      })
+    if (members[slot] && members[slot] !== characterKey)
+      dropped.add(String(slot))
+    members[slot] = characterKey
+    this.set(teamId, {
+      members,
+      conditionals: dropped.size
+        ? team.conditionals.filter((c) => !dropped.has(c.src))
+        : team.conditionals,
+      onField: persistOnField(team.onField, members),
+    })
+  }
+
   /** Set one element's base RES. Callers must not `set` a partial
-   * `enemyRes` themselves: `DataManager.set` merges shallowly, so a
-   * partial record would replace the full one and reset the rest. */
+   * `enemyRes` themselves: `set` replaces the field, so a partial record
+   * would reset the rest. */
   setEnemyRes(key: CharacterKey, ele: ElementWithPhyKey, value: number) {
     this.getOrCreate(key)
     this.set(key, (team) => ({
@@ -472,7 +1017,7 @@ export class PandoTeamDataManager extends DataManager<
   }
   /** Set or remove (`undefined`) one manual bonus stat. Like
    * `setEnemyRes`, callers must not `set` a partial `bonusStats`
-   * themselves: `DataManager.set` merges shallowly. */
+   * themselves: `set` replaces the field. */
   setBonusStat(
     key: CharacterKey,
     stat: PandoBonusStatKey,
@@ -487,7 +1032,7 @@ export class PandoTeamDataManager extends DataManager<
     })
   }
   /** Replace the whole Multi-Opt config. Callers always pass the full
-   * object (`DataManager.set` merges shallowly, like `enemyRes`). */
+   * object (`set` replaces the field, like `enemyRes`). */
   setMultiOpt(key: CharacterKey, multiOpt: PandoMultiOpt) {
     this.getOrCreate(key)
     this.set(key, { multiOpt })
@@ -520,33 +1065,12 @@ export class PandoTeamDataManager extends DataManager<
     slot: 0 | 1 | 2,
     teammateKey: CharacterKey | ''
   ) {
-    this.getOrCreate(key)
-    this.set(key, (team) => {
-      const teammates = [...team.teammates] as PandoTeammates
-      const next = teammateKey && teammateKey !== key ? teammateKey : ''
-      const droppedMembers = new Set<string>()
-      if (next) {
-        for (let i = 0; i < teammates.length; i++) {
-          if (i !== slot && teammates[i] === next) {
-            teammates[i] = ''
-            droppedMembers.add(pandoTeammateMembers[i]!)
-          }
-        }
-      }
-      if (teammates[slot] && teammates[slot] !== next)
-        droppedMembers.add(pandoTeammateMembers[slot]!)
-      teammates[slot] = next
-      const nextTeam = {
-        teammates,
-        conditionals: droppedMembers.size
-          ? team.conditionals.filter((c) => !droppedMembers.has(c.src))
-          : team.conditionals,
-      }
-      return {
-        ...nextTeam,
-        activeMember: persistActiveMember(team.activeMember, teammates),
-      }
-    })
+    const team = this.getOrCreate(key)
+    this.setTeamMember(
+      team.id,
+      (slot + 1) as 1 | 2 | 3,
+      teammateKey === key ? '' : teammateKey
+    )
   }
   setActiveMember(key: CharacterKey, member: PandoMember) {
     this.getOrCreate(key)

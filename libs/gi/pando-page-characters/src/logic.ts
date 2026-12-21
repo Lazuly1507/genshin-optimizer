@@ -132,8 +132,8 @@ export function setSummary(
  * Delete a character without losing gear or breaking teams:
  * `chars.remove` (gi/db) unequips weapon + artifacts back to inventory
  * and drops legacy team chars; here we first clear this character out
- * of every PandoTeam teammate slot (`setTeammate` also drops that
- * member's conditionals and repairs `activeMember`), then remove the
+ * of every PandoTeam slot (`setTeamMember` also drops that
+ * member's conditionals and repairs `onField`), then remove the
  * character's own PandoTeam and its opt config. Team schemas keep
  * `.catch(...)` defaults, so a save that still references the key
  * parses to an empty slot instead of crashing.
@@ -143,15 +143,18 @@ export function deleteCharacterSafely(
   key: CharacterKey
 ): boolean {
   if (!database.chars.get(key)) return false
-  for (const [teamKey, team] of database.pandoTeams.entries) {
-    if (teamKey === key) continue
-    team.teammates.forEach((teammate, slot) => {
-      if (teammate === key)
-        database.pandoTeams.setTeammate(teamKey, slot as 0 | 1 | 2, '')
+  // Teams are keyed by teamId now: clear the character out of every
+  // slot of every team that is not their own primary team (slot `0`
+  // included), then remove the primary team itself.
+  for (const team of database.pandoTeams.values) {
+    if (team.primaryFor === key) continue
+    team.members.forEach((member, slot) => {
+      if (member === key)
+        database.pandoTeams.setTeamMember(team.id, slot as 0 | 1 | 2 | 3, '')
     })
   }
   const ownTeam = database.pandoTeams.get(key)
   if (ownTeam?.optConfigId) database.pandoOptConfigs.remove(ownTeam.optConfigId)
-  if (ownTeam) database.pandoTeams.remove(key)
+  if (ownTeam) database.pandoTeams.remove(ownTeam.id)
   return !!database.chars.remove(key)
 }

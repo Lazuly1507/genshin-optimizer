@@ -149,17 +149,22 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     database1.importGOOD(input, false, false, false)
     const firstExport = database1.exportGOOD() as any
 
-    const team = firstExport.pandoTeams?.find((t: any) => t.id === 'Noelle')
+    // The legacy character-keyed entry above migrates to a teamId record.
+    const team = firstExport.pandoTeams?.find(
+      (t: any) => t.id === 'pandoTeam_primary_Noelle'
+    )
     expect(team).toBeDefined()
-    expect(team.ref).toEqual(ref)
+    expect(team.primaryFor).toBe('Noelle')
+    expect(team.members).toEqual(['Noelle', 'Nahida', 'Bennett', ''])
+    expect(team.onField).toBe('1')
     expect(team.conditionals).toEqual(conditionals)
-    expect(team.teammates).toEqual(['Nahida', 'Bennett', ''])
-    expect(team.activeMember).toBe('1')
     expect(team.beta7350).toBe(false)
     expect(team.hasShield).toBe(true)
-    expect(team.forceOnField).toBe(true)
-    expect(team.critMode).toBe('crit')
-    expect(team.optConfigId).toBe('pandoOptConfig_0')
+    const memberConfig = team.memberConfigs.Noelle
+    expect(memberConfig.ref).toEqual(ref)
+    expect(memberConfig.forceOnField).toBe(true)
+    expect(memberConfig.critMode).toBe('crit')
+    expect(memberConfig.optConfigId).toBe('pandoOptConfig_0')
     expect(team.enemyRes).toEqual({
       physical: 0.7,
       anemo: 0.1,
@@ -171,14 +176,14 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       dendro: 0.1,
     })
     expect(team.enemyPreRes).toBeUndefined()
-    expect(team.bonusStats).toEqual({
+    expect(memberConfig.bonusStats).toEqual({
       atk_: 20,
       eleMas: 100,
       geo_dmg_: 30,
       critDMG_: 50,
     })
 
-    expect(team.multiOpt).toEqual({
+    expect(memberConfig.multiOpt).toEqual({
       enabled: true,
       rows: [
         { id: 'r1', ref, weight: 2.5, field: 'offField', reaction: 'vaporize' },
