@@ -39,15 +39,29 @@ import { fieldContextForForceOnField, presetForFieldContext } from './util'
  * - No valid row / a zero total weight is a controlled `error` with no
  *   frames, not a crash and not a silent fall-back to the single target:
  *   the caller disables Generate and shows why.
- * - Crit mode, reaction, bonus stats, enemy and every tick are calc-global
- *   and therefore shared by all rows by construction; the MVP row has no
- *   per-row override to diverge with.
+ * - M4a per-row reaction: `team` inherits the enemy amp/cata, `none`
+ *   forces no reaction, a named reaction applies exactly that one. It
+ *   rides the `rxn` tag dimension on the row's own read (see
+ *   data/common/prep.ts), so one objective node mixes reactions and field
+ *   contexts freely -- no preset is spent on it, and a `team` row's tag is
+ *   the catalog tag untouched. Crit mode, bonus stats, enemy and every
+ *   tick stay calc-global.
  */
+/** M4a row reaction (see the derivation doc above). */
+export type RowReaction =
+  | 'team'
+  | 'none'
+  | 'vaporize'
+  | 'melt'
+  | 'spread'
+  | 'aggravate'
 export type OptTargetRowInput = {
   id?: string
   ref: { sheet: string; name: string; dim: string }
   weight: number
   field: FieldContext
+  /** Absent = `team` (pre-M4a callers / structural inputs). */
+  reaction?: RowReaction
 }
 export type OptTargetInput = {
   ref?: { sheet: string; name: string; dim: string }
@@ -65,6 +79,7 @@ export type ResolvedOptTargetRow = {
   tag: Tag
   weight: number
   fieldContext: FieldContext
+  reaction: RowReaction
   /** `undefined` = team context, exactly as the solver frames expect. */
   preset: Preset | undefined
 }
@@ -94,14 +109,18 @@ function resolveRow(
   const looked = lookupFormulaRef(validateFormulaRef(row.ref))
   if (!looked) return undefined
   const fieldContext = row.field
+  const reaction = row.reaction ?? 'team'
   return {
     index,
     ...(row.id ? { id: row.id } : {}),
     ref: looked.ref,
     entry: looked.entry,
-    tag: looked.tag,
+    // `team` pins nothing: the catalog tag as-is, so single-opt and
+    // team rows compile to the identical nodes as before M4a.
+    tag: reaction === 'team' ? looked.tag : { ...looked.tag, rxn: reaction },
     weight: row.weight,
     fieldContext,
+    reaction,
     preset: presetForFieldContext(fieldContext, memberKeys, activeMember),
   }
 }

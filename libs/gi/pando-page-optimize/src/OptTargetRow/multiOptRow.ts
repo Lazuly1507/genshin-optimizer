@@ -14,7 +14,13 @@ export function appendMultiOptRow(
     enabled: true,
     rows: [
       ...multiOpt.rows,
-      { id: newMultiOptRowId(), ref, weight: 1, field: 'team' },
+      {
+        id: newMultiOptRowId(),
+        ref,
+        weight: 1,
+        field: 'team',
+        reaction: 'team',
+      },
     ],
   }
 }

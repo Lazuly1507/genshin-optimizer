@@ -119,12 +119,14 @@ async function renderPanel(lng: string, activeMember: Member) {
           ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
           weight: 2.5,
           field: 'onField' as const,
+          reaction: 'team' as const,
         },
         {
           id: 'b',
           ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
           weight: 1,
           field: 'team' as const,
+          reaction: 'team' as const,
         },
       ],
     },
@@ -251,6 +253,34 @@ describe('Multi-Opt panel UI', () => {
     expect(screen.getByTestId('forceOnFieldStatFilterNote').textContent).toBe(
       vi.multiOptStatFilterTeamNote
     )
+  })
+
+  test('M4a: row reaction selector present; vaporize row preview rises, other row untouched', async () => {
+    const { database } = await renderPanel('vi', '1')
+    const vi = locale('vi')
+    expect(screen.getByTestId('multiOptReaction-0').textContent).toContain(
+      vi.multiOptReaction
+    )
+    expect(screen.getByTestId('multiOptReaction-1')).toBeTruthy()
+    const before0 = parts(0).value
+    const before1 = parts(1).value
+    act(() =>
+      database.pandoTeams.setMultiOpt('Xiangling', {
+        enabled: true,
+        rows: database.pandoTeams
+          .get('Xiangling')!
+          .multiOpt.rows.map((r, i) =>
+            i === 0 ? { ...r, reaction: 'vaporize' as const } : r
+          ),
+      })
+    )
+    // Pyro burst vaporized in the preview (same hook the solver frames
+    // come from); the team row is bit-for-bit where it was.
+    expect(parts(0).value).toBeGreaterThan(before0)
+    expect(parts(1).value).toBe(before1)
+    expect(
+      database.pandoTeams.get('Xiangling')?.multiOpt.rows[0]?.reaction
+    ).toBe('vaporize')
   })
 
   test('zero total weight warns; delta carries absolute and percent', async () => {

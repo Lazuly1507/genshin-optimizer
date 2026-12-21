@@ -62,8 +62,12 @@ export function useEquippedOptTargetRows(): {
       const read =
         listingReadForRef(row.ref, catalogRows) ??
         new Read({ src: '0', ...row.tag }, undefined)
+      // M4a: the listing read does not carry the row tag, so pin the
+      // reaction dimension here too -- preview = solver frame.
+      const pinned =
+        row.reaction === 'team' ? read : read.with('rxn', row.reaction)
       const value = calc.compute(
-        row.preset ? read.with('preset', row.preset) : read
+        row.preset ? pinned.with('preset', row.preset) : pinned
       ).val as number
       return { ...row, value, contribution: row.weight * value }
     })

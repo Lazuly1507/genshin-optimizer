@@ -177,7 +177,7 @@
   "resoNeedFour": "Resonance only activates with a full 4-member party and at least 2 characters of the same element.",
   "multiOpt": "Multi-Opt",
   "multiOptTooltip": "Optimize a weighted sum of several formulas instead of a single target. Turning it off returns to exactly the old single target; the rows you entered are kept.",
-  "multiOptNote": "The weighted sum of the rows below is the optimization target. Crit mode, reaction, Other Buffs, the enemy and every tick are shared by all rows. With 2 or more weighted rows the stat filters use the team context — only a row with On-field on receives on-field buffs.",
+  "multiOptNote": "The weighted sum of the rows below is the optimization target. Crit mode, Other Buffs, the enemy and every tick are shared by all rows; field context and reaction are set per row. With 2 or more weighted rows the stat filters use the team context — only a row with On-field on receives on-field buffs.",
   "multiOptAddRow": "Add row",
   "multiOptLoadSingle": "Load single target",
   "multiOptWeight": "Weight",
@@ -208,5 +208,7 @@
   "multiOptOffFieldBuildDetailNote": "Stat filters & the optimization target are evaluated in the Off-field context (nobody on-field); the stats table shows the team context.",
   "commandAddMultiOptRow": "Add Multi-Opt row",
   "commandAddMultiOptRowHint": "Multi-Opt is on: pick a formula to add a new row (weight 1, Team). The single target is not changed.",
+  "multiOptReaction": "Reaction",
+  "multiOptReactionTip": "This row's own reaction. Team: the amplifying/catalyze reactions chosen for the team. None: this row does not react. A named reaction applies exactly that one, and only when the hit's element allows it (e.g. Vaporize for Pyro/Hydro). Other rows and the stats table are unchanged.",
   "buildsStale": "The configuration has changed since these builds were generated, so they may no longer match. Generate again to update them — the old builds are kept as they are."
 }

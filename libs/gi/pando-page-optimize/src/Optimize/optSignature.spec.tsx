@@ -39,8 +39,20 @@ function baseInput(): OptSignatureInput {
     multiOpt: {
       enabled: true,
       rows: [
-        { id: 'a', ref, weight: 2, field: 'onField' as const },
-        { id: 'b', ref: ref2, weight: 1, field: 'offField' as const },
+        {
+          id: 'a',
+          ref,
+          weight: 2,
+          field: 'onField' as const,
+          reaction: 'team' as const,
+        },
+        {
+          id: 'b',
+          ref: ref2,
+          weight: 1,
+          field: 'offField' as const,
+          reaction: 'team' as const,
+        },
       ],
     },
   })
@@ -123,7 +135,15 @@ describe('M2.5d command dialog target', () => {
       ref,
       multiOpt: {
         enabled: true,
-        rows: [{ id: 'a', ref, weight: 2.5, field: 'offField' as const }],
+        rows: [
+          {
+            id: 'a',
+            ref,
+            weight: 2.5,
+            field: 'offField' as const,
+            reaction: 'team' as const,
+          },
+        ],
       },
     })
     const action = commandTargetAction(
@@ -170,8 +190,17 @@ describe('M2.5d config signature', () => {
       'multiOpt off': (i) => (i.team.multiOpt.enabled = false),
       'multiOpt weight': (i) => (i.team.multiOpt.rows[0]!.weight = 3),
       'multiOpt field': (i) => (i.team.multiOpt.rows[1]!.field = 'team'),
+      'multiOpt reaction': (i) =>
+        (i.team.multiOpt.rows[0]!.reaction = 'vaporize'),
+      'multiOpt reaction none': (i) =>
+        (i.team.multiOpt.rows[1]!.reaction = 'none'),
       'multiOpt row added': (i) =>
-        i.team.multiOpt.rows.push({ ref, weight: 1, field: 'team' }),
+        i.team.multiOpt.rows.push({
+          ref,
+          weight: 1,
+          field: 'team',
+          reaction: 'team',
+        }),
       crit: (i) => (i.team.critMode = 'crit'),
       amp: (i) => (i.team.amp = 'vaporize' as never),
       cata: (i) => (i.team.cata = 'spread' as never),

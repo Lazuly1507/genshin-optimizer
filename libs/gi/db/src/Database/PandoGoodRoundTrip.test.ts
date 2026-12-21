@@ -128,7 +128,13 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         multiOpt: {
           enabled: true,
           rows: [
-            { id: 'r1', ref, weight: 2.5, field: 'offField' },
+            {
+              id: 'r1',
+              ref,
+              weight: 2.5,
+              field: 'offField',
+              reaction: 'vaporize',
+            },
             {
               ref: { sheet: 'Noelle', name: 'skill', dim: 'dmg' },
               weight: 0,
@@ -175,11 +181,12 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(team.multiOpt).toEqual({
       enabled: true,
       rows: [
-        { id: 'r1', ref, weight: 2.5, field: 'offField' },
+        { id: 'r1', ref, weight: 2.5, field: 'offField', reaction: 'vaporize' },
         {
           ref: { sheet: 'Noelle', name: 'skill', dim: 'dmg' },
           weight: 0,
           field: 'team',
+          reaction: 'team',
         },
       ],
     })

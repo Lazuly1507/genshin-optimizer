@@ -158,19 +158,31 @@ function persistBonusStats(
   )
 }
 
-/** Multi-Opt (M2): a weighted sum of formula rows. Crit mode, reaction,
- * bonus stats, enemy and every tick stay team-global (the row carries no
- * overrides), so a row is exactly a ref, a weight and its field context
+/** Multi-Opt (M2): a weighted sum of formula rows. Crit mode, bonus
+ * stats, enemy and every tick stay team-global; a row is a ref, a weight,
+ * its field context and (M4a) its reaction override
  * (M2.5c tri-state: saved team / forced on-field / nobody on-field --
  * the same strings as `FieldContext` in gi/formula, restated here because
  * gi/db must not depend on gi/formula). `id` is a UI identity only. */
 export const pandoMultiOptFields = ['team', 'onField', 'offField'] as const
 export type PandoMultiOptField = (typeof pandoMultiOptFields)[number]
+/** M4a per-row reaction override: `team` inherits the enemy amp/cata,
+ * `none` forces no reaction, a named reaction applies exactly that one
+ * (the other bucket off). Same strings as `RowReaction` in gi/formula,
+ * restated for the same dependency reason as the field tri-state. */
+export const pandoMultiOptReactions = [
+  'team',
+  'none',
+  ...allAmplifyingReactionKeys,
+  ...allCatalyzeReactionKeys,
+] as const
+export type PandoMultiOptReaction = (typeof pandoMultiOptReactions)[number]
 export type PandoMultiOptRow = {
   id?: string
   ref: { sheet: string; name: string; dim: string }
   weight: number
   field: PandoMultiOptField
+  reaction: PandoMultiOptReaction
 }
 export type PandoMultiOpt = { enabled: boolean; rows: PandoMultiOptRow[] }
 export const pandoMultiOptDefault: PandoMultiOpt = { enabled: false, rows: [] }
@@ -196,6 +208,9 @@ const multiOptRowSchema = z
     field: z.unknown().optional(),
     // Pre-M2.5c per-row boolean. Read only to seed `field`; never written.
     forceOnField: z.boolean().optional().catch(undefined),
+    // Pre-M4a saves have no reaction: `.catch('team')` also covers a
+    // malformed one, so that row alone inherits the team reaction.
+    reaction: z.enum(pandoMultiOptReactions).catch('team'),
   })
   .optional()
   .catch(undefined)
@@ -242,6 +257,7 @@ function persistMultiOpt(raw: {
           ref: { ...row.ref },
           weight: row.weight,
           field: persistMultiOptField(row),
+          reaction: row.reaction,
         },
       ]
     }),

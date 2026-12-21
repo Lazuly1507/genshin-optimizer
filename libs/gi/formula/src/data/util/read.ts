@@ -47,6 +47,11 @@ export const fixedTags = {
   trans: allTransformativeReactionKeys,
   amp: [...allAmplifyingReactionKeys, ''],
   cata: [...allCatalyzeReactionKeys, ''],
+  // M4a per-row reaction override (see `reactionOverride` in
+  // data/common/prep.ts): unset = team reaction, so every read that
+  // does not pin it keeps the old behaviour. `none` needs its own value
+  // because `tagVal` cannot tell an explicit '' from unset.
+  rxn: ['none', ...allAmplifyingReactionKeys, ...allCatalyzeReactionKeys],
 } as const
 export type Tag = BaseTag<Sheet, Src, Dst, EntryType>
 

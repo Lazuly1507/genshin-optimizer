@@ -20,6 +20,30 @@ const lunarStellar = new Set<string>([
   ...allStellarReactionKeys,
 ])
 
+/** M4a: reaction source for one read. The `rxn` tag dimension pins a
+ * Multi-Opt row's reaction (`none` / one amplifying / one catalyze
+ * reaction, the other bucket off); unset -- single-opt, stats table,
+ * every `team` row -- reads the enemy reaction exactly as before.
+ * Element validity is NOT decided here: the `prep.amp`/`prep.cata`
+ * lookups below still gate by the hit's element, so a vaporize row on a
+ * Cryo hit is simply no reaction, same as the team setting. */
+const ampSource = lookup(
+  tagVal('rxn'),
+  { none: '', vaporize: 'vaporize', melt: 'melt', spread: '', aggravate: '' },
+  enemy.reaction.amp
+)
+const cataSource = lookup(
+  tagVal('rxn'),
+  {
+    none: '',
+    vaporize: '',
+    melt: '',
+    spread: 'spread',
+    aggravate: 'aggravate',
+  },
+  enemy.reaction.cata
+)
+
 const data: TagMapNodeEntries = [
   // Formulas
   // If any `prep` nodes are available, put them in `dynTag` or note them here
@@ -189,13 +213,9 @@ const data: TagMapNodeEntries = [
     lookup(
       own.prep.ele,
       {
-        cryo: cmpEq(enemy.reaction.amp, 'melt', 'melt', ''),
-        hydro: cmpEq(enemy.reaction.amp, 'vaporize', 'vaporize', ''),
-        pyro: lookup(
-          enemy.reaction.amp,
-          { melt: 'melt', vaporize: 'vaporize' },
-          ''
-        ),
+        cryo: cmpEq(ampSource, 'melt', 'melt', ''),
+        hydro: cmpEq(ampSource, 'vaporize', 'vaporize', ''),
+        pyro: lookup(ampSource, { melt: 'melt', vaporize: 'vaporize' }, ''),
       },
       ''
     )
@@ -204,8 +224,8 @@ const data: TagMapNodeEntries = [
     lookup(
       own.prep.ele,
       {
-        dendro: cmpEq(enemy.reaction.cata, 'spread', 'spread', ''),
-        electro: cmpEq(enemy.reaction.cata, 'aggravate', 'aggravate', ''),
+        dendro: cmpEq(cataSource, 'spread', 'spread', ''),
+        electro: cmpEq(cataSource, 'aggravate', 'aggravate', ''),
       },
       ''
     )

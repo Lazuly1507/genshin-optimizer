@@ -2,9 +2,13 @@ import { DropdownButton } from '@genshin-optimizer/common/ui'
 import { valueString } from '@genshin-optimizer/common/util'
 import type {
   PandoMultiOptField,
+  PandoMultiOptReaction,
   PandoMultiOptRow,
 } from '@genshin-optimizer/gi/db'
-import { pandoMultiOptFields } from '@genshin-optimizer/gi/db'
+import {
+  pandoMultiOptFields,
+  pandoMultiOptReactions,
+} from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
   useDatabase,
@@ -39,6 +43,7 @@ import {
   Box,
   Button,
   IconButton,
+  MenuItem,
   Stack,
   TextField,
   ToggleButton,
@@ -309,6 +314,37 @@ export function MultiOptPanel() {
                 ))}
               </ToggleButtonGroup>
             </Tooltip>
+            {/* disableInteractive: the tooltip otherwise sits over the open
+                select menu and eats its clicks (M4a DOM QA). */}
+            <Tooltip title={t('multiOptReactionTip')} disableInteractive>
+              <TextField
+                select
+                size="small"
+                label={t('multiOptReaction')}
+                value={row.reaction}
+                data-testid={`multiOptReaction-${i}`}
+                onChange={(e) =>
+                  patch(i, {
+                    reaction: e.target.value as PandoMultiOptReaction,
+                  })
+                }
+                sx={{ width: 132, flexShrink: 0 }}
+              >
+                {pandoMultiOptReactions.map((reaction) => (
+                  <MenuItem
+                    key={reaction}
+                    value={reaction}
+                    data-testid={`multiOptReaction-${i}-${reaction}`}
+                  >
+                    {reaction === 'team'
+                      ? t('multiOptFieldTeam')
+                      : reaction === 'none'
+                        ? t('enemyReactionNone')
+                        : t(`reaction_${reaction}`)}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Tooltip>
             {seen && (
               <Typography
                 variant="body2"
@@ -398,7 +434,13 @@ export function MultiOptPanel() {
           onSelect={(ref) =>
             setRows([
               ...rows,
-              { id: newRowId(), ref, weight: 1, field: 'team' },
+              {
+                id: newRowId(),
+                ref,
+                weight: 1,
+                field: 'team',
+                reaction: 'team',
+              },
             ])
           }
         />
@@ -415,6 +457,7 @@ export function MultiOptPanel() {
                   ref: singleRef,
                   weight: 1,
                   field: team.forceOnField ? 'onField' : 'team',
+                  reaction: 'team',
                 },
               ])
             }

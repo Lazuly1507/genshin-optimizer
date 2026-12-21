@@ -63,7 +63,7 @@ describe('PandoTeam multiOpt', () => {
       )?.multiOpt
     ).toEqual({
       enabled: false,
-      rows: [{ ref, weight: 2, field: 'onField' }],
+      rows: [{ ref, weight: 2, field: 'onField', reaction: 'team' }],
     })
   })
 
@@ -87,8 +87,8 @@ describe('PandoTeam multiOpt', () => {
     expect(team?.multiOpt).toEqual({
       enabled: true,
       rows: [
-        { id: 'a', ref, weight: 2.5, field: 'onField' },
-        { id: 'b', ref: ref2, weight: 0, field: 'team' },
+        { id: 'a', ref, weight: 2.5, field: 'onField', reaction: 'team' },
+        { id: 'b', ref: ref2, weight: 0, field: 'team', reaction: 'team' },
       ],
     })
     expect(team?.conditionals).toEqual([conditional])
@@ -134,7 +134,7 @@ describe('PandoTeam multiOpt', () => {
           },
         })
       )?.multiOpt.rows
-    ).toEqual([{ ref, weight: 3, field: 'team' }])
+    ).toEqual([{ ref, weight: 3, field: 'team', reaction: 'team' }])
   })
 
   it('survives setMultiOpt, reload and GOOD import/export', () => {
@@ -142,8 +142,20 @@ describe('PandoTeam multiOpt', () => {
     const multiOpt = {
       enabled: true,
       rows: [
-        { id: 'a', ref, weight: 2.5, field: 'onField' as const },
-        { id: 'b', ref: ref2, weight: 1, field: 'offField' as const },
+        {
+          id: 'a',
+          ref,
+          weight: 2.5,
+          field: 'onField' as const,
+          reaction: 'vaporize' as const,
+        },
+        {
+          id: 'b',
+          ref: ref2,
+          weight: 1,
+          field: 'offField' as const,
+          reaction: 'none' as const,
+        },
       ],
     }
     database.pandoTeams.setMultiOpt('Xiangling', multiOpt)
@@ -217,5 +229,44 @@ describe('PandoTeam multiOpt', () => {
     expect(team?.ref).toEqual(ref)
     // The legacy key is never written back.
     expect(JSON.stringify(team?.multiOpt)).not.toContain('forceOnField')
+  })
+
+  it('M4a: missing/malformed reaction is team for that row only', () => {
+    const team = teamOf(
+      savedTeam({
+        multiOpt: {
+          enabled: true,
+          rows: [
+            { id: 'old', ref, weight: 1, field: 'team' },
+            { id: 'bad', ref, weight: 1, field: 'team', reaction: 'burn' },
+            { id: 'bad2', ref, weight: 1, field: 'team', reaction: 7 },
+            { id: 'vape', ref, weight: 1, field: 'team', reaction: 'vaporize' },
+            {
+              id: 'none',
+              ref: ref2,
+              weight: 1,
+              field: 'offField',
+              reaction: 'none',
+            },
+            {
+              id: 'agg',
+              ref: ref2,
+              weight: 1,
+              field: 'team',
+              reaction: 'aggravate',
+            },
+          ],
+        },
+      })
+    )
+    expect(team?.multiOpt.rows.map((r) => [r.id, r.reaction])).toEqual([
+      ['old', 'team'],
+      ['bad', 'team'],
+      ['bad2', 'team'],
+      ['vape', 'vaporize'],
+      ['none', 'none'],
+      ['agg', 'aggravate'],
+    ])
+    expect(team?.conditionals).toEqual([conditional])
   })
 })
