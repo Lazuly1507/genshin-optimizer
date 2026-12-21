@@ -324,6 +324,7 @@
   },
   "dimLabel": {
     "dmg": "DMG",
+    "special": "Special Reaction",
     "heal": "Heal",
     "shield": "Shield",
     "param": "Param",

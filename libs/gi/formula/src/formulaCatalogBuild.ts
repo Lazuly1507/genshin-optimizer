@@ -16,6 +16,8 @@ export type CatalogListing = {
 /** Preference for catalog dim key order; first present key is the default dim. */
 const CATALOG_DIM_ORDER = [
   'dmg',
+  // Direct Lunar/Stellar hit (M3.7b kits); Nefer C6 carries dmg+special.
+  'special',
   'heal',
   'shield',
   'param',

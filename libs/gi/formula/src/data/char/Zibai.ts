@@ -6,6 +6,7 @@ import {
   allNumConditionals,
   customDmg,
   customParam,
+  customSpecial,
   own,
   ownBuff,
   percent,
@@ -162,12 +163,15 @@ export default register(
   // A4 Layered Peaks — WR other geo (tally.geo - 1) def_; hydro count EM
   ownBuff.premod.def_.add(a4Geo_def_),
   ownBuff.premod.eleMas.add(a4Hydro_eleMas),
-  // A0 Moonsign Benediction — WR teamBuff lunarcrystallize_baseDmg_ (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.lunarcrystallize.add(a0_lunarcrystallize_baseDmg_),
-  // C2 Shift mode — WR teamBuff lunarcrystallize_dmg_
+  // A0 Moonsign Benediction — WR teamBuff lunarcrystallize_baseDmg_:
+  // (1 + baseDmg_) on the coefficient part only, never the flat.
+  teamBuff.trans.baseDmg_.lunarcrystallize.add(a0_lunarcrystallize_baseDmg_),
+  // C2 Shift mode — WR teamBuff lunarcrystallize_dmg_: a real Reaction
+  // Bonus, additive with the 6EM curve, so it stays premod.dmg_.
   teamBuff.premod.dmg_.lunarcrystallize.add(c2ShiftMode_lunarcrystallize_dmg_),
-  // C6 — WR lunarcrystallize_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.lunarcrystallize.add(c6Point_lunar_specialDmg_),
+  // C6 — WR own premod lunarcrystallize_specialDmg_: (1 + specialDmg_)
+  // outside, after CRIT, flat included.
+  ownBuff.trans.specialDmg_.lunarcrystallize.add(c6Point_lunar_specialDmg_),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
@@ -194,22 +198,40 @@ export default register(
       prod(final.def, percent(talentSubscript(skill, arr)))
     )
   ),
+  // WR stride1Dmg is an ordinary dmgNode carrying strideAddl, but an
+  // ordinary hit reads no lunarcrystallize_* bucket, so nothing lands here.
   dmg('skill_stride1Dmg', info, 'def', dm.skill.stride1Dmg, 'skill'),
-  // WR lunarDmgNode (special reaction ×3 / transDef / lunarcrystallize_*). No Pando lunarDmg.
-  // WR strideAddl: lunarcrystallize_dmgInc + lunarcrystallize_dmg_ on stride hits;
-  // only stride2 (lunar) reads them. dmgInc → formula.base; dmg_ → name-scoped dmg_.skill.
-  customDmg(
+  // WR lunarDmgNode(..., 'def', 'lunarcrystallize', strideAddl): direct
+  // x1.6 / 6EM / baseDmg_ / specialDmg_ in formula.special, resist geo.
+  // strideAddl is a listing-local `additional` overlay, NOT kit buckets:
+  // lunarcrystallize_dmgInc (A1 Moonfall + C2 Moonfall, plain dmgInc, not
+  // directDmgInc) and C1 lunarcrystallize_dmg_ (Reaction Bonus inside the
+  // 6EM curve). Both stay in `extra`, where registerFormula stamps this
+  // listing's name, so neither reaches shift4Gleam / burst skill2 / the
+  // indirect listing. `formula.special` keeps `name` for the flat, but
+  // `reactionOnly` (transMulti) still erases it, so the C1 dmg_ is
+  // currently DEAD — shared-pipeline blocker, KNOWN-DIVERGENCES M3.7b;
+  // the writer stays in its correct bucket for the two-line fix.
+  customSpecial(
     'skill_stride2Dmg',
-    info.ele,
+    'lunarcrystallize',
+    'geo',
     'skill',
     prod(final.def, percent(talentSubscript(skill, dm.skill.stride2Dmg))),
     undefined,
-    ownBuff.formula.base.add(stride_dmgInc),
-    ownBuff.premod.dmg_.skill.add(c1FirstStride_stride_lunarcrystallize_dmg_)
+    ownBuff.trans.dmgInc.lunarcrystallize.add(stride_dmgInc),
+    ownBuff.premod.dmg_.lunarcrystallize.add(
+      c1FirstStride_stride_lunarcrystallize_dmg_
+    )
   ),
-  customDmg(
+  // WR greaterEq(tally.moonsign, 2, lunarDmgNode(..., undefined,
+  // c4Splendor_shift_mult_)): the C4 specialMultiplier folds into the base.
+  // The moonsign gate can only zero the base here, so an external
+  // lunarcrystallize flat would still show below moonsign 2 (WR: 0).
+  customSpecial(
     'skill_shift4GleamDmg',
-    info.ele,
+    'lunarcrystallize',
+    'geo',
     'normal',
     prod(
       final.def,
@@ -219,9 +241,10 @@ export default register(
     )
   ),
   dmg('burst_skill1Dmg', info, 'def', dm.burst.skill1Dmg, 'burst'),
-  customDmg(
+  customSpecial(
     'burst_skill2Dmg',
-    info.ele,
+    'lunarcrystallize',
+    'geo',
     'burst',
     prod(final.def, percent(talentSubscript(burst, dm.burst.skill2Dmg)))
   ),

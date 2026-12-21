@@ -131,7 +131,8 @@ const burstSong_geo_dmgIncDisp = burstSong.ifOn(
   prod(percent(talentSubscript(burst, dm.burst.geo_dmgInc)), final.eleMas)
 )
 const burstSong_geo_dmgInc = prod(burstSong_geo_dmgIncDisp, destIsActive)
-// WR teamBuff.premod.lunarcrystallize_directDmgInc; no flat dmgInc tag.
+// WR teamBuff.premod.lunarcrystallize_directDmgInc: direct hits only,
+// never the indirect listing. Same active-dest gate as the Geo flat.
 const burstSong_lunarcrystallize_dmgIncDisp = burstSong.ifOn(
   prod(
     percent(talentSubscript(burst, dm.burst.lunarcrystallize_dmgInc)),
@@ -234,13 +235,22 @@ export default register(
   ownBuff.char.burst.add(cmpGE(constellation, 3, 3)),
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
+  // Geo flat stays talent Additive Base DMG: formula.special erases `ele`
+  // on its base read, so it cannot leak into a Lunar-Crystallize hit, and
+  // WR special.ts reads no geo_dmgInc either. The Lunar flat is the
+  // separate directDmgInc bucket (after the 6EM/baseDmg_ part, before
+  // CRIT/specialDmg_/RES), destIsActive already folded into the node.
   teamBuff.formula.base.geo.add(burstSong_geo_dmgInc),
-  teamBuff.formula.base.lunarcrystallize.add(burstSong_lunarcrystallize_dmgInc),
+  teamBuff.trans.directDmgInc.lunarcrystallize.add(
+    burstSong_lunarcrystallize_dmgInc
+  ),
   notOwnBuff.premod.critRate_.geo.add(a1AfterSkillBurst_geo_critRate_disp),
   notOwnBuff.premod.critDMG_.geo.add(a1AfterSkillBurst_geo_critDMG_disp),
   notOwnBuff.premod.eleMas.add(a1AfterSkillBurstGleam_eleMasDisp),
   teamBuff.formula.base.geo.add(a4Song_geo_dmgInc),
-  teamBuff.formula.base.lunarcrystallize.add(a4Song_lunarcrystallize_dmgInc),
+  teamBuff.trans.directDmgInc.lunarcrystallize.add(
+    a4Song_lunarcrystallize_dmgInc
+  ),
   teamBuff.premod.def.add(c4BurstActive_def),
 
   // Formulas

@@ -8504,13 +8504,14 @@ export const formulaCatalog = {
       sheet: 'Columbina',
       name: 'charged_dewDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Columbina',
           move: 'charged',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'charged_dewDmg',
         },
       },
@@ -8606,13 +8607,14 @@ export const formulaCatalog = {
       sheet: 'Columbina',
       name: 'skill_lunarchargedDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Columbina',
           move: 'skill',
-          ele: 'hydro',
+          ele: 'electro',
+          trans: 'lunarcharged',
           name: 'skill_lunarchargedDmg',
         },
       },
@@ -8623,13 +8625,14 @@ export const formulaCatalog = {
       sheet: 'Columbina',
       name: 'skill_lunarbloomDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Columbina',
           move: 'skill',
-          ele: 'hydro',
+          ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'skill_lunarbloomDmg',
         },
       },
@@ -8640,13 +8643,14 @@ export const formulaCatalog = {
       sheet: 'Columbina',
       name: 'skill_lunarcrystallizeDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Columbina',
           move: 'skill',
-          ele: 'hydro',
+          ele: 'geo',
+          trans: 'lunarcrystallize',
           name: 'skill_lunarcrystallizeDmg',
         },
       },
@@ -14172,13 +14176,14 @@ export const formulaCatalog = {
       sheet: 'Flins',
       name: 'burst_middleLunarDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Flins',
           move: 'burst',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'burst_middleLunarDmg',
         },
       },
@@ -14189,13 +14194,14 @@ export const formulaCatalog = {
       sheet: 'Flins',
       name: 'burst_finalLunarDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Flins',
           move: 'burst',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'burst_finalLunarDmg',
         },
       },
@@ -14206,13 +14212,14 @@ export const formulaCatalog = {
       sheet: 'Flins',
       name: 'burst_thunderDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Flins',
           move: 'burst',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'burst_thunderDmg',
         },
       },
@@ -14223,13 +14230,14 @@ export const formulaCatalog = {
       sheet: 'Flins',
       name: 'burst_thunderAddlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Flins',
           move: 'burst',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'burst_thunderAddlDmg',
         },
       },
@@ -14240,13 +14248,14 @@ export const formulaCatalog = {
       sheet: 'Flins',
       name: 'c2',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Flins',
           move: 'elemental',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'c2',
         },
       },
@@ -17756,13 +17765,14 @@ export const formulaCatalog = {
       sheet: 'Ineffa',
       name: 'a1',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Ineffa',
           move: 'elemental',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'a1',
         },
       },
@@ -17772,13 +17782,14 @@ export const formulaCatalog = {
       sheet: 'Ineffa',
       name: 'c2',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Ineffa',
           move: 'elemental',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'c2',
         },
       },
@@ -17789,13 +17800,14 @@ export const formulaCatalog = {
       sheet: 'Ineffa',
       name: 'c6',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Ineffa',
           move: 'elemental',
           ele: 'electro',
+          trans: 'lunarcharged',
           name: 'c6',
         },
       },
@@ -24137,13 +24149,14 @@ export const formulaCatalog = {
       sheet: 'Lauma',
       name: 'skill_hold2Dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Lauma',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'skill_hold2Dmg',
         },
       },
@@ -24186,13 +24199,14 @@ export const formulaCatalog = {
       sheet: 'Lauma',
       name: 'c6_dmg1',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Lauma',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'c6_dmg1',
         },
       },
@@ -24203,13 +24217,14 @@ export const formulaCatalog = {
       sheet: 'Lauma',
       name: 'c6_dmg2',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Lauma',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'c6_dmg2',
         },
       },
@@ -25100,13 +25115,14 @@ export const formulaCatalog = {
       sheet: 'Linnea',
       name: 'skill_hammerDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Linnea',
           move: 'skill',
           ele: 'geo',
+          trans: 'lunarcrystallize',
           name: 'skill_hammerDmg',
         },
       },
@@ -25117,13 +25133,14 @@ export const formulaCatalog = {
       sheet: 'Linnea',
       name: 'skill_crushDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Linnea',
           move: 'skill',
           ele: 'geo',
+          trans: 'lunarcrystallize',
           name: 'skill_crushDmg',
         },
       },
@@ -29660,6 +29677,16 @@ export const formulaCatalog = {
           ele: 'dendro',
           name: 'skill_nefer2Dmg',
         },
+        special: {
+          et: 'own',
+          qt: 'formula',
+          q: 'special',
+          sheet: 'Nefer',
+          move: 'charged',
+          ele: 'dendro',
+          trans: 'lunarbloom',
+          name: 'skill_nefer2Dmg',
+        },
       },
       exposeInProd: true,
       category: 'auto',
@@ -29668,13 +29695,14 @@ export const formulaCatalog = {
       sheet: 'Nefer',
       name: 'skill_shade1Dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Nefer',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'skill_shade1Dmg',
         },
       },
@@ -29685,13 +29713,14 @@ export const formulaCatalog = {
       sheet: 'Nefer',
       name: 'skill_shade2Dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Nefer',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'skill_shade2Dmg',
         },
       },
@@ -29702,13 +29731,14 @@ export const formulaCatalog = {
       sheet: 'Nefer',
       name: 'skill_shade3Dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Nefer',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'skill_shade3Dmg',
         },
       },
@@ -29753,13 +29783,14 @@ export const formulaCatalog = {
       sheet: 'Nefer',
       name: 'c6',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Nefer',
           move: 'elemental',
           ele: 'dendro',
+          trans: 'lunarbloom',
           name: 'c6',
         },
       },
@@ -50767,13 +50798,14 @@ export const formulaCatalog = {
       sheet: 'Zibai',
       name: 'skill_stride2Dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Zibai',
           move: 'skill',
           ele: 'geo',
+          trans: 'lunarcrystallize',
           name: 'skill_stride2Dmg',
         },
       },
@@ -50784,13 +50816,14 @@ export const formulaCatalog = {
       sheet: 'Zibai',
       name: 'skill_shift4GleamDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Zibai',
           move: 'normal',
           ele: 'geo',
+          trans: 'lunarcrystallize',
           name: 'skill_shift4GleamDmg',
         },
       },
@@ -50818,13 +50851,14 @@ export const formulaCatalog = {
       sheet: 'Zibai',
       name: 'burst_skill2Dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Zibai',
           move: 'burst',
           ele: 'geo',
+          trans: 'lunarcrystallize',
           name: 'burst_skill2Dmg',
         },
       },

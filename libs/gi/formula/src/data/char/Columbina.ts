@@ -8,6 +8,7 @@ import {
   allNumConditionals,
   customParam,
   customShield,
+  customSpecial,
   own,
   ownBuff,
   percent,
@@ -113,7 +114,7 @@ const info = dataGenToCharInfo(data_gen)
 const {
   final,
   premod,
-  char: { burst, ascension, constellation },
+  char: { auto, skill, burst, ascension, constellation },
 } = own
 // WR cond(key, 'burstDomain' | 'c2Brilliance' | 'c4Buff') `'on'`
 const { burstDomain, c2Brilliance, c4Buff } = allBoolConditionals(info.key)
@@ -163,11 +164,6 @@ const lunar_specialDmg_ = sum(
   cmpGE(constellation, 4, percent(dm.constellation4.lunar_special_)),
   cmpGE(constellation, 5, percent(dm.constellation5.lunar_special_)),
   cmpGE(constellation, 6, percent(dm.constellation6.lunar_special_))
-)
-const lunar_dmg_ = sum(
-  burstDomain_lunar_dmg_,
-  a0_lunar_baseDmg_,
-  lunar_specialDmg_
 )
 
 const c1Shield = cmpGE(
@@ -286,11 +282,19 @@ export default register(
 
   ownBuff.premod.critRate_.add(a1Stacks_critRate_),
   ownBuff.premod.hp_.add(c2Brilliance_hp_),
-  // A0 / burst domain / C1–C6 — WR lunar_baseDmg_ / lunar_dmg_ / lunar_specialDmg_
-  // (no Pando baseDmg_ / specialDmg_ tags)
-  teamBuff.premod.dmg_.lunarcharged.add(lunar_dmg_),
-  teamBuff.premod.dmg_.lunarbloom.add(lunar_dmg_),
-  teamBuff.premod.dmg_.lunarcrystallize.add(lunar_dmg_),
+  // WR teamBuff premod, three separate buckets per Lunar variant (M3.7b):
+  // burst domain `<k>_dmg_` is the only Reaction Bonus (additive with the
+  // 6EM curve); A0 `<k>_baseDmg_` multiplies the coefficient part only;
+  // C1–C6 `<k>_specialDmg_` sits outside, after CRIT, flat included.
+  teamBuff.premod.dmg_.lunarcharged.add(burstDomain_lunar_dmg_),
+  teamBuff.premod.dmg_.lunarbloom.add(burstDomain_lunar_dmg_),
+  teamBuff.premod.dmg_.lunarcrystallize.add(burstDomain_lunar_dmg_),
+  teamBuff.trans.baseDmg_.lunarcharged.add(a0_lunar_baseDmg_),
+  teamBuff.trans.baseDmg_.lunarbloom.add(a0_lunar_baseDmg_),
+  teamBuff.trans.baseDmg_.lunarcrystallize.add(a0_lunar_baseDmg_),
+  teamBuff.trans.specialDmg_.lunarcharged.add(lunar_specialDmg_),
+  teamBuff.trans.specialDmg_.lunarbloom.add(lunar_specialDmg_),
+  teamBuff.trans.specialDmg_.lunarcrystallize.add(lunar_specialDmg_),
   teamBuff.premod.atk.add(c2Lunarcharged_atk),
   teamBuff.premod.eleMas.add(c2Lunarbloom_eleMas),
   teamBuff.premod.def.add(c2Lunarcrystallize_def),
@@ -304,41 +308,54 @@ export default register(
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')
   ),
   dmg('charged', info, 'atk', dm.charged.dmg, 'charged'),
-  // WR lunarDmgNode (special reaction / transDef / lunarbloom_*). No Pando lunarDmg.
-  dmg('charged_dewDmg', info, 'hp', dm.charged.dewDmg, 'charged', {
-    ele: 'dendro',
-  }),
+  // WR lunarDmgNode(auto dewDmg, 'hp', 'lunarbloom'): resist dendro, no
+  // overlay; direct x1 / 6EM / buckets live in formula.special. WR sheet
+  // display multi 3 is not a Pando listing field (unchanged).
+  customSpecial(
+    'charged_dewDmg',
+    'lunarbloom',
+    'dendro',
+    'charged',
+    prod(final.hp, percent(talentSubscript(auto, dm.charged.dewDmg)))
+  ),
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
   ),
   dmg('skill', info, 'hp', dm.skill.skillDmg, 'skill'),
   dmg('skill_continuousDmg', info, 'hp', dm.skill.continuousDmg, 'skill'),
-  dmg(
+  // WR lunarDmgNode(skill ..., 'hp', <variant>, { premod: { <variant>_dmgInc:
+  // c4Buff_... } }): C4 is a listing-local plain-dmgInc overlay, not a kit
+  // bucket — extra stamps this listing's name, and formula.special reads
+  // own.trans.dmgInc with name in context, so the flat reaches only this
+  // hit (never the indirect `lunarcharged` listing or a sibling hit; tag
+  // subset matching). It is flat after (1 + baseDmg_), not formula.base.
+  // Resist: electro / dendro / geo. WR lunarbloom display multi 5 unchanged.
+  customSpecial(
     'skill_lunarchargedDmg',
-    info,
-    'hp',
-    dm.skill.lchargedDmg,
+    'lunarcharged',
+    'electro',
     'skill',
+    prod(final.hp, percent(talentSubscript(skill, dm.skill.lchargedDmg))),
     undefined,
-    ownBuff.formula.base.add(c4Buff_lunarcharged_dmgInc)
+    ownBuff.trans.dmgInc.lunarcharged.add(c4Buff_lunarcharged_dmgInc)
   ),
-  dmg(
+  customSpecial(
     'skill_lunarbloomDmg',
-    info,
-    'hp',
-    dm.skill.lbloomDmg,
+    'lunarbloom',
+    'dendro',
     'skill',
+    prod(final.hp, percent(talentSubscript(skill, dm.skill.lbloomDmg))),
     undefined,
-    ownBuff.formula.base.add(c4Buff_lunarbloom_dmgInc)
+    ownBuff.trans.dmgInc.lunarbloom.add(c4Buff_lunarbloom_dmgInc)
   ),
-  dmg(
+  customSpecial(
     'skill_lunarcrystallizeDmg',
-    info,
-    'hp',
-    dm.skill.lcrystallizeDmg,
+    'lunarcrystallize',
+    'geo',
     'skill',
+    prod(final.hp, percent(talentSubscript(skill, dm.skill.lcrystallizeDmg))),
     undefined,
-    ownBuff.formula.base.add(c4Buff_lunarcrystallize_dmgInc)
+    ownBuff.trans.dmgInc.lunarcrystallize.add(c4Buff_lunarcrystallize_dmgInc)
   ),
   dmg('burst', info, 'hp', dm.burst.skillDmg, 'burst'),
   customShield('c1_shield', undefined, c1Shield, {

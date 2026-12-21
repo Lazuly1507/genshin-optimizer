@@ -8,10 +8,10 @@
  * Pale Hymn / C2 Bloom-family flat is `trans.dmgInc` since M2.5a (params
  * remain for display; reaction hits are pinned in transformative.spec.ts,
  * not here); lunarbloom
- * flat is also formula.base on lunar listings. A0 / C2 lunarbloom_dmg_ are
- * teamBuff (hidden in solo UIData). C6 specialMult_ is ownBuff dmg_.lunarbloom
- * (needs gleam; solo moonsign is 1). A4 skill_dmg_ is ownBuff (not DEFAULT_FINALS).
- * Lunar hits are WR lunarDmgNode → Pando customDmg (no lunar transDef).
+ * flat is team trans.dmgInc.lunarbloom since M3.7b. A0 baseDmg_ / C2
+ * lunarbloom_dmg_ / C6 specialDmg_ are teamBuff in their WR buckets
+ * (gleam needs moonsign 2; solo moonsign is 1). A4 skill_dmg_ is ownBuff (not DEFAULT_FINALS).
+ * Lunar hits are formula.special since M3.7b (no transDef; lunarKits.spec.ts).
  *
  *   nx test gi-pando-parity -- lauma.spec.ts
  */

@@ -5,9 +5,9 @@
  * Num `burstVeilsAbsorbed` / `a1VeilStacks` 1–5 (WR lookup; 4–5 need C2).
  * Bool `c4ShadowDance` `'on'`. C3 skill / C5 burst.
  * A1 EM / burst_dmg_ / veil pp_mult need moonsign 2 (solo tally is 1).
- * A0 team lunarbloom_baseDmg_ / C6 specialDmg_ are dmg_.lunarbloom (not
+ * A0 team baseDmg_ / C6 own specialDmg_ are trans buckets since M3.7b (not
  * DEFAULT_FINALS). C4 is WR teamBuff dendro_enemyRes_ → enemy preRes.
- * Lunar hits are WR lunarDmgNode → Pando customDmg (no lunar transDef).
+ * Lunar hits are formula.special since M3.7b (no transDef; lunarKits.spec.ts).
  *
  *   nx test gi-pando-parity -- nefer.spec.ts
  */

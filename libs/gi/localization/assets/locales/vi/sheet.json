@@ -219,6 +219,7 @@
   },
   "dimLabel": {
     "dmg": "Sát thương",
+    "special": "Phản ứng đặc biệt",
     "heal": "Trị liệu",
     "shield": "Khiên",
     "param": "Thông số",

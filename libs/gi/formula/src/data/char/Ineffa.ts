@@ -4,8 +4,8 @@ import { cmpGE, cmpNE, min, prod } from '@genshin-optimizer/pando/engine'
 import { destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
-  customDmg,
   customParam,
+  customSpecial,
   notOwnBuff,
   own,
   ownBuff,
@@ -121,8 +121,8 @@ export default register(
   ownBuff.char.skill.add(cmpGE(constellation, 3, 3)),
   ownBuff.char.burst.add(cmpGE(constellation, 5, 3)),
 
-  // A0 Moonsign Benediction — WR teamBuff lunarcharged_baseDmg_ (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.lunarcharged.add(a0_base_lc_dmg_),
+  // A0 Moonsign Benediction — WR teamBuff lunarcharged_baseDmg_
+  teamBuff.trans.baseDmg_.lunarcharged.add(a0_base_lc_dmg_),
   // A4 — WR total.eleMas from premod.atk; dest self always + active teammate
   ownBuff.premod.eleMas.add(a4AfterBurst_eleMasDisp),
   notOwnBuff.premod.eleMas.add(cmpNE(destIsActive, 0, a4AfterBurst_eleMasDisp)),
@@ -155,24 +155,28 @@ export default register(
   ),
   dmg('skill_birgittaDmg', info, 'atk', dm.skill.birgittaDmg, 'skill'),
   dmg('burst', info, 'atk', dm.burst.skillDmg, 'burst'),
-  // WR lunarDmgNode (special reaction ×3 / transDef / lunarcharged_*). No Pando lunarDmg.
-  customDmg(
+  // WR lunarDmgNode(..., 'atk', 'lunarcharged'): direct x3 / 6EM / baseDmg_ /
+  // specialDmg_ in formula.special; resist electro, no WR move (display only).
+  customSpecial(
     'a1',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'elemental',
     prod(final.atk, percent(dm.passive1.dmg)),
     { cond: cmpGE(ascension, 1, 'infer', '') }
   ),
-  customDmg(
+  customSpecial(
     'c2',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'elemental',
     prod(final.atk, percent(dm.constellation2.dmg)),
     { cond: cmpGE(constellation, 2, 'infer', '') }
   ),
-  customDmg(
+  customSpecial(
     'c6',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'elemental',
     prod(final.atk, percent(dm.constellation6.dmg)),
     { cond: cmpGE(constellation, 6, 'infer', '') }

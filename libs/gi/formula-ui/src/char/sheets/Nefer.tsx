@@ -1,7 +1,11 @@
 import type { UISheet } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { conditionals, formulas } from '@genshin-optimizer/gi/formula'
-import { stg } from '../../util'
+import {
+  conditionals,
+  formulaCatalog,
+  formulas,
+} from '@genshin-optimizer/gi/formula'
+import { st, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
 import type { TalentSheetElementKey } from '../consts'
 import { charTemplates } from '../util'
@@ -86,8 +90,24 @@ const sheet: UISheet<TalentSheetElementKey> = {
           fieldRef: formula.skill_nefer1Dmg.tag,
         },
         {
+          // Same hit, two mutually exclusive listings (M3.7b): ordinary
+          // Charged DMG below C6, direct Lunar-Bloom at C6. `meta` is
+          // keyed by name so it only carries one half; the catalog has
+          // both dims, labelled. `formula.base` is shared by name, so
+          // the inactive half also computes a nonzero value through the
+          // other pipeline — the label is what tells them apart
+          // (KNOWN-DIVERGENCES M3.7b).
           title: ct.chg('skill.skillParams.2'),
-          fieldRef: formula.skill_nefer2Dmg.tag,
+          fieldRefs: [
+            {
+              label: st('dimLabel.dmg'),
+              ref: formulaCatalog.Nefer!.skill_nefer2Dmg!.dims.dmg!,
+            },
+            {
+              label: st('dimLabel.special'),
+              ref: formulaCatalog.Nefer!.skill_nefer2Dmg!.dims.special!,
+            },
+          ],
         },
         {
           title: ct.chg('skill.skillParams.3'),

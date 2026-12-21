@@ -176,6 +176,7 @@
   },
   "dimLabel": {
     "dmg": "伤害",
+    "special": "特殊反应",
     "heal": "治疗",
     "shield": "护盾",
     "param": "参数",

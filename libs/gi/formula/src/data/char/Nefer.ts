@@ -7,6 +7,7 @@ import {
   allNumConditionals,
   customDmg,
   customParam,
+  customSpecial,
   enemyDebuff,
   own,
   ownBuff,
@@ -211,12 +212,12 @@ export default register(
 
   ownBuff.premod.dmg_.burst.add(burstVeilsAbsorbed_burst_dmg_),
   ownBuff.premod.eleMas.add(a1VeilStacks_eleMas),
-  // A0 Moonsign Benediction — WR teamBuff lunarbloom_baseDmg_ (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.lunarbloom.add(a0_lunarbloom_baseDmg_),
+  // A0 Moonsign Benediction — WR teamBuff lunarbloom_baseDmg_ (sheets Nefer:328)
+  teamBuff.trans.baseDmg_.lunarbloom.add(a0_lunarbloom_baseDmg_),
   // C4 Shadow Dance — WR teamBuff.premod.dendro_enemyRes_; keep sign
   enemyDebuff.common.preRes.dendro.add(c4ShadowDance_dendro_enemyRes_),
-  // C6 Gleam — WR lunarbloom_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.lunarbloom.add(c6Gleam_lunarbloom_specialDmg_),
+  // C6 Gleam — WR own premod lunarbloom_specialDmg_ (sheets Nefer:324, not teamBuff)
+  ownBuff.trans.specialDmg_.lunarbloom.add(c6Gleam_lunarbloom_specialDmg_),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
@@ -241,6 +242,15 @@ export default register(
     'charged',
     skillTalentChargedSplit(dm.skill.nefer1Atk, dm.skill.nefer1EleMas)
   ),
+  // WR threshold(constellation, 6, lunarDmgNode(...), splitScaleDmgNode(...))
+  // (sheets Nefer:238): the SAME hit is ordinary Charged DMG below C6 and
+  // direct Lunar-Bloom at C6, so one name carries two mutually exclusive
+  // listings (catalog dims `dmg` + `special`). `cond: ''` hides the inactive
+  // half from `listFormulas`, and each base is gated to 0 on the other side
+  // because `formula.base` is shared by name — the summed base is always
+  // exactly the active half's. The special half drops its duplicate
+  // `prep.ele` entry (both helpers stamp 'dendro' under the same name; a
+  // `unique` read with two entries throws in debug mode).
   customDmg(
     'skill_nefer2Dmg',
     info.ele,
@@ -248,11 +258,27 @@ export default register(
     cmpGE(
       constellation,
       6,
-      lunarEleMasBase(percent(dm.constellation6.nefer2Dmg)),
+      0,
       skillTalentChargedSplit(dm.skill.nefer2Atk, dm.skill.nefer2EleMas)
-    )
+    ),
+    { cond: cmpGE(constellation, 6, '', 'infer') }
   ),
-  // WR lunarDmgNode (special reaction / transDef / lunarbloom_*). No Pando lunarDmg.
+  customSpecial(
+    'skill_nefer2Dmg',
+    'lunarbloom',
+    'dendro',
+    'charged',
+    cmpGE(
+      constellation,
+      6,
+      lunarEleMasBase(percent(dm.constellation6.nefer2Dmg))
+    ),
+    { cond: cmpGE(constellation, 6, 'infer', '') }
+  ).filter(({ tag }) => !(tag.qt === 'prep' && tag.q === 'ele')),
+  // WR lunarDmgNode(sum(MV, c1 addlMv), 'eleMas', 'lunarbloom', undefined,
+  // a1VeilStacks_pp_mult_) (sheets Nefer:257/267/277); the veil
+  // specialMultiplier is folded into `lunarEleMasBase`, everything else
+  // (direct multiplier 1, 6EM curve, buckets, flat) is `formula.special`.
   (
     [
       ['skill_shade1Dmg', dm.skill.shade1],
@@ -260,9 +286,10 @@ export default register(
       ['skill_shade3Dmg', dm.skill.shade3],
     ] as const
   ).flatMap(([name, arr]) =>
-    customDmg(
+    customSpecial(
       name,
-      info.ele,
+      'lunarbloom',
+      'dendro',
       'elemental',
       lunarEleMasBase(percent(talentSubscript(skill, arr)))
     )
@@ -281,9 +308,12 @@ export default register(
     [dm.burst.hit2Atk, dm.burst.hit2EleMas],
     'burst'
   ),
-  customDmg(
+  // WR greaterEq(C6, lunarDmgNode(sum(dmg2, c1), 'eleMas', 'lunarbloom',
+  // undefined, veil mult)) (sheets Nefer:301)
+  customSpecial(
     'c6',
-    info.ele,
+    'lunarbloom',
+    'dendro',
     'elemental',
     lunarEleMasBase(percent(dm.constellation6.dmg2)),
     { cond: cmpGE(constellation, 6, 'infer', '') }

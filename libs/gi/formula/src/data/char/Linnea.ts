@@ -5,9 +5,9 @@ import { destIsActive } from '../common/conds'
 import {
   allBoolConditionals,
   allNumConditionals,
-  customDmg,
   customHeal,
   customParam,
+  customSpecial,
   enemyDebuff,
   own,
   ownBuff,
@@ -241,13 +241,23 @@ export default register(
 
   ownBuff.premod.eleMas.add(a4Active_self_eleMas),
   ownBuff.premod.def_.add(c4Moondrift_self_def_),
-  // C6 Gleam — WR lunarcrystallize_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.lunarcrystallize.add(
+
+  // A0 Moonsign Benediction — WR teamBuff lunarcrystallize_baseDmg_:
+  // (1 + baseDmg_) on the coefficient part only, never the flat.
+  teamBuff.trans.baseDmg_.lunarcrystallize.add(a0_lunarcrystallize_baseDmg_),
+  // C1 team stacks — WR teamBuff lunarcrystallize_dmgInc (plain dmgInc, so
+  // direct hits read it; the Lunar-Crystallize indirect listing stays a
+  // structural 0). Was only folded into her own hammer/crush base before,
+  // so teammates' Lunar-Crystallize hits never saw it.
+  teamBuff.trans.dmgInc.lunarcrystallize.add(
+    c1TeamStacks_lunarcrystallize_dmgInc
+  ),
+  // C6 Gleam — WR teamBuff lunarcrystallize_specialDmg_ (sheets Linnea
+  // teamBuff.premod, not own premod): (1 + specialDmg_) outside, after
+  // CRIT, flat included, for the whole team including herself.
+  teamBuff.trans.specialDmg_.lunarcrystallize.add(
     c6Gleam_lunarcrystallize_specialDmg_
   ),
-
-  // A0 Moonsign Benediction — WR teamBuff lunarcrystallize_baseDmg_ (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.lunarcrystallize.add(a0_lunarcrystallize_baseDmg_),
   teamBuff.premod.eleMas.add(a4Active_teammate_eleMas),
   teamBuff.premod.critDMG_.add(c2Moondrift_hydroGeo_critDMG_),
   teamBuff.premod.def_.add(c4Moondrift_active_def_),
@@ -268,24 +278,33 @@ export default register(
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
   ),
   dmg('skill_pummelerDmg', info, 'def', dm.skill.pummelerDmg, 'skill'),
-  // WR lunarDmgNode (special reaction / transDef / lunarcrystallize_*). No Pando lunarDmg.
-  customDmg(
+  // WR lunarDmgNode(..., 'def', 'lunarcrystallize'): direct x1.6 / 6EM /
+  // baseDmg_ / specialDmg_ in formula.special, resist geo. The C1 team
+  // flat arrives through teamBuff.trans.dmgInc above, so hammer needs no
+  // listing-local writer.
+  customSpecial(
     'skill_hammerDmg',
-    info.ele,
+    'lunarcrystallize',
+    'geo',
     'skill',
-    prod(final.def, percent(talentSubscript(skill, dm.skill.hammerDmg))),
-    undefined,
-    ownBuff.formula.base.add(c1TeamStacks_lunarcrystallize_dmgInc)
+    prod(final.def, percent(talentSubscript(skill, dm.skill.hammerDmg)))
   ),
-  customDmg(
+  // WR crush `additional` overlay: lunarcrystallize_dmgInc = lumi - team
+  // ("these C1 values do not stack", so crush nets the lumi flat exactly
+  // once) plus plain C2 lumi critDMG_. Both stay in `extra`, where
+  // registerFormula stamps this listing's name, so neither reaches hammer
+  // or the indirect listing. `formula.special` keeps `name` for the
+  // flat, but the standard trans CRIT read still erases it, so the C2
+  // critDMG_ is currently DEAD — shared-pipeline blocker,
+  // KNOWN-DIVERGENCES M3.7b; the writer stays for the two-line fix.
+  customSpecial(
     'skill_crushDmg',
-    info.ele,
+    'lunarcrystallize',
+    'geo',
     'skill',
     prod(final.def, percent(talentSubscript(skill, dm.skill.crushDmg))),
     undefined,
-    // WR teamBuff lunarcrystallize_dmgInc + crush overlay (lumi − team)
-    ownBuff.formula.base.add(c1TeamStacks_lunarcrystallize_dmgInc),
-    ownBuff.formula.base.add(crushC1_dmgInc),
+    ownBuff.trans.dmgInc.lunarcrystallize.add(crushC1_dmgInc),
     ownBuff.premod.critDMG_.add(c2Lumi_critDMG_)
   ),
   customHeal(

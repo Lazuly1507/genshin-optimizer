@@ -4,9 +4,9 @@ import { cmpEq, cmpGE, min, prod, sum } from '@genshin-optimizer/pando/engine'
 import {
   allBoolConditionals,
   allNumConditionals,
-  customDmg,
   customHeal,
   customParam,
+  customSpecial,
   enemyDebuff,
   own,
   ownBuff,
@@ -224,12 +224,13 @@ export default register(
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.dmg_.skill.add(a4_skill_dmg_),
-  // A0 Moonsign Benediction — WR teamBuff lunarbloom_baseDmg_ (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.lunarbloom.add(a0_lunarbloom_baseDmg_),
-  // C2 Gleam — WR teamBuff lunarbloom_dmg_
+  // A0 Moonsign Benediction — WR teamBuff lunarbloom_baseDmg_
+  teamBuff.trans.baseDmg_.lunarbloom.add(a0_lunarbloom_baseDmg_),
+  // C2 Gleam — WR teamBuff lunarbloom_dmg_ (real Reaction Bonus, stays dmg_)
   teamBuff.premod.dmg_.lunarbloom.add(c2Ascendant_lunarbloom_dmg_),
-  // C6 Gleam — WR lunarbloom_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.lunarbloom.add(c6Ascendant_lunarbloom_specialDmg_),
+  // C6 Gleam — WR teamBuff lunarbloom_specialDmg_ (sheets Lauma:376, inside
+  // teamBuff.premod — team-wide, not own)
+  teamBuff.trans.specialDmg_.lunarbloom.add(c6Ascendant_lunarbloom_specialDmg_),
   // Skill hit RES — WR teamBuff dendro_enemyRes_ / hydro_enemyRes_; dm.skill.res_ already negated
   enemyDebuff.common.preRes.dendro.add(skillAfterHit_res_),
   enemyDebuff.common.preRes.hydro.add(skillAfterHit_res_),
@@ -246,10 +247,12 @@ export default register(
   // Pale Hymn (+ C2) — WR teamBuff bloom/hyperbloom/burgeon_dmgInc, the
   // Reaction Additive Base DMG Bonus read by `formula.transCrit` (M2.5a).
   // Same flat for all three, exactly once per hit; the tick means a stack
-  // is consumed by this hit, as in WR. Lunar-Bloom has no indirect DMG, so
-  // `lunarbloom_dmgInc` is NOT written here: Lauma's own direct listings
-  // below already add it, and a teammate's direct Lunar-Bloom hit missing
-  // it is the unmodeled Lunar/Stellar direct formula (KNOWN-DIVERGENCES).
+  // is consumed by this hit, as in WR. The Lunar-Bloom half (WR
+  // teamBuff lunarbloom_dmgInc, sheets Lauma:362) is written to the plain
+  // trans bucket below since M3.7a: `formula.special` reads it once for
+  // every direct Lunar-Bloom hit (Lauma's and teammates'), while the
+  // indirect Lunar-Bloom listing stays structurally 0 (`indirectFlat`
+  // lock), so the listings below no longer add it to their own base.
   teamBuff.trans.dmgInc.bloom.add(
     sum(burstPaleHymn_bloom_dmgInc, c2PaleHymn_bloom_dmgInc)
   ),
@@ -259,6 +262,7 @@ export default register(
   teamBuff.trans.dmgInc.burgeon.add(
     sum(burstPaleHymn_bloom_dmgInc, c2PaleHymn_bloom_dmgInc)
   ),
+  teamBuff.trans.dmgInc.lunarbloom.add(lunarbloom_dmgInc),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
@@ -270,18 +274,19 @@ export default register(
   ),
   dmg('skill_pressDmg', info, 'atk', dm.skill.pressDmg, 'skill'),
   dmg('skill_hold1Dmg', info, 'atk', dm.skill.hold1Dmg, 'skill'),
-  // WR lunarDmgNode (special reaction / transDef / lunarbloom_*). No Pando lunarDmg.
-  customDmg(
+  // WR lunarDmgNode(prod(verdantDew, hold2Dmg), 'eleMas', 'lunarbloom')
+  // (sheets Lauma:290); base is MV x EM only — direct multiplier 1, 6EM
+  // curve, buckets and the Pale Hymn flat live in `formula.special`.
+  customSpecial(
     'skill_hold2Dmg',
-    info.ele,
+    'lunarbloom',
+    'dendro',
     'elemental',
     prod(
       final.eleMas,
       skillVerdantDew,
       percent(talentSubscript(skill, dm.skill.hold2Dmg))
-    ),
-    undefined,
-    ownBuff.formula.base.add(lunarbloom_dmgInc)
+    )
   ),
   splitScaleDmg(
     'skill_frostgroveDmg',
@@ -293,21 +298,23 @@ export default register(
   customHeal('c1_heal', prod(percent(dm.constellation1.heal_), final.eleMas), {
     cond: cmpGE(constellation, 1, 'infer', ''),
   }),
-  customDmg(
+  // WR greaterEq(C6, lunarDmgNode(dmg1, 'eleMas', 'lunarbloom'))
+  customSpecial(
     'c6_dmg1',
-    info.ele,
+    'lunarbloom',
+    'dendro',
     'elemental',
     prod(final.eleMas, percent(dm.constellation6.dmg1)),
-    { cond: cmpGE(constellation, 6, 'infer', '') },
-    ownBuff.formula.base.add(lunarbloom_dmgInc)
+    { cond: cmpGE(constellation, 6, 'infer', '') }
   ),
-  customDmg(
+  // WR greaterEq(C6, lunarDmgNode(dmg2, 'eleMas', 'lunarbloom'))
+  customSpecial(
     'c6_dmg2',
-    info.ele,
+    'lunarbloom',
+    'dendro',
     'elemental',
     prod(final.eleMas, percent(dm.constellation6.dmg2)),
-    { cond: cmpGE(constellation, 6, 'infer', '') },
-    ownBuff.formula.base.add(lunarbloom_dmgInc)
+    { cond: cmpGE(constellation, 6, 'infer', '') }
   ),
 
   customParam('a0_lunarbloom_baseDmg_', a0_lunarbloom_baseDmg_),

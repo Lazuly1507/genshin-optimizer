@@ -6,13 +6,13 @@
  * WR `lookup` c6Point (states `'1'`..`'30'`) → Pando `allNumConditionals`
  * 0–30. Fixture: WR string key ↔ Pando integer.
  *
- * A0 / C2 team lunarcrystallize_dmg_ are teamBuff (not in DEFAULT_FINALS).
- * C6 specialDmg_ is ownBuff dmg_.lunarcrystallize. A1 / C1 / C4 are
+ * A0 baseDmg_ / C2 team lunarcrystallize_dmg_ are teamBuff (not in
+ * DEFAULT_FINALS). C6 is own trans.specialDmg_ since M3.7b. A1 / C1 / C4 are
  * listing-local. A4 hydro EM is 0 on solo. WR solo `tally.geo` is 0 (teamBuff
  * tally is not applied in computeUIData) so A4 `geo-1` is −15% DEF; Pando
  * `count.geo` includes self → A4 is 0. Skip `def` in solo finals. C3 skill /
  * C5 burst.
- * Lunar hits are WR lunarDmgNode → Pando customDmg (no lunar ×3 / transDef).
+ * Lunar hits are formula.special since M3.7b (x1.6, no transDef; lunarKits.spec.ts).
  *
  *   nx test gi-pando-parity -- zibai.spec.ts
  */
@@ -176,13 +176,16 @@ describe('Zibai WR ↔ Pando finals', () => {
     )
 
     const off = buildPando(FIXTURE)
-    const extraLc =
-      (conds.c2ShiftMode ? 0.3 : 0) +
-      (conds.c6Point ? 0.016 * conds.c6Point : 0)
+    // M3.7b: C2 Shift is the real Reaction Bonus in dmg_; C6 points moved
+    // to their WR bucket, trans.specialDmg_ (outside, after CRIT).
     expect(
       pando.compute(own.premod.dmg_.lunarcrystallize).val as number
     ).toBeCloseTo(
-      (off.compute(own.premod.dmg_.lunarcrystallize).val as number) + extraLc
+      (off.compute(own.premod.dmg_.lunarcrystallize).val as number) +
+        (conds.c2ShiftMode ? 0.3 : 0)
     )
+    expect(
+      pando.compute(own.trans.specialDmg_.lunarcrystallize).val as number
+    ).toBeCloseTo(conds.c6Point ? 0.016 * conds.c6Point : 0)
   })
 })

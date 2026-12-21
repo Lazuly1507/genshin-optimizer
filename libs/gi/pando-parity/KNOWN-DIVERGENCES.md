@@ -149,3 +149,69 @@ Explicitly NOT done in M3.6 (James's scope stop), list only:
   convention for 1.6 is picked), SS vortex 2/3, contributor ranking.
 - Beta 7.3.50 kits (Pingmo/Qingping etc.) untouched; no live source was
   used to overwrite beta data.
+
+## M3.7b (2026-12-21) — eight Lunar kits migrated; what remains
+
+Done, superseding the "kits not migrated" notes above for Lunar only:
+**Columbina, Flins, Ineffa, Lauma, Nefer, Zibai, Linnea, Illuga** write
+`trans.baseDmg_` / `trans.specialDmg_` / `trans.dmgInc` /
+`trans.directDmgInc` in their WR buckets (real Reaction Bonus stays
+`premod.dmg_.lunar*`: Columbina domain, Flins A1, Ineffa C1, Lauma C2
+Gleam, Zibai C2 Shift), and 25 direct listings are `formula.special`
+(catalog/meta regenerated, dim `dmg` -> `special`; Nefer
+`skill_nefer2Dmg` carries both dims, mutually exclusive by C6).
+Lauma C6 and Linnea C6 special are team-wide per WR, Illuga's Lunar flat
+is `directDmgInc` (Geo flat stays talent Additive Base), Linnea C1 team
+flat and Lauma Pale Hymn Lunar flat now reach teammates' direct hits.
+Pinned by `libs/gi/formula/src/lunarKits.spec.ts` (WR assembly, CRIT /
+RES / no DEF, listing-local flats, indirect Lunar-Bloom /
+Lunar-Crystallize 0). `reaction.ts` comments still say "no kit
+migrated" — stale text only, left untouched because M3.7b was scoped
+away from the shared pipeline.
+
+Still open, deliberate:
+
+- **Two listing-local writers are dead (shared-pipeline blocker).**
+  Zibai C1 stride `lunarcrystallize_dmg_` and Linnea C2 crush plain
+  `critDMG_` sit in `extra`, where `registerFormula` stamps the
+  listing `name`; `formula.special` keeps `name` for the flats, but
+  `reactionOnly` (behind `transMulti`) and the standard trans CRIT
+  read in `reaction.ts` both erase `name: null`, so neither writer is
+  ever gathered. Numbers affected: Zibai stride2 low by the C1 Reaction
+  Bonus inside the 6EM curve when `c1FirstStride` is on; Linnea crush
+  crit/avg low by the C2 lumi CRIT DMG. Proposed next-milestone patch,
+  two lines: drop `name: null` from `reactionOnly`'s erase map and from
+  the standard-CRIT `standard()` erase map (indirect listings carry
+  `name: <trans>`, so a kit listing's name cannot leak into them, and
+  `move`/`region` stay erased). Needs its own gate: classic
+  `reactionOnly` callers and solver prune bounds must be re-checked.
+  Do not hack either writer into a flat meanwhile.
+- **Zibai `skill_shift4GleamDmg` below moonsign 2:** the moonsign gate
+  zeroes only the base, so an external Lunar-Crystallize flat (Illuga
+  direct, Linnea C1) still shows a nonzero hit where WR is 0. Same
+  shape, worse: Nefer's inactive `skill_nefer2Dmg` half read directly
+  is always nonzero, because `formula.base` is shared by name — the
+  summed base is the active half's, and both pipelines read it (DOM QA
+  C6: sheet shows the labelled dmg value next to the real special one).
+  The optimizer listing itself is cond-gated and correct, and the sheet
+  labels both dims; only a direct read of the wrong dim is wrong. Fixing either
+  means gating in the shared pipeline — out of M3.7b scope.
+- **Saved targets from before M3.7b:** refs with dim `dmg` for the 24
+  listings that became `special`-only no longer validate, so there is
+  simply no target until it is re-picked (no wrong number). Picking a
+  target in the UI is safe: `refFromJoinedRow` takes the live listing's
+  dim, so Nefer C6 picks `special`, below C6 `dmg`. Nefer
+  `skill_nefer2Dmg` `dmg` still validates at C6 and computes the
+  inactive half (nonzero, shared base) — re-pick the Special Reaction
+  dim there.
+- **Linnea C1 DEF:** `premod.def` agg vs WR total DEF kept as-is (debt,
+  pre-dates M3.7b).
+- **Stellar kits, Polestar / Stellar `_mult_`, Cyno A4, Qiqi C6 +
+  Valeriy Stellar-Conduct, SS vortex, contributor ranking** unchanged;
+  **Lunar-Crystallize indirect stays 0** through M3.7 by James's
+  decision (WR 1.6), and `transDef` (~0.99999) is still not modeled.
+- **UI outside this milestone:** `[object Object]` in 9 formula-ui
+  sheets (template string around a ReactNode, e.g. `Ineffa.tsx:38`) and
+  the "Elemental Skill" fallback title where a sheet UI has no skill row
+  (`tagLabel` hard fallback) are display bugs that pre-date the
+  migration; not fixed in M3.7b.

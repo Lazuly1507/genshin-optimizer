@@ -9,9 +9,9 @@
  * it; Linnea is moonsign so ownBuff self EM is 0). Skip `eleMas` always.
  * C2 dest hydro/geo critDMG_ is teamBuff (Linnea is geo). On: skip `critDMG_`.
  * C4 self_def_ is ownBuff always-on; team_def_ is destIsActive. On: skip `def`.
- * A1 geo shred is enemy preRes (keep sign). A0 / C6 gleam specialDmg_ are
- * dmg_.lunarcrystallize (gleam needs moonsign 2; solo tally is 1).
- * Lunar hits are WR lunarDmgNode → Pando customDmg (no lunar transDef).
+ * A1 geo shred is enemy preRes (keep sign). A0 baseDmg_ / C6 gleam specialDmg_ are
+ * team trans buckets since M3.7b (gleam needs moonsign 2; solo tally is 1).
+ * Lunar hits are formula.special since M3.7b (no transDef; lunarKits.spec.ts).
  *
  *   nx test gi-pando-parity -- linnea.spec.ts
  */

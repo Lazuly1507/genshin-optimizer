@@ -5,6 +5,7 @@ import {
   allBoolConditionals,
   customDmg,
   customParam,
+  customSpecial,
   enemyDebuff,
   own,
   ownBuff,
@@ -170,15 +171,15 @@ export default register(
   ownBuff.premod.dmg_.lunarcharged.add(a1_lunarcharged_dmg_),
   // A4 Whispering Flame — WR total.eleMas from premod.atk
   ownBuff.premod.eleMas.add(a4_eleMas),
-  // A0 Moonsign Benediction — WR teamBuff lunarcharged_baseDmg_ (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.lunarcharged.add(a0_base_lc_dmg_),
+  // A0 Moonsign Benediction — WR teamBuff lunarcharged_baseDmg_
+  teamBuff.trans.baseDmg_.lunarcharged.add(a0_base_lc_dmg_),
   // C2 Electro RES shred — WR teamBuff.premod.electro_enemyRes_; keep sign
   enemyDebuff.common.preRes.electro.add(c2_electro_enemyRes_),
   ownBuff.premod.atk_.add(c4_atk_),
   ownBuff.premod.eleMas.add(c4_eleMas),
-  // C6 — WR lunarcharged_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.lunarcharged.add(c6_lunarcharged_specialDmg_),
-  teamBuff.premod.dmg_.lunarcharged.add(c6_team_lunarcharged_specialDmg_),
+  // C6 — WR own premod + teamBuff lunarcharged_specialDmg_ (moonsign 2)
+  ownBuff.trans.specialDmg_.lunarcharged.add(c6_lunarcharged_specialDmg_),
+  teamBuff.trans.specialDmg_.lunarcharged.add(c6_team_lunarcharged_specialDmg_),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
@@ -206,40 +207,46 @@ export default register(
   ),
   dmg('skill_spearDmg', info, 'atk', dm.skill.spearstormDmg, 'skill'),
   dmg('burst_skillDmg', info, 'atk', dm.burst.skillDmg, 'burst'),
-  // WR lunarDmgNode (special reaction ×3 / transDef / lunarcharged_*). No Pando lunarDmg.
-  customDmg(
+  // WR lunarDmgNode(..., 'atk', 'lunarcharged'): direct x3 / 6EM / baseDmg_ /
+  // specialDmg_ in formula.special; resist electro, no WR move (display only).
+  customSpecial(
     'burst_middleLunarDmg',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'burst',
     prod(
       final.atk,
       percent(talentSubscript(burst, dm.burst.middlePhaseLunarDmg))
     )
   ),
-  customDmg(
+  customSpecial(
     'burst_finalLunarDmg',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'burst',
     prod(
       final.atk,
       percent(talentSubscript(burst, dm.burst.finalPhaseLunarDmg))
     )
   ),
-  customDmg(
+  customSpecial(
     'burst_thunderDmg',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'burst',
     prod(final.atk, percent(talentSubscript(burst, dm.burst.thunderDmg)))
   ),
-  customDmg(
+  customSpecial(
     'burst_thunderAddlDmg',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'burst',
     prod(final.atk, percent(talentSubscript(burst, dm.burst.thunderAddlDmg)))
   ),
-  customDmg(
+  customSpecial(
     'c2',
-    info.ele,
+    'lunarcharged',
+    'electro',
     'elemental',
     prod(final.atk, percent(dm.constellation2.dmg)),
     { cond: cmpGE(constellation, 2, 'infer', '') }

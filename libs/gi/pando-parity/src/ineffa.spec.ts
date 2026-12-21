@@ -5,7 +5,7 @@
  * a4AfterBurst is WR teamBuff.total.eleMas (solo UIData hides it). Pando ownBuff
  * applies to Ineffa (dest: self OR active via destIsActive). On: skip `eleMas`.
  * A0 / C1 team lunarcharged_dmg_ are teamBuff (not in DEFAULT_FINALS).
- * A1 / C2 / C6 are WR lunarDmgNode → Pando customDmg (no lunar ×3 / transDef).
+ * A1 / C2 / C6 are formula.special since M3.7b (x3, no transDef).
  *
  *   nx test gi-pando-parity -- ineffa.spec.ts
  */
