@@ -177,7 +177,7 @@
   "resoNeedFour": "Resonance only activates with a full 4-member party and at least 2 characters of the same element.",
   "multiOpt": "Multi-Opt",
   "multiOptTooltip": "Optimize a weighted sum of several formulas instead of a single target. Turning it off returns to exactly the old single target; the rows you entered are kept.",
-  "multiOptNote": "The weighted sum of the rows below is the optimization target. Crit mode, Other Buffs, the enemy and every tick are shared by all rows; field context and reaction are set per row. With 2 or more weighted rows the stat filters use the team context — only a row with On-field on receives on-field buffs.",
+  "multiOptNote": "The weighted sum of the rows below is the optimization target. Other Buffs, the enemy and every tick are shared by all rows; field context, reaction and crit mode are set per row. With 2 or more weighted rows the stat filters use the team context — only a row with On-field on receives on-field buffs.",
   "multiOptAddRow": "Add row",
   "multiOptLoadSingle": "Load single target",
   "multiOptWeight": "Weight",

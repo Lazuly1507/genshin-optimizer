@@ -177,7 +177,7 @@
   "resoNeedFour": "Cộng hưởng chỉ kích hoạt khi đội đủ 4 nhân vật và có ít nhất 2 nhân vật cùng nguyên tố.",
   "multiOpt": "Multi-Opt",
   "multiOptTooltip": "Tối ưu theo tổng có trọng số của nhiều công thức thay vì một mục tiêu duy nhất. Tắt đi là trở về đúng mục tiêu đơn như cũ; các dòng đã nhập vẫn được giữ.",
-  "multiOptNote": "Tổng có trọng số của các dòng dưới đây là mục tiêu tối ưu. Bạo kích, Buff Khác, địch và mọi nút bật/tắt dùng chung cho mọi dòng; ngữ cảnh đứng sân và phản ứng đặt riêng từng dòng. Khi có từ 2 dòng có trọng số, bộ lọc chỉ số tính theo ngữ cảnh đội — chỉ dòng bật Đứng sân mới nhận buff đứng sân.",
+  "multiOptNote": "Tổng có trọng số của các dòng dưới đây là mục tiêu tối ưu. Buff Khác, địch và mọi nút bật/tắt dùng chung cho mọi dòng; ngữ cảnh đứng sân, phản ứng và chế độ bạo kích đặt riêng từng dòng. Khi có từ 2 dòng có trọng số, bộ lọc chỉ số tính theo ngữ cảnh đội — chỉ dòng bật Đứng sân mới nhận buff đứng sân.",
   "multiOptAddRow": "Thêm dòng",
   "multiOptLoadSingle": "Nạp mục tiêu đơn",
   "multiOptWeight": "Trọng số",
