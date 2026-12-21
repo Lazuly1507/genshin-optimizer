@@ -1,6 +1,7 @@
 import { SolidToggleButtonGroup } from '@genshin-optimizer/common/ui'
 import { TagContext } from '@genshin-optimizer/game-opt/formula-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
+import { charKeyToLocGenderedCharKey } from '@genshin-optimizer/gi/consts'
 import type { PandoMember } from '@genshin-optimizer/gi/db'
 import {
   pandoMembers,
@@ -20,16 +21,20 @@ import {
   CharacterName,
   CharacterSingleSelectionModal,
 } from '@genshin-optimizer/gi/ui'
+import EditIcon from '@mui/icons-material/Edit'
 import {
   Box,
   Button,
   Grid,
+  IconButton,
   Stack,
   ToggleButton,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { Suspense, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useOptimizePage } from './context/OptimizePageContext'
 import {
   EquippedConditionals,
   MemberConditionalProvider,
@@ -180,16 +185,51 @@ function TeammateSlotColumn({
   onPick: () => void
   onClear: () => void
 }) {
-  const { t } = useTranslation('page_optimize')
+  const { t, i18n } = useTranslation('page_optimize')
   const { gender } = useDBMeta()
+  const { character } = useContext(CharacterContext)
+  const { openBuildEditor } = useOptimizePage()
+  const teammate = useCharacter(teammateKey)
+  // Only a real, distinct teammate record can be edited: a slot whose
+  // shared record was deleted, or a duplicate of the main character (the
+  // calc skips those entries), gets no button rather than a dead modal.
+  const editable = !!teammate && teammateKey !== character.key
+  const editLabel = t('editTeammate', {
+    name: i18n.t(
+      `charNames_gen:${charKeyToLocGenderedCharKey(teammateKey, gender ?? 'F')}`,
+      { defaultValue: teammateKey }
+    ),
+  })
   return (
     <Grid size={1}>
       <Stack sx={{ gap: 1, minWidth: 0 }}>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button color="success" onClick={onPick} sx={{ flex: 1 }}>
+        <Box sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
+          <Button
+            color="success"
+            onClick={onPick}
+            sx={{ flex: 1, minWidth: 0 }}
+          >
             <CharacterName characterKey={teammateKey} gender={gender ?? 'F'} />
           </Button>
-          <Button color="error" variant="outlined" onClick={onClear}>
+          {editable && (
+            <Tooltip title={editLabel}>
+              <IconButton
+                size="small"
+                aria-label={editLabel}
+                data-testid={`editTeammate-${teammateKey}`}
+                onClick={() => openBuildEditor(teammateKey)}
+                sx={{ flexShrink: 0, alignSelf: 'center' }}
+              >
+                <EditIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          )}
+          <Button
+            color="error"
+            variant="outlined"
+            onClick={onClear}
+            sx={{ flexShrink: 0 }}
+          >
             {t('removeTeammate')}
           </Button>
         </Box>

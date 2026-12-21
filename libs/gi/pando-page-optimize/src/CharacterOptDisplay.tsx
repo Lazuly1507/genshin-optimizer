@@ -4,7 +4,6 @@ import {
 } from '@genshin-optimizer/gi/db-ui'
 import {
   CharacterCard,
-  CharacterEditor,
   CharSheetDisplay,
   CharStatsDisplay,
   EquippedGrid,
@@ -12,6 +11,7 @@ import {
 import { Box, Grid, Stack, useMediaQuery, useTheme } from '@mui/material'
 import { type ReactNode, useCallback, useContext } from 'react'
 import { BonusStatsSection } from './BonusStats'
+import { BuildEditorModal } from './BuildEditorModal'
 import { useOptimizePage } from './context/OptimizePageContext'
 import {
   STATS_STICKY_PAD_PX,
@@ -37,7 +37,6 @@ import { OptTargetRow } from './OptTargetRow'
 import { TeammatesSection } from './Teammates'
 
 export function CharacterOptDisplay() {
-  const { editorKey, closeBuildEditor } = useOptimizePage()
   const theme = useTheme()
   const isLg = useMediaQuery(theme.breakpoints.up('lg'))
   const trailing = (
@@ -74,7 +73,9 @@ export function CharacterOptDisplay() {
       </Box>
       <MobileOptimizeBar />
       <MobileOptimizeBarSpacer />
-      <CharacterEditor characterKey={editorKey} onClose={closeBuildEditor} />
+      {/* One editor instance for the main character and teammate
+          quick-edit, retagged per member (see BuildEditorModal). */}
+      <BuildEditorModal />
     </Stack>
   )
 }

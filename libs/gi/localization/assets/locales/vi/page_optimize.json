@@ -11,6 +11,8 @@
   "removeTeammate": "Gỡ",
   "noTeamBuffs": "Bộ kỹ năng này không có điều kiện buff đội.",
   "teammateEquipment": "Vũ khí & thánh di vật của đồng đội",
+  "editTeammate": "Chỉnh sửa {{name}}",
+  "editTeammateSharedNote": "Hồ sơ dùng chung: thay đổi cấp, cung mệnh, thiên phú, vũ khí và thánh di vật sẽ áp dụng cho mọi đội có nhân vật này.",
   "charSheet": "Cơ Chế Nhân Vật",
   "enemyStats": "Chỉnh Sửa Kẻ Địch",
   "optimize": "Tạo",

@@ -11,6 +11,8 @@
   "removeTeammate": "Remove",
   "noTeamBuffs": "No team-buff conditionals in this kit.",
   "teammateEquipment": "Teammate weapon & artifacts",
+  "editTeammate": "Edit {{name}}",
+  "editTeammateSharedNote": "Shared profile: changes to level, constellation, talents, weapon and artifacts apply to every team using this character.",
   "charSheet": "Character Mechanics",
   "enemyStats": "Enemy Editor",
   "optimize": "Generate",
