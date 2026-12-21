@@ -66,11 +66,22 @@ const data: TagMapNodeEntries = [
     )
   ),
   ownBuff.dmg.inDmg.add(prod(own.dmg.def_mult_, enemy.common.postRes)),
+  // Reaction dimensions are erased on the DMG Bonus read: this node runs
+  // in amp/cata context (`formula.dmg` dynTag), so a plain `final.dmg_`
+  // also gathered reaction-tagged writers (Crimson Witch `dmg_.vaporize`,
+  // Thundering Fury/Baizhu `.aggravate`, Mona C1, Durin, ...) that already
+  // enter `reactionDmgBonus` in reaction.ts -- Reaction Bonus counted
+  // twice (P0 found 2026-12-21). `null` keeps untagged/element/move/name
+  // entries exactly as before; `formula.special`/trans never read this
+  // node, so Lunar/Stellar buckets are untouched.
   ownBuff.dmg.out.add(
     prod(
       own.reaction.ampMulti,
       sum(own.formula.base, own.reaction.cataAddi),
-      sum(percent(1), own.final.dmg_)
+      sum(
+        percent(1),
+        own.final.dmg_.withTag({ amp: null, cata: null, trans: null })
+      )
     )
   ),
   ownBuff.dmg.critMulti.add(

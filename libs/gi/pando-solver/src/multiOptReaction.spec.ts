@@ -39,12 +39,13 @@ import { createSolverConfig } from './index'
 // infusion), EM on the candidate artifacts so Vaporize really scales.
 // The oracle is independent of the override mechanism: whole calcs built
 // with the TEAM reaction set each way, read row by row.
-type CalcKey = 'HuTao' | 'Fischl' | 'Nahida' | 'Flins'
+type CalcKey = 'HuTao' | 'Fischl' | 'Nahida' | 'Flins' | 'Mona'
 const calcWeapon: Record<CalcKey, string> = {
   HuTao: 'DragonsBane',
   Fischl: 'TheStringless',
   Nahida: 'FavoniusCodex',
   Flins: 'FavoniusLance',
+  Mona: 'FavoniusCodex',
 }
 type CalcOpts = {
   crit?: RowCritMode
@@ -54,6 +55,11 @@ type CalcOpts = {
   critStats?: boolean
   /** Real 4pc Crimson Witch of Flames, no stats: +15% Vaporize/Melt. */
   crimson?: boolean
+  /** Real artifact set, no stats: [setKey, piece count]. */
+  set?: readonly [string, number]
+  constellation?: number
+  /** Mona C1 Prophecy of Submersion conditional on. */
+  monaC1?: boolean
 }
 function buildCalc(
   amp = '',
@@ -70,7 +76,7 @@ function buildCalc(
         level: 90,
         talent: { auto: 10, skill: 10, burst: 10 },
         ascension: 6,
-        constellation: 0,
+        constellation: opts.constellation ?? 0,
       }),
       ...weaponData({
         key: calcWeapon[key] as never,
@@ -81,11 +87,15 @@ function buildCalc(
         lock: false,
       }),
       ...artifactsData(
-        opts.crimson
-          ? Array.from({ length: 4 }, () => ({
-              set: 'CrimsonWitchOfFlames' as const,
-              stats: [],
-            }))
+        opts.set || opts.crimson
+          ? Array.from(
+              { length: opts.set?.[1] ?? 4 },
+              () =>
+                ({
+                  set: opts.set?.[0] ?? 'CrimsonWitchOfFlames',
+                  stats: [],
+                }) as never
+            )
           : []
       ),
       ...(opts.em ? [ownBuff.premod.eleMas.add(opts.em)] : []),
@@ -109,6 +119,15 @@ function buildCalc(
       presetActives: true,
     }),
     beta7350Entry(true),
+    ...(opts.monaC1
+      ? [
+          conditionalEntries(
+            'Mona' as never,
+            '0',
+            null
+          )('ProphecyOfSubmersion', 1),
+        ]
+      : []),
     ...(key === 'HuTao'
       ? [
           conditionalEntries(
@@ -397,18 +416,71 @@ describe('M4a supplement: standard case, EM math, inert rows, crit mode', () => 
         .withTag({ amp: 'vaporize', ele: 'pyro' })
         .compute(own.reaction.ampMulti).val
     ).toBeCloseTo(curve(base.em, 0.15), 10)
-    // KNOWN DEFECT, found by this test (2026-12-21, not M4a's and not
-    // fixed in M4a -- it moves team-reaction numbers too, so it needs its
-    // own approved change): `dmg.out` reads plain `final.dmg_` in amp/cata
-    // context (data/common/dmg.ts), so a reaction-tagged bonus ALSO enters
-    // the DMG Bonus bucket. Crimson Witch here: the hit ratio is the
-    // correct curve x (1 + 0.15 Pyro + 0.15 Vaporize)/(1 + 0.15 Pyro).
-    // Fix direction: erase amp/cata/trans on that one read; this pin must
-    // then be replaced by `curve(em, 0.15)`.
-    expect(ratio({ crimson: true }).ratio).toBeCloseTo(
-      (curve(base.em, 0.15) * 1.3) / 1.15,
+    // P0 fixed 2026-12-21: `dmg.out` erases amp/cata/trans on its DMG
+    // Bonus read, so the hit ratio is the correct curve alone -- before
+    // the fix it was curve x 1.30/1.15 (+15% Vaporize also in DMG Bonus).
+    // 2pc vs 4pc keeps the +15% Pyro identical, so the none hit must not
+    // move at all when the 4pc Reaction Bonus turns on.
+    const cw2 = ratio({ set: ['CrimsonWitchOfFlames', 2] })
+    const cw4 = ratio({ crimson: true })
+    expect(cw4.none).toBeCloseTo(cw2.none, 8)
+    expect(cw4.ratio).toBeCloseTo(curve(cw4.em, 0.15), 10)
+    expect(cw2.ratio).toBeCloseTo(curve(cw2.em), 10)
+  })
+
+  test('Reaction Bonus once: Thundering Fury aggravate, Mona C1 vaporize', () => {
+    // Cata: Fischl Oz, 2pc vs 4pc Thundering Fury (+15% Electro both,
+    // +20% Aggravate only at 4). The none hit must not move, and the
+    // Catalyze difference scales by exactly the reaction bucket
+    // (1 + 5EM/(EM+1200) + 0.2)/(1 + 5EM/(EM+1200)) -- if +20% also sat
+    // in DMG Bonus, the whole hit (base included) would grow instead.
+    const oz = { sheet: 'Fischl', name: 'skill_oz', dim: 'dmg' }
+    const fischl = (n: number) => {
+      const calc = buildCalc('', '', 'Fischl', {
+        crit: 'nonCrit',
+        set: ['ThunderingFury', n],
+      })
+      const tag = (r: RowReaction) => derive([row(oz, 1, r)]).rows[0]!.tag
+      return {
+        em: calc.compute(own.final.eleMas).val as number,
+        none: readTag(calc, tag('none')),
+        agg: readTag(calc, tag('aggravate')),
+      }
+    }
+    const tf2 = fischl(2)
+    const tf4 = fischl(4)
+    expect(tf4.none).toBeCloseTo(tf2.none, 8)
+    const cata = (em: number, bonus = 0) => 1 + (5 * em) / (em + 1200) + bonus
+    expect((tf4.agg - tf4.none) / (tf2.agg - tf2.none)).toBeCloseTo(
+      cata(tf4.em, 0.2) / cata(tf2.em),
       10
     )
+    // Amp, character writer: Mona C1 (teamBuff dmg_.vaporize). Same C1
+    // calc, conditional off vs on: none hit identical, vape/none is
+    // exactly the amplifying multiplier read from the graph.
+    const normal = { sheet: 'Mona', name: 'normal_0', dim: 'dmg' }
+    const mona = (on: boolean) => {
+      const calc = buildCalc('', '', 'Mona', {
+        crit: 'nonCrit',
+        constellation: 1,
+        monaC1: on,
+      })
+      const tag = (r: RowReaction) =>
+        derive([row(normal, 1, r)]).rows[0]!.tag
+      return {
+        none: readTag(calc, tag('none')),
+        vape: readTag(calc, tag('vaporize')),
+        ampMulti: calc
+          .withTag({ amp: 'vaporize', ele: 'hydro' })
+          .compute(own.reaction.ampMulti).val as number,
+      }
+    }
+    const off = mona(false)
+    const on = mona(true)
+    expect(on.ampMulti).toBeGreaterThan(off.ampMulti)
+    expect(on.none).toBeCloseTo(off.none, 8)
+    expect(on.vape / on.none).toBeCloseTo(on.ampMulti, 10)
+    expect(off.vape / off.none).toBeCloseTo(off.ampMulti, 10)
   })
 
   test('Spread: independent team calc and the exact Catalyze EM curve', () => {
