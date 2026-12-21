@@ -17,9 +17,9 @@ function autoParamIndex(index: number) {
   return index
 }
 function autoTitleSuffix(index: number) {
-  if (index === 1 || index === 3) return ' (1)'
-  if (index === 2 || index === 4) return ' (2)'
-  return ''
+  if (index === 1 || index === 3) return '(1)'
+  if (index === 2 || index === 4) return '(2)'
+  return undefined
 }
 
 const sheet: UISheet<TalentSheetElementKey> = {
@@ -38,7 +38,8 @@ const sheet: UISheet<TalentSheetElementKey> = {
         formula.normal_4,
         formula.normal_5,
       ].map(({ tag }, i) => ({
-        title: `${ct.chg(`auto.skillParams.${autoParamIndex(i)}`)}${autoTitleSuffix(i)}`,
+        title: ct.chg(`auto.skillParams.${autoParamIndex(i)}`),
+        subtitle: autoTitleSuffix(i),
         fieldRef: tag,
       })),
     },

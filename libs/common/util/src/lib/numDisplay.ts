@@ -14,7 +14,16 @@ export function valueString(
   }
   if (unit === '%') value *= 100
   if (Number.isInteger(value)) fixed = 0
-  else if (fixed === -1) {
+  else if (fixed === -1 && value !== 0 && Math.abs(value) < 0.1) {
+    // A small nonzero coefficient must never read as zero: Odette's A4
+    // is 0.015% per ATK, and the default 1-decimal percent printed
+    // `(ATK + -1000) * 0.0%` in the formula tooltip. Only this range
+    // gains digits (trailing zeros trimmed, so 0.015% stays 0.015%);
+    // ordinary values keep their width (`100%`, `12.3%`). An explicit
+    // `fixed` from the caller is still honoured as-is.
+    const trimmed = value.toFixed(6).replace(/\.?0+$/, '')
+    return `${trimmed === '-0' || trimmed === '0' ? value.toPrecision(2) : trimmed}${unit}`
+  } else if (fixed === -1) {
     if (unit === '%') fixed = 1
     else
       fixed =

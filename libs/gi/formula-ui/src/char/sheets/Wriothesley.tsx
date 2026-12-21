@@ -163,7 +163,13 @@ const sheet: UISheet<TalentSheetElementKey> = {
     charConditionalDocument(key, cond.a4EdictStacks),
   ]),
   passive3: ct.talentTem('passive3', []),
-  constellation1: ct.talentTem('constellation1'),
+  constellation1: ct.talentTem('constellation1', [
+    // M3.7d modelled both C1 Stellar overlays in the formula but never
+    // gave them a control, so the buffs were unreachable from the UI
+    // (charUiSheets audit). WR condTem('constellation1') x2.
+    charConditionalDocument(key, cond.c1Luster),
+    charConditionalDocument(key, cond.c15Hit),
+  ]),
   constellation2: ct.talentTem('constellation2'),
   constellation3: ct.talentTem('constellation3'),
   constellation4: ct.talentTem('constellation4', [

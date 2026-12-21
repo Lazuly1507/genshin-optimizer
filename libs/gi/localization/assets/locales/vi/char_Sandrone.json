@@ -1,0 +1,14 @@
+{
+  "a1DecodingCond": "Công Suất Giải Mã của Fagio trên 50 điểm",
+  "prismMult_": "Hệ số Đạn Lăng Kính",
+  "a1TacticsCond": "Số tầng <strong>Chiến Thuật Cải Tiến</strong> đã xóa",
+  "rayMult_": "Hệ số Chùm Tia Tụ Năng",
+  "c1Cond": "Trong chế độ Giải Mã",
+  "beam_critDMG_": "Sát Thương Bạo Kích Tia Ngưng Tụ Trọng Kích",
+  "c2Cond": "Số lần phóng Tia Ngưng Tụ Trọng Kích",
+  "c4StellarDmg": "Sát thương Tinh-Siêu Dẫn từ Pháo Cộng Hưởng Lăng Kính",
+  "c4StellarSwirlDmg": "Sát thương Tinh-Khuếch Tán từ Pháo Cộng Hưởng Lăng Kính",
+  "c6Dmg": "Sát thương gây thêm từ Chùm Tia Ngưng Tụ",
+  "c6StellarDmg": "Sát thương Tinh-Siêu Dẫn gây thêm từ Chùm Tia Ngưng Tụ",
+  "c6StellarSwirlDmg": "Sát thương Tinh-Khuếch Tán gây thêm từ Chùm Tia Ngưng Tụ"
+}

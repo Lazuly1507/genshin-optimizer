@@ -12,7 +12,18 @@ function authoredSheetTitle(tag: Tag) {
     const title = field.title
     if (title == null || (isValidElement(title) && title.type === TagDisplay))
       continue
-    return title
+    // The `(1)` / `(2)` hit suffix lives in `subtitle`, which only the
+    // sheet's own FieldDisplay painted: the optimize sidebar, selected
+    // target and tooltips go through here and dropped it, leaving two
+    // identical Sandrone Prism Shot rows. FieldDisplay never routes an
+    // authored title through TagDisplay, so this cannot double it.
+    return field.subtitle ? (
+      <>
+        {title} {field.subtitle}
+      </>
+    ) : (
+      title
+    )
   }
   return undefined
 }

@@ -12,7 +12,8 @@ import {
   STAT_SHEET,
   stripCalcContextTag,
 } from '@genshin-optimizer/gi/formula'
-import { catalogListingDisplayTitle } from '../tagLabel'
+import { createElement } from 'react'
+import { CatalogListingTitle } from '../components/TagLabel'
 import { uiSheets } from './sheets'
 
 function buildTagFieldMap() {
@@ -64,7 +65,9 @@ function buildTagFieldMap() {
       tagValue.push({
         tag,
         value: {
-          title: catalogListingDisplayTitle(entry.name),
+          // Rendered title, not the English string: unauthored listings
+          // must go through `sheet.listingLabel` (see CatalogListingTitle).
+          title: createElement(CatalogListingTitle, { name: entry.name }),
           fieldRef: tag,
         },
       })

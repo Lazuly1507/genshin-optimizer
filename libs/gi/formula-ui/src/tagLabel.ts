@@ -142,10 +142,16 @@ export function tagLabelStr(key: string): string | undefined {
  * `formulaListingLabel`, for rendered tooltips/rows. Returns undefined
  * when KeyMap already names the key or no listing pattern matches, so
  * the English map stays only the plain-text/search fallback.
+ * `skill` / `burst` come first: KeyMap names those keys too, but as the
+ * talent *level* stats ("Elemental Skill Lv.", English only), which made
+ * the branches below dead code and left every unauthored Skill/Burst
+ * listing in English. Callers must only pass listing names here
+ * (`TagLabel` gates on `tag.name`), never stat keys.
  */
 export function listingLabelI18n(
   name: string,
 ): { key: string; values?: Record<string, number> } | undefined {
+  if (name === "skill" || name === "burst") return { key: name };
   if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined;
   const normal = /^normal_(\d+)$/.exec(name);
   if (normal) return { key: "hit", values: { n: Number(normal[1]) + 1 } };
@@ -158,7 +164,6 @@ export function listingLabelI18n(
     stellarListingLabels[name]
   )
     return { key: name };
-  if (name === "skill" || name === "burst") return { key: name };
   if (name.endsWith("_cd")) return { key: "cd" };
   if (name.endsWith("_duration")) return { key: "duration" };
   if (name.endsWith("_enerCost")) return { key: "enerCost" };

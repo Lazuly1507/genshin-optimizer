@@ -23,7 +23,8 @@
     "ele": "Sau khi gây sát thương Nguyên Tố",
     "weakSpot": "Sau khi bắn trúng điểm yếu kẻ địch bằng đòn Tụ Lực Ngắm Bắn",
     "normalChargedSkillBurst": "Sau khi đánh trúng kẻ địch bằng Tấn Công Thường/Trọng Kích hoặc Kỹ Năng Nguyên Tố/Kỹ Năng Nộ",
-    "self": "Sau khi trúng đòn của địch"
+    "self": "Sau khi trúng đòn của địch",
+    "lunarbloom": "Sau khi gây <lunarbloom>Sát thương Nguyệt-Sum Suê</lunarbloom>"
   },
   "eleAbsor": "Chuyển hóa nguyên tố",
   "absorDot": "Sát thương chuyển hóa theo thời gian",
@@ -130,7 +131,28 @@
     "hydro": "Sau khi kích hoạt Phản Ứng Nguyên Tố <hydro>liên quan tới Thủy</hydro>",
     "electro": "Sau khi kích hoạt Phản Ứng Nguyên Tố <electro>liên quan tới Lôi</electro>",
     "shatter": "Sau khi kích hoạt Phản Ứng Nguyên Tố <shattered>Phá Băng</shattered>",
-    "cryo": "Sau khi kích hoạt phản ứng nguyên tố <cryo>liên quan tới nguyên tố Thủy</cryo>"
+    "cryo": "Sau khi kích hoạt phản ứng nguyên tố <cryo>liên quan tới nguyên tố Thủy</cryo>",
+    "lunarcharged": "Sau khi kích hoạt phản ứng <lunarcharged>Nguyệt-Điện Cảm</lunarcharged>",
+    "stellarswirl": "Sau khi kích hoạt phản ứng <stellarswirl>Tinh-Khuếch Tán</stellarswirl>",
+    "stellarglimmer": "Sau khi kích hoạt phản ứng Tinh Tú Lấp Lánh",
+    "stellar": {
+      "radiance": "Trạng thái Tỏa Sáng",
+      "radianceSc": "Tỏa Sáng: Tinh-Siêu Dẫn",
+      "radianceSs": "Tỏa Sáng: Tinh-Khuếch Tán",
+      "gainRadianceSc": "Nhân vật nhận trạng thái <strong>Tỏa Sáng: Tinh-Siêu Dẫn</strong>",
+      "gainRadianceSs": "Nhân vật nhận trạng thái <strong>Tỏa Sáng: Tinh-Khuếch Tán</strong>",
+      "triggerOrHit": "Nhân vật kích hoạt phản ứng Tinh Tú Lấp Lánh hoặc gây sát thương phản ứng Tinh Tú Lấp Lánh"
+    },
+    "polestar": {
+      "inside": "Nhân vật ở trong Vùng Trục Sao",
+      "oppInside": "Kẻ địch ở trong Vùng Trục Sao",
+      "cond": "Năng lượng nguyên tố Vùng Trục Sao giải phóng"
+    },
+    "team": {
+      "lunar": "Sau khi nhân vật trong đội kích hoạt phản ứng Nguyệt",
+      "lunarbloom": "Sau khi nhân vật trong đội kích hoạt phản ứng <lunarbloom>Nguyệt-Sum Suê</lunarbloom>",
+      "stellarswirl": "Sau khi nhân vật trong đội kích hoạt phản ứng <stellarswirl>Tinh-Khuếch Tán</stellarswirl>"
+    }
   },
   "bonusScaling": {
     "skill_": "Tăng sát thương Kỹ Năng Nguyên Tố",
@@ -334,5 +356,9 @@
     "a1_lusterDmg": "Sát thương Cú Đấm Huy Hoàng",
     "c6_hit5": "Sát thương nhũ băng Tinh-Siêu Dẫn đòn 5",
     "c6_lusterDmg": "Sát thương nhũ băng Cú Đấm Huy Hoàng"
+  },
+  "otherDmg": {
+    "stellarconduct": "Sát thương Tinh-Siêu Dẫn",
+    "stellarswirl": "Sát thương Tinh-Khuếch Tán"
   }
 }

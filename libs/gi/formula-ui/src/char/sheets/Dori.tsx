@@ -12,12 +12,12 @@ const formula = formulas.Dori
 const cond = conditionals.Dori
 
 function normalParamIndex(index: number) {
-  return index + (index < 1 ? 0 : -1)
+  return index > 1 ? index - 1 : index
 }
 function normalTitleSuffix(index: number) {
-  if (index === 1) return ' (1)'
-  if (index === 2) return ' (2)'
-  return ''
+  if (index === 1) return '(1)'
+  if (index === 2) return '(2)'
+  return undefined
 }
 
 const sheet: UISheet<TalentSheetElementKey> = {
@@ -34,7 +34,8 @@ const sheet: UISheet<TalentSheetElementKey> = {
         formula.normal_2,
         formula.normal_3,
       ].map(({ tag }, i) => ({
-        title: `${ct.chg(`auto.skillParams.${normalParamIndex(i)}`)}${normalTitleSuffix(i)}`,
+        title: ct.chg(`auto.skillParams.${normalParamIndex(i)}`),
+        subtitle: normalTitleSuffix(i),
         fieldRef: tag,
       })),
     },

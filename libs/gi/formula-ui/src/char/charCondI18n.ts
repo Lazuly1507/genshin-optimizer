@@ -237,6 +237,21 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     Ascension4: { ch: 'a4toggle' },
     Constellation4: { ch: 'c4toggle' },
   },
+  // WR condTem names (sheets Odette burst/passive1/constellation2,
+  // Sandrone passive1/constellation1/constellation2). Unmapped, the
+  // controls humanized their engine keys: a bare "burst" button,
+  // "a1 Team Splendor", "c2 Stacks", … in every language.
+  Odette: {
+    burst: { sheet: 'afterUse.burst' },
+    a1TeamSplendor: { ch: 'a1Cond' },
+    c2NearOpponent: { ch: 'c2Cond' },
+  },
+  Sandrone: {
+    a1Decoding: { ch: 'a1DecodingCond' },
+    a1Tactics: { ch: 'a1TacticsCond' },
+    c1Decoding: { ch: 'c1Cond' },
+    c2Stacks: { ch: 'c2Cond' },
+  },
   Noelle: {
     SweepingTime: { chg: 'burst.name' },
   },
@@ -319,6 +334,8 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
   },
   Wriothesley: {
     a4EdictStacks: { ch: 'a4Cond' },
+    c1Luster: { ch: 'c1LusterCond' },
+    c15Hit: { ch: 'c15HitCond' },
     lockRevelation: { sheet: 'revelation.done' },
     lockStellarRadianceSc: { sheet: 'elementalReaction.polestar.inside' },
   },
@@ -454,6 +471,17 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
 const byName: Record<string, CondSrc> = {
   stack: { sheet: 'stacks' },
   stacks: { sheet: 'stacks' },
+  // Stellar Radiance state picker, same engine names on every Stellar
+  // kit (Odette/Sandrone/TravelerCryo/Vesna `a0StellarRadiance`,
+  // Alyosha/Mitya/Valeriy `a0StellarRadianceSc`); WR names the control
+  // `elementalReaction.stellar.radiance` and its states sc/ss. Per-char
+  // entries above still win where a kit words a state differently
+  // (Diona `ss`). Unmapped, the picker humanized to
+  // "a0 Stellar Radiance" with raw "sc" / "ss" badges.
+  a0StellarRadiance: { sheet: 'elementalReaction.stellar.radiance' },
+  a0StellarRadianceSc: { sheet: 'elementalReaction.stellar.radiance' },
+  sc: { sheet: 'elementalReaction.stellar.radianceSc' },
+  ss: { sheet: 'elementalReaction.stellar.radianceSs' },
 }
 
 function charOverlayNs(characterKey: CharacterKey) {
@@ -530,9 +558,7 @@ export function humanizeCharCondName(name: string): string {
   // uppercase: `c6` is the C6 tick, not "c 6" (M1.5a); same for a
   // leading `c6Pneuma`-style prefix.
   const shorthand = /^([cap])(\d)(?=$|[A-Z_])/.exec(name)
-  const head = shorthand
-    ? `${shorthand[1].toUpperCase()}${shorthand[2]}`
-    : ''
+  const head = shorthand ? `${shorthand[1].toUpperCase()}${shorthand[2]}` : ''
   const rest = (shorthand ? name.slice(2) : name)
     .replace(/_/g, ' ')
     .replace(/([a-z])([A-Z])/g, '$1 $2')

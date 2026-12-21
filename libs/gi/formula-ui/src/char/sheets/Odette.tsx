@@ -75,6 +75,12 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
+          // WR skillDmg row; without it the listing fell back to the
+          // generic "Elemental Skill" instead of the official Skill DMG.
+          title: ct.chg('skill.skillParams.0'),
+          fieldRef: formula.skill.tag,
+        },
+        {
           title: ct.chg('skill.skillParams.1'),
           fieldRef: formula.skill_codaDotDmg.tag,
         },
@@ -176,8 +182,15 @@ const sheet: UISheet<TalentSheetElementKey> = {
       type: 'fields',
       fields: [
         {
-          title: st('elementalReaction.stellar.gainRadianceSc'),
-          fieldValue: '',
+          // WR C1 stellar hits (otherDmg.* there; fieldLabel.* is the
+          // same text with vi/chs). Unauthored, they humanized to
+          // "C1 Stellarconduct Dmg" in the optimize listing.
+          title: st('fieldLabel.stellarconductDmg'),
+          fieldRef: formula.c1_stellarconduct_dmg.tag,
+        },
+        {
+          title: st('fieldLabel.stellarswirlDmg'),
+          fieldRef: formula.c1_stellarswirl_dmg.tag,
         },
       ],
     },
