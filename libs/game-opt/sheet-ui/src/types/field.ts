@@ -1,5 +1,5 @@
 import type { Unit } from '@genshin-optimizer/common/util'
-import type { Tag } from '@genshin-optimizer/pando/engine'
+import type { Calculator, Tag } from '@genshin-optimizer/pando/engine'
 import type { ReactNode } from 'react'
 
 export type TagField = {
@@ -14,7 +14,19 @@ export type TagField = {
 
 export type MultiTagField = {
   title: ReactNode
-  fieldRefs: Array<{ label?: ReactNode; ref: Tag }>
+  fieldRefs: Array<{
+    label?: ReactNode
+    ref: Tag
+    /**
+     * Hide this ref when it returns false for the tagged (in-context)
+     * calculator. For mutually exclusive dims of one hit, where the
+     * inactive half still computes a nonzero value, so the display's
+     * zero-hiding cannot tell them apart (Nefer `skill_nefer2Dmg`, M3.7c). The
+     * predicate must mirror the listing `cond` in the formula; it gates
+     * display only, never the computed value.
+     */
+    showIf?: (calc: Calculator) => boolean
+  }>
   subtitle?: ReactNode
   icon?: ReactNode
 }

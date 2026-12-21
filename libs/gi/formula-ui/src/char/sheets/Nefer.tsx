@@ -4,6 +4,7 @@ import {
   conditionals,
   formulaCatalog,
   formulas,
+  own,
 } from '@genshin-optimizer/gi/formula'
 import { st, stg } from '../../util'
 import { charConditionalDocument } from '../charUiSheets'
@@ -95,17 +96,25 @@ const sheet: UISheet<TalentSheetElementKey> = {
           // keyed by name so it only carries one half; the catalog has
           // both dims, labelled. `formula.base` is shared by name, so
           // the inactive half also computes a nonzero value through the
-          // other pipeline — the label is what tells them apart
-          // (KNOWN-DIVERGENCES M3.7b).
+          // other pipeline — `showIf` (M3.7c) therefore hides it, mirroring
+          // the listing `cond` in `data/char/Nefer.ts`
+          // (`cmpGE(constellation, 6, '', 'infer')` / its inverse), so the
+          // sheet shows exactly the half the optimizer lists. Display
+          // only: a direct read or an old saved target on the inactive
+          // dim is still nonzero (KNOWN-DIVERGENCES).
           title: ct.chg('skill.skillParams.2'),
           fieldRefs: [
             {
               label: st('dimLabel.dmg'),
               ref: formulaCatalog.Nefer!.skill_nefer2Dmg!.dims.dmg!,
+              showIf: (calc) =>
+                (calc.compute(own.char.constellation).val as number) < 6,
             },
             {
               label: st('dimLabel.special'),
               ref: formulaCatalog.Nefer!.skill_nefer2Dmg!.dims.special!,
+              showIf: (calc) =>
+                (calc.compute(own.char.constellation).val as number) >= 6,
             },
           ],
         },

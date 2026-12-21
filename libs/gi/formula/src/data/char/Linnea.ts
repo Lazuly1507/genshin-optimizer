@@ -293,10 +293,10 @@ export default register(
   // ("these C1 values do not stack", so crush nets the lumi flat exactly
   // once) plus plain C2 lumi critDMG_. Both stay in `extra`, where
   // registerFormula stamps this listing's name, so neither reaches hammer
-  // or the indirect listing. `formula.special` keeps `name` for the
-  // flat, but the standard trans CRIT read still erases it, so the C2
-  // critDMG_ is currently DEAD — shared-pipeline blocker,
-  // KNOWN-DIVERGENCES M3.7b; the writer stays for the two-line fix.
+  // or the indirect listing. The standard trans CRIT read keeps `name`
+  // since M3.7c, so the C2 lumi critDMG_ is gathered here and nowhere
+  // else (the C2 Hydro/Geo team critDMG_ above is a separate, team-wide
+  // writer and does reach hammer).
   customSpecial(
     'skill_crushDmg',
     'lunarcrystallize',

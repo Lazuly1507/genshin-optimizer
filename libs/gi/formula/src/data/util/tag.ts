@@ -167,11 +167,10 @@ export const ownTag = {
      * transformative listing. For Lunar/Stellar the plain bucket is read
      * by BOTH halves of WR `special.ts` (indirect `dmgInc +
      * reactionDmgInc`, direct `dmgInc + directDmgInc`); the two scoped
-     * buckets below are Lunar/Stellar only. No kit writes the scoped
-     * buckets or `baseDmg_`/`specialDmg_` yet (M3.7a is pipeline only —
-     * the folded `dmg_` writers migrate kit by kit later, see
-     * KNOWN-DIVERGENCES.md), so every `(1 + bucket)` below is `x1` today
-     * and nothing is lost or double-counted in the meantime.
+     * buckets below are Lunar/Stellar only. The eight Lunar kits write
+     * these buckets since M3.7b; the Stellar kits still fold theirs into
+     * `dmg_` (see KNOWN-DIVERGENCES.md), so a Stellar `(1 + bucket)` is
+     * `x1` today and nothing is lost or double-counted in the meantime.
      */
     dmgInc: agg,
     /** WR `<variant>_reactionDmgInc`: indirect-only flat. LS writers only. */

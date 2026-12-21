@@ -76,8 +76,9 @@ const data: TagMapNodeEntries = [
   // (1 + baseDmg_) + indirectFlat) x CRIT x (1 + specialDmg_) x RES`
   // (no `transDef`, see `formula.special` below) — while a classic hit
   // has no such bucket in WR `trans.ts` and cannot gain one from a stray
-  // writer. Both buckets are empty until kits migrate, so this is
-  // `x(1+0)` today; the `multi: 0` listings stay 0 through
+  // writer. The Lunar buckets have real writers since M3.7b; the Stellar
+  // ones are still empty (`x(1+0)`) until those kits migrate. The
+  // `multi: 0` listings stay 0 through
   // `indirectFlat`. CRIT itself is resolved per reaction in
   // `reaction.ts` (classic reaction-only, Lunar/Stellar standard).
   ...allTransformativeReactionKeys.map((trans) =>

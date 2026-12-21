@@ -165,45 +165,19 @@ is `directDmgInc` (Geo flat stays talent Additive Base), Linnea C1 team
 flat and Lauma Pale Hymn Lunar flat now reach teammates' direct hits.
 Pinned by `libs/gi/formula/src/lunarKits.spec.ts` (WR assembly, CRIT /
 RES / no DEF, listing-local flats, indirect Lunar-Bloom /
-Lunar-Crystallize 0). `reaction.ts` comments still say "no kit
-migrated" — stale text only, left untouched because M3.7b was scoped
-away from the shared pipeline.
+Lunar-Crystallize 0). The "no kit migrated" comments in `reaction.ts` /
+`prep.ts` / `tag.ts` / `sheet.ts` were corrected in M3.7c.
 
 Still open, deliberate:
 
-- **Two listing-local writers are dead (shared-pipeline blocker).**
-  Zibai C1 stride `lunarcrystallize_dmg_` and Linnea C2 crush plain
-  `critDMG_` sit in `extra`, where `registerFormula` stamps the
-  listing `name`; `formula.special` keeps `name` for the flats, but
-  `reactionOnly` (behind `transMulti`) and the standard trans CRIT
-  read in `reaction.ts` both erase `name: null`, so neither writer is
-  ever gathered. Numbers affected: Zibai stride2 low by the C1 Reaction
-  Bonus inside the 6EM curve when `c1FirstStride` is on; Linnea crush
-  crit/avg low by the C2 lumi CRIT DMG. Proposed next-milestone patch,
-  two lines: drop `name: null` from `reactionOnly`'s erase map and from
-  the standard-CRIT `standard()` erase map (indirect listings carry
-  `name: <trans>`, so a kit listing's name cannot leak into them, and
-  `move`/`region` stay erased). Needs its own gate: classic
-  `reactionOnly` callers and solver prune bounds must be re-checked.
-  Do not hack either writer into a flat meanwhile.
-- **Zibai `skill_shift4GleamDmg` below moonsign 2:** the moonsign gate
-  zeroes only the base, so an external Lunar-Crystallize flat (Illuga
-  direct, Linnea C1) still shows a nonzero hit where WR is 0. Same
-  shape, worse: Nefer's inactive `skill_nefer2Dmg` half read directly
-  is always nonzero, because `formula.base` is shared by name — the
-  summed base is the active half's, and both pipelines read it (DOM QA
-  C6: sheet shows the labelled dmg value next to the real special one).
-  The optimizer listing itself is cond-gated and correct, and the sheet
-  labels both dims; only a direct read of the wrong dim is wrong. Fixing either
-  means gating in the shared pipeline — out of M3.7b scope.
 - **Saved targets from before M3.7b:** refs with dim `dmg` for the 24
   listings that became `special`-only no longer validate, so there is
   simply no target until it is re-picked (no wrong number). Picking a
   target in the UI is safe: `refFromJoinedRow` takes the live listing's
-  dim, so Nefer C6 picks `special`, below C6 `dmg`. Nefer
-  `skill_nefer2Dmg` `dmg` still validates at C6 and computes the
-  inactive half (nonzero, shared base) — re-pick the Special Reaction
-  dim there.
+  dim, so Nefer C6 picks `special`, below C6 `dmg`. An old Nefer
+  `skill_nefer2Dmg` `dmg` target still validates at C6 and computes the
+  inactive half (nonzero, shared base; M3.7c hid it on the sheet, it did
+  not zero the read) — re-pick the Special Reaction dim there.
 - **Linnea C1 DEF:** `premod.def` agg vs WR total DEF kept as-is (debt,
   pre-dates M3.7b).
 - **Stellar kits, Polestar / Stellar `_mult_`, Cyno A4, Qiqi C6 +
@@ -215,3 +189,53 @@ Still open, deliberate:
   the "Elemental Skill" fallback title where a sheet UI has no skill row
   (`tagLabel` hard fallback) are display bugs that pre-date the
   migration; not fixed in M3.7b.
+
+## M3.7c (2026-12-21) — listing-local overlays live; what is still not gated
+
+Done: `name: null` dropped from exactly the two erase maps in
+`libs/gi/formula/src/data/common/reaction.ts` — `reactionOnly` and the
+standard (Lunar/Stellar) trans CRIT read — with no branch and no change
+to the `name: null` in `conds.ts` / `read.ts` / `tag.ts` / `util.ts`.
+`move` / `region` / the other reaction dimensions stay erased. Why this
+cannot leak: a kit `extra` overlay carries its listing's `name`, sibling
+listings carry a different one, and an indirect listing carries
+`name: <trans>`; a named writer without the reaction dimension appears
+in both `reactionOnly` reads and cancels, like an untagged one. Zibai C1
+stride `lunarcrystallize_dmg_` (+220% Reaction Bonus inside the 6EM
+curve: 3.5 at EM 0 with C2 Shift, coefficient part only, flats
+untouched) and Linnea C2 crush lumi `critDMG_` (+150%, crush CRIT DMG 2.4
+against hammer's 0.9 team-only) are therefore gathered, in their correct
+buckets, with shift4Gleam / burst skill2 / hammer / pummeler / the
+indirect listings pinned unchanged and a classic Lauma Bloom hit pinned
+absolute (`lunarKits.spec.ts`, M3.7c block). Also: Nefer's sheet shows
+only the active `skill_nefer2Dmg` half (`showIf` on the field refs,
+mirroring the formula `cond`), and Zibai `skill_shift4GleamDmg` carries
+moonsign 2 as its listing `cond` (WR `greaterEq(tally.moonsign, 2, …)`),
+so below moonsign 2 it is neither listed nor pickable.
+
+Honest limits, deliberate (James scoped M3.7c to UI/`cond`; no
+`formula.gate` pipeline was built):
+
+- **`cond: ''` and `showIf` gate listing and display, never the value.**
+  Nefer's inactive `skill_nefer2Dmg` half read directly — or through an
+  old saved target on that dim — is still nonzero, because
+  `formula.base` is shared by name and both pipelines read the active
+  half's base. The optimizer listing, the catalog rows (joined from the
+  live listing) and now the talent sheet all show only the active half;
+  only a direct read of the wrong dim is wrong.
+- **Zibai `skill_shift4GleamDmg` direct read below moonsign 2:** the
+  listing is cond-gated and the base keeps its own moonsign gate, but an
+  external Lunar-Crystallize flat would still make a direct read nonzero
+  where WR is 0. In a real team that state is unreachable with Zibai
+  present — the flat writers (Illuga direct, Linnea C1) are moonsign
+  characters themselves, so moonsign is already 2 — which leaves a
+  theoretical/custom flat only.
+- **Sandrone warning for the Stellar migration:** her C2 beam `critDMG_`
+  is a listing-local `extra` writer that also carries `move: charged`
+  (`data/char/Sandrone.ts`, `c2BeamCrit`). `move` is still erased in both
+  reaction reads, so migrating the beam hits to `customSpecial` without
+  dropping the `.charged` tag would leave that CRIT DMG silently dead —
+  the same shape as the two writers M3.7c fixed, one dimension over. Any
+  named+`move` overlay has this problem; drop the `move` tag and pin the
+  hit, do not un-erase `move` (WR reads no move DMG%/CRIT into a special
+  hit).

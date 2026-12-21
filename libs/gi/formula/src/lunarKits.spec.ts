@@ -38,13 +38,12 @@ import {
  * is pinned by the parity finals); what is pinned here is that each
  * writer landed in its own bucket, each bucket sits in its WR position
  * exactly once, listing-local flats do not leak, and the indirect
- * Lunar-Bloom / Lunar-Crystallize listings stay 0. The two listing-local
- * writers that are currently dead because `reactionOnly` / the standard
- * trans CRIT read erase `name` (Zibai C1 stride `lunarcrystallize_dmg_`,
- * Linnea C2 crush `critDMG_`) are deliberately NOT asserted either way:
- * the blocker and the two-line shared patch are recorded in
- * KNOWN-DIVERGENCES.md, and pinning the bug here would make the fix look
- * like a regression.
+ * Lunar-Bloom / Lunar-Crystallize listings stay 0. M3.7c then kept `name`
+ * in `reactionOnly` and the standard trans CRIT read, so the two
+ * listing-local overlays that were dead through M3.7b (Zibai C1 stride
+ * `lunarcrystallize_dmg_`, Linnea C2 crush `critDMG_`) are asserted in
+ * their own block below, with the sibling / indirect listings pinned
+ * unchanged and a classic `reactionOnly` hit pinned absolute.
  */
 const weapon: Partial<Record<CharacterKey, WeaponKey>> = {
   Flins: 'FavoniusLance',
@@ -367,5 +366,189 @@ describe('M3.7b Lunar kits (real kits, WR assembly)', () => {
     expect(hit(calc, 'skill_lunarchargedDmg')).toBeGreaterThan(
       hit(off, 'skill_lunarchargedDmg')
     )
+  })
+})
+
+describe('M3.7c listing-local overlays (`name` kept in reaction reads)', () => {
+  test('Zibai C1: +220% Reaction Bonus inside the 6EM curve, stride2 only', () => {
+    const team = (c1: boolean): Member[] => [
+      {
+        key: 'Zibai',
+        conds: {
+          a1Moonfall: 1,
+          c2ShiftMode: 1,
+          c6Point: 10,
+          ...(c1 ? { c1FirstStride: 1 } : {}),
+        },
+      },
+      { key: 'Illuga', conds: { burstSong: 1 } },
+    ]
+    const on = at(build(team(true)))
+    const off = at(build(team(false)))
+    expect(on.compute(own.final.eleMas).val).toBe(0)
+    const w = wrHit(on, 'skill_stride2Dmg', 'lunarcrystallize', 'geo', 1.6)
+    // WR strideAddl `lunarcrystallize_dmg_` 2.2 (constellation1[0]) is a
+    // real Reaction Bonus: additive with the curve and the C2 Shift 0.3,
+    // 1 + 0.3 + 2.2 = 3.5 at EM 0 — not a flat, not DMG Bonus, not an
+    // independent multiplier over the flats.
+    expect(w.transMulti).toBeCloseTo(3.5, 9)
+    expect(
+      wrHit(off, 'skill_stride2Dmg', 'lunarcrystallize', 'geo', 1.6).transMulti
+    ).toBeCloseTo(1.3, 9)
+    expect(hit(on, 'skill_stride2Dmg')).toBeCloseTo(w.value, 4)
+    expect(hit(on, 'skill_stride2Dmg')).toBeCloseTo(28340.65694, 3)
+    expect(hit(off, 'skill_stride2Dmg')).toBeCloseTo(15294.25399, 3)
+    // The whole delta is the coefficient part only: the Moonfall and
+    // Illuga flats in `w` do not take the 2.2.
+    expect(
+      hit(on, 'skill_stride2Dmg') - hit(off, 'skill_stride2Dmg')
+    ).toBeCloseTo(
+      w.base * 1.6 * 2.2 * (1 + w.baseDmg_) * (1 + w.specialDmg_) * 0.9,
+      4
+    )
+    // No leak: the other Lunar-Crystallize listings keep 1.3 and their
+    // exact C1-off values, and the indirect listing (`name:
+    // lunarcrystallize`) stays the structural 0.
+    for (const name of ['skill_shift4GleamDmg', 'burst_skill2Dmg']) {
+      expect(
+        wrHit(on, name, 'lunarcrystallize', 'geo', 1.6).transMulti
+      ).toBeCloseTo(1.3, 9)
+      expect(hit(on, name)).toBeCloseTo(hit(off, name), 6)
+    }
+    expect(hit(on, 'skill_shift4GleamDmg')).toBeCloseTo(2188.25599, 3)
+    expect(hit(on, 'burst_skill2Dmg')).toBeCloseTo(10297.80923, 3)
+    expect(indirect(on, 'lunarcrystallize')).toBe(0)
+    // Ordinary stride1 reads no reaction bucket either.
+    expect(hit(on, 'skill_stride1Dmg')).toBeCloseTo(
+      hit(off, 'skill_stride1Dmg'),
+      6
+    )
+  })
+
+  test('Zibai shift4Gleam: moonsign 2 is the listing cond, not just the base', () => {
+    const names = (calc: Calc) =>
+      calc
+        .listFormulas(own.listing.formulas)
+        .map((x) => (x.tag as { name?: string }).name)
+    // Solo Zibai is moonsign 1: WR `greaterEq(tally.moonsign, 2, …)` means
+    // the hit does not exist, so it is neither listed nor pickable.
+    const solo = at(build([{ key: 'Zibai', conds: { a1Moonfall: 1 } }]))
+    expect(names(solo)).not.toContain('skill_shift4GleamDmg')
+    expect(names(solo)).toContain('skill_stride2Dmg')
+    const duo = at(build([{ key: 'Zibai' }, { key: 'Illuga' }]))
+    expect(names(duo)).toContain('skill_shift4GleamDmg')
+    expect(hit(duo, 'skill_shift4GleamDmg')).toBeGreaterThan(0)
+  })
+
+  test('Linnea C2 lumi: +150% CRIT DMG on crush crit/avg, nowhere else', () => {
+    const team: Member[] = [
+      {
+        key: 'Linnea',
+        conds: {
+          c1TeamStacks: 1,
+          c1LumiStacks: 10,
+          a1Lumi: 1,
+          c2Moondrift: 1,
+        },
+      },
+      { key: 'Zibai' },
+    ]
+    const calc = (crit: 'nonCrit' | 'crit' | 'avg') => at(build(team, { crit }))
+    const non = calc('nonCrit')
+    const trans = (name: string) =>
+      non.withTag({ trans: 'lunarcrystallize', ele: 'geo', name })
+    // One tick, two writers: the C2 Hydro/Geo team critDMG_ 0.4 reaches
+    // everyone (final 0.5 + 0.4 = 0.9), the listing-local lumi 1.5
+    // (constellation2[2]) only crush. CRIT Rate is untouched.
+    expect(non.compute(own.final.critDMG_).val).toBeCloseTo(0.9, 9)
+    expect(non.compute(own.final.critRate_).val).toBeCloseTo(0.242, 9)
+    expect(trans('skill_crushDmg').compute(own.trans.critDMG_).val).toBeCloseTo(
+      2.4,
+      9
+    )
+    expect(
+      trans('skill_crushDmg').compute(own.trans.critRate_).val
+    ).toBeCloseTo(0.242, 9)
+    expect(
+      trans('skill_hammerDmg').compute(own.trans.critDMG_).val
+    ).toBeCloseTo(0.9, 9)
+    // WR assembly is the non-crit hit; crit = x(1 + 2.4), avg =
+    // x(1 + 0.242 x 2.4). CD is not clamped.
+    const w = wrHit(non, 'skill_crushDmg', 'lunarcrystallize', 'geo', 1.6)
+    expect(hit(non, 'skill_crushDmg')).toBeCloseTo(w.value, 3)
+    expect(hit(non, 'skill_crushDmg')).toBeCloseTo(49938.89626, 3)
+    expect(hit(calc('crit'), 'skill_crushDmg')).toBeCloseTo(w.value * 3.4, 3)
+    expect(hit(calc('crit'), 'skill_crushDmg')).toBeCloseTo(169792.24727, 3)
+    expect(hit(calc('avg'), 'skill_crushDmg')).toBeCloseTo(
+      w.value * (1 + 0.242 * 2.4),
+      3
+    )
+    expect(hit(calc('avg'), 'skill_crushDmg')).toBeCloseTo(78943.4072, 3)
+    // Hammer (special) and pummeler (ordinary) crit at the team 0.9 only:
+    // x1.9, never x3.4. The indirect listing stays 0 in crit mode too.
+    for (const name of ['skill_hammerDmg', 'skill_pummelerDmg'])
+      expect(hit(calc('crit'), name)).toBeCloseTo(hit(non, name) * 1.9, 3)
+    expect(hit(calc('crit'), 'skill_hammerDmg')).toBeCloseTo(18723.31583, 3)
+    expect(hit(calc('avg'), 'skill_hammerDmg')).toBeCloseTo(
+      hit(non, 'skill_hammerDmg') * (1 + 0.242 * 0.9),
+      3
+    )
+    expect(indirect(calc('crit'), 'lunarcrystallize')).toBe(0)
+  })
+
+  test('Nefer skill_nefer2Dmg: debug (unique-read) compute, C0 and C6', () => {
+    for (const [c, q] of [
+      [0, 'dmg'],
+      [6, 'special'],
+    ] as const) {
+      const calc = at(build([{ key: 'Nefer', c }]))
+      const read = listing(calc, 'skill_nefer2Dmg')
+      expect((read.tag as Record<string, string>)['q']).toBe(q)
+      const value = calc.compute(read).val as number
+      expect(value).toBeGreaterThan(0)
+      // Both halves share one name, so this is where a duplicate
+      // `prep.ele` / iso entry would surface as an ill-formed unique
+      // read. DebugCalculator turns a throw into NaN, so the value itself
+      // is the assertion, not just the absence of a throw.
+      let debug: number | undefined
+      expect(() => {
+        debug = calc.toDebug().compute(read).val as number
+      }).not.toThrow()
+      expect(debug).toBeCloseTo(value, 6)
+    }
+  })
+
+  test('classic reactionOnly regression: Lauma Bloom, absolute', () => {
+    // Keeping `name` must not move a classic hit: the Bloom listing
+    // carries `name: bloom`, Lauma's listing-local writers carry their
+    // own names, and her character CRIT (5% / 50%) and Lunar-Bloom
+    // buckets stay out. Only her A1 Bloom CRIT (15% / 100%, moonsign 1)
+    // is in the reaction bucket, and the curve is the classic 16.
+    const calc = (crit: 'nonCrit' | 'crit' | 'avg') =>
+      at(build([{ key: 'Lauma', conds: { a1AfterSkill: 1 } }], { crit }))
+    const non = calc('nonCrit')
+    const em = non.compute(own.final.eleMas).val as number
+    expect(em).toBeCloseTo(315.2, 6)
+    expect(non.compute(own.final.critRate_).val).toBeCloseTo(0.05, 9)
+    const bloom = non.withTag({
+      trans: 'bloom',
+      ele: 'dendro',
+      name: 'bloom',
+    })
+    expect(bloom.compute(own.reaction.transMulti).val).toBeCloseTo(
+      1 + (16 * em) / (em + 2000),
+      9
+    )
+    expect(bloom.compute(own.trans.critRate_).val).toBeCloseTo(0.15, 9)
+    expect(bloom.compute(own.trans.critDMG_).val).toBeCloseTo(1, 9)
+    expect(bloom.compute(own.trans.indirectFlat).val).toBe(0)
+    // 2 x level-90 1446.8535 x (1 + 16x315.2/2315.2) x 0.9 RES.
+    expect(indirect(non, 'bloom')).toBeCloseTo(
+      2 * 1446.8535 * (1 + (16 * 315.2) / 2315.2) * 0.9,
+      6
+    )
+    expect(indirect(non, 'bloom')).toBeCloseTo(8277.36188, 3)
+    expect(indirect(calc('crit'), 'bloom')).toBeCloseTo(16554.72376, 3)
+    expect(indirect(calc('avg'), 'bloom')).toBeCloseTo(9518.96616, 3)
   })
 })

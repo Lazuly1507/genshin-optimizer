@@ -220,26 +220,30 @@ export function MultiTagFieldDisplay({
   const computed = useMemo(
     () =>
       taggedCalc
-        ? fieldRefs.map(({ label, ref: fieldRef }) => {
-            const fieldRead = getRead ? getRead(fieldRef) : read(fieldRef)
-            const valueCalcRes = taggedCalc.compute(fieldRead)
-            const compareCalcValue = taggedCompareCalc
-              ? taggedCompareCalc.compute(fieldRead).val
-              : undefined
-            return {
-              label,
-              fieldRef,
-              fieldRead,
-              valueCalcRes,
-              compareCalcValue,
-            }
-          })
+        ? fieldRefs
+            .filter(({ showIf }) => !showIf || showIf(taggedCalc))
+            .map(({ label, ref: fieldRef }) => {
+              const fieldRead = getRead ? getRead(fieldRef) : read(fieldRef)
+              const valueCalcRes = taggedCalc.compute(fieldRead)
+              const compareCalcValue = taggedCompareCalc
+                ? taggedCompareCalc.compute(fieldRead).val
+                : undefined
+              return {
+                label,
+                fieldRef,
+                fieldRead,
+                valueCalcRes,
+                compareCalcValue,
+              }
+            })
         : [],
     [fieldRefs, getRead, taggedCalc, taggedCompareCalc]
   )
 
   if (!calc) return null
 
+  // Every ref gated off by `showIf`: no row at all, even in development.
+  if (!computed.length) return null
   if (!showZero && computed.every(({ valueCalcRes }) => !valueCalcRes.val))
     return null
 
@@ -247,7 +251,7 @@ export function MultiTagFieldDisplay({
     .map(({ fieldRef }) => getTagRowSx?.(fieldRef))
     .find(Boolean)
 
-  const stackValues = fieldRefs.length > 1
+  const stackValues = computed.length > 1
 
   return (
     <Box

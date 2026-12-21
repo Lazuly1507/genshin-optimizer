@@ -226,19 +226,31 @@ const {
  * difference: the read that keeps `dim` from the context minus the same read
  * with `dim` erased (`null` removes a category when tags combine). The
  * second gather is a subset of the first, so the difference is exactly the
- * entries tagged with the context's `dim` value. `name`/`move`/`region` and
- * the other reaction dimensions are erased in both reads: a Swirl context
- * can carry `trans` + `amp` + `cata` at once (chain reaction), and each
- * bucket must see only its own writers. This is also why there is no single
+ * entries tagged with the context's `dim` value. `move`/`region` and the
+ * other reaction dimensions are erased in both reads: a Swirl context can
+ * carry `trans` + `amp` + `cata` at once (chain reaction), and each bucket
+ * must see only its own writers. This is also why there is no single
  * `reaction.bonus` node feeding every formula.
+ *
+ * `name` is deliberately KEPT (M3.7c; it was erased until then, which left
+ * Zibai's C1 stride `lunarcrystallize_dmg_` dead). A listing-local writer
+ * carrying both `name` and `dim` (a kit `extra` overlay, where
+ * `registerFormula` stamps the listing name) is gathered only in that
+ * listing's own context: sibling listings carry a different `name`, and an
+ * indirect listing carries `name: <trans>`, so it cannot leak either way.
+ * A named writer WITHOUT `dim` appears in both reads and cancels, exactly
+ * like an untagged one. `move` stays erased, so a named+`move` reaction
+ * writer is still dead — a kit migrating such an overlay onto
+ * `customSpecial` must drop the `move` tag, not expect this read to see it
+ * (Sandrone's C2 beam CRIT is the standing example, KNOWN-DIVERGENCES).
  *
  * `keepEle` is for transformative CRIT, where a writer may be element-scoped
  * (`critDMG_.stellarconduct.electro`); elemental CRIT writers then appear in
  * both reads and cancel. Reaction DMG% writers are never element-scoped, so
  * `ele` is erased there and the solver never sees the goblet variable.
- * Known cost: untagged dynamic CRIT stats appear in both CRIT reads and
- * cancel numerically, which only widens the prune bound of a `transCrit`
- * target; it cannot change the computed value.
+ * Known cost: untagged (and named-plain) dynamic CRIT stats appear in both
+ * CRIT reads and cancel numerically, which only widens the prune bound of a
+ * `transCrit` target; it cannot change the computed value.
  */
 function reactionOnly(
   read: Read,
@@ -246,7 +258,6 @@ function reactionOnly(
   keepEle = false
 ): NumNode {
   const erase = {
-    name: null,
     move: null,
     region: null,
     trans: null,
@@ -310,10 +321,12 @@ type TransInfo = {
  * branch below; classic 16 untouched). M3.7a (2026-12-21) added the
  * rest of the WR `special.ts` pipeline — standard CRIT, `baseDmg_` /
  * `specialDmg_` buckets (WR has no `elevated_`), scoped flats and the
- * direct `formula.special` hit — but migrated NO kit: kits still fold
- * `baseDmg_`/`specialDmg_` into `dmg_` and their direct hits are still
- * `customDmg`, so the new buckets are empty (`x(1+0)`) and contributor
- * ranking / Polestar remain open. The kit list is in
+ * direct `formula.special` hit; M3.7b migrated the eight Lunar kits onto
+ * it, and M3.7c kept `name` in the reaction-bonus / standard-CRIT reads so
+ * their listing-local overlays (Zibai C1, Linnea C2) are gathered too. The
+ * Stellar kits still fold `baseDmg_`/`specialDmg_` into `dmg_` with
+ * `customDmg` direct hits, so their buckets are empty (`x(1+0)`), and
+ * contributor ranking / Polestar remain open. The kit list is in
  * KNOWN-DIVERGENCES.md.
  *
  * The rest is unchanged: Stellar Swirl 0.75 is the unranked initial hit
@@ -533,16 +546,19 @@ const data: TagMapNodeEntries = [
   // half). In Pando that sum is ONE bare `final` read in `trans` + `ele`
   // context — untagged, variant, element and variant+element writers are
   // exactly its subsets, so nothing is added twice and no
-  // `reactionOnly` difference is needed. `name`/`move`/`region`/`amp`/
-  // `cata` are erased because WR reads no move CRIT (a direct skill hit
-  // stamps `move: skill`), no listing-scoped CRIT and no chain-reaction
-  // CRIT into a special hit. CR is clamped 0..1 in
+  // `reactionOnly` difference is needed. `move`/`region`/`amp`/`cata` are
+  // erased because WR reads no move CRIT (a direct skill hit stamps
+  // `move: skill`) and no chain-reaction CRIT into a special hit. `name` is
+  // KEPT (M3.7c): WR's `additional` overlay is listing-scoped CRIT (Linnea
+  // C2 crush plain `critDMG_`), gathered only under that listing's name —
+  // siblings and the indirect listing (`name: <trans>`) never see it. A
+  // named+`move` CRIT writer stays dead, since `move` is erased (Sandrone
+  // C2 beam, KNOWN-DIVERGENCES). CR is clamped 0..1 in
   // `trans.cappedCritRate_` (`common/index.ts`), CD is not clamped, and
   // the modes stay non 1 / crit 1+CD / avg 1+clampedCRxCD.
   ...allTransformativeReactionKeys.flatMap((trans) => {
     const standard = (read: Read) =>
       read.withTag({
-        name: null,
         move: null,
         region: null,
         amp: null,

@@ -74,7 +74,12 @@ export function customDmg(
  * both variants' bases into each listing. Bucket writers
  * (`trans.baseDmg_` etc.) belong at kit top level with a `trans` tag,
  * never in `extra` (which stamps this listing's `name`) and never as
- * `teamBuff.formula.special`. No kit is migrated onto this in M3.7a.
+ * `teamBuff.formula.special`. Listing-local WR `additional` overlays DO
+ * belong in `extra` — a flat, a `name`+reaction `dmg_` (Zibai C1) or a
+ * plain named CRIT writer (Linnea C2) — and are gathered under this
+ * listing's name only since M3.7c; never give one a `move` tag, the
+ * reaction reads erase `move` and it would go dead. The eight Lunar kits
+ * are migrated onto this (M3.7b); Stellar kits are not yet.
  */
 export function customSpecial(
   name: string,

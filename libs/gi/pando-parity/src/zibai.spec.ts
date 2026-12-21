@@ -13,6 +13,10 @@
  * `count.geo` includes self → A4 is 0. Skip `def` in solo finals. C3 skill /
  * C5 burst.
  * Lunar hits are formula.special since M3.7b (x1.6, no transDef; lunarKits.spec.ts).
+ * M3.7c: `skill_shift4GleamDmg` carries moonsign >= 2 as its listing `cond`
+ * (WR `greaterEq(tally.moonsign, 2, …)`), so this solo fixture
+ * (moonsign = 1) must NOT list it; the moonsign-2 listing is pinned in
+ * lunarKits.spec.ts. See KNOWN-DIVERGENCES.md (M3.7c).
  *
  *   nx test gi-pando-parity -- zibai.spec.ts
  */
@@ -70,7 +74,7 @@ const EXPECTED_LISTINGS = [
   'skill_shift2Dmg',
   'skill_shift3Dmg',
   'skill_shift4Dmg',
-  'skill_shift4GleamDmg',
+  // no 'skill_shift4GleamDmg': cond-gated to moonsign >= 2 since M3.7c
   'skill_shiftCaDmg',
   'skill_stride1Dmg',
   'skill_stride2Dmg',
@@ -174,6 +178,7 @@ describe('Zibai WR ↔ Pando finals', () => {
     expect(pandoListingNames(pando)).toEqual(
       expect.arrayContaining(EXPECTED_LISTINGS)
     )
+    expect(pandoListingNames(pando)).not.toContain('skill_shift4GleamDmg')
 
     const off = buildPando(FIXTURE)
     // M3.7b: C2 Shift is the real Reaction Bonus in dmg_; C6 points moved

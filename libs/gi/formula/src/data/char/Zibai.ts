@@ -208,10 +208,8 @@ export default register(
   // directDmgInc) and C1 lunarcrystallize_dmg_ (Reaction Bonus inside the
   // 6EM curve). Both stay in `extra`, where registerFormula stamps this
   // listing's name, so neither reaches shift4Gleam / burst skill2 / the
-  // indirect listing. `formula.special` keeps `name` for the flat, but
-  // `reactionOnly` (transMulti) still erases it, so the C1 dmg_ is
-  // currently DEAD — shared-pipeline blocker, KNOWN-DIVERGENCES M3.7b;
-  // the writer stays in its correct bucket for the two-line fix.
+  // indirect listing. `reactionOnly` (transMulti) keeps `name` since
+  // M3.7c, so the C1 dmg_ is gathered here and nowhere else.
   customSpecial(
     'skill_stride2Dmg',
     'lunarcrystallize',
@@ -225,9 +223,14 @@ export default register(
     )
   ),
   // WR greaterEq(tally.moonsign, 2, lunarDmgNode(..., undefined,
-  // c4Splendor_shift_mult_)): the C4 specialMultiplier folds into the base.
-  // The moonsign gate can only zero the base here, so an external
-  // lunarcrystallize flat would still show below moonsign 2 (WR: 0).
+  // c4Splendor_shift_mult_)) (sheets Zibai/index.tsx:286): the C4
+  // specialMultiplier folds into the base, and the moonsign gate is the
+  // listing `cond` (M3.7c), so below moonsign 2 the hit is not listed or
+  // pickable at all. The base keeps its own gate as well; only a direct
+  // read of the unlisted formula could still show an external
+  // lunarcrystallize flat (WR: 0) — in a real team the flat writers
+  // (Illuga, Linnea) are moonsign characters themselves, so that state is
+  // unreachable with Zibai present. See KNOWN-DIVERGENCES.
   customSpecial(
     'skill_shift4GleamDmg',
     'lunarcrystallize',
@@ -238,7 +241,8 @@ export default register(
       percent(talentSubscript(skill, dm.skill.shift4GleamDmg)),
       cmpGE(team.common.moonsign, 2, 1),
       c4Splendor_shift_mult_
-    )
+    ),
+    { cond: cmpGE(team.common.moonsign, 2, 'infer', '') }
   ),
   dmg('burst_skill1Dmg', info, 'def', dm.burst.skill1Dmg, 'burst'),
   customSpecial(
