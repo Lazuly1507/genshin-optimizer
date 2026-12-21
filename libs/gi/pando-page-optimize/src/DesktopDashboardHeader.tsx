@@ -1,23 +1,17 @@
 import { characterAsset } from '@genshin-optimizer/gi/assets'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { pandoTeammateMembers } from '@genshin-optimizer/gi/db'
+import { pandoTeamSrcKeys } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
-  useDatabase,
   useDBMeta,
-  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
+import { isMember, resolveActiveMember } from '@genshin-optimizer/gi/formula'
 import {
   OptTargetSelectedLabel,
   useResolvedOptTarget,
 } from '@genshin-optimizer/gi/formula-ui'
-import {
-  CharacterName,
-  CharacterSingleSelectionModal,
-} from '@genshin-optimizer/gi/ui'
-import AddIcon from '@mui/icons-material/Add'
-import CloseIcon from '@mui/icons-material/Close'
+import { CharacterName } from '@genshin-optimizer/gi/ui'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined'
 import MoreVertIcon from '@mui/icons-material/MoreVert'
@@ -37,7 +31,7 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { Suspense, useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CompactBuildEquipGrid } from './CompactBuildEquipGrid'
 import { useOptimizePage } from './context/OptimizePageContext'
@@ -45,14 +39,11 @@ import { OPT_SECTION_IDS } from './nav/optimizeSections'
 import { OptimizeReadinessBadge } from './readiness/OptimizeReadinessBadge'
 
 const PORTRAIT_PX = 52
-const TEAM_AVATAR_PX = 28
 
 export function DesktopDashboardHeader({
   characterKey,
-  onCharacterKeyChange,
 }: {
   characterKey: CharacterKey
-  onCharacterKeyChange: (key: CharacterKey) => void
 }) {
   const { t } = useTranslation('page_optimize')
   const { gender } = useDBMeta()
@@ -61,6 +52,17 @@ export function DesktopDashboardHeader({
   const { character } = useContext(CharacterContext)
   const { ref: currentRef, tag } = useResolvedOptTarget()
   const pandoTeam = useRequiredPandoTeam()
+  // The sticky header is the only on-field indicator left once the team
+  // tab bar scrolls away, so keep one line here -- naming the projected
+  // active member, who need not be the character being optimized.
+  const activeMember = resolveActiveMember(
+    pandoTeamSrcKeys(pandoTeam.teammates).filter(isMember),
+    pandoTeam.activeMember
+  )
+  const onFieldKey =
+    activeMember === '0'
+      ? characterKey
+      : pandoTeam.teammates[+activeMember - 1] || characterKey
   const hitModeLabel = t(`critMode_${pandoTeam.critMode}`)
   const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null)
 
@@ -133,6 +135,18 @@ export function DesktopDashboardHeader({
                 }}
               >
                 {t('commandShortcutCharacter')}
+              </Typography>
+              <Typography
+                variant="caption"
+                noWrap
+                data-testid="headerOnField"
+                sx={{ color: 'success.main', display: 'block' }}
+              >
+                {t('onField')}:{' '}
+                <CharacterName
+                  characterKey={onFieldKey}
+                  gender={gender ?? 'F'}
+                />
               </Typography>
             </Box>
           </Stack>
@@ -221,45 +235,6 @@ export function DesktopDashboardHeader({
             />
           ) : null}
         </DashboardRegion>
-
-        <Divider orientation="vertical" flexItem />
-
-        <Box
-          sx={{
-            flex: '0 1 auto',
-            minWidth: 120,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            px: 2,
-            py: 1.25,
-          }}
-        >
-          <Typography
-            variant="caption"
-            component="button"
-            type="button"
-            onClick={() => scrollToSection(OPT_SECTION_IDS.teammates)}
-            sx={{
-              color: 'text.secondary',
-              mb: 0.5,
-              textAlign: 'left',
-              border: 'none',
-              background: 'none',
-              p: 0,
-              cursor: 'pointer',
-              display: 'block',
-              '&:hover': { textDecoration: 'underline' },
-            }}
-          >
-            {t('teamRowLabel')}
-          </Typography>
-          <TeamAvatarRow
-            characterKey={characterKey}
-            onCharacterKeyChange={onCharacterKeyChange}
-            onOpenTeamSection={() => scrollToSection(OPT_SECTION_IDS.teammates)}
-          />
-        </Box>
 
         <Divider orientation="vertical" flexItem />
 
@@ -374,127 +349,5 @@ function DashboardRegion({
     >
       {children}
     </ButtonBase>
-  )
-}
-
-function TeamAvatarRow({
-  characterKey,
-  onCharacterKeyChange,
-  onOpenTeamSection,
-}: {
-  characterKey: CharacterKey
-  onCharacterKeyChange: (key: CharacterKey) => void
-  onOpenTeamSection: () => void
-}) {
-  const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
-  const { gender } = useDBMeta()
-  const pandoTeam = useRequiredPandoTeam()
-  const writer = usePandoTeamWriter(characterKey)
-  const [pickingSlot, setPickingSlot] = useState<0 | 1 | 2>()
-
-  return (
-    <>
-      <Stack
-        direction="row"
-        spacing={0.25}
-        sx={{
-          alignItems: 'center',
-        }}
-      >
-        <Tooltip title={t('onField')}>
-          <IconButton
-            size="small"
-            onClick={() => onCharacterKeyChange(characterKey)}
-            sx={{ p: 0.25 }}
-          >
-            <Box
-              component="img"
-              src={characterAsset(characterKey, 'icon', gender ?? 'F')}
-              alt=""
-              sx={{
-                width: TEAM_AVATAR_PX,
-                height: TEAM_AVATAR_PX,
-                borderRadius: '50%',
-                outline: '2px solid',
-                outlineColor: 'success.main',
-              }}
-            />
-          </IconButton>
-        </Tooltip>
-        {pandoTeammateMembers.map((member, slot) => {
-          const teammateKey = pandoTeam.teammates[slot] ?? ''
-          return teammateKey ? (
-            <Box key={member} sx={{ position: 'relative' }}>
-              <Tooltip
-                title={
-                  <CharacterName
-                    characterKey={teammateKey}
-                    gender={gender ?? 'F'}
-                  />
-                }
-              >
-                <IconButton
-                  size="small"
-                  sx={{ p: 0.25 }}
-                  onClick={onOpenTeamSection}
-                >
-                  <Box
-                    component="img"
-                    src={characterAsset(teammateKey, 'icon', gender ?? 'F')}
-                    alt=""
-                    sx={{
-                      width: TEAM_AVATAR_PX,
-                      height: TEAM_AVATAR_PX,
-                      borderRadius: '50%',
-                    }}
-                  />
-                </IconButton>
-              </Tooltip>
-              <IconButton
-                size="small"
-                aria-label={t('removeTeammate')}
-                onClick={() => writer.setTeammate(slot as 0 | 1 | 2, '')}
-                sx={{
-                  position: 'absolute',
-                  top: -4,
-                  right: -4,
-                  width: 16,
-                  height: 16,
-                  bgcolor: 'background.paper',
-                  border: 1,
-                  borderColor: 'divider',
-                  '& .MuiSvgIcon-root': { fontSize: 12 },
-                }}
-              >
-                <CloseIcon fontSize="inherit" />
-              </IconButton>
-            </Box>
-          ) : (
-            <IconButton
-              key={member}
-              size="small"
-              aria-label={t('addTeammate', { n: slot + 1 })}
-              onClick={() => setPickingSlot(slot as 0 | 1 | 2)}
-              sx={{ p: 0.25 }}
-            >
-              <AddIcon sx={{ fontSize: TEAM_AVATAR_PX * 0.65 }} />
-            </IconButton>
-          )
-        })}
-      </Stack>
-      <Suspense fallback={false}>
-        <CharacterSingleSelectionModal
-          show={pickingSlot !== undefined}
-          onHide={() => setPickingSlot(undefined)}
-          onSelect={(ck) => {
-            if (pickingSlot === undefined) return
-            database.chars.getWithInitWeapon(ck)
-            writer.setTeammate(pickingSlot, ck)
-            setPickingSlot(undefined)
-          }}
-        />
-      </Suspense>
-    </>
   )
 }

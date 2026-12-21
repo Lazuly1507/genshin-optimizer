@@ -116,10 +116,7 @@ export function OptimizeChrome({
           </Drawer>
         </>
       ) : (
-        <DesktopDashboardHeader
-          characterKey={characterKey}
-          onCharacterKeyChange={onCharacterKeyChange}
-        />
+        <DesktopDashboardHeader characterKey={characterKey} />
       )}
     </Box>
   )
