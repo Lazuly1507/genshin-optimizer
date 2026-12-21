@@ -283,6 +283,49 @@ describe('Multi-Opt panel UI', () => {
     ).toBe('vaporize')
   })
 
+  test('M4a: crit selector on a dmg row, preview follows it; inert row gets neither selector', async () => {
+    const { database } = await renderPanel('vi', '1')
+    const vi = locale('vi')
+    expect(screen.getByTestId('multiOptCritMode-0').textContent).toContain(
+      vi.multiOptCritMode
+    )
+    const before0 = parts(0).value
+    const before1 = parts(1).value
+    // Team crit mode is avg in this calc; a crit row must rise alone.
+    act(() =>
+      database.pandoTeams.setMultiOpt('Xiangling', {
+        enabled: true,
+        rows: database.pandoTeams
+          .get('Xiangling')!
+          .multiOpt.rows.map((r, i) =>
+            i === 0 ? { ...r, critMode: 'crit' as const } : r
+          ),
+      })
+    )
+    expect(parts(0).value).toBeGreaterThan(before0)
+    expect(parts(1).value).toBe(before1)
+    // A stat row reads neither prep.amp/cata nor a crit multiplier: both
+    // selectors disappear instead of offering knobs that do nothing.
+    // (special keeps crit, drops reaction -- pinned on real catalog tags
+    // in gi-pando-solver multiOptReaction.spec.)
+    act(() =>
+      database.pandoTeams.setMultiOpt('Xiangling', {
+        enabled: true,
+        rows: database.pandoTeams
+          .get('Xiangling')!
+          .multiOpt.rows.map((r, i) =>
+            i === 1
+              ? { ...r, ref: { sheet: 'stat', name: 'atk', dim: 'final' } }
+              : r
+          ),
+      })
+    )
+    expect(screen.queryByTestId('multiOptReaction-1')).toBeNull()
+    expect(screen.queryByTestId('multiOptCritMode-1')).toBeNull()
+    expect(screen.getByTestId('multiOptReaction-0')).toBeTruthy()
+    expect(screen.getByTestId('multiOptCritMode-0')).toBeTruthy()
+  })
+
   test('zero total weight warns; delta carries absolute and percent', async () => {
     const { database } = await renderPanel('en', '1')
     act(() =>

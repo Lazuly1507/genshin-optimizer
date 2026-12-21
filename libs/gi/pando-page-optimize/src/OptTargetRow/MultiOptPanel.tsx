@@ -1,11 +1,13 @@
 import { DropdownButton } from '@genshin-optimizer/common/ui'
 import { valueString } from '@genshin-optimizer/common/util'
 import type {
+  PandoCritModeKey,
   PandoMultiOptField,
   PandoMultiOptReaction,
   PandoMultiOptRow,
 } from '@genshin-optimizer/gi/db'
 import {
+  pandoCritModeKeys,
   pandoMultiOptFields,
   pandoMultiOptReactions,
 } from '@genshin-optimizer/gi/db'
@@ -17,6 +19,8 @@ import {
 import type { FormulaRef } from '@genshin-optimizer/gi/formula'
 import {
   lookupFormulaRef,
+  rowCritModeApplies,
+  rowReactionApplies,
   sameFormula,
   validateFormulaRef,
   withDim,
@@ -209,7 +213,15 @@ export function MultiOptPanel() {
       </Typography>
       {rows.map((row, i) => {
         const ref = validateFormulaRef(row.ref)
-        const entry = ref ? lookupFormulaRef(ref)?.entry : undefined
+        const looked = ref ? lookupFormulaRef(ref) : undefined
+        const entry = looked?.entry
+        // Selectors only where the catalog tag really reads them
+        // (rowReactionApplies / rowCritModeApplies in gi/formula): a
+        // special/trans/heal/shield row gets no reaction knob, a
+        // heal/shield/param/stat row no crit knob. A stored override on
+        // such a row stays inert in the graph, never wrong.
+        const showReaction = !!looked && rowReactionApplies(looked.tag)
+        const showCrit = !!looked && rowCritModeApplies(looked.tag)
         const dims = entry ? Object.keys(entry.dims) : []
         const seen = preview.find((r) => r.index === i)
         return (
@@ -316,35 +328,73 @@ export function MultiOptPanel() {
             </Tooltip>
             {/* disableInteractive: the tooltip otherwise sits over the open
                 select menu and eats its clicks (M4a DOM QA). */}
-            <Tooltip title={t('multiOptReactionTip')} disableInteractive>
-              <TextField
-                select
-                size="small"
-                label={t('multiOptReaction')}
-                value={row.reaction}
-                data-testid={`multiOptReaction-${i}`}
-                onChange={(e) =>
-                  patch(i, {
-                    reaction: e.target.value as PandoMultiOptReaction,
-                  })
-                }
-                sx={{ width: 132, flexShrink: 0 }}
-              >
-                {pandoMultiOptReactions.map((reaction) => (
+            {showReaction && (
+              <Tooltip title={t('multiOptReactionTip')} disableInteractive>
+                <TextField
+                  select
+                  size="small"
+                  label={t('multiOptReaction')}
+                  value={row.reaction}
+                  data-testid={`multiOptReaction-${i}`}
+                  onChange={(e) =>
+                    patch(i, {
+                      reaction: e.target.value as PandoMultiOptReaction,
+                    })
+                  }
+                  sx={{ width: 132, flexShrink: 0 }}
+                >
+                  {pandoMultiOptReactions.map((reaction) => (
+                    <MenuItem
+                      key={reaction}
+                      value={reaction}
+                      data-testid={`multiOptReaction-${i}-${reaction}`}
+                    >
+                      {reaction === 'team'
+                        ? t('multiOptFieldTeam')
+                        : reaction === 'none'
+                          ? t('enemyReactionNone')
+                          : t(`reaction_${reaction}`)}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Tooltip>
+            )}
+            {showCrit && (
+              <Tooltip title={t('multiOptCritModeTip')} disableInteractive>
+                <TextField
+                  select
+                  size="small"
+                  label={t('multiOptCritMode')}
+                  value={row.critMode ?? 'team'}
+                  data-testid={`multiOptCritMode-${i}`}
+                  onChange={(e) =>
+                    patch(i, {
+                      critMode:
+                        e.target.value === 'team'
+                          ? undefined
+                          : (e.target.value as PandoCritModeKey),
+                    })
+                  }
+                  sx={{ width: 148, flexShrink: 0 }}
+                >
                   <MenuItem
-                    key={reaction}
-                    value={reaction}
-                    data-testid={`multiOptReaction-${i}-${reaction}`}
+                    value="team"
+                    data-testid={`multiOptCritMode-${i}-team`}
                   >
-                    {reaction === 'team'
-                      ? t('multiOptFieldTeam')
-                      : reaction === 'none'
-                        ? t('enemyReactionNone')
-                        : t(`reaction_${reaction}`)}
+                    {t('multiOptFieldTeam')}
                   </MenuItem>
-                ))}
-              </TextField>
-            </Tooltip>
+                  {pandoCritModeKeys.map((mode) => (
+                    <MenuItem
+                      key={mode}
+                      value={mode}
+                      data-testid={`multiOptCritMode-${i}-${mode}`}
+                    >
+                      {t(`critMode_${mode}`)}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Tooltip>
+            )}
             {seen && (
               <Typography
                 variant="body2"

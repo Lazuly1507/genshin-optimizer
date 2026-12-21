@@ -44,8 +44,14 @@ import { fieldContextForForceOnField, presetForFieldContext } from './util'
  *   rides the `rxn` tag dimension on the row's own read (see
  *   data/common/prep.ts), so one objective node mixes reactions and field
  *   contexts freely -- no preset is spent on it, and a `team` row's tag is
- *   the catalog tag untouched. Crit mode, bonus stats, enemy and every
- *   tick stay calc-global.
+ *   the catalog tag untouched.
+ * - M4a per-row crit mode: absent inherits the team crit mode, a named
+ *   mode replaces it for that row only, on the `crit` tag dimension (see
+ *   data/common/critMode.ts). Both crit multipliers read that source, so
+ *   it acts exactly where the team mode acted -- ordinary hits, Swirl,
+ *   crittable transformative, direct Lunar/Stellar -- and is inert on a
+ *   hit with no crit multiplier. Bonus stats, enemy and every tick stay
+ *   calc-global.
  */
 /** M4a row reaction (see the derivation doc above). */
 export type RowReaction =
@@ -55,6 +61,32 @@ export type RowReaction =
   | 'melt'
   | 'spread'
   | 'aggravate'
+/** M4a row crit mode; absent on a row = the team crit mode. Same strings
+ * as `PandoCritModeKey` in gi/db, restated for the dependency direction. */
+export type RowCritMode = 'avg' | 'crit' | 'nonCrit'
+
+/** Does a per-row reaction override act on this catalog tag? Decided by
+ * the tag's real `qt`/`q`, never the listing name: only `formula.dmg`
+ * and `formula.swirl` read `prep.amp`/`prep.cata` (data/common/prep.ts).
+ * `special` / `trans` / `transCrit` / heal / shield / param / stats never
+ * do, so an override there is inert -- the UI hides the selector instead
+ * of offering a knob that does nothing. */
+export function rowReactionApplies(tag: Tag): boolean {
+  const { qt, q } = tag as { qt?: string; q?: string }
+  return qt === 'formula' && (q === 'dmg' || q === 'swirl')
+}
+/** Does a per-row crit mode act on this catalog tag? Exactly the hits
+ * carrying a crit multiplier: `dmg` (`dmg.critMulti`) and `swirl` /
+ * `transCrit` / `special` (`trans.critMulti`). `formula.trans` is the
+ * non-crittable classic listing and has none, nor do heal / shield /
+ * param / stats. */
+export function rowCritModeApplies(tag: Tag): boolean {
+  const { qt, q } = tag as { qt?: string; q?: string }
+  return (
+    qt === 'formula' &&
+    (q === 'dmg' || q === 'swirl' || q === 'transCrit' || q === 'special')
+  )
+}
 export type OptTargetRowInput = {
   id?: string
   ref: { sheet: string; name: string; dim: string }
@@ -62,6 +94,8 @@ export type OptTargetRowInput = {
   field: FieldContext
   /** Absent = `team` (pre-M4a callers / structural inputs). */
   reaction?: RowReaction
+  /** Absent = the team crit mode. */
+  critMode?: RowCritMode
 }
 export type OptTargetInput = {
   ref?: { sheet: string; name: string; dim: string }
@@ -80,6 +114,8 @@ export type ResolvedOptTargetRow = {
   weight: number
   fieldContext: FieldContext
   reaction: RowReaction
+  /** `undefined` = the team crit mode, nothing pinned. */
+  critMode?: RowCritMode
   /** `undefined` = team context, exactly as the solver frames expect. */
   preset: Preset | undefined
 }
@@ -115,12 +151,20 @@ function resolveRow(
     ...(row.id ? { id: row.id } : {}),
     ref: looked.ref,
     entry: looked.entry,
-    // `team` pins nothing: the catalog tag as-is, so single-opt and
-    // team rows compile to the identical nodes as before M4a.
-    tag: reaction === 'team' ? looked.tag : { ...looked.tag, rxn: reaction },
+    // Defaults pin nothing: the catalog tag as-is, so single-opt and
+    // default rows compile to the identical nodes as before M4a.
+    tag:
+      reaction === 'team' && !row.critMode
+        ? looked.tag
+        : {
+            ...looked.tag,
+            ...(reaction === 'team' ? {} : { rxn: reaction }),
+            ...(row.critMode ? { crit: row.critMode } : {}),
+          },
     weight: row.weight,
     fieldContext,
     reaction,
+    ...(row.critMode ? { critMode: row.critMode } : {}),
     preset: presetForFieldContext(fieldContext, memberKeys, activeMember),
   }
 }

@@ -194,6 +194,11 @@ describe('M2.5d config signature', () => {
         (i.team.multiOpt.rows[0]!.reaction = 'vaporize'),
       'multiOpt reaction none': (i) =>
         (i.team.multiOpt.rows[1]!.reaction = 'none'),
+      // Absent critMode is omitted from the signature (pre-M4a stored
+      // signatures stay valid); naming one must move it.
+      'multiOpt critMode': (i) => (i.team.multiOpt.rows[0]!.critMode = 'crit'),
+      'multiOpt critMode nonCrit': (i) =>
+        (i.team.multiOpt.rows[1]!.critMode = 'nonCrit'),
       'multiOpt row added': (i) =>
         i.team.multiOpt.rows.push({
           ref,

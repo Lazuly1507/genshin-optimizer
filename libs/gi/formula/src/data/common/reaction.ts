@@ -19,6 +19,7 @@ import {
 } from '@genshin-optimizer/pando/engine'
 import type { Read, TagMapNodeEntries } from '../util'
 import { own, ownBuff, percent } from '../util'
+import { critModeSource } from './critMode'
 
 const transLvlMultis = [
   Number.NaN, // lvl 0
@@ -574,7 +575,7 @@ const data: TagMapNodeEntries = [
     ]
   }),
   ownBuff.trans.critMulti.add(
-    lookup(own.common.critMode, {
+    lookup(critModeSource, {
       crit: sum(1, own.trans.critDMG_),
       nonCrit: 1,
       avg: sum(1, prod(own.trans.cappedCritRate_, own.trans.critDMG_)),

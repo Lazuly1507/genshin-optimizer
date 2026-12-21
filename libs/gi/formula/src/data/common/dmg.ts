@@ -16,6 +16,7 @@ import {
   percent,
   priorityTable,
 } from '../util'
+import { critModeSource } from './critMode'
 
 /** Higher index wins (`infusionIndex.max`). Tiers match WR `stringPrio`:
  * overridableSelf < team < nonOverridableSelf. Element order inside a tier is
@@ -73,7 +74,7 @@ const data: TagMapNodeEntries = [
     )
   ),
   ownBuff.dmg.critMulti.add(
-    lookup(own.common.critMode, {
+    lookup(critModeSource, {
       crit: sum(1, own.final.critDMG_),
       nonCrit: 1,
       avg: sum(1, prod(own.common.cappedCritRate_, own.final.critDMG_)),

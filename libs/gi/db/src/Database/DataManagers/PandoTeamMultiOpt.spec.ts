@@ -269,4 +269,58 @@ describe('PandoTeam multiOpt', () => {
     ])
     expect(team?.conditionals).toEqual([conditional])
   })
+  it('M4a: critMode optional; missing/malformed is team for that row only', () => {
+    const team = teamOf(
+      savedTeam({
+        multiOpt: {
+          enabled: true,
+          rows: [
+            { id: 'old', ref, weight: 1, field: 'team', reaction: 'team' },
+            {
+              id: 'bad',
+              ref,
+              weight: 1,
+              field: 'team',
+              reaction: 'team',
+              critMode: 'always',
+            },
+            {
+              id: 'bad2',
+              ref,
+              weight: 1,
+              field: 'team',
+              reaction: 'team',
+              critMode: 7,
+            },
+            {
+              id: 'crit',
+              ref,
+              weight: 1,
+              field: 'onField',
+              reaction: 'vaporize',
+              critMode: 'crit',
+            },
+            {
+              id: 'avg',
+              ref: ref2,
+              weight: 1,
+              field: 'team',
+              reaction: 'none',
+              critMode: 'avg',
+            },
+          ],
+        },
+      })
+    )
+    expect(team?.multiOpt.rows.map((r) => [r.id, r.critMode])).toEqual([
+      ['old', undefined],
+      ['bad', undefined],
+      ['bad2', undefined],
+      ['crit', 'crit'],
+      ['avg', 'avg'],
+    ])
+    // A default row persists its exact pre-M4a shape: no critMode key.
+    expect(JSON.stringify(team?.multiOpt.rows[0])).not.toContain('critMode')
+    expect(team?.conditionals).toEqual([conditional])
+  })
 })

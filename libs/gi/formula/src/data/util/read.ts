@@ -52,6 +52,9 @@ export const fixedTags = {
   // does not pin it keeps the old behaviour. `none` needs its own value
   // because `tagVal` cannot tell an explicit '' from unset.
   rxn: ['none', ...allAmplifyingReactionKeys, ...allCatalyzeReactionKeys],
+  // M4a per-row crit mode (see data/common/critMode.ts): unset = the team
+  // crit mode, so every read that does not pin it keeps the old behaviour.
+  crit: ['avg', 'crit', 'nonCrit'],
 } as const
 export type Tag = BaseTag<Sheet, Src, Dst, EntryType>
 

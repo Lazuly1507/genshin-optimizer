@@ -210,5 +210,7 @@
   "commandAddMultiOptRowHint": "Multi-Opt đang bật: chọn một công thức để thêm dòng mới (trọng số 1, Theo đội). Mục tiêu đơn không bị sửa.",
   "multiOptReaction": "Phản ứng",
   "multiOptReactionTip": "Phản ứng của riêng dòng này. Theo đội: dùng phản ứng khuếch đại/tăng cường đã chọn cho đội. Không có: dòng này không phản ứng. Chọn một phản ứng cụ thể thì chỉ phản ứng đó được tính, và chỉ khi nguyên tố của đòn đánh hợp lệ (vd. Bốc Hơi cho Hỏa/Thủy). Các dòng khác và bảng chỉ số không đổi.",
+  "multiOptCritMode": "Bạo kích",
+  "multiOptCritModeTip": "Chế độ bạo kích của riêng dòng này. Theo đội: dùng chế độ đã chọn cho đội. Chọn một chế độ cụ thể thì dòng này tính theo chế độ đó (trung bình / bạo kích / không bạo kích), kể cả đòn Nguyệt/Tinh trực tiếp. Các dòng khác và bảng chỉ số không đổi.",
   "buildsStale": "Cấu hình đã thay đổi kể từ lần tạo build này, nên các build dưới đây có thể không còn khớp. Hãy tạo lại để cập nhật — build cũ vẫn được giữ nguyên."
 }

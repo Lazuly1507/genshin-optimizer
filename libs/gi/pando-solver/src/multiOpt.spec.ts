@@ -37,7 +37,11 @@ import { createSolverConfig } from './index'
 const srcs = ['0', '1', '2', '3'] as const
 const party = ['Xiangling', 'Bennett', 'Yelan', 'Ganyu'] as const
 const weapons = { 0: 'FavoniusLance', 1: 'FavoniusSword' } as const
-function buildCalc(activeMember: (typeof srcs)[number] = '1', bennettQ = true) {
+function buildCalc(
+  activeMember: (typeof srcs)[number] = '1',
+  bennettQ = true,
+  amp = ''
+) {
   return genshinCalculatorWithEntries([
     ...teamData(srcs),
     ...party.flatMap((key, i) =>
@@ -67,7 +71,7 @@ function buildCalc(activeMember: (typeof srcs)[number] = '1', bennettQ = true) {
     enemyDebuff.common.preRes.add(0.1),
     enemyDebuff.common.defRed_.add(0),
     enemyDebuff.common.defIgn.add(0),
-    enemyDebuff.reaction.amp.add(''),
+    enemyDebuff.reaction.amp.add(amp),
     enemyDebuff.reaction.cata.add(''),
     ownBuff.common.critMode.add('avg'),
     ...pandoContextEntries({
@@ -418,5 +422,50 @@ describe('M2.5c tri-state golden (team / onField / offField=preset5)', () => {
       // Several frames: MIN ATK filter is the team context bit for bit.
       expect(vals[1]).toBe(one(active, 'team', c).vals[1])
     }
+  })
+})
+
+describe('M4a field context x reaction, numeric oracle', () => {
+  test('onField Vaporize eats Bennett Q; team/on/off mixed in one compile', () => {
+    // Xiangling off-field behind Bennett, team reaction Melt. The oracle
+    // is whole calcs with the TEAM reaction set each way, same candidates.
+    const melt = buildCalc('1', true, 'melt')
+    const vape = buildCalc('1', true, 'vaporize')
+    const none = buildCalc('1', true, '')
+    const plain = (
+      field: 'team' | 'onField' | 'offField',
+      calcArg: typeof melt,
+      weight = 1
+    ) => values(enabled([row(burst, weight, field)]).frames, calcArg)[0]!
+    const onVape = enabled([
+      { ...row(burst, 1, 'onField'), reaction: 'vaporize' as const },
+    ])
+    // Not just finite: the forced vaporized row is digit-for-digit the
+    // onField row of a team-Vaporize calc, Bennett Q included, and
+    // strictly above both the team-context vaporized hit and the forced
+    // unreacted hit.
+    expect(values(onVape.frames, melt)[0]).toBeCloseTo(
+      plain('onField', vape),
+      6
+    )
+    expect(plain('onField', vape)).toBeGreaterThan(plain('team', vape))
+    expect(plain('onField', vape)).toBeGreaterThan(plain('onField', none))
+    // All three contexts, three reaction choices, one compile.
+    const mixed = enabled([
+      { ...row(burst, 2, 'onField'), reaction: 'vaporize' as const },
+      { ...row(burst, 1, 'offField'), reaction: 'none' as const },
+      row(skill, 3, 'team'), // inherits team Melt
+    ])
+    expect(mixed.frames.map((f) => [f.preset, f.tag['rxn']])).toEqual([
+      ['preset1', 'vaporize'],
+      ['preset5', 'none'],
+      [undefined, undefined],
+    ])
+    expect(values(mixed.frames, melt)[0]).toBeCloseTo(
+      plain('onField', vape, 2) +
+        plain('offField', none, 1) +
+        values(enabled([row(skill, 3, 'team')]).frames, melt)[0]!,
+      6
+    )
   })
 })

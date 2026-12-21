@@ -110,13 +110,15 @@ export function optConfigSignature({
         enabled: multiOpt.enabled,
         // Row id and order are UI identity, not the objective.
         rows: sortedSet(
-          multiOpt.rows.map(({ ref, weight, field, reaction }) => ({
+          multiOpt.rows.map(({ ref, weight, field, reaction, critMode }) => ({
             ref,
             weight,
             field,
             // `team` omitted: a pre-M4a stored signature stays valid
             // until a row actually overrides its reaction.
             ...(reaction && reaction !== 'team' ? { reaction } : {}),
+            // Absent = team crit mode, omitted for the same reason.
+            ...(critMode ? { critMode } : {}),
           }))
         ),
       },

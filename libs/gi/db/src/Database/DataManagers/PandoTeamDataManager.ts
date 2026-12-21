@@ -183,6 +183,9 @@ export type PandoMultiOptRow = {
   weight: number
   field: PandoMultiOptField
   reaction: PandoMultiOptReaction
+  /** M4a per-row crit mode; absent = the team crit mode. Optional, not a
+   * `'team'` string, so a default row persists exactly its pre-M4a shape. */
+  critMode?: PandoCritModeKey
 }
 export type PandoMultiOpt = { enabled: boolean; rows: PandoMultiOptRow[] }
 export const pandoMultiOptDefault: PandoMultiOpt = { enabled: false, rows: [] }
@@ -211,6 +214,9 @@ const multiOptRowSchema = z
     // Pre-M4a saves have no reaction: `.catch('team')` also covers a
     // malformed one, so that row alone inherits the team reaction.
     reaction: z.enum(pandoMultiOptReactions).catch('team'),
+    // Absent (pre-M4a / default row) or malformed: that row alone
+    // inherits the team crit mode.
+    critMode: z.enum(pandoCritModeKeys).optional().catch(undefined),
   })
   .optional()
   .catch(undefined)
@@ -258,6 +264,7 @@ function persistMultiOpt(raw: {
           weight: row.weight,
           field: persistMultiOptField(row),
           reaction: row.reaction,
+          ...(row.critMode ? { critMode: row.critMode } : {}),
         },
       ]
     }),
