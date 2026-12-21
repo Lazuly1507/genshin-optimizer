@@ -1,7 +1,7 @@
 import {
   CharacterContext,
-  useDatabase,
   usePandoTeam,
+  usePandoTeamWriter,
 } from '@genshin-optimizer/gi/db-ui'
 import { useCallback, useContext, useMemo } from 'react'
 import type { TalentSheetElementKey } from '../char/consts'
@@ -13,7 +13,7 @@ export type OptFieldSectionKey = TalentSheetElementKey | OptPanelSectionKey
 /** Collapsed opt field sections for the current character, persisted in pandoTeam. */
 export function useOptCategoryCollapse() {
   const { character } = useContext(CharacterContext)
-  const database = useDatabase()
+  const writer = usePandoTeamWriter(character.key)
   const pandoTeam = usePandoTeam(character.key)
 
   const collapsedSet = useMemo(
@@ -33,11 +33,9 @@ export function useOptCategoryCollapse() {
       const next = collapsedSet.has(section)
         ? current.filter((c) => c !== section)
         : [...current, section]
-      database.pandoTeams.set(character.key, {
-        collapsedOptCategories: next,
-      })
+      writer.set({ collapsedOptCategories: next })
     },
-    [character, collapsedSet, database.pandoTeams, pandoTeam]
+    [character, collapsedSet, pandoTeam, writer]
   )
 
   return useMemo(() => {

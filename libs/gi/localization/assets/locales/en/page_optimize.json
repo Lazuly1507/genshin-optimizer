@@ -212,5 +212,19 @@
   "multiOptReactionTip": "This row's own reaction. Team: the amplifying/catalyze reactions chosen for the team. None: this row does not react. A named reaction applies exactly that one, and only when the hit's element allows it (e.g. Vaporize for Pyro/Hydro). Other rows and the stats table are unchanged.",
   "multiOptCritMode": "Crit mode",
   "multiOptCritModeTip": "This row's own crit mode. Team: the mode chosen for the team. A named mode computes this row that way (average / crit / non-crit), direct Lunar/Stellar hits included. Other rows and the stats table are unchanged.",
-  "buildsStale": "The configuration has changed since these builds were generated, so they may no longer match. Generate again to update them — the old builds are kept as they are."
+  "buildsStale": "The configuration has changed since these builds were generated, so they may no longer match. Generate again to update them — the old builds are kept as they are.",
+  "teamSetup": "Team Setup",
+  "teamNew": "New team",
+  "teamDuplicate": "Duplicate",
+  "teamDelete": "Delete team",
+  "teamName": "Team name",
+  "teamUnnamed": "Unnamed team",
+  "teamDeleteBody": "Delete this team? Characters, weapons and artifacts are kept; only the team setup and its per-member optimization configs are lost.",
+  "teamSlot": "Slot {{n}}",
+  "teamSlotEmpty": "Empty",
+  "teamAddCharacter": "Pick a character",
+  "teamMoveLeft": "Move left",
+  "teamMoveRight": "Move right",
+  "teamGearNote": "Gear is shared: weapons and artifacts come from the character inventory, a team has no loadout of its own — changing gear on a character tab applies to every team.",
+  "teamEmptyHint": "This team has no characters yet. Pick a character for each slot below."
 }

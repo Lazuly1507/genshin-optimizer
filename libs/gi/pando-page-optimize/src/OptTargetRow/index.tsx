@@ -1,6 +1,6 @@
 import {
   CharacterContext,
-  useDatabase,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import { useResolvedOptTarget } from '@genshin-optimizer/gi/formula-ui'
@@ -16,9 +16,9 @@ import { OptSelector } from './OptSelector'
 
 export function OptTargetRow() {
   const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
   const team = useRequiredPandoTeam()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const { ref: singleRef } = useResolvedOptTarget()
   const { enabled, rows } = team.multiOpt
   return (
@@ -46,7 +46,7 @@ export function OptTargetRow() {
               data-testid="multiOptToggle"
               selected={enabled}
               onChange={() =>
-                database.pandoTeams.setMultiOpt(character.key, {
+                writer.setMultiOpt({
                   enabled: !enabled,
                   // First enable seeds the current single target, so the
                   // objective does not change under the user; stored rows

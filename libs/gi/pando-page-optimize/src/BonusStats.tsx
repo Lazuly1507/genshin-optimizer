@@ -3,7 +3,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type { PandoBonusStatKey, PandoTeam } from '@genshin-optimizer/gi/db'
 import { pandoBonusStatKeys } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { usePandoTeamWriter } from '@genshin-optimizer/gi/db-ui'
 import { pandoCardSx } from '@genshin-optimizer/gi/formula-ui'
 import {
   Box,
@@ -28,7 +28,7 @@ export function BonusStatsSection({
   pandoTeam: PandoTeam
 }) {
   const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
+  const writer = usePandoTeamWriter(characterKey)
   const { bonusStats } = pandoTeam
   const label = (key: PandoBonusStatKey) => {
     const ele = allElementWithPhyKeys.find((e) => key === `${e}_dmg_`)
@@ -55,20 +55,12 @@ export function BonusStatsSection({
                   slotProps={{
                     htmlInput: { step: 1, sx: { width: '8em' } },
                   }}
-                  onChange={(v) =>
-                    database.pandoTeams.setBonusStat(characterKey, key, v)
-                  }
+                  onChange={(v) => writer.setBonusStat(key, v)}
                 />
                 <Button
                   size="small"
                   aria-label={`${t('bonusRemove')} ${label(key)}`}
-                  onClick={() =>
-                    database.pandoTeams.setBonusStat(
-                      characterKey,
-                      key,
-                      undefined
-                    )
-                  }
+                  onClick={() => writer.setBonusStat(key, undefined)}
                 >
                   {t('bonusRemove')}
                 </Button>
@@ -82,11 +74,7 @@ export function BonusStatsSection({
               label={t('bonusAdd')}
               value=""
               onChange={(e) =>
-                database.pandoTeams.setBonusStat(
-                  characterKey,
-                  e.target.value as PandoBonusStatKey,
-                  0
-                )
+                writer.setBonusStat(e.target.value as PandoBonusStatKey, 0)
               }
               sx={{ minWidth: '14em', alignSelf: 'flex-start' }}
             >

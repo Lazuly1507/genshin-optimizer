@@ -31,7 +31,17 @@ describe('PandoTeamDataManager teammates', () => {
       'Nahida',
       '',
     ])
-    expect(database.pandoTeams.get('Noelle')?.conditionals).toEqual([])
+    // Step 2: moving a member to another slot keeps their ticks, remapped
+    // to the new slot — only clearing them (below) drops the ticks.
+    expect(database.pandoTeams.get('Noelle')?.conditionals).toEqual([
+      {
+        sheet: 'Nahida',
+        src: '2',
+        dst: null,
+        condKey: 'partyInBurst',
+        condValue: 1,
+      },
+    ])
 
     database.pandoTeams.setTeammate('Noelle', 1, '')
     const team = database.pandoTeams.get('Noelle')

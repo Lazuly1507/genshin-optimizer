@@ -1,8 +1,8 @@
 import { ModalWrapper } from '@genshin-optimizer/common/ui'
 import {
   CharacterContext,
-  useDatabase,
   usePandoTeam,
+  usePandoTeamWriter,
 } from '@genshin-optimizer/gi/db-ui'
 import type { FormulaRef } from '@genshin-optimizer/gi/formula'
 import { sameFormula } from '@genshin-optimizer/gi/formula'
@@ -36,8 +36,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CritModeSelector } from '../OptTargetRow/CritModeSelector'
-import { commandTargetAction } from '../OptTargetRow/multiOptRow'
 import { DimensionSelector } from '../OptTargetRow/DimensionSelector'
+import { commandTargetAction } from '../OptTargetRow/multiOptRow'
 import { OptTargetFieldMenuItem } from '../OptTargetRow/OptTargetFieldMenuItem'
 import {
   commandSearchInputProps,
@@ -65,7 +65,7 @@ export function OptTargetCommandDialog({
   const { t } = useTranslation('page_optimize')
   const { character } = useContext(CharacterContext)
   const characterKey = character?.key
-  const database = useDatabase()
+  const writer = usePandoTeamWriter(characterKey)
   const calc = useGiCalcContext()
   const { ref: currentRef, tag } = useResolvedOptTarget()
   const team = usePandoTeam(characterKey)
@@ -119,9 +119,8 @@ export function OptTargetCommandDialog({
   // Ctrl+K itself still switches character -- this dialog is Ctrl+Shift+K.
   const onSelectRef = (formulaRef: FormulaRef) => {
     const action = commandTargetAction(multiOpt, formulaRef)
-    if (action.kind === 'addRow')
-      database.pandoTeams.setMultiOpt(characterKey, action.multiOpt)
-    else database.pandoTeams.set(characterKey, { ref: action.ref })
+    if (action.kind === 'addRow') writer.setMultiOpt(action.multiOpt)
+    else writer.set({ ref: action.ref })
     onClose()
   }
 

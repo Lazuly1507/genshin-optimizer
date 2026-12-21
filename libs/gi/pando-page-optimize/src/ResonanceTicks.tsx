@@ -1,7 +1,7 @@
 import type { CharacterKey, ElementKey } from '@genshin-optimizer/gi/consts'
 import {
   CharacterContext,
-  useDatabase,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import type { ResonanceTicks } from '@genshin-optimizer/gi/formula'
@@ -127,16 +127,14 @@ export function ResonanceTicksView({
  * both the stat display and the optimizer consume.
  */
 export function ResonanceTicksSection() {
-  const database = useDatabase()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const pandoTeam = useRequiredPandoTeam()
   return (
     <ResonanceTicksView
       party={[character.key, ...pandoTeam.teammates]}
       ticks={pandoTeam}
-      onToggle={(key, on) =>
-        database.pandoTeams.set(character.key, { [key]: on })
-      }
+      onToggle={(key, on) => writer.set({ [key]: on })}
     />
   )
 }

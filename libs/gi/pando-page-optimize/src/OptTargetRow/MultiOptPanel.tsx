@@ -13,7 +13,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
-  useDatabase,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import type { FormulaRef } from '@genshin-optimizer/gi/formula'
@@ -177,16 +177,16 @@ function WeightField({
  */
 export function MultiOptPanel() {
   const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
   const team = useRequiredPandoTeam()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const { ref: singleRef } = useResolvedOptTarget()
   const { derivation, rows: preview, total } = useEquippedOptTargetRows()
   const dimLabel = useDimLabel()
   const { rows } = team.multiOpt
   const alreadyOnField = pandoTeamAlreadyOnField(team)
   const setRows = (next: PandoMultiOptRow[]) =>
-    database.pandoTeams.setMultiOpt(character.key, {
+    writer.setMultiOpt({
       enabled: true,
       rows: next,
     })

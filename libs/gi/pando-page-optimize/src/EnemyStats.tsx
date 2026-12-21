@@ -10,7 +10,7 @@ import {
   pandoEnemyResDefault,
   pandoEnemyResImmunity,
 } from '@genshin-optimizer/gi/db'
-import { useDatabase } from '@genshin-optimizer/gi/db-ui'
+import { usePandoTeamWriter } from '@genshin-optimizer/gi/db-ui'
 import { pandoCardSx } from '@genshin-optimizer/gi/formula-ui'
 import {
   Box,
@@ -27,17 +27,30 @@ import { useTranslation } from 'react-i18next'
  * `EnemyEditor`. Rounded so 0.29 does not render as 28.999999999999996. */
 const toPercent = (fraction: number) => Math.round(fraction * 10000) / 100
 
+/** The two writes this section makes; the team setup tab passes a
+ * team-level writer, a character tab uses its projection writer. */
+export type EnemyStatsWriter = Pick<
+  ReturnType<typeof usePandoTeamWriter>,
+  'set' | 'setEnemyRes'
+>
+
 export function EnemyStatsSection({
   characterKey,
   pandoTeam,
+  writer: writerProp,
+  showReactions = true,
 }: {
   characterKey: CharacterKey
   pandoTeam: PandoTeam
+  writer?: EnemyStatsWriter
+  /** Amp/catalyze belong to one member's config, not the team, so the
+   * team setup tab hides them (they stay on every character tab). */
+  showReactions?: boolean
 }) {
   const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
-  const set = (patch: Partial<PandoTeam>) =>
-    database.pandoTeams.set(characterKey, patch)
+  const ownWriter = usePandoTeamWriter(characterKey)
+  const writer = writerProp ?? ownWriter
+  const set = (patch: Partial<PandoTeam>) => writer.set(patch)
 
   return (
     <CardThemed bgt="light" sx={pandoCardSx}>
@@ -105,13 +118,7 @@ export function EnemyStatsSection({
                           sx: { width: '6em' },
                         },
                       }}
-                      onChange={(v) =>
-                        database.pandoTeams.setEnemyRes(
-                          characterKey,
-                          ele,
-                          v / 100
-                        )
-                      }
+                      onChange={(v) => writer.setEnemyRes(ele, v / 100)}
                     />
                   )}
                   <Button
@@ -119,8 +126,7 @@ export function EnemyStatsSection({
                     variant={immune ? 'contained' : 'text'}
                     aria-pressed={immune}
                     onClick={() =>
-                      database.pandoTeams.setEnemyRes(
-                        characterKey,
+                      writer.setEnemyRes(
                         ele,
                         immune ? pandoEnemyResDefault : pandoEnemyResImmunity
                       )
@@ -135,40 +141,44 @@ export function EnemyStatsSection({
           <Typography variant="caption">{t('enemyResNote')}</Typography>
           {/* 14em: 10em clipped the vi floating label to
               "Phản ứng khuếc..." (M1.6b). */}
-          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-            <TextField
-              select
-              size="small"
-              label={t('enemyAmp')}
-              value={pandoTeam.amp}
-              onChange={(e) => set({ amp: e.target.value as PandoTeam['amp'] })}
-              sx={{ flex: '1 1 14em', minWidth: '14em' }}
-            >
-              <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
-              {allAmplifyingReactionKeys.map((k) => (
-                <MenuItem key={k} value={k}>
-                  {t(`reaction_${k}`)}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              select
-              size="small"
-              label={t('enemyCatalyze')}
-              value={pandoTeam.cata}
-              onChange={(e) =>
-                set({ cata: e.target.value as PandoTeam['cata'] })
-              }
-              sx={{ flex: '1 1 14em', minWidth: '14em' }}
-            >
-              <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
-              {allCatalyzeReactionKeys.map((k) => (
-                <MenuItem key={k} value={k}>
-                  {t(`reaction_${k}`)}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Box>
+          {showReactions && (
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <TextField
+                select
+                size="small"
+                label={t('enemyAmp')}
+                value={pandoTeam.amp}
+                onChange={(e) =>
+                  set({ amp: e.target.value as PandoTeam['amp'] })
+                }
+                sx={{ flex: '1 1 14em', minWidth: '14em' }}
+              >
+                <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
+                {allAmplifyingReactionKeys.map((k) => (
+                  <MenuItem key={k} value={k}>
+                    {t(`reaction_${k}`)}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                size="small"
+                label={t('enemyCatalyze')}
+                value={pandoTeam.cata}
+                onChange={(e) =>
+                  set({ cata: e.target.value as PandoTeam['cata'] })
+                }
+                sx={{ flex: '1 1 14em', minWidth: '14em' }}
+              >
+                <MenuItem value="">{t('enemyReactionNone')}</MenuItem>
+                {allCatalyzeReactionKeys.map((k) => (
+                  <MenuItem key={k} value={k}>
+                    {t(`reaction_${k}`)}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Box>
+          )}
         </Stack>
       </CardContent>
     </CardThemed>

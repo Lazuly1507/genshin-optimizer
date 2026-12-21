@@ -1,4 +1,5 @@
 export * from './CharacterContext'
 export * from './DatabaseContext'
 export * from './PandoOptConfigWrapper'
+export * from './PandoTeamProjectionContext'
 export * from './TeamCharacterContext'

@@ -69,9 +69,10 @@ import type {
   PandoTeamConditional,
   PandoTeamMemberConfig,
   PandoTeamMembers,
-  PandoTeamRecord,
   PandoTeammateMember,
   PandoTeammates,
+  PandoTeamProjection,
+  PandoTeamRecord,
 } from './PandoTeamDataManager'
 import {
   initialPandoTeam,
@@ -88,6 +89,7 @@ import {
   pandoPrimaryTeamId,
   pandoTeammateMembers,
   pandoTeamSrcKeys,
+  projectTeamForMember,
 } from './PandoTeamDataManager'
 import type { TeamCharacter } from './TeamCharacterDataManager'
 import type {
@@ -146,9 +148,10 @@ export type {
   PandoTeamConditional,
   PandoTeamMemberConfig,
   PandoTeamMembers,
-  PandoTeamRecord,
   PandoTeammateMember,
   PandoTeammates,
+  PandoTeamProjection,
+  PandoTeamRecord,
   StatFilterSetting,
   StatFilters,
   Team,
@@ -188,6 +191,7 @@ export {
   pandoStatFilterStatQtKeys,
   pandoTeammateMembers,
   pandoTeamSrcKeys,
+  projectTeamForMember,
   reconcileArtifactEditorDraft,
   toBuildTc,
   validateArtifact,

@@ -23,6 +23,12 @@ const createDbMetaSchema = (defaultName: string) =>
       .string()
       .optional()
       .transform((k) => (k && isCharacterKey(k) ? k : undefined)),
+    // Last team open in /optimize (team-UI step 2). A hint only: the page
+    // re-resolves it against the URL character and the teams that still
+    // exist, so a stale/deleted id or an old save without it is harmless.
+    // The setup tab itself lives in the URL query, not here, so a link
+    // from /characters always lands on that character's tab.
+    optTeamId: z.string().optional().catch(undefined),
   })
 
 // Type derived from schema

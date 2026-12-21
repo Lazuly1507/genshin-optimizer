@@ -1,7 +1,7 @@
 import { valueString } from '@genshin-optimizer/common/util'
 import {
   CharacterContext,
-  useDatabase,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -73,18 +73,16 @@ export function ForceOnFieldToggleView({
  * the same context the solver objective uses, so toggling moves it immediately.
  */
 export function ForceOnFieldToggle() {
-  const database = useDatabase()
   const pandoTeam = useRequiredPandoTeam()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const value = useEquippedOptTargetValue()
   return (
     <ForceOnFieldToggleView
       on={pandoTeam.forceOnField}
       alreadyOnField={pandoTeamAlreadyOnField(pandoTeam)}
       value={value}
-      onToggle={(forceOnField) =>
-        database.pandoTeams.set(character.key, { forceOnField })
-      }
+      onToggle={(forceOnField) => writer.set({ forceOnField })}
     />
   )
 }

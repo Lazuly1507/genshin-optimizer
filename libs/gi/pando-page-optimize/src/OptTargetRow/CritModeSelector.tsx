@@ -3,7 +3,7 @@ import type { PandoCritModeKey } from '@genshin-optimizer/gi/db'
 import { pandoCritModeKeys } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
-  useDatabase,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import { Box, MenuItem } from '@mui/material'
@@ -19,9 +19,9 @@ function critModeLabel(
 
 export function CritModeSelector() {
   const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
   const pandoTeam = useRequiredPandoTeam()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const { critMode } = pandoTeam
   return (
     <DropdownButton
@@ -37,9 +37,7 @@ export function CritModeSelector() {
           key={k}
           selected={critMode === k}
           disabled={critMode === k}
-          onClick={() =>
-            database.pandoTeams.set(character.key, { critMode: k })
-          }
+          onClick={() => writer.set({ critMode: k })}
         >
           {critModeLabel(t, k)}
         </MenuItem>

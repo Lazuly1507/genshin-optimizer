@@ -664,6 +664,109 @@ function projectTeam(record: PandoTeamRecord): PandoTeam {
   }
 }
 
+export type PandoTeamProjection = {
+  /** Flat `PandoTeam` with the active member at calc `src '0'`. */
+  team: PandoTeam
+  /** Projected slot order (`members[0]` is the active character). */
+  members: PandoTeamMembers
+  canonToProj: Record<PandoMember, PandoMember>
+  projToCanon: Record<PandoMember, PandoMember>
+}
+
+const isPandoMember = (s: string): s is PandoMember =>
+  (pandoMembers as readonly string[]).includes(s)
+
+/** Translate one conditional's slot references. `dst: null` (untargeted)
+ * and references that are not member slots pass through untouched, so the
+ * round trip is lossless even for stale/malformed entries the calc drops. */
+function translateConditional(
+  c: PandoTeamConditional,
+  map: Record<PandoMember, PandoMember>
+): PandoTeamConditional {
+  return {
+    ...c,
+    src: isPandoMember(c.src) ? map[c.src] : c.src,
+    dst: c.dst !== null && isPandoMember(c.dst) ? map[c.dst] : c.dst,
+  }
+}
+
+/**
+ * Project a team for one member (team-UI step 2): the active member
+ * becomes calc `src '0'` and the whole existing `/optimize` (calc,
+ * solver config, signature, preview) runs on the flat result unchanged.
+ *
+ * The mapping is the transposition of the active slot with slot `0`,
+ * every other slot keeping its place — a total bijection on `'0'..'3'`,
+ * empty slots included. That choice is deliberate over compacting the
+ * remaining members into `'1'..'3'`: projecting slot `0` is the identity
+ * (a pre-step-2 primary team keeps its exact calc and opt signature, no
+ * false stale banner even with an empty middle slot), an empty middle
+ * slot stays where the calc already handles it, and every projected slot
+ * has exactly one canonical slot to write back to. Deterministic either
+ * way; e.g. Hu Tao `0` on-field, Yelan `1`: Yelan's tab has Hu Tao at
+ * projected `'1'` and `activeMember '1'` — the on-field character does
+ * not change just because another tab is open.
+ *
+ * `conditionals` are stored by slot (`src`, and `dst` for targeted
+ * ticks), so both are translated; writes go through the inverse mapping
+ * (`updateProjectedTeam` & friends), never by guessing a character.
+ * Member config is the active member's own (`memberConfigs[active]`,
+ * defaults if they were never optimized); enemy, beta gate and resonance
+ * ticks are the team's. `undefined` if the character is not a member.
+ */
+export function projectTeamForMember(
+  record: PandoTeamRecord,
+  activeCharKey: CharacterKey
+): PandoTeamProjection | undefined {
+  const slot = record.members.indexOf(activeCharKey)
+  if (slot < 0) return undefined
+  const active = String(slot) as PandoMember
+  const swap = (m: PandoMember): PandoMember =>
+    m === '0' ? active : m === active ? '0' : m
+  const canonToProj = Object.fromEntries(
+    pandoMembers.map((m) => [m, swap(m)])
+  ) as Record<PandoMember, PandoMember>
+  // A transposition is its own inverse; keep both names so call sites say
+  // which direction they mean instead of relying on that fact.
+  const projToCanon = { ...canonToProj }
+  const members = pandoMembers.map(
+    (proj) => record.members[Number(projToCanon[proj])] ?? ''
+  ) as PandoTeamMembers
+  const config = record.memberConfigs[activeCharKey] ?? defaultMemberConfig()
+  const { onField } = record
+  return {
+    members,
+    canonToProj,
+    projToCanon,
+    team: {
+      // Explicit team fields, not a rest spread: callers pass the cached
+      // object, whose `id` and flat primary shim must not leak into a
+      // member's projection (the calc and signature would ignore them,
+      // but two identical teams must project identically).
+      enemyLvl: record.enemyLvl,
+      enemyRes: record.enemyRes,
+      enemyDefRed_: record.enemyDefRed_,
+      enemyDefIgn: record.enemyDefIgn,
+      beta7350: record.beta7350,
+      enemyFrozen: record.enemyFrozen,
+      hasShield: record.hasShield,
+      geoResShred: record.geoResShred,
+      nearbyDendro1: record.nearbyDendro1,
+      nearbyDendro2: record.nearbyDendro2,
+      ...config,
+      conditionals: record.conditionals.map((c) =>
+        translateConditional(c, canonToProj)
+      ),
+      teammates: [members[1], members[2], members[3]],
+      // `persistOnField` already repairs stored records; a hand-built
+      // record whose on-field slot is empty falls back to the active tab.
+      activeMember: record.members[Number(onField)]
+        ? canonToProj[onField]
+        : '0',
+    },
+  }
+}
+
 /** Apply a record patch, a flat shim patch, or a whole imported object
  * (either shape) onto a record, then let `persistRecord` re-validate the
  * result. Team/record fields replace directly; `teammates`/`activeMember`
@@ -888,9 +991,19 @@ export class PandoTeamDataManager extends DataManager<
         ? (valueOrFunc(existing as PandoTeamCached) ?? {})
         : valueOrFunc
     if (value === false) return false
+    // A demoted primary team (step 2: its slot `0` was edited) keeps the
+    // deterministic id, so a fresh primary for that character must not
+    // land on it and overwrite the team the user still has.
+    const primaryId = isPandoTeamCharacterKey(key)
+      ? pandoPrimaryTeamId(key)
+      : undefined
     const teamId =
       existing?.id ??
-      (isPandoTeamCharacterKey(key) ? pandoPrimaryTeamId(key) : key)
+      (primaryId
+        ? this.data[primaryId]
+          ? this.generateKey()
+          : primaryId
+        : key)
     const base = existing
       ? (this.deCache(existing) as unknown as PandoTeamRecord)
       : initialRecord(isPandoTeamCharacterKey(key) ? key : '')
@@ -973,10 +1086,14 @@ export class PandoTeamDataManager extends DataManager<
   teamsContaining(characterKey: CharacterKey): PandoTeamCached[] {
     return this.values.filter((team) => team.members.includes(characterKey))
   }
-  /** Set one of the 4 slots: a character already in another slot moves,
-   * conditionals of every dropped slot go with it, `onField` is repaired.
-   * A primary team's slot `0` is its character and cannot be changed
-   * here. Per-member configs of removed characters are kept, so putting
+  /** Set one of the 4 slots: a character already in another slot moves
+   * (their conditionals and on-field state move with them, `src` and
+   * targeted `dst` alike), conditionals sourced at or targeted at the
+   * dropped occupant go with them, `onField` is repaired. Slot `0` is
+   * editable since step 2; changing a primary team's slot `0` demotes it
+   * (`primaryFor: ''`) instead of silently refusing — that character
+   * gets a fresh primary on demand, never overwriting this team (see
+   * `set`). Per-member configs of removed characters are kept, so putting
    * a character back restores their optimization setup. */
   setTeamMember(
     teamId: string,
@@ -984,25 +1101,231 @@ export class PandoTeamDataManager extends DataManager<
     characterKey: CharacterKey | ''
   ) {
     const team = this.data[teamId]
-    if (!team || (slot === 0 && team.primaryFor)) return
+    if (!team || team.members[slot] === characterKey) return
     const members = [...team.members] as PandoTeamMembers
-    const dropped = new Set<string>()
-    if (characterKey)
-      members.forEach((key, i) => {
-        if (i !== slot && key === characterKey) {
-          members[i] = ''
-          dropped.add(String(i))
-        }
-      })
-    if (members[slot] && members[slot] !== characterKey)
-      dropped.add(String(slot))
+    const oldSlot = characterKey ? members.indexOf(characterKey) : -1
+    if (oldSlot >= 0) members[oldSlot] = ''
     members[slot] = characterKey
+    // One slot reference under this edit: the moving character's old slot
+    // becomes the target, the target's old occupant is gone, everything
+    // else (including non-slot strings) is untouched.
+    const mapRef = (s: string): string | undefined =>
+      oldSlot >= 0 && s === String(oldSlot)
+        ? String(slot)
+        : s === String(slot)
+          ? undefined
+          : s
+    const conditionals = team.conditionals.flatMap((c) => {
+      const src = mapRef(c.src)
+      const dst = c.dst === null ? null : mapRef(c.dst)
+      return src === undefined || dst === undefined ? [] : [{ ...c, src, dst }]
+    })
     this.set(teamId, {
       members,
-      conditionals: dropped.size
-        ? team.conditionals.filter((c) => !dropped.has(c.src))
-        : team.conditionals,
-      onField: persistOnField(team.onField, members),
+      conditionals,
+      primaryFor:
+        team.primaryFor && members[0] === team.primaryFor
+          ? team.primaryFor
+          : '',
+      onField: persistOnField(
+        oldSlot >= 0 && team.onField === String(oldSlot)
+          ? String(slot)
+          : team.onField,
+        members
+      ),
+    })
+  }
+  /** Swap two canonical slots: members, every conditional `src`/`dst`
+   * reference and `onField` swap together, so nobody's ticks change
+   * owner. Demotes a primary team whose character leaves slot `0`. */
+  swapTeamMembers(teamId: string, a: 0 | 1 | 2 | 3, b: 0 | 1 | 2 | 3) {
+    const team = this.data[teamId]
+    if (!team || a === b) return
+    const members = [...team.members] as PandoTeamMembers
+    ;[members[a], members[b]] = [members[b]!, members[a]!]
+    const map = Object.fromEntries(
+      pandoMembers.map((m) => [
+        m,
+        m === String(a) ? String(b) : m === String(b) ? String(a) : m,
+      ])
+    ) as Record<PandoMember, PandoMember>
+    this.set(teamId, {
+      members,
+      conditionals: team.conditionals.map((c) => translateConditional(c, map)),
+      primaryFor:
+        team.primaryFor && members[0] === team.primaryFor
+          ? team.primaryFor
+          : '',
+      onField: persistOnField(map[team.onField], members),
+    })
+  }
+
+  // ---- Projected writes (step 2 character tabs) ----
+  // The character tab edits the flat projection; these are the only way
+  // back, so a tick or a config field can never land on the wrong member
+  // or on the character's primary team instead of the open team.
+
+  /** Every optimized member has their own solver config in this team. */
+  ensureTeamMemberOptConfig(teamId: string, characterKey: CharacterKey) {
+    const team = this.data[teamId]
+    if (!team?.members.includes(characterKey)) return
+    const config = team.memberConfigs[characterKey]
+    if (
+      config?.optConfigId &&
+      this.database.pandoOptConfigs.get(config.optConfigId)
+    )
+      return
+    this.set(teamId, {
+      memberConfigs: {
+        ...team.memberConfigs,
+        [characterKey]: {
+          ...(config ?? defaultMemberConfig()),
+          optConfigId: this.database.pandoOptConfigs.new(),
+        },
+      },
+    })
+  }
+  /** Apply a flat projected patch: team fields replace directly,
+   * `conditionals`/`activeMember`/`teammates` translate back through the
+   * inverse mapping, member fields merge into the active member's config
+   * only. `false` if the character is no longer in the team. */
+  updateProjectedTeam(
+    teamId: string,
+    activeCharKey: CharacterKey,
+    patch: Partial<PandoTeam>
+  ): boolean {
+    const team = this.data[teamId]
+    const projection = team && projectTeamForMember(team, activeCharKey)
+    if (!team || !projection) return false
+    const { canonToProj, projToCanon } = projection
+    const record: Record<string, unknown> = {}
+    for (const key of [
+      'enemyLvl',
+      'enemyRes',
+      'enemyDefRed_',
+      'enemyDefIgn',
+      'beta7350',
+      'enemyFrozen',
+      'hasShield',
+      'geoResShred',
+      'nearbyDendro1',
+      'nearbyDendro2',
+    ] as const)
+      if (key in patch) record[key] = patch[key]
+    if (patch.conditionals)
+      record['conditionals'] = patch.conditionals.map((c) =>
+        translateConditional(c, projToCanon)
+      )
+    if (patch.activeMember && projection.members[Number(patch.activeMember)])
+      record['onField'] = projToCanon[patch.activeMember]
+    if (patch.teammates) {
+      const projected = [activeCharKey, ...patch.teammates]
+      const members = pandoMembers.map(
+        (canon) => projected[Number(canonToProj[canon])] ?? ''
+      ) as PandoTeamMembers
+      record['members'] = members
+      if (team.primaryFor && members[0] !== team.primaryFor)
+        record['primaryFor'] = ''
+    }
+    const memberPatch = Object.fromEntries(
+      memberConfigKeys.flatMap((key) =>
+        key in patch ? [[key, patch[key]]] : []
+      )
+    )
+    if (Object.keys(memberPatch).length)
+      record['memberConfigs'] = {
+        ...team.memberConfigs,
+        [activeCharKey]: {
+          ...(team.memberConfigs[activeCharKey] ?? defaultMemberConfig()),
+          ...memberPatch,
+        },
+      }
+    return this.set(teamId, record as Partial<PandoTeamSurface>)
+  }
+  setProjectedConditional(
+    teamId: string,
+    activeCharKey: CharacterKey,
+    sheet: string,
+    condKey: string,
+    src: string,
+    dst: string | null,
+    condValue: number
+  ) {
+    const team = this.data[teamId]
+    const projection = team && projectTeamForMember(team, activeCharKey)
+    if (!team || !projection) return
+    const c = translateConditional(
+      { sheet, src, dst, condKey, condValue },
+      projection.projToCanon
+    )
+    this.writeConditional(teamId, c.sheet, c.condKey, c.src, c.dst, condValue)
+  }
+  /** Projected teammate slot (`0..2` = projected `'1'..'3'`) to its one
+   * canonical slot. Picking the active character clears, like the legacy
+   * `setTeammate`. */
+  setProjectedTeammate(
+    teamId: string,
+    activeCharKey: CharacterKey,
+    slot: 0 | 1 | 2,
+    teammateKey: CharacterKey | ''
+  ) {
+    const team = this.data[teamId]
+    const projection = team && projectTeamForMember(team, activeCharKey)
+    if (!projection) return
+    const canon = projection.projToCanon[String(slot + 1) as PandoMember]
+    this.setTeamMember(
+      teamId,
+      Number(canon) as 0 | 1 | 2 | 3,
+      teammateKey === activeCharKey ? '' : teammateKey
+    )
+  }
+  setProjectedEnemyRes(
+    teamId: string,
+    activeCharKey: CharacterKey,
+    ele: ElementWithPhyKey,
+    value: number
+  ) {
+    const team = this.data[teamId]
+    if (!team) return
+    this.updateProjectedTeam(teamId, activeCharKey, {
+      enemyRes: { ...team.enemyRes, [ele]: value },
+    })
+  }
+  setProjectedBonusStat(
+    teamId: string,
+    activeCharKey: CharacterKey,
+    stat: PandoBonusStatKey,
+    value: number | undefined
+  ) {
+    const team = this.data[teamId]
+    if (!team) return
+    const bonusStats = {
+      ...team.memberConfigs[activeCharKey]?.bonusStats,
+    }
+    if (value === undefined) delete bonusStats[stat]
+    else bonusStats[stat] = value
+    this.updateProjectedTeam(teamId, activeCharKey, { bonusStats })
+  }
+  private writeConditional(
+    teamId: string,
+    sheet: string,
+    condKey: string,
+    src: string,
+    dst: string | null,
+    condValue: number
+  ) {
+    this.set(teamId, (team) => {
+      const next = team.conditionals.filter(
+        (c) =>
+          !(
+            c.sheet === sheet &&
+            c.condKey === condKey &&
+            c.src === src &&
+            c.dst === dst
+          )
+      )
+      if (condValue) next.push({ sheet, src, dst, condKey, condValue })
+      return { conditionals: next }
     })
   }
 
@@ -1045,20 +1368,8 @@ export class PandoTeamDataManager extends DataManager<
     dst: string | null,
     condValue: number
   ) {
-    this.getOrCreate(key)
-    this.set(key, (team) => {
-      const next = team.conditionals.filter(
-        (c) =>
-          !(
-            c.sheet === sheet &&
-            c.condKey === condKey &&
-            c.src === src &&
-            c.dst === dst
-          )
-      )
-      if (condValue) next.push({ sheet, src, dst, condKey, condValue })
-      return { conditionals: next }
-    })
+    const team = this.getOrCreate(key)
+    this.writeConditional(team.id, sheet, condKey, src, dst, condValue)
   }
   setTeammate(
     key: CharacterKey,

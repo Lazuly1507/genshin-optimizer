@@ -212,5 +212,19 @@
   "multiOptReactionTip": "Phản ứng của riêng dòng này. Theo đội: dùng phản ứng khuếch đại/tăng cường đã chọn cho đội. Không có: dòng này không phản ứng. Chọn một phản ứng cụ thể thì chỉ phản ứng đó được tính, và chỉ khi nguyên tố của đòn đánh hợp lệ (vd. Bốc Hơi cho Hỏa/Thủy). Các dòng khác và bảng chỉ số không đổi.",
   "multiOptCritMode": "Bạo kích",
   "multiOptCritModeTip": "Chế độ bạo kích của riêng dòng này. Theo đội: dùng chế độ đã chọn cho đội. Chọn một chế độ cụ thể thì dòng này tính theo chế độ đó (trung bình / bạo kích / không bạo kích), kể cả đòn Nguyệt/Tinh trực tiếp. Các dòng khác và bảng chỉ số không đổi.",
-  "buildsStale": "Cấu hình đã thay đổi kể từ lần tạo build này, nên các build dưới đây có thể không còn khớp. Hãy tạo lại để cập nhật — build cũ vẫn được giữ nguyên."
+  "buildsStale": "Cấu hình đã thay đổi kể từ lần tạo build này, nên các build dưới đây có thể không còn khớp. Hãy tạo lại để cập nhật — build cũ vẫn được giữ nguyên.",
+  "teamSetup": "Thiết Lập Đội",
+  "teamNew": "Đội mới",
+  "teamDuplicate": "Nhân bản",
+  "teamDelete": "Xóa đội",
+  "teamName": "Tên đội",
+  "teamUnnamed": "Đội chưa đặt tên",
+  "teamDeleteBody": "Xóa đội này? Nhân vật, vũ khí và thánh di vật không bị xóa; chỉ mất thiết lập của đội và cấu hình tối ưu riêng trong đội.",
+  "teamSlot": "Vị trí {{n}}",
+  "teamSlotEmpty": "Trống",
+  "teamAddCharacter": "Chọn nhân vật",
+  "teamMoveLeft": "Chuyển sang trái",
+  "teamMoveRight": "Chuyển sang phải",
+  "teamGearNote": "Đồ dùng chung: vũ khí và thánh di vật lấy từ kho nhân vật, đội không có bộ đồ riêng — đổi đồ ở tab nhân vật sẽ áp dụng cho mọi đội.",
+  "teamEmptyHint": "Đội chưa có nhân vật. Chọn nhân vật cho từng vị trí bên dưới."
 }

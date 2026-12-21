@@ -12,6 +12,7 @@ import {
   useCharacter,
   useDatabase,
   useDBMeta,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import { isMember, resolveActiveMember } from '@genshin-optimizer/gi/formula'
@@ -40,6 +41,7 @@ export function TeammatesSection() {
   const { t } = useTranslation('page_optimize')
   const database = useDatabase()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const pandoTeam = useRequiredPandoTeam()
   const [pickingSlot, setPickingSlot] = useState<0 | 1 | 2>()
   const slots = pandoTeammateMembers.map((member, slot) => ({
@@ -67,7 +69,7 @@ export function TeammatesSection() {
           onSelect={(ck) => {
             if (pickingSlot === undefined) return
             database.chars.getWithInitWeapon(ck)
-            database.pandoTeams.setTeammate(character.key, pickingSlot, ck)
+            writer.setTeammate(pickingSlot, ck)
             setPickingSlot(undefined)
           }}
         />
@@ -89,13 +91,7 @@ export function TeammatesSection() {
               member={member}
               teammateKey={teammateKey}
               onPick={() => setPickingSlot(slot as 0 | 1 | 2)}
-              onClear={() =>
-                database.pandoTeams.setTeammate(
-                  character.key,
-                  slot as 0 | 1 | 2,
-                  ''
-                )
-              }
+              onClear={() => writer.setTeammate(slot as 0 | 1 | 2, '')}
             />
           ))}
         </Grid>
@@ -121,8 +117,8 @@ export function TeammatesSection() {
 
 function OnFieldSelector() {
   const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
   const { character } = useContext(CharacterContext)
+  const writer = usePandoTeamWriter(character.key)
   const pandoTeam = useRequiredPandoTeam()
   const { gender } = useDBMeta()
   const activeMember = resolveActiveMember(
@@ -143,7 +139,7 @@ function OnFieldSelector() {
         value={activeMember}
         onChange={(_, value: PandoMember | null) => {
           if (!value) return
-          database.pandoTeams.setActiveMember(character.key, value)
+          writer.setActiveMember(value)
         }}
       >
         {pandoMembers.map((member) => {

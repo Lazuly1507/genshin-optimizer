@@ -6,6 +6,7 @@ import {
   CharacterContext,
   useDatabase,
   useDBMeta,
+  usePandoTeamWriter,
   useRequiredPandoTeam,
 } from '@genshin-optimizer/gi/db-ui'
 import {
@@ -389,6 +390,7 @@ function TeamContextChip({
   const database = useDatabase()
   const { gender } = useDBMeta()
   const pandoTeam = useRequiredPandoTeam()
+  const writer = usePandoTeamWriter(characterKey)
   const [pickingSlot, setPickingSlot] = useState<0 | 1 | 2>()
 
   return (
@@ -484,13 +486,7 @@ function TeamContextChip({
               <IconButton
                 size="small"
                 aria-label={t('removeTeammate')}
-                onClick={() =>
-                  database.pandoTeams.setTeammate(
-                    characterKey,
-                    slot as 0 | 1 | 2,
-                    ''
-                  )
-                }
+                onClick={() => writer.setTeammate(slot as 0 | 1 | 2, '')}
                 sx={{
                   position: 'absolute',
                   top: -4,
@@ -526,7 +522,7 @@ function TeamContextChip({
           onSelect={(ck) => {
             if (pickingSlot === undefined) return
             database.chars.getWithInitWeapon(ck)
-            database.pandoTeams.setTeammate(characterKey, pickingSlot, ck)
+            writer.setTeammate(pickingSlot, ck)
             setPickingSlot(undefined)
           }}
         />

@@ -212,5 +212,19 @@
   "multiOptReactionTip": "此行自身的反应。按队伍：使用队伍所选的增幅/激化反应。无：此行不触发反应。选择具体反应时仅计算该反应，且仅当该次攻击的元素允许时生效（例如火/水触发蒸发）。其他行与属性表不变。",
   "multiOptCritMode": "暴击模式",
   "multiOptCritModeTip": "此行自身的暴击模式。按队伍：使用队伍所选模式。选择具体模式时此行按该模式计算（平均/暴击/非暴击），包括月曜/星辉直伤。其他行与属性表不变。",
-  "buildsStale": "自生成这些配装以来配置已发生变化，它们可能不再匹配。重新生成即可更新——旧配装会原样保留。"
+  "buildsStale": "自生成这些配装以来配置已发生变化，它们可能不再匹配。重新生成即可更新——旧配装会原样保留。",
+  "teamSetup": "队伍设置",
+  "teamNew": "新建队伍",
+  "teamDuplicate": "复制",
+  "teamDelete": "删除队伍",
+  "teamName": "队伍名称",
+  "teamUnnamed": "未命名队伍",
+  "teamDeleteBody": "删除这支队伍？角色、武器和圣遗物不会被删除；仅失去队伍设置和队内各成员的优化配置。",
+  "teamSlot": "位置 {{n}}",
+  "teamSlotEmpty": "空",
+  "teamAddCharacter": "选择角色",
+  "teamMoveLeft": "左移",
+  "teamMoveRight": "右移",
+  "teamGearNote": "装备共享：武器和圣遗物来自角色仓库，队伍没有专属配装——在角色页更换装备会对所有队伍生效。",
+  "teamEmptyHint": "这支队伍还没有角色。请在下方为每个位置选择角色。"
 }

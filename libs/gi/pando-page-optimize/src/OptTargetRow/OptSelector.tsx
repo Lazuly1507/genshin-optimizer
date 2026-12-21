@@ -1,5 +1,8 @@
 import { DropdownButton } from '@genshin-optimizer/common/ui'
-import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
+import {
+  CharacterContext,
+  usePandoTeamWriter,
+} from '@genshin-optimizer/gi/db-ui'
 import { sameFormula } from '@genshin-optimizer/gi/formula'
 import {
   listingReadForRef,
@@ -20,7 +23,7 @@ export function OptSelector() {
   const { t } = useTranslation('page_optimize')
   const { character } = useContext(CharacterContext)
   const characterKey = character?.key
-  const database = useDatabase()
+  const writer = usePandoTeamWriter(characterKey)
   const calc = useGiCalcContext()
   const { ref: currentRef, tag } = useResolvedOptTarget()
   const { rows, statRows, categorySections, otherRows } = useCharCatalogRows(
@@ -80,9 +83,7 @@ export function OptSelector() {
                 key={`${formulaRef.sheet}:${formulaRef.name}`}
                 formulaRef={formulaRef}
                 selected={sameFormula(currentRef, formulaRef)}
-                onSelect={() =>
-                  database.pandoTeams.set(characterKey, { ref: formulaRef })
-                }
+                onSelect={() => writer.set({ ref: formulaRef })}
               />
             )
           }}
