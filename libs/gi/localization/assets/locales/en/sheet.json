@@ -433,6 +433,11 @@
     "cd": "CD",
     "duration": "Duration",
     "enerCost": "Energy Cost",
-    "stam": "Stamina Cost"
+    "stam": "Stamina Cost",
+    "a1_hit3": "Stellar-Conduct 3-Hit DMG",
+    "a1_hit5": "Stellar-Conduct 5-Hit DMG",
+    "a1_lusterDmg": "Luster: Vaulting Fist DMG",
+    "c6_hit5": "Stellar-Conduct 5-Hit Icicle DMG",
+    "c6_lusterDmg": "Luster: Vaulting Fist Icicle DMG"
   }
 }

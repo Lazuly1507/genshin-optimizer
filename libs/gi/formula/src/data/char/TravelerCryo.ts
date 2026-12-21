@@ -8,6 +8,7 @@ import {
   allListConditionals,
   allNumConditionals,
   customParam,
+  customSpecial,
   notOwnBuff,
   own,
   ownBuff,
@@ -108,7 +109,7 @@ const dm = {
 const info = dataGenToCharInfo(data_gen, 'cryo')
 const {
   final,
-  char: { burst, ascension, constellation },
+  char: { auto, burst, ascension, constellation },
 } = own
 // WR cond('TravelerCryo', 'a1ScStar' | 'c2Crystal' | 'c2ActiveStellar') `'on'`
 const { a1ScStar, c2Crystal, c2ActiveStellar } = allBoolConditionals(info.key)
@@ -179,7 +180,13 @@ const a4_eleMas = cmpGE(
 const lockedPassive_charged_dmgInc = lockedPassive.ifOn(
   prod(percent(dm.lockedPassive.charged_dmgInc), final.atk)
 )
-// WR A1 dmg inc doesn't apply to special CA (overlay subtract).
+// WR `lockedPassiveData` (cryo.tsx:270-279) subtracts the A1 flat, but
+// that overlay is attached ONLY to the ordinary unset-radiance CA
+// `dmgNode`s (where the sc-gated A1 is 0 anyway). The Stellar CA
+// `stellarDmgNode`s carry no overlay at all, and `formula.special`
+// erases `move`, so the `formula.base.charged` A1 writer never reaches
+// them — the negative flat must NOT be copied into a special listing,
+// or sc + a1ScStar would subtract a flat WR never added.
 const lockedPassive_noA1 = ownBuff.formula.base.add(prod(-1, a1ScStar_dmgInc))
 const lockedPassive_caBase = ownBuff.formula.base.charged.add(
   lockedPassive_charged_dmgInc
@@ -241,6 +248,62 @@ function lockedPassiveCa(
   )
 }
 
+// WR stellarDmgNode(sum(talent%, frostglow% x stacks), 'atk', <variant>,
+// 'cryo') (cryo.tsx:307-319 / 324-334), no `additional`, no
+// specialMultiplier. The frostglow term is part of the multiplier, so it
+// folds into the base (scaled by directMulti / 6EM / (1 + baseDmg_)),
+// never a `trans.dmgInc` flat. WR gates the frostglow term on the same
+// radiance state as the listing `cond`.
+function burstJavelinStellar(
+  name: string,
+  trans: 'stellarconduct' | 'stellarswirl',
+  table: number[],
+  frostglowTable: number[],
+  cond: typeof scOn
+) {
+  return customSpecial(
+    name,
+    trans,
+    'cryo',
+    'burst',
+    sum(
+      prod(final.atk, percent(talentSubscript(burst, table))),
+      prod(
+        percent(talentSubscript(burst, frostglowTable)),
+        burstFrostglow,
+        final.atk
+      )
+    ),
+    { cond }
+  )
+}
+
+// WR stellarDmgNode(sum(auto%, percent(lockedPassive.charged_dmgInc)),
+// 'atk', <variant>, 'cryo') (cryo.tsx:374-434), no `additional`: the raw
+// locked-passive percent (not `lockedPassive_charged_dmgInc`, which WR
+// gates on radiance unset) is inside the multiplier, so it folds into
+// the base. No A1 flat and no negative A1 overlay (see
+// `lockedPassive_noA1` above); a `formula.base.charged` extra would be
+// dead here, since `formula.special` erases `move`.
+function lockedPassiveStellarCa(
+  name: string,
+  trans: 'stellarconduct' | 'stellarswirl',
+  table: number[],
+  cond: typeof lockedScOn
+) {
+  return customSpecial(
+    name,
+    trans,
+    'cryo',
+    'charged',
+    sum(
+      prod(final.atk, percent(talentSubscript(auto, table))),
+      prod(percent(dm.lockedPassive.charged_dmgInc), final.atk)
+    ),
+    { cond }
+  )
+}
+
 export default register(
   info.key,
   entriesForChar(info, data_gen),
@@ -291,13 +354,16 @@ export default register(
       )
     )
   ),
-  // A0 Stellar Jubilee — WR teamBuff stellarconduct_baseDmg_ / stellarswirl_baseDmg_
-  // (no Pando baseDmg_ tag)
-  teamBuff.premod.dmg_.stellarconduct.add(a0_stellarconduct_baseDmg_),
-  teamBuff.premod.dmg_.stellarswirl.add(a0_stellarswirl_baseDmg_),
+  // A0 Stellar Jubilee — WR teamBuff stellarconduct_baseDmg_ /
+  // stellarswirl_baseDmg_ (cryo.tsx:455-456), ungated by radiance state:
+  // the (1 + baseDmg_) bucket, no longer folded into Reaction Bonus dmg_.
+  teamBuff.trans.baseDmg_.stellarconduct.add(a0_stellarconduct_baseDmg_),
+  teamBuff.trans.baseDmg_.stellarswirl.add(a0_stellarswirl_baseDmg_),
   // WR teamBuff dest-gated to active character
   teamBuff.premod.eleMas.add(c2_eleMas),
-  // WR teamBuff.premod.*_dmg_ unequal(target.charKey, key)
+  // WR teamBuff.premod.*_dmg_ unequal(target.charKey, key) (cryo.tsx:260-268,
+  // 458): plain Reaction Bonus inside the 6EM curve, NOT baseDmg_ /
+  // specialDmg_, and never the Traveler's own hits.
   notOwnBuff.premod.dmg_.stellarconduct.add(c6Frostglow_stellar_dmg_),
   notOwnBuff.premod.dmg_.stellarswirl.add(c6Frostglow_stellar_dmg_),
 
@@ -317,38 +383,46 @@ export default register(
     dm.burst.frostglowMult_,
     unsetOn
   ),
-  // WR stellarDmgNode (stellarconduct/stellarswirl / cryo); talent-style listing until trans pipeline exists.
-  burstJavelin(
+  // WR stellarDmgNode, cryo half of both variants: direct
+  // (1 + _mult_) / 6EM / baseDmg_ / specialDmg_ / CRIT / RES live in
+  // formula.special. One name per variant; radiance state is the cond.
+  burstJavelinStellar(
     'burst_javelinStellarconductDmg',
+    'stellarconduct',
     dm.burst.javelinStellarconductDmg,
     dm.burst.frostglowStellarconductMult_,
     scOn
   ),
-  burstJavelin(
+  burstJavelinStellar(
     'burst_javelinStellarswirlDmg',
+    'stellarswirl',
     dm.burst.javelinStellarswirlDmg,
     dm.burst.frostglowStellarswirlMult_,
     ssOn
   ),
   lockedPassiveCa('lockedPassive_dmg1', dm.charged.dmg1, lockedUnsetOn),
   lockedPassiveCa('lockedPassive_dmg2', dm.charged.dmg2, lockedUnsetOn),
-  lockedPassiveCa(
+  lockedPassiveStellarCa(
     'lockedPassive_stellarconductDmg1',
+    'stellarconduct',
     dm.charged.dmg1,
     lockedScOn
   ),
-  lockedPassiveCa(
+  lockedPassiveStellarCa(
     'lockedPassive_stellarconductDmg2',
+    'stellarconduct',
     dm.charged.dmg2,
     lockedScOn
   ),
-  lockedPassiveCa(
+  lockedPassiveStellarCa(
     'lockedPassive_stellarswirlDmg1',
+    'stellarswirl',
     dm.charged.dmg1,
     lockedSsOn
   ),
-  lockedPassiveCa(
+  lockedPassiveStellarCa(
     'lockedPassive_stellarswirlDmg2',
+    'stellarswirl',
     dm.charged.dmg2,
     lockedSsOn
   ),

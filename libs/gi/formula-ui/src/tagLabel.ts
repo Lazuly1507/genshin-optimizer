@@ -1,124 +1,140 @@
-import { shouldShowDevComponents } from '@genshin-optimizer/common/util'
-import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
-import type { Tag } from '@genshin-optimizer/gi/formula'
+import { shouldShowDevComponents } from "@genshin-optimizer/common/util";
+import type { ElementWithPhyKey } from "@genshin-optimizer/gi/consts";
+import type { Tag } from "@genshin-optimizer/gi/formula";
 import {
   elementalData,
   type HitMoveKey,
   hitMoves,
   KeyMap,
-} from '@genshin-optimizer/gi/keymap'
+} from "@genshin-optimizer/gi/keymap";
 
 /** Pando-only display keys that are not Waverider `KeyMap` stats. */
 const extraStatLabels: Record<string, string> = {
-  char_lvl: 'Character Level',
-  weapon_lvl: 'Weapon Level',
-  resMulti_: 'Enemy DMG RES Multiplier',
-  critMulti: 'Crit Multiplier',
-  enemyLevel: 'Enemy Level',
-  levelCurve: 'Level growth multiplier',
-}
+  char_lvl: "Character Level",
+  weapon_lvl: "Weapon Level",
+  resMulti_: "Enemy DMG RES Multiplier",
+  critMulti: "Crit Multiplier",
+  enemyLevel: "Enemy Level",
+  levelCurve: "Level growth multiplier",
+};
 for (const [ele, { name }] of Object.entries(elementalData)) {
-  extraStatLabels[`${ele}_resMulti_`] = `Enemy ${name} DMG RES Multiplier`
+  extraStatLabels[`${ele}_resMulti_`] = `Enemy ${name} DMG RES Multiplier`;
 }
 // Lunar/Stellar pipeline nodes (M3.7a): KeyMap names these buckets in
 // English only and statKey_gen has none of them, so route every composed
 // `<trans>_<q>` key through sheet.extraStatLabel (vi/en/chs) instead of
 // painting the English KeyMap name in vi/chs tooltips.
-extraStatLabels.base_transformative_multi_ = 'Base Transformative Multiplier'
+extraStatLabels.base_transformative_multi_ = "Base Transformative Multiplier";
 const lunarStellarNames: Record<string, string> = {
-  lunarcharged: 'Lunar-Charged',
-  lunarbloom: 'Lunar-Bloom',
-  lunarcrystallize: 'Lunar-Crystallize',
-  stellarconduct: 'Stellar-Conduct',
-  stellarswirl: 'Stellar Swirl',
-}
+  lunarcharged: "Lunar-Charged",
+  lunarbloom: "Lunar-Bloom",
+  lunarcrystallize: "Lunar-Crystallize",
+  stellarconduct: "Stellar-Conduct",
+  stellarswirl: "Stellar Swirl",
+};
 const lunarStellarSuffixes: Record<string, string> = {
-  baseDmg_: 'Base DMG Multiplier',
-  specialDmg_: 'Special DMG Bonus',
-  directDmgInc: 'Direct DMG Increase',
-  reactionDmgInc: 'Reaction DMG Increase',
-  dmg_: 'DMG Bonus',
-  dmgInc: 'DMG Increase',
-  critRate_: 'Crit Rate',
-  critDMG_: 'Crit DMG',
-  multi_: 'Multiplier',
-}
+  baseDmg_: "Base DMG Multiplier",
+  specialDmg_: "Special DMG Bonus",
+  directDmgInc: "Direct DMG Increase",
+  reactionDmgInc: "Reaction DMG Increase",
+  dmg_: "DMG Bonus",
+  dmgInc: "DMG Increase",
+  critRate_: "Crit Rate",
+  critDMG_: "Crit DMG",
+  multi_: "Multiplier",
+};
 for (const [trans, name] of Object.entries(lunarStellarNames))
   for (const [q, suffix] of Object.entries(lunarStellarSuffixes))
-    extraStatLabels[`${trans}_${q}`] = `${name} ${suffix}`
+    extraStatLabels[`${trans}_${q}`] = `${name} ${suffix}`;
 
 /**
  * Keys localized in `sheet.extraStatLabel` (vi/en/chs, M1.6b). The English
  * map above stays only as the plain-text/search fallback (`tagLabelStr`);
  * anything rendered goes through i18n in `TagLabel`.
  */
-export const extraStatLabelKeys = new Set(Object.keys(extraStatLabels))
+export const extraStatLabelKeys = new Set(Object.keys(extraStatLabels));
 
 const chargedListingLabels: Record<string, string> = {
-  charged_cyclic: 'Cyclic Charged Attack DMG',
-  charged_final: 'Final Charged Attack DMG',
-  charged_spin: 'Spinning Charged Attack DMG',
-  charged_spinning: 'Spinning Charged Attack DMG',
-  charged_aimed: 'Aimed Shot',
-  charged_aimedCharged: 'Fully-Charged Aimed Shot',
-  charged_fullyAimed: 'Fully-Charged Aimed Shot',
-  charged_stam: 'Charged Attack Stamina Cost',
-  charged_duration: 'Charged Attack Duration',
-}
+  charged_cyclic: "Cyclic Charged Attack DMG",
+  charged_final: "Final Charged Attack DMG",
+  charged_spin: "Spinning Charged Attack DMG",
+  charged_spinning: "Spinning Charged Attack DMG",
+  charged_aimed: "Aimed Shot",
+  charged_aimedCharged: "Fully-Charged Aimed Shot",
+  charged_fullyAimed: "Fully-Charged Aimed Shot",
+  charged_stam: "Charged Attack Stamina Cost",
+  charged_duration: "Charged Attack Duration",
+};
+
+// Wriothesley's Stellar-Conduct listings (M3.7d) have no authored sheet
+// field yet, so without these the catalog would humanize the raw names.
+// Names are unique across the catalog; en from `char_Wriothesley.json`
+// (`lusterDmg` / `icicleDmg`), vi/chs in `sheet.listingLabel` from the
+// repo's own Wriothesley text (Cú Đấm Huy Hoàng / 天辉·凌跃拳).
+const stellarListingLabels: Record<string, string> = {
+  a1_hit3: "Stellar-Conduct 3-Hit DMG",
+  a1_hit5: "Stellar-Conduct 5-Hit DMG",
+  a1_lusterDmg: "Luster: Vaulting Fist DMG",
+  c6_hit5: "Stellar-Conduct 5-Hit Icicle DMG",
+  c6_lusterDmg: "Luster: Vaulting Fist Icicle DMG",
+};
 
 const plungingListingLabels: Record<string, string> = {
-  plunging_dmg: 'Plunging Attack DMG',
-  plunging_low: 'Low Plunge DMG',
-  plunging_high: 'High Plunge DMG',
-}
+  plunging_dmg: "Plunging Attack DMG",
+  plunging_low: "Low Plunge DMG",
+  plunging_high: "High Plunge DMG",
+};
 
 /** Fallback English title for Pando formula listing `name`s without a sheet row. */
 export function formulaListingLabel(name: string): string | undefined {
-  const normal = /^normal_(\d+)$/.exec(name)
-  if (normal) return `Hit ${Number(normal[1]) + 1}`
+  const normal = /^normal_(\d+)$/.exec(name);
+  if (normal) return `Hit ${Number(normal[1]) + 1}`;
 
-  const chargedNum = /^charged_(\d+)$/.exec(name)
-  if (chargedNum) return `Charged Attack Hit ${chargedNum[1]}`
+  const chargedNum = /^charged_(\d+)$/.exec(name);
+  if (chargedNum) return `Charged Attack Hit ${chargedNum[1]}`;
 
-  const charged = chargedListingLabels[name]
-  if (charged) return charged
+  const charged = chargedListingLabels[name];
+  if (charged) return charged;
 
-  const plunging = plungingListingLabels[name]
-  if (plunging) return plunging
+  const plunging = plungingListingLabels[name];
+  if (plunging) return plunging;
 
-  if (name === 'skill') return 'Elemental Skill'
-  if (name === 'burst') return 'Elemental Burst'
+  const stellar = stellarListingLabels[name];
+  if (stellar) return stellar;
 
-  if (name.endsWith('_cd')) return 'CD'
-  if (name.endsWith('_duration')) return 'Duration'
-  if (name.endsWith('_enerCost')) return 'Energy Cost'
-  if (name.endsWith('_stam') || name.endsWith('_stamina')) {
-    return 'Stamina Cost'
+  if (name === "skill") return "Elemental Skill";
+  if (name === "burst") return "Elemental Burst";
+
+  if (name.endsWith("_cd")) return "CD";
+  if (name.endsWith("_duration")) return "Duration";
+  if (name.endsWith("_enerCost")) return "Energy Cost";
+  if (name.endsWith("_stam") || name.endsWith("_stamina")) {
+    return "Stamina Cost";
   }
 
-  return undefined
+  return undefined;
 }
 
 /** Last-resort English title for catalog listing `name`s (optimize panel / tooltips). */
 export function humanizeListingName(name: string): string {
   return name
-    .replace(/_/g, ' ')
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/_/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 export function catalogListingDisplayTitle(name: string): string {
-  return formulaListingLabel(name) ?? humanizeListingName(name)
+  return formulaListingLabel(name) ?? humanizeListingName(name);
 }
 
 /** Raw game-data curve ids (`GROW_CURVE_HP_S5`, …) are internal static
  * node names, never display text (M3a). */
-export const isGrowCurveKey = (key: string) => key.startsWith('GROW_CURVE_')
+export const isGrowCurveKey = (key: string) => key.startsWith("GROW_CURVE_");
 
 /** Resolve a `getTagLabel` key to the English title shown in formula text. */
 export function tagLabelStr(key: string): string | undefined {
-  if (isGrowCurveKey(key)) return extraStatLabels.levelCurve
-  return KeyMap.getStr(key) ?? extraStatLabels[key] ?? formulaListingLabel(key)
+  if (isGrowCurveKey(key)) return extraStatLabels.levelCurve;
+  return KeyMap.getStr(key) ?? extraStatLabels[key] ?? formulaListingLabel(key);
 }
 
 /**
@@ -128,77 +144,81 @@ export function tagLabelStr(key: string): string | undefined {
  * the English map stays only the plain-text/search fallback.
  */
 export function listingLabelI18n(
-  name: string
+  name: string,
 ): { key: string; values?: Record<string, number> } | undefined {
-  if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined
-  const normal = /^normal_(\d+)$/.exec(name)
-  if (normal) return { key: 'hit', values: { n: Number(normal[1]) + 1 } }
-  const chargedNum = /^charged_(\d+)$/.exec(name)
+  if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined;
+  const normal = /^normal_(\d+)$/.exec(name);
+  if (normal) return { key: "hit", values: { n: Number(normal[1]) + 1 } };
+  const chargedNum = /^charged_(\d+)$/.exec(name);
   if (chargedNum)
-    return { key: 'chargedHit', values: { n: Number(chargedNum[1]) } }
-  if (chargedListingLabels[name] || plungingListingLabels[name])
-    return { key: name }
-  if (name === 'skill' || name === 'burst') return { key: name }
-  if (name.endsWith('_cd')) return { key: 'cd' }
-  if (name.endsWith('_duration')) return { key: 'duration' }
-  if (name.endsWith('_enerCost')) return { key: 'enerCost' }
-  if (name.endsWith('_stam') || name.endsWith('_stamina'))
-    return { key: 'stam' }
-  return undefined
+    return { key: "chargedHit", values: { n: Number(chargedNum[1]) } };
+  if (
+    chargedListingLabels[name] ||
+    plungingListingLabels[name] ||
+    stellarListingLabels[name]
+  )
+    return { key: name };
+  if (name === "skill" || name === "burst") return { key: name };
+  if (name.endsWith("_cd")) return { key: "cd" };
+  if (name.endsWith("_duration")) return { key: "duration" };
+  if (name.endsWith("_enerCost")) return { key: "enerCost" };
+  if (name.endsWith("_stam") || name.endsWith("_stamina"))
+    return { key: "stam" };
+  return undefined;
 }
 
 /** Stat highlight / KeyMap key for listing stat rows (not named formula hits). */
 export function statKeyFromListingTag(tag: Tag): string {
-  if (tag.name) return ''
+  if (tag.name) return "";
   // Reaction nodes (M3.7a): KeyMap already names every
   // `<trans>_<q>` bucket (`lunarcharged_baseDmg_`, `_specialDmg_`,
   // `_directDmgInc`, `_reactionDmgInc`, `_dmgInc`, `_dmg_`, CRIT), so
   // compose that key instead of painting the raw `q` or the element
   // stat the hit happens to deal. The three pipeline nodes without a
   // KeyMap stat of their own take the WR name of the same factor.
-  if (tag.q === 'transMulti') return 'base_transformative_multi_'
-  if (tag['trans'] && tag.q) {
+  if (tag.q === "transMulti") return "base_transformative_multi_";
+  if (tag["trans"] && tag.q) {
     const q =
-      tag.q === 'multi' || tag.q === 'directMulti'
-        ? 'multi_'
-        : tag.q === 'indirectFlat'
-          ? 'dmgInc'
-          : tag.q === 'cappedCritRate_'
-            ? 'critRate_'
-            : tag.q
-    const composed = `${tag['trans']}_${q}`
-    if (tagLabelStr(composed)) return composed
+      tag.q === "multi" || tag.q === "directMulti"
+        ? "multi_"
+        : tag.q === "indirectFlat"
+          ? "dmgInc"
+          : tag.q === "cappedCritRate_"
+            ? "critRate_"
+            : tag.q;
+    const composed = `${tag["trans"]}_${q}`;
+    if (tagLabelStr(composed)) return composed;
   }
-  if (tag.ele && tag.q === 'dmg_') return `${tag.ele}_dmg_`
+  if (tag.ele && tag.q === "dmg_") return `${tag.ele}_dmg_`;
   if (tag.ele && tag.q) {
-    const composed = `${tag.ele}_${tag.q}`
-    if (tagLabelStr(composed)) return composed
+    const composed = `${tag.ele}_${tag.q}`;
+    if (tagLabelStr(composed)) return composed;
   }
-  if (tag.q === 'cappedCritRate_') return 'critRate_'
-  return tag.q ?? ''
+  if (tag.q === "cappedCritRate_") return "critRate_";
+  return tag.q ?? "";
 }
 
 export function getTagLabel(tag: Tag | undefined | null): string {
-  if (!tag) return ''
-  const { et, q, qt, name, ele } = tag
-  if (et === 'own' && qt === 'formula' && q !== 'base') {
-    const n = name ?? q ?? ''
-    return isGrowCurveKey(n) ? 'levelCurve' : n
+  if (!tag) return "";
+  const { et, q, qt, name, ele } = tag;
+  if (et === "own" && qt === "formula" && q !== "base") {
+    const n = name ?? q ?? "";
+    return isGrowCurveKey(n) ? "levelCurve" : n;
   }
-  if (q === 'lvl') {
-    if (et === 'enemy') return 'enemyLevel'
-    if (qt === 'weapon') return 'weapon_lvl'
-    return 'char_lvl'
+  if (q === "lvl") {
+    if (et === "enemy") return "enemyLevel";
+    if (qt === "weapon") return "weapon_lvl";
+    return "char_lvl";
   }
-  if (q === 'def_mult_') return 'enemyDef_multi_'
-  if (q === 'postRes') return ele ? `${ele}_resMulti_` : 'resMulti_'
-  if (q === 'preRes') return ele ? `${ele}_enemyRes_` : ''
-  if (q === 'defRed_') return 'enemyDefRed_'
-  if (q === 'defIgn') return 'enemyDefIgn_'
-  if (q === 'critMulti') return 'critMulti'
-  const label = statKeyFromListingTag(tag) || q || qt || ''
+  if (q === "def_mult_") return "enemyDef_multi_";
+  if (q === "postRes") return ele ? `${ele}_resMulti_` : "resMulti_";
+  if (q === "preRes") return ele ? `${ele}_enemyRes_` : "";
+  if (q === "defRed_") return "enemyDefRed_";
+  if (q === "defIgn") return "enemyDefIgn_";
+  if (q === "critMulti") return "critMulti";
+  const label = statKeyFromListingTag(tag) || q || qt || "";
   // Static level-curve nodes are named by their raw game-data id.
-  return isGrowCurveKey(label) ? 'levelCurve' : label
+  return isGrowCurveKey(label) ? "levelCurve" : label;
 }
 
 /**
@@ -206,27 +226,27 @@ export function getTagLabel(tag: Tag | undefined | null): string {
  * errors; other unmapped keys only in dev (ZZZ `warnUnresolvedTagLabel`).
  */
 export function warnUnresolvedTagLabel(tag: Tag, label: string): void {
-  if (!label) return
-  if (tagLabelStr(label)) return
-  if (label !== '_' && !shouldShowDevComponents) return
+  if (!label) return;
+  if (tagLabelStr(label)) return;
+  if (label !== "_" && !shouldShowDevComponents) return;
   console.error(
-    '[gi-formula-ui] Unresolved tag label: expected a KeyMap entry or sheet title',
-    { tag, label }
-  )
+    "[gi-formula-ui] Unresolved tag label: expected a KeyMap entry or sheet title",
+    { tag, label },
+  );
 }
 
 /** Element / reaction / heal color for listing titles (field rows + tooltips). */
 export function tagTitleColor(tag: Tag) {
-  return KeyMap.getVariant(getTagLabel(tag)) ?? tag.ele ?? undefined
+  return KeyMap.getVariant(getTagLabel(tag)) ?? tag.ele ?? undefined;
 }
 
 export function moveBadgeLabel(move: string) {
-  return hitMoves[move as HitMoveKey] ?? move
+  return hitMoves[move as HitMoveKey] ?? move;
 }
 
 export function elementBadgeLabel(ele: string) {
   return (
     elementalData[ele as ElementWithPhyKey]?.name ??
     ele.charAt(0).toUpperCase() + ele.slice(1)
-  )
+  );
 }

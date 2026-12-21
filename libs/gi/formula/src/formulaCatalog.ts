@@ -9189,13 +9189,14 @@ export const formulaCatalog = {
       sheet: 'Cyno',
       name: 'a1_bolt_stellar',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Cyno',
           move: 'skill',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'a1_bolt_stellar',
         },
       },
@@ -28046,13 +28047,14 @@ export const formulaCatalog = {
       sheet: 'Mitya',
       name: 'charged_detonationStellarDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Mitya',
           move: 'charged',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'charged_detonationStellarDmg',
         },
       },
@@ -28165,13 +28167,14 @@ export const formulaCatalog = {
       sheet: 'Mitya',
       name: 'skill_steadyConsumptionDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Mitya',
           move: 'skill',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'skill_steadyConsumptionDmg',
         },
       },
@@ -28182,13 +28185,14 @@ export const formulaCatalog = {
       sheet: 'Mitya',
       name: 'skill_steadyDetonationDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Mitya',
           move: 'skill',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'skill_steadyDetonationDmg',
         },
       },
@@ -28216,13 +28220,14 @@ export const formulaCatalog = {
       sheet: 'Mitya',
       name: 'c4',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Mitya',
           move: 'elemental',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'c4',
         },
       },
@@ -31649,13 +31654,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'skill_codaStellarconductDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'skill_codaStellarconductDmg',
         },
       },
@@ -31666,13 +31672,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'skill_codaStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'skill_codaStellarswirlDmg',
         },
       },
@@ -31700,13 +31707,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'skill_plumeStellarconductDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'skill_plumeStellarconductDmg',
         },
       },
@@ -31717,13 +31725,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'skill_plumeStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'skill_plumeStellarswirlDmg',
         },
       },
@@ -31751,13 +31760,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'skill_wingStellarconductDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'skill_wingStellarconductDmg',
         },
       },
@@ -31768,13 +31778,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'skill_wingStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'skill_wingStellarswirlDmg',
         },
       },
@@ -31819,13 +31830,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'c1_stellarconduct_dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'c1_stellarconduct_dmg',
         },
       },
@@ -31836,13 +31848,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'c1_stellarswirl_dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'c1_stellarswirl_dmg',
         },
       },
@@ -31853,13 +31866,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'c4_stellarconduct_dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'c4_stellarconduct_dmg',
         },
       },
@@ -31870,13 +31884,14 @@ export const formulaCatalog = {
       sheet: 'Odette',
       name: 'c4_stellarswirl_dmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Odette',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'c4_stellarswirl_dmg',
         },
       },
@@ -33728,13 +33743,14 @@ export const formulaCatalog = {
       sheet: 'Qiqi',
       name: 'burst_stellar',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Qiqi',
           move: 'burst',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'burst_stellar',
         },
       },
@@ -35179,13 +35195,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'charged_beamStellarDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'charged',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'charged_beamStellarDmg',
         },
       },
@@ -35196,13 +35213,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'charged_beamSsDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'charged',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'charged_beamSsDmg',
         },
       },
@@ -35312,13 +35330,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'skill_prismStellarDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'skill_prismStellarDmg',
         },
       },
@@ -35329,13 +35348,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'skill_prismSsDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'skill',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'skill_prismSsDmg',
         },
       },
@@ -35380,13 +35400,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'burst_rayStellarDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'burst',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'burst_rayStellarDmg',
         },
       },
@@ -35397,13 +35418,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'burst_raySsDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'burst',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'burst_raySsDmg',
         },
       },
@@ -35414,13 +35436,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'c4',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'c4',
         },
       },
@@ -35431,13 +35454,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'c4_ssDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'c4_ssDmg',
         },
       },
@@ -35465,13 +35489,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'c6_dmg2',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'c6_dmg2',
         },
       },
@@ -35482,13 +35507,14 @@ export const formulaCatalog = {
       sheet: 'Sandrone',
       name: 'c6_ssDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Sandrone',
           move: 'elemental',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'c6_ssDmg',
         },
       },
@@ -43528,13 +43554,14 @@ export const formulaCatalog = {
       sheet: 'Vesna',
       name: 'skill_sword2SpiritStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Vesna',
           move: 'skill',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'skill_sword2SpiritStellarswirlDmg',
         },
       },
@@ -43545,13 +43572,14 @@ export const formulaCatalog = {
       sheet: 'Vesna',
       name: 'skill_sword3SpiritStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Vesna',
           move: 'skill',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'skill_sword3SpiritStellarswirlDmg',
         },
       },
@@ -43562,13 +43590,14 @@ export const formulaCatalog = {
       sheet: 'Vesna',
       name: 'skill_sword3SpiritFinalStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Vesna',
           move: 'skill',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'skill_sword3SpiritFinalStellarswirlDmg',
         },
       },
@@ -43613,13 +43642,14 @@ export const formulaCatalog = {
       sheet: 'Vesna',
       name: 'burst_spiritStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Vesna',
           move: 'burst',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'burst_spiritStellarswirlDmg',
         },
       },
@@ -43662,13 +43692,14 @@ export const formulaCatalog = {
       sheet: 'Vesna',
       name: 'constellation6_swordStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'Vesna',
           move: 'elemental',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'constellation6_swordStellarswirlDmg',
         },
       },
@@ -45069,6 +45100,96 @@ export const formulaCatalog = {
       },
       exposeInProd: true,
       category: 'passive1',
+    },
+    a1_hit3: {
+      sheet: 'Wriothesley',
+      name: 'a1_hit3',
+      dims: {
+        special: {
+          et: 'own',
+          qt: 'formula',
+          q: 'special',
+          sheet: 'Wriothesley',
+          move: 'normal',
+          ele: 'cryo',
+          trans: 'stellarconduct',
+          name: 'a1_hit3',
+        },
+      },
+      exposeInProd: true,
+      category: 'auto',
+    },
+    a1_hit5: {
+      sheet: 'Wriothesley',
+      name: 'a1_hit5',
+      dims: {
+        special: {
+          et: 'own',
+          qt: 'formula',
+          q: 'special',
+          sheet: 'Wriothesley',
+          move: 'normal',
+          ele: 'cryo',
+          trans: 'stellarconduct',
+          name: 'a1_hit5',
+        },
+      },
+      exposeInProd: true,
+      category: 'auto',
+    },
+    a1_lusterDmg: {
+      sheet: 'Wriothesley',
+      name: 'a1_lusterDmg',
+      dims: {
+        special: {
+          et: 'own',
+          qt: 'formula',
+          q: 'special',
+          sheet: 'Wriothesley',
+          move: 'charged',
+          ele: 'cryo',
+          trans: 'stellarconduct',
+          name: 'a1_lusterDmg',
+        },
+      },
+      exposeInProd: true,
+      category: 'auto',
+    },
+    c6_hit5: {
+      sheet: 'Wriothesley',
+      name: 'c6_hit5',
+      dims: {
+        special: {
+          et: 'own',
+          qt: 'formula',
+          q: 'special',
+          sheet: 'Wriothesley',
+          move: 'normal',
+          ele: 'cryo',
+          trans: 'stellarconduct',
+          name: 'c6_hit5',
+        },
+      },
+      exposeInProd: true,
+      category: 'auto',
+    },
+    c6_lusterDmg: {
+      sheet: 'Wriothesley',
+      name: 'c6_lusterDmg',
+      dims: {
+        special: {
+          et: 'own',
+          qt: 'formula',
+          q: 'special',
+          sheet: 'Wriothesley',
+          move: 'charged',
+          ele: 'cryo',
+          trans: 'stellarconduct',
+          name: 'c6_lusterDmg',
+        },
+      },
+      exposeInProd: true,
+      category: 'auto',
     },
     c4_dmgRed_: {
       sheet: 'Wriothesley',
@@ -47708,13 +47829,14 @@ export const formulaCatalog = {
       sheet: 'YaeMiko',
       name: 'a1_stellar',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'YaeMiko',
           move: 'elemental',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'a1_stellar',
         },
       },
@@ -47725,13 +47847,14 @@ export const formulaCatalog = {
       sheet: 'YaeMiko',
       name: 'lock_stellar',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'YaeMiko',
           move: 'elemental',
           ele: 'electro',
+          trans: 'stellarconduct',
           name: 'lock_stellar',
         },
       },
@@ -49604,13 +49727,14 @@ export const formulaCatalog = {
       sheet: 'YumemizukiMizuki',
       name: 'skill_contSsDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'YumemizukiMizuki',
           move: 'elemental',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'skill_contSsDmg',
         },
       },
@@ -49687,13 +49811,14 @@ export const formulaCatalog = {
       sheet: 'YumemizukiMizuki',
       name: 'c1_ssDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'YumemizukiMizuki',
           move: 'elemental',
           ele: 'anemo',
+          trans: 'stellarswirl',
           name: 'c1_ssDmg',
         },
       },
@@ -53611,13 +53736,14 @@ export const formulaCatalog = {
       sheet: 'TravelerCryo',
       name: 'burst_javelinStellarconductDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'TravelerCryo',
           move: 'burst',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'burst_javelinStellarconductDmg',
         },
       },
@@ -53628,13 +53754,14 @@ export const formulaCatalog = {
       sheet: 'TravelerCryo',
       name: 'burst_javelinStellarswirlDmg',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'TravelerCryo',
           move: 'burst',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'burst_javelinStellarswirlDmg',
         },
       },
@@ -53679,13 +53806,14 @@ export const formulaCatalog = {
       sheet: 'TravelerCryo',
       name: 'lockedPassive_stellarconductDmg1',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'TravelerCryo',
           move: 'charged',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'lockedPassive_stellarconductDmg1',
         },
       },
@@ -53696,13 +53824,14 @@ export const formulaCatalog = {
       sheet: 'TravelerCryo',
       name: 'lockedPassive_stellarconductDmg2',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'TravelerCryo',
           move: 'charged',
           ele: 'cryo',
+          trans: 'stellarconduct',
           name: 'lockedPassive_stellarconductDmg2',
         },
       },
@@ -53713,13 +53842,14 @@ export const formulaCatalog = {
       sheet: 'TravelerCryo',
       name: 'lockedPassive_stellarswirlDmg1',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'TravelerCryo',
           move: 'charged',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'lockedPassive_stellarswirlDmg1',
         },
       },
@@ -53730,13 +53860,14 @@ export const formulaCatalog = {
       sheet: 'TravelerCryo',
       name: 'lockedPassive_stellarswirlDmg2',
       dims: {
-        dmg: {
+        special: {
           et: 'own',
           qt: 'formula',
-          q: 'dmg',
+          q: 'special',
           sheet: 'TravelerCryo',
           move: 'charged',
           ele: 'cryo',
+          trans: 'stellarswirl',
           name: 'lockedPassive_stellarswirlDmg2',
         },
       },

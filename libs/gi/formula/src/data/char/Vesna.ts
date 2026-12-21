@@ -8,6 +8,7 @@ import {
   allNumConditionals,
   customDmg,
   customParam,
+  customSpecial,
   own,
   ownBuff,
   percent,
@@ -15,7 +16,7 @@ import {
   team,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar } from './util'
+import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
 
 const key: CharacterKey = 'Vesna'
 const data_gen = allStats.char.data[key]
@@ -99,7 +100,7 @@ const dm = {
 const info = dataGenToCharInfo(data_gen)
 const {
   final,
-  char: { ascension, constellation },
+  char: { skill, burst, ascension, constellation },
 } = own
 // WR cond(key, 'skillArmed') `'on'`
 const { skillArmed } = allBoolConditionals(info.key)
@@ -182,16 +183,35 @@ const c6_stellarswirl_specialDmg_ = cmpGE(
   percent(dm.constellation6.stellarswirl_specialDmg_)
 )
 
+// WR pairs each spirit hit: radiance unset -> plain dmgNode, 'ss' ->
+// stellarTalentDmgNode('atk', table, move, 'stellarswirl', 'anemo',
+// undefined, a1Stacks_spiritMult_) (sheets Vesna:212-310), under
+// DISTINCT names, so no listing changes dimension with state. The A1
+// specialMultiplier folds into the Stellar base; direct multiplier,
+// 6EM, dmg_/baseDmg_/specialDmg_, flat, CRIT and RES are
+// `formula.special`, exactly once.
 function spiritHit(
   name: string,
   table: number[],
   move: 'skill' | 'burst',
   stellar: boolean
 ) {
-  const cond = stellar ? ssOn : unsetOn
+  if (stellar)
+    return customSpecial(
+      name,
+      'stellarswirl',
+      'anemo',
+      move,
+      prod(
+        final.atk,
+        percent(talentSubscript(move === 'skill' ? skill : burst, table)),
+        a1Stacks_spiritMult_
+      ),
+      { cond: ssOn }
+    )
   return dmg(name, info, 'atk', table, move, {
     ele: 'anemo',
-    cond,
+    cond: unsetOn,
     baseMulti: a1Stacks_spiritMult_,
   })
 }
@@ -205,15 +225,17 @@ export default register(
 
   ownBuff.premod.atk_.add(a4Radiance_atk_),
   ownBuff.premod.eleMas.add(a4Radiance_eleMas),
+  // C1 real Reaction Bonus; C6 WR own stellarswirl_specialDmg_
+  // (sheets Vesna:372-373)
   ownBuff.premod.dmg_.stellarswirl.add(c1Armed_stellarswirl_dmg_),
-  ownBuff.premod.dmg_.stellarswirl.add(c6_stellarswirl_specialDmg_),
+  ownBuff.trans.specialDmg_.stellarswirl.add(c6_stellarswirl_specialDmg_),
   ownBuff.premod.atk_.add(c2Stacks_atk_),
   // WR infusion.nonOverridableSelf anemo
   ownBuff.reaction.infusionIndex.add(
     skillArmed.ifOn(infusionPrio.nonOverridable.anemo)
   ),
-  // A0 Stellar Jubilee — WR teamBuff stellarswirl_baseDmg_
-  teamBuff.premod.dmg_.stellarswirl.add(a0_stellarswirl_baseDmg_),
+  // A0 Stellar Jubilee — WR teamBuff stellarswirl_baseDmg_ (sheets Vesna:377)
+  teamBuff.trans.baseDmg_.stellarswirl.add(a0_stellarswirl_baseDmg_),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')
@@ -233,7 +255,6 @@ export default register(
     'skill',
     false
   ),
-  // WR stellarTalentDmgNode (stellarswirl / anemo); talent-style listing until trans pipeline exists.
   spiritHit(
     'skill_sword2SpiritStellarswirlDmg',
     dm.skill.sword2SpiritStellarswirlDmg,
@@ -274,8 +295,10 @@ export default register(
     prod(percent(dm.constellation6.spiritDmg), final.atk, a1Stacks_spiritMult_),
     { cond: cmpGE(constellation, 6, unsetOn, '') }
   ),
-  customDmg(
+  // WR stellarDmgNode (sheets Vesna:348), A1 specialMultiplier in base.
+  customSpecial(
     'constellation6_swordStellarswirlDmg',
+    'stellarswirl',
     'anemo',
     'elemental',
     prod(percent(dm.constellation6.spiritDmg), final.atk, a1Stacks_spiritMult_),

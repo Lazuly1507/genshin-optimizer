@@ -286,20 +286,25 @@ export default register(
   ),
   // M3.6b: WR plain `stellarswirl_dmgInc` was dead in formula.base; now
   // the 0.75 indirect flat, keeping the lead-active / chorus-inactive
-  // dest gates. Same Wiki equation caveat as Mizuki C1. M3.7a note: the
-  // plain bucket is NOT indirect-only in WR — `special.ts` reads it in
-  // both halves (`dmgInc + reactionDmgInc` indirect, `dmgInc +
-  // directDmgInc` direct), so `formula.special` will pick this writer up
-  // automatically when the Stellar Swirl direct hits migrate; today
-  // those listings are still ordinary `customDmg`, so only the indirect
-  // half is live. Do not add a second direct copy at migration time.
+  // dest gates. Same Wiki equation caveat as Mizuki C1. The plain bucket
+  // is NOT indirect-only in WR — `special.ts` reads it in both halves
+  // (`dmgInc + reactionDmgInc` indirect, `dmgInc + directDmgInc`
+  // direct) — so this single writer also reaches every migrated Stellar
+  // Swirl `customSpecial` hit through `formula.special`. No second
+  // direct copy; Vodyanitsa herself has no WR `stellarDmgNode`.
   teamBuff.trans.dmgInc.stellarswirl.add(
     sum(a4LeadVocal_stellarswirl_dmgInc, a4Chorus_stellarswirl_dmgInc)
   ),
   teamBuff.premod.critDMG_.hydro.add(c2State_hydro_critDMG_),
   teamBuff.premod.critDMG_.cryo.add(c2State_cryo_critDMG_),
   teamBuff.premod.critDMG_.stellarswirl.add(c2State_stellarswirl_critDMG_),
-  teamBuff.premod.dmg_.stellarswirl.add(c6Song_stellarswirl_specialDMG_),
+  // WR teamBuff stellarswirl_specialDmg_ (sheets Vodyanitsa:390): the
+  // independent (1 + specialDmg_) multiplier, no longer folded into
+  // Reaction Bonus dmg_. The C2 vortex stellarswirl_critDMG_ above stays
+  // a variant CRIT writer, read by the standard trans CRIT.
+  teamBuff.trans.specialDmg_.stellarswirl.add(
+    c6Song_stellarswirl_specialDMG_
+  ),
   teamBuff.premod.dmg_.hydro.add(c6Song_hydro_dmg_),
   teamBuff.premod.dmg_.cryo.add(c6Song_cryo_dmg_),
   enemyDebuff.common.preRes.hydro.add(skillHit_hydro_enemyRes_),

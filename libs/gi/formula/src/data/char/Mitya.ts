@@ -6,8 +6,8 @@ import {
   allBoolConditionals,
   allListConditionals,
   allNumConditionals,
-  customDmg,
   customParam,
+  customSpecial,
   enemyDebuff,
   own,
   ownBuff,
@@ -15,7 +15,13 @@ import {
   register,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar, splitScaleDmg } from './util'
+import {
+  dataGenToCharInfo,
+  dmg,
+  entriesForChar,
+  splitScaleDmg,
+  talentSubscript,
+} from './util'
 
 const key: CharacterKey = 'Mitya'
 const data_gen = allStats.char.data[key]
@@ -94,7 +100,7 @@ const dm = {
 const info = dataGenToCharInfo(data_gen)
 const {
   final,
-  char: { ascension, constellation },
+  char: { auto, skill, ascension, constellation },
 } = own
 // WR cond(key, 'c1Core' | 'c2CoreField') `'on'`
 const { c1Core, c2CoreField } = allBoolConditionals(info.key)
@@ -185,8 +191,8 @@ export default register(
   ownBuff.char.auto.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.critRate_.add(a4Stacks_critRate_),
-  // A0 — WR teamBuff stellarconduct_baseDmg_ (no Pando baseDmg_ tag; Sandrone)
-  teamBuff.premod.dmg_.stellarconduct.add(a0_stellarconduct_baseDmg_),
+  // A0 — WR teamBuff stellarconduct_baseDmg_ (sheets Mitya:294)
+  teamBuff.trans.baseDmg_.stellarconduct.add(a0_stellarconduct_baseDmg_),
   teamBuff.premod.eleMas.add(a1BeaconsEleMas),
   teamBuff.premod.eleMas.add(c2Steady_eleMas),
   // WR equal(activeCharKey, target.charKey)
@@ -195,8 +201,9 @@ export default register(
   // WR teamBuff.*_enemyRes_ (attacker tag); Pando enemy preRes.
   enemyDebuff.common.preRes.cryo.add(c2CoreField_enemyRes_),
   enemyDebuff.common.preRes.electro.add(c2CoreField_enemyRes_),
-  // WR stellarconduct_specialDmg_ (no Pando specialDmg_ tag)
-  teamBuff.premod.dmg_.stellarconduct.add(c6_stellarconduct_specialDmg_),
+  // C6 — WR teamBuff stellarconduct_specialDmg_ (sheets Mitya:299),
+  // self included: no target guard in WR.
+  teamBuff.trans.specialDmg_.stellarconduct.add(c6_stellarconduct_specialDmg_),
 
   dm.normal.hitArr.flatMap((arr, i) =>
     dmg(`normal_${i}`, info, 'atk', arr, 'normal')
@@ -209,15 +216,19 @@ export default register(
     dm.charged.detonationDmg,
     'charged'
   ),
-  // WR stellarTalentDmgNode (stellarconduct / electro). Talent-style listing
-  // until the trans pipeline exists (Sandrone).
-  dmg(
+  // WR stellarTalentDmgNode (sheets Mitya:221), electro variant, no
+  // radiance gate in WR; base is talent x EM only — direct multiplier,
+  // 6EM, dmg_/baseDmg_/specialDmg_, flat, CRIT and RES are
+  // `formula.special`, exactly once.
+  customSpecial(
     'charged_detonationStellarDmg',
-    info,
-    'eleMas',
-    dm.charged.detonationStellarDmg,
+    'stellarconduct',
+    'electro',
     'charged',
-    { ele: 'electro' }
+    prod(
+      final.eleMas,
+      percent(talentSubscript(auto, dm.charged.detonationStellarDmg))
+    )
   ),
   Object.entries(dm.plunging).flatMap(([k, v]) =>
     dmg(`plunging_${k}`, info, 'atk', v, 'plunging')
@@ -227,24 +238,29 @@ export default register(
   dmg('skill_steadyDmg', info, 'atk', dm.skill.steadyDmg, 'skill', {
     baseMulti: c6Steady_mult_,
   }),
-  dmg(
+  // WR stellarTalentDmgNode (sheets Mitya:240/249) with the C6 steady
+  // (and detonation-count) specialMultiplier folded into the base.
+  customSpecial(
     'skill_steadyConsumptionDmg',
-    info,
-    'eleMas',
-    dm.skill.steadyConsumptionDmg,
+    'stellarconduct',
+    'electro',
     'skill',
-    { ele: 'electro', baseMulti: c6Steady_mult_ }
+    prod(
+      final.eleMas,
+      percent(talentSubscript(skill, dm.skill.steadyConsumptionDmg)),
+      c6Steady_mult_
+    )
   ),
-  dmg(
+  customSpecial(
     'skill_steadyDetonationDmg',
-    info,
-    'eleMas',
-    dm.skill.steadyDetonationDmg,
+    'stellarconduct',
+    'electro',
     'skill',
-    {
-      ele: 'electro',
-      baseMulti: prod(skillDetonationMult, c6Steady_mult_),
-    }
+    prod(
+      final.eleMas,
+      percent(talentSubscript(skill, dm.skill.steadyDetonationDmg)),
+      prod(skillDetonationMult, c6Steady_mult_)
+    )
   ),
   splitScaleDmg(
     'burst_skillDmg',
@@ -253,8 +269,10 @@ export default register(
     [dm.burst.skillDmgAtk, dm.burst.skillDmgEleMas],
     'burst'
   ),
-  customDmg(
+  // WR stellarDmgNode (sheets Mitya:270), no overlay.
+  customSpecial(
     'c4',
+    'stellarconduct',
     'electro',
     'elemental',
     prod(percent(dm.constellation4.dmg), final.eleMas),

@@ -8,6 +8,7 @@ import {
   customDmg,
   customHeal,
   customParam,
+  customSpecial,
   enemyDebuff,
   hexereiTally,
   own,
@@ -264,13 +265,13 @@ export default register(
   // minh (rule 11, 2026-12-21): Wiki "Damage" table lists a Reaction
   // Additive Base Bonus for indirect Lunar/Stellar, but its indirect
   // equation omits the term and contributor ranking is unmodeled, so this
-  // flat is unranked like the 0.75 it rides on. M3.7a: the C1 Stellar
-  // Swirl half is only half-connected — WR reads plain `_dmgInc` into
-  // direct hits too (`dmgInc + directDmgInc`), and `formula.special`
-  // does the same, but her Stellar Swirl listings below are still
-  // `customDmg`, so the direct half lands only when this kit migrates.
-  // No second writer is needed then; this one is already the right
-  // bucket.
+  // flat is unranked like the 0.75 it rides on. The direct half is the
+  // same writer: WR `special.ts` reads plain `_dmgInc` into direct hits
+  // too (`dmgInc + directDmgInc`), and `formula.special` does the same,
+  // so her migrated Stellar Swirl listings below (and any teammate's)
+  // pick this flat up with no second / directDmgInc copy. The skill
+  // stellarswirl_dmg_ above and the C6 stellarswirl CRIT below stay
+  // plain Reaction Bonus / variant CRIT, not baseDmg_ / specialDmg_.
   teamBuff.trans.dmgInc.swirl.add(c1Awaiting_swirl_dmgInc),
   teamBuff.trans.dmgInc.stellarswirl.add(c1Awaiting_stellarswirl_dmgInc),
   ...absorbableEle.map((ele) => teamBuff.premod.dmg_[ele].add(c2Dream_dmg_)),
@@ -303,10 +304,17 @@ export default register(
     { cond: cmpGE(hexereiOn, 1, 'infer', '') },
     ownBuff.formula.base.skill.add(skillContDmgInc)
   ),
-  // WR stellarDmgNode (stellarswirl / anemo); talent-style listing until trans pipeline exists.
-  customDmg(
+  // WR stellarDmgNode(percent(lockedPassive.ssDmg), 'eleMas',
+  // 'stellarswirl', 'anemo') (sheets YumemizukiMizuki:336-349), no
+  // `additional`, no specialMultiplier, no talent table: the flat EM
+  // percent is the whole base, and the skill_dmgInc overlay of the
+  // ordinary hexerei cont hit above does not carry over. Direct
+  // (1 + _mult_) / 6EM / buckets / CRIT / RES live in formula.special;
+  // the C1 plain dmgInc arrives through teamBuff.trans.dmgInc.
+  customSpecial(
     'skill_contSsDmg',
-    info.ele,
+    'stellarswirl',
+    'anemo',
     'elemental',
     prod(percent(dm.lockedPassive.ssDmg), final.eleMas),
     {
@@ -336,9 +344,14 @@ export default register(
       ),
     }
   ),
-  customDmg(
+  // WR stellarDmgNode(percent(constellation1.ssDmg), 'eleMas',
+  // 'stellarswirl', 'anemo') (sheets YumemizukiMizuki:371-388); the
+  // ordinary c1 above is WR customDmgNode on radiance ≠ 'ss' and stays
+  // an ordinary elemental hit.
+  customSpecial(
     'c1_ssDmg',
-    info.ele,
+    'stellarswirl',
+    'anemo',
     'elemental',
     prod(percent(dm.constellation1.ssDmg), final.eleMas),
     {

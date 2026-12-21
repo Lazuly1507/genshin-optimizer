@@ -7,6 +7,7 @@ import {
   allListConditionals,
   customDmg,
   customParam,
+  customSpecial,
   enemyDebuff,
   hexereiTally,
   notOwnBuff,
@@ -262,15 +263,27 @@ export default register(
     prod(percent(dm.passive1.dmg), final.atk),
     { cond: cmpGE(ascension, 1, a1NonStellar, '') }
   ),
-  customDmg(
+  // WR stellarDmgNode(percent(...), 'atk', 'stellarconduct', 'electro')
+  // with no `additional` overlay and no specialMultiplier (sheets
+  // YaeMiko/index.tsx:234-239 asc 1, :308-313 locked passive), both gated
+  // Revelation + Radiance SC. Direct multiplier (1 + stellarconduct_mult_,
+  // Polestar not migrated) / 6EM / buckets / CRIT / RES live in
+  // formula.special; move 'elemental' is display only. Buckets above stay
+  // WR's: C1 team stellarconduct_dmg_ is Reaction Bonus inside the 6EM
+  // curve (the reactionOnly dmg_ read erases ele, so her electro_dmg_
+  // never leaks in) and C6 own stellarconduct_critDMG_ is trans-tagged
+  // CRIT DMG — neither is baseDmg_ / specialDmg_.
+  customSpecial(
     'a1_stellar',
+    'stellarconduct',
     'electro',
     'elemental',
     prod(percent(dm.passive1.stellarDmg), final.atk),
     { cond: cmpGE(ascension, 1, a1Stellar, '') }
   ),
-  customDmg(
+  customSpecial(
     'lock_stellar',
+    'stellarconduct',
     'electro',
     'elemental',
     prod(percent(dm.lockedPassive.stellarDmg), final.atk),

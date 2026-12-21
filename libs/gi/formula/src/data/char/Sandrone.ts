@@ -7,13 +7,14 @@ import {
   allNumConditionals,
   customDmg,
   customParam,
+  customSpecial,
   own,
   ownBuff,
   percent,
   register,
   teamBuff,
 } from '../util'
-import { dataGenToCharInfo, dmg, entriesForChar } from './util'
+import { dataGenToCharInfo, dmg, entriesForChar, talentSubscript } from './util'
 
 const key: CharacterKey = 'Sandrone'
 const data_gen = allStats.char.data[key]
@@ -92,7 +93,7 @@ const info = dataGenToCharInfo(data_gen)
 const {
   final,
   premod,
-  char: { ascension, constellation },
+  char: { auto, skill, burst, ascension, constellation },
 } = own
 // WR cond(key, 'a1Decoding' | 'c1Decoding')
 const { a1Decoding, c1Decoding } = allBoolConditionals(info.key)
@@ -144,6 +145,12 @@ const c6_stellar_specialDmg_ = cmpGE(
 const beamOn = cmpGE(radianceOn, 1, 'infer', '')
 const beamSsOn = cmpGE(radianceSs, 1, 'infer', '')
 const c2BeamCrit = ownBuff.premod.critDMG_.charged.add(c2_beam_critDMG_)
+// WR `beamAddl` (sheets Sandrone:204-209) is a plain `premod.critDMG_`
+// overlay on five nodes: the talent beam (219, `c2BeamCrit` above) and
+// the four Stellar beam hits (230/243/379/394). A special hit's CRIT
+// read erases `move`, so the Stellar copy must carry no move tag —
+// `registerFormula` stamps each listing's `name`, keeping it local.
+const c2BeamCritSpecial = ownBuff.premod.critDMG_.add(c2_beam_critDMG_)
 
 export default register(
   info.key,
@@ -156,16 +163,17 @@ export default register(
 
   // A4 — WR total.eleMas from premod.atk
   ownBuff.premod.eleMas.add(a4EleMas),
-  // A0 Stellar Jubilee — WR teamBuff stellarconduct_baseDmg_ / stellarswirl_baseDmg_
-  // (no Pando baseDmg_ tag; Flins lunarcharged_baseDmg_)
-  teamBuff.premod.dmg_.stellarconduct.add(a0_stellarconduct_baseDmg_),
-  teamBuff.premod.dmg_.stellarswirl.add(a0_stellarconduct_baseDmg_),
-  // C1 — WR teamBuff allStellarReactionKeys *_dmg_
+  // A0 Stellar Jubilee — WR teamBuff stellarconduct_baseDmg_ /
+  // stellarswirl_baseDmg_; both read the same passive3 table
+  // (sheets Sandrone:111-118), so one node feeds both buckets.
+  teamBuff.trans.baseDmg_.stellarconduct.add(a0_stellarconduct_baseDmg_),
+  teamBuff.trans.baseDmg_.stellarswirl.add(a0_stellarconduct_baseDmg_),
+  // C1 — WR teamBuff allStellarReactionKeys *_dmg_ (real Reaction Bonus)
   teamBuff.premod.dmg_.stellarconduct.add(c1Decoding_stellar_dmg_),
   teamBuff.premod.dmg_.stellarswirl.add(c1Decoding_stellar_dmg_),
-  // C6 — WR stellarconduct_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.stellarconduct.add(c6_stellar_specialDmg_),
-  ownBuff.premod.dmg_.stellarswirl.add(c6_stellar_specialDmg_),
+  // C6 — WR own premod allStellarReactionKeys *_specialDmg_
+  ownBuff.trans.specialDmg_.stellarconduct.add(c6_stellar_specialDmg_),
+  ownBuff.trans.specialDmg_.stellarswirl.add(c6_stellar_specialDmg_),
 
   // Formulas
   dm.normal.hitArr.flatMap((arr, i) =>
@@ -183,24 +191,27 @@ export default register(
     { ele: 'cryo' },
     c2BeamCrit
   ),
-  // WR stellarDmgNode (stellarconduct / cryo); talent-style listing until trans pipeline exists.
-  dmg(
+  // WR stellarDmgNode (sheets Sandrone:223/236), cryo variant of each
+  // reaction, `beamAddl` overlay; base is talent x ATK only — direct
+  // multiplier, 6EM, dmg_/baseDmg_/specialDmg_, flat, CRIT and RES are
+  // `formula.special`, exactly once.
+  customSpecial(
     'charged_beamStellarDmg',
-    info,
-    'atk',
-    dm.charged.beamStellarDmg,
+    'stellarconduct',
+    'cryo',
     'charged',
-    { ele: 'cryo', cond: beamOn },
-    c2BeamCrit
+    prod(final.atk, percent(talentSubscript(auto, dm.charged.beamStellarDmg))),
+    { cond: beamOn },
+    c2BeamCritSpecial
   ),
-  dmg(
+  customSpecial(
     'charged_beamSsDmg',
-    info,
-    'atk',
-    dm.charged.beamSsDmg,
+    'stellarswirl',
+    'cryo',
     'charged',
-    { ele: 'cryo', cond: beamSsOn },
-    c2BeamCrit
+    prod(final.atk, percent(talentSubscript(auto, dm.charged.beamSsDmg))),
+    { cond: beamSsOn },
+    c2BeamCritSpecial
   ),
   dmg('charged_overdriveDmg', info, 'atk', dm.charged.overdriveDmg, 'charged', {
     ele: 'cryo',
@@ -212,33 +223,72 @@ export default register(
   dmg('skill_prismDmg2', info, 'atk', dm.skill.prismDmg, 'skill', {
     baseMulti: a1Decoding_prism_mult_,
   }),
-  dmg('skill_prismStellarDmg', info, 'atk', dm.skill.prismStellarDmg, 'skill', {
-    cond: beamOn,
-    baseMulti: a1Decoding_prism_mult_,
-  }),
-  dmg('skill_prismSsDmg', info, 'atk', dm.skill.prismSsDmg, 'skill', {
-    cond: beamSsOn,
-    baseMulti: a1Decoding_prism_mult_,
-  }),
+  // WR stellarDmgNode (sheets Sandrone:266/280) with the A1 prism
+  // specialMultiplier folded into the base.
+  customSpecial(
+    'skill_prismStellarDmg',
+    'stellarconduct',
+    'cryo',
+    'skill',
+    prod(
+      final.atk,
+      percent(talentSubscript(skill, dm.skill.prismStellarDmg)),
+      a1Decoding_prism_mult_
+    ),
+    { cond: beamOn }
+  ),
+  customSpecial(
+    'skill_prismSsDmg',
+    'stellarswirl',
+    'cryo',
+    'skill',
+    prod(
+      final.atk,
+      percent(talentSubscript(skill, dm.skill.prismSsDmg)),
+      a1Decoding_prism_mult_
+    ),
+    { cond: beamSsOn }
+  ),
   dmg('burst_bombardDmg', info, 'atk', dm.burst.bombardDmg, 'burst'),
   dmg('burst_rayDmg', info, 'atk', dm.burst.rayDmg, 'burst'),
-  dmg('burst_rayStellarDmg', info, 'atk', dm.burst.rayStellarDmg, 'burst', {
-    cond: beamOn,
-    baseMulti: a1Decoding_ray_mult_,
-  }),
-  dmg('burst_raySsDmg', info, 'atk', dm.burst.raySsDmg, 'burst', {
-    cond: beamSsOn,
-    baseMulti: a1Decoding_ray_mult_,
-  }),
-  customDmg(
+  // WR stellarDmgNode (sheets Sandrone:298/312) with the A1 ray
+  // specialMultiplier folded into the base.
+  customSpecial(
+    'burst_rayStellarDmg',
+    'stellarconduct',
+    'cryo',
+    'burst',
+    prod(
+      final.atk,
+      percent(talentSubscript(burst, dm.burst.rayStellarDmg)),
+      a1Decoding_ray_mult_
+    ),
+    { cond: beamOn }
+  ),
+  customSpecial(
+    'burst_raySsDmg',
+    'stellarswirl',
+    'cryo',
+    'burst',
+    prod(
+      final.atk,
+      percent(talentSubscript(burst, dm.burst.raySsDmg)),
+      a1Decoding_ray_mult_
+    ),
+    { cond: beamSsOn }
+  ),
+  // WR stellarDmgNode (sheets Sandrone:335/349), no overlay.
+  customSpecial(
     'c4',
+    'stellarconduct',
     'cryo',
     'elemental',
     prod(percent(dm.constellation4.dmg), final.atk),
     { cond: cmpGE(constellation, 4, beamOn, '') }
   ),
-  customDmg(
+  customSpecial(
     'c4_ssDmg',
+    'stellarswirl',
     'cryo',
     'elemental',
     prod(percent(dm.constellation4.ssDmg), final.atk),
@@ -251,19 +301,25 @@ export default register(
     prod(percent(dm.constellation6.dmg), final.atk),
     { cond: cmpGE(constellation, 6, 'infer', '') }
   ),
-  customDmg(
+  // WR stellarDmgNode (sheets Sandrone:374/389) — both carry `beamAddl`
+  // (379/394), which the talent-style listing had dropped.
+  customSpecial(
     'c6_dmg2',
+    'stellarconduct',
     'cryo',
     'elemental',
     prod(percent(dm.constellation6.dmg2), final.atk),
-    { cond: cmpGE(constellation, 6, beamOn, '') }
+    { cond: cmpGE(constellation, 6, beamOn, '') },
+    c2BeamCritSpecial
   ),
-  customDmg(
+  customSpecial(
     'c6_ssDmg',
+    'stellarswirl',
     'cryo',
     'elemental',
     prod(percent(dm.constellation6.ssDmg), final.atk),
-    { cond: cmpGE(constellation, 6, beamSsOn, '') }
+    { cond: cmpGE(constellation, 6, beamSsOn, '') },
+    c2BeamCritSpecial
   ),
 
   customParam('a0_stellarconduct_baseDmg_', a0_stellarconduct_baseDmg_),

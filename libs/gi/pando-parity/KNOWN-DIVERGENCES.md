@@ -180,8 +180,9 @@ Still open, deliberate:
   not zero the read) — re-pick the Special Reaction dim there.
 - **Linnea C1 DEF:** `premod.def` agg vs WR total DEF kept as-is (debt,
   pre-dates M3.7b).
-- **Stellar kits, Polestar / Stellar `_mult_`, Cyno A4, Qiqi C6 +
-  Valeriy Stellar-Conduct, SS vortex, contributor ranking** unchanged;
+- **Polestar / Stellar `_mult_`, SS vortex, contributor ranking**
+  unchanged (the Stellar kits, Cyno A4 and Qiqi C6 + Valeriy
+  Stellar-Conduct migrated in M3.7d below);
   **Lunar-Crystallize indirect stays 0** through M3.7 by James's
   decision (WR 1.6), and `transDef` (~0.99999) is still not modeled.
 - **UI outside this milestone:** `[object Object]` in 9 formula-ui
@@ -230,12 +231,77 @@ Honest limits, deliberate (James scoped M3.7c to UI/`cond`; no
   present — the flat writers (Illuga direct, Linnea C1) are moonsign
   characters themselves, so moonsign is already 2 — which leaves a
   theoretical/custom flat only.
-- **Sandrone warning for the Stellar migration:** her C2 beam `critDMG_`
-  is a listing-local `extra` writer that also carries `move: charged`
-  (`data/char/Sandrone.ts`, `c2BeamCrit`). `move` is still erased in both
-  reaction reads, so migrating the beam hits to `customSpecial` without
-  dropping the `.charged` tag would leave that CRIT DMG silently dead —
-  the same shape as the two writers M3.7c fixed, one dimension over. Any
-  named+`move` overlay has this problem; drop the `move` tag and pin the
-  hit, do not un-erase `move` (WR reads no move DMG%/CRIT into a special
-  hit).
+- **Sandrone C2 beam (resolved in M3.7d):** the warning recorded here
+  — a named+`move` overlay stays dead in the reaction reads, which
+  erase `move` — was handled at migration time with a no-move copy of
+  the overlay on the Stellar beam hits; see M3.7d below. The general
+  rule stands: drop the `move` tag and pin the hit, do not un-erase
+  `move` (WR reads no move DMG%/CRIT into a special hit).
+
+## M3.7d (2026-12-21) — twelve Stellar kits migrated; what remains
+
+Done, superseding the "Stellar kits not migrated" notes above:
+**Cyno, Mitya, Odette, Qiqi, Sandrone, TravelerCryo, Valeriy, Vesna,
+Vodyanitsa, Wriothesley, Yae Miko, Yumemizuki Mizuki** write their WR
+buckets (`trans.baseDmg_` / `trans.specialDmg_` / plain
+`trans.dmgInc`; real Reaction Bonus stays `premod.dmg_.stellar*`), 41
+direct listings became `formula.special` and Wriothesley's five
+Stellar-Conduct hits (`a1_hit3`, `a1_hit5`, `a1_lusterDmg`, `c6_hit5`,
+`c6_lusterDmg`, plus the `c1Luster` / `c15Hit` conditionals) exist in
+Pando for the first time — meta/catalog regenerated, listing labels
+vi/en/chs, no new dim (`special` already labeled). Sandrone's C2 beam
+`critDMG_` has a no-move copy on the four Stellar beam hits (the
+M3.7c warning), Wriothesley's C1 `stellarconduct_dmg_` and C6 fist
+CRIT are listing-local overlays on the attached pairs only (hit3 has
+none, as in WR), Valeriy's `critDMG_.stellarconduct.electro` reaches
+the Electro half only, and the M3.6 Stellar Swirl flats (Vodyanitsa
+A4, Qiqi C6, Mizuki C1) now land in direct hits through the same
+single plain-`dmgInc` writer, indirect unregressed. Pinned by
+`libs/gi/formula/src/stellarKits.spec.ts` (WR assembly, SC
+Electro+Cryo, SS Anemo+Cryo, CRIT / no DEF, overlay scoping, indirect
+flats). Stellar kit migration is complete; Alyosha / Diona / Ifa and
+artifact/weapon writers were out of scope and untouched.
+
+Still open, deliberate:
+
+- **Polestar / Stellar `_mult_` = 1** (no writer; the direct
+  multiplier must land as its own bucket, never folded into `dmg_` or
+  a kit base), **SS vortex 2/3** (0.75 unranked initial only),
+  **contributor ranking** (no team indirect DMG), **`transDef`**
+  (~0.99999, DEF ignored exactly), and **`cond: ''` direct reads**
+  (listing/display gating only, as in M3.7c — a direct read or old
+  saved target on a cond-off Stellar listing can still be nonzero).
+- **Saved targets from before M3.7d:** refs with dim `dmg` for the 41
+  listings that became `special`-only no longer validate, so there is
+  simply no target until it is re-picked (no wrong number), exactly
+  as in M3.7b.
+- **Valeriy / Qiqi Stellar-Conduct `trans.dmgInc`:** now wired to
+  direct hits, but the SC indirect listing stays the structural 0
+  (`multi: 0`, `trans.indirectFlat` 0) — the flats invent no indirect
+  hit, and that is not a bug to "fix".
+- **Cyno A4:** the bolt flat moved from `formula.base` to the
+  listing-local `trans.dmgInc` `extra` (WR plain
+  `stellarconduct_dmgInc` overlay), scope unchanged — his own direct
+  bolt only, never a teammate, sibling or indirect listing. Debt
+  kept: the EM read is agg, not WR total EM (same shape as Linnea C1
+  DEF above).
+
+Divergences found during the migration, recorded, NOT fixed here:
+
+- **Odette C6 team special:** Pando keeps `c6Team` `notOwn` per
+  James's spec; WR puts it in plain `teamBuff` with no
+  `unequal(target.charKey, key)` guard (unlike her a1/c2/c4), so WR
+  Odette also receives it stacked on `c6Self`. A parity assert on
+  Odette's own Stellar hits at C6 must allowlist this until James
+  decides.
+- **Vesna C3/C5 and Vodyanitsa C3/C5 talent boosts are swapped**
+  (skill/burst) — pre-dates M3.7d, out of scope, not fixed.
+- **Valeriy CRIT active gate:** Pando's dest-active gate on the C6
+  CRIT writers differs from WR; kept as-is.
+- **Wriothesley ordinary talent gaps** pre-date M3.7d (only the
+  Stellar-Conduct nodes were added); not fixed here.
+- **Missing formula-ui sheet fields, pre-existing:** Wriothesley
+  (the five Stellar listings and both C1 conditionals have catalog
+  labels but no authored sheet field/tick), Cyno, TravelerCryo locked
+  passive, Qiqi `burst_stellar`, Mizuki, Odette C1. The optimizer
+  catalog still lists the hits; the talent sheets do not show them.

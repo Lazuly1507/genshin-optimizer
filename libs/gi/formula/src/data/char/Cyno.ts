@@ -7,6 +7,7 @@ import {
   allNumConditionals,
   customDmg,
   customParam,
+  customSpecial,
   hexereiTally,
   own,
   ownBuff,
@@ -248,8 +249,23 @@ export default register(
     { cond: cmpGE(ascension, 1, 'infer', '') },
     ownBuff.formula.base.add(a4_bolt_dmgInc)
   ),
-  customDmg(
+  // WR stellarDmgNode(percent(boltStellarDmg), 'atk', 'stellarconduct',
+  // 'electro', { premod: { stellarconduct_dmgInc: a4_boltStellar_dmgInc } })
+  // (sheets Cyno/index.tsx:320-327), gated asc 1 + Revelation + Radiance SC.
+  // Direct multiplier (1 + stellarconduct_mult_, Polestar not migrated) /
+  // 6EM / Reaction Bonus / baseDmg_ / specialDmg_ / CRIT / RES live in
+  // formula.special; move 'skill' is display only. The A4 flat is WR's
+  // listing-local `additional` plain stellarconduct_dmgInc, so it stays in
+  // `extra` as trans.dmgInc (not formula.base, where the flat would be
+  // multiplied by the direct multiplier / 6EM / baseDmg_, and not
+  // directDmgInc): registerFormula stamps this
+  // listing's name, ownBuff keeps it on Cyno, and Stellar-Conduct
+  // indirectFlat is a structural 0, so it still reaches only this own
+  // direct hit — never a teammate, a sibling, or an indirect listing
+  // (KNOWN-DIVERGENCES scope unchanged). No move tag on the overlay.
+  customSpecial(
     'a1_bolt_stellar',
+    'stellarconduct',
     'electro',
     'skill',
     prod(percent(dm.passive1.boltStellarDmg), final.atk),
@@ -261,7 +277,7 @@ export default register(
         ''
       ),
     },
-    ownBuff.formula.base.add(a4_boltStellar_dmgInc)
+    ownBuff.trans.dmgInc.stellarconduct.add(a4_boltStellar_dmgInc)
   ),
 
   customParam('charged_stamina', dm.charged.stamina),

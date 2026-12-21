@@ -185,17 +185,32 @@ export default register(
   ownBuff.char.auto.add(cmpGE(constellation, 3, 3)),
   ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
 
-  // WR equal(activeCharKey, target.charKey) on the teamBuff dmgInc / crit
+  // WR equal(activeCharKey, target.charKey) on the teamBuff dmgInc / crit.
+  // Valeriy has no stellarDmgNode of his own: the Stellar-Conduct halves
+  // are WR teamBuff premod.stellarconduct_dmgInc (sheets
+  // Valeriy/index.tsx:294,308; plain _dmgInc, not _directDmgInc), so they
+  // write trans.dmgInc.stellarconduct for the active member's direct
+  // Stellar-Conduct hits. formula.base.stellarconduct would be dead now —
+  // the formula.special base read erases trans — and Stellar-Conduct
+  // indirectFlat is a structural 0 (multi 0), so no indirect hit is
+  // invented. The Electro halves stay talent Additive Base
+  // (formula.base.electro); that same base read erases ele, so they never
+  // leak into a special hit.
   teamBuff.formula.base.electro.add(prod(active, charged_electro_dmgInc)),
-  teamBuff.formula.base.stellarconduct.add(
+  teamBuff.trans.dmgInc.stellarconduct.add(
     prod(active, charged_stellarconduct_dmgInc)
   ),
   teamBuff.formula.base.electro.add(prod(active, a4_electro_dmgInc)),
-  teamBuff.formula.base.stellarconduct.add(
+  teamBuff.trans.dmgInc.stellarconduct.add(
     prod(active, a4_stellarconduct_dmgInc)
   ),
   teamBuff.premod.eleMas.add(c2Skill_eleMas),
   teamBuff.premod.critRate_.electro.add(prod(active, c6Hit_electro_critRate_)),
+  // WR stellarconduct_electro_critDMG_ (sheets Valeriy/index.tsx:297):
+  // tagged trans + ele, so the standard trans CRIT read (one bare
+  // final.critDMG_ in trans + ele context, common/reaction.ts) gathers it
+  // on the Electro Stellar-Conduct half only — a Cryo listing's ele
+  // context never matches the electro tag. No move tag.
   teamBuff.premod.critDMG_.stellarconduct.electro.add(
     prod(active, c6Hit_stellarconduct_electro_critDMG_)
   ),

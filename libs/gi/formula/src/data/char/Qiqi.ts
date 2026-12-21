@@ -7,6 +7,7 @@ import {
   allListConditionals,
   customHeal,
   customParam,
+  customSpecial,
   hexereiTally,
   notOwnBuff,
   own,
@@ -129,10 +130,14 @@ const lkSs_dmg_ = QiqiLk.ifOn(
 // WR (frozen sheets Qiqi): the SAME node is written as both
 // `stellarconduct_dmgInc` and `stellarswirl_dmgInc`, gated only by C6 +
 // lockRevelation + QiqiC6 tick + active-teammate; `lockStellarRadianceSc`
-// (on=sc / ss) does NOT gate either half in WR. M3.6c adds the missing
-// Stellar Swirl half to the indirect listing. Stellar-Conduct has no
-// indirect DMG (multi 0), so its half stays direct-only/dead below until
-// a direct pipeline exists — never wired into trans.dmgInc. Chưa xác minh
+// (on=sc / ss) does NOT gate either half in WR. Both halves are the one
+// plain `trans.dmgInc` bucket WR `special.ts` reads into direct
+// (`dmgInc + directDmgInc`) and indirect (`dmgInc + reactionDmgInc`)
+// alike — neither `_directDmgInc` nor `_reactionDmgInc`, so no second
+// writer. Stellar-Conduct still has no indirect DMG: `trans.indirectFlat`
+// is a structural 0 for its multi-0 listing, so wiring its half into
+// `trans.dmgInc` connects only the direct hits and invents no indirect
+// one. Chưa xác minh
 // (rule 11, 2026-12-21): live Wiki confirms no indirect Stellar-Conduct,
 // but its indirect equation omits the flat term its table lists; the flat
 // amount/gates here are repo (WR + skill params), not live-checked.
@@ -171,8 +176,11 @@ export default register(
   teamBuff.premod.dmg_.stellarconduct.add(lkSc_dmg_),
   teamBuff.premod.dmg_.swirl.add(lkSs_dmg_),
   teamBuff.premod.dmg_.stellarswirl.add(lkSs_dmg_),
-  // WR active ≠ Qiqi; notOwnBuff is teammates-only.
-  notOwnBuff.formula.base.stellarconduct.add(c6_stellarconduct_dmgInc),
+  // WR active ≠ Qiqi; notOwnBuff is teammates-only, and the node itself
+  // keeps the dest-is-active gate — so Qiqi's own burst_stellar never
+  // sees her C6 flat. The locked-passive *_dmg_ above stay plain
+  // Reaction Bonus (sheets Qiqi:270-273), not baseDmg_ / specialDmg_.
+  notOwnBuff.trans.dmgInc.stellarconduct.add(c6_stellarconduct_dmgInc),
   notOwnBuff.trans.dmgInc.stellarswirl.add(c6_stellarconduct_dmgInc),
 
   // Formulas
@@ -216,10 +224,18 @@ export default register(
       talentSubscript(burst, dm.burst.healFlat)
     )
   ),
-  // WR stellarDmgNode (stellarconduct / cryo); talent-style listing until trans pipeline exists.
-  dmg('burst_stellar', info, 'atk', dm.burst.stellarDmg, 'burst', {
-    cond: cmpGE(lockRevelation.ifOn(radianceOn), 1, 'infer', ''),
-  }),
+  // WR stellarDmgNode(burst%, 'atk', 'stellarconduct', 'cryo') (sheets
+  // Qiqi:225-238), no `additional`, no specialMultiplier, and no Stellar
+  // Swirl variant: lockRevelation + radiance 'on' (sc) only. Direct
+  // (1 + _mult_) / 6EM / buckets / CRIT / RES live in formula.special.
+  customSpecial(
+    'burst_stellar',
+    'stellarconduct',
+    'cryo',
+    'burst',
+    prod(final.atk, percent(talentSubscript(burst, dm.burst.stellarDmg))),
+    { cond: cmpGE(lockRevelation.ifOn(radianceOn), 1, 'infer', '') }
+  ),
   customHeal('c4_heal', prod(percent(dm.constellation4.heal), final.atk), {
     cond: cmpGE(constellation, 4, cmpGE(hexereiOn, 1, 'infer', ''), ''),
   }),

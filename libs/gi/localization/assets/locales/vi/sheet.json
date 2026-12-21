@@ -328,6 +328,11 @@
     "cd": "Thời gian hồi",
     "duration": "Thời gian duy trì",
     "enerCost": "Năng lượng tiêu hao",
-    "stam": "Thể lực tiêu hao"
+    "stam": "Thể lực tiêu hao",
+    "a1_hit3": "Sát thương Tinh-Siêu Dẫn đòn 3",
+    "a1_hit5": "Sát thương Tinh-Siêu Dẫn đòn 5",
+    "a1_lusterDmg": "Sát thương Cú Đấm Huy Hoàng",
+    "c6_hit5": "Sát thương nhũ băng Tinh-Siêu Dẫn đòn 5",
+    "c6_lusterDmg": "Sát thương nhũ băng Cú Đấm Huy Hoàng"
   }
 }

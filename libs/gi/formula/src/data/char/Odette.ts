@@ -5,8 +5,8 @@ import {
   allBoolConditionals,
   allListConditionals,
   allNumConditionals,
-  customDmg,
   customParam,
+  customSpecial,
   enemyDebuff,
   notOwnBuff,
   own,
@@ -108,7 +108,7 @@ const dm = {
 const info = dataGenToCharInfo(data_gen)
 const {
   final,
-  char: { burst, ascension, constellation },
+  char: { skill, burst, ascension, constellation },
 } = own
 // WR cond(key, 'burst' | 'c2NearOpponent') `'on'`
 const { burst: burstCond, c2NearOpponent } = allBoolConditionals(info.key)
@@ -216,12 +216,25 @@ const c6Team_stellar_specialDmg_ = cmpGE(
   prod(a1SplendorOn, percent(dm.constellation6.team_stellar_specialDmg_))
 )
 
-function stellarHit(name: string, table: number[], cond: typeof scOn) {
-  return dmg(name, info, 'atk', table, 'skill', {
-    ele: 'cryo',
-    cond,
-    baseMulti: a4_stellar_mult_,
-  })
+// WR stellarTalentDmgNode('atk', table, 'skill', trans, 'cryo',
+// undefined, a4_stellar_mult_) (sheets Odette:345-420): the A4
+// specialMultiplier folds into the base; direct multiplier, 6EM,
+// dmg_/baseDmg_/specialDmg_, flat, CRIT and RES are `formula.special`,
+// exactly once. One name per reaction variant.
+function stellarHit(
+  name: string,
+  trans: 'stellarconduct' | 'stellarswirl',
+  table: number[],
+  cond: typeof scOn
+) {
+  return customSpecial(
+    name,
+    trans,
+    'cryo',
+    'skill',
+    prod(final.atk, percent(talentSubscript(skill, table)), a4_stellar_mult_),
+    { cond }
+  )
 }
 
 export default register(
@@ -238,22 +251,27 @@ export default register(
   ownBuff.premod.dmg_.stellarswirl.add(burst_stellar_dmg_),
   ownBuff.premod.dmg_.stellarconduct.add(a1Self_stellar_dmg_),
   ownBuff.premod.dmg_.stellarswirl.add(a1Self_stellar_dmg_),
-  // C6 — WR stellar*_specialDmg_ (no Pando specialDmg_ tag)
-  ownBuff.premod.dmg_.stellarconduct.add(c6Self_stellar_specialDmg_),
-  ownBuff.premod.dmg_.stellarswirl.add(c6Self_stellar_specialDmg_),
+  // C6 self — WR own premod allStellarReactionKeys *_specialDmg_
+  // (sheets Odette:321-329/513)
+  ownBuff.trans.specialDmg_.stellarconduct.add(c6Self_stellar_specialDmg_),
+  ownBuff.trans.specialDmg_.stellarswirl.add(c6Self_stellar_specialDmg_),
 
-  // A0 Stellar Jubilee — WR teamBuff stellarconduct_baseDmg_ / stellarswirl_baseDmg_
-  // (no Pando baseDmg_ tag; Flins lunarcharged_baseDmg_)
-  teamBuff.premod.dmg_.stellarconduct.add(a0_stellar_baseDmg_),
-  teamBuff.premod.dmg_.stellarswirl.add(a0_stellar_baseDmg_),
+  // A0 Stellar Jubilee — WR teamBuff stellarconduct_baseDmg_ /
+  // stellarswirl_baseDmg_ (sheets Odette:517-518, one shared node)
+  teamBuff.trans.baseDmg_.stellarconduct.add(a0_stellar_baseDmg_),
+  teamBuff.trans.baseDmg_.stellarswirl.add(a0_stellar_baseDmg_),
   // WR teamBuff.premod.*_dmg_ unequal(target.charKey, key)
   notOwnBuff.premod.dmg_.stellarconduct.add(a1_stellar_dmg_),
   notOwnBuff.premod.dmg_.stellarswirl.add(a1_stellar_dmg_),
   notOwnBuff.premod.atk_.add(c2Team_atk_),
   notOwnBuff.premod.dmg_.stellarconduct.add(c4Burst_stellar_dmg_),
   notOwnBuff.premod.dmg_.stellarswirl.add(c4Burst_stellar_dmg_),
-  notOwnBuff.premod.dmg_.stellarconduct.add(c6Team_stellar_specialDmg_),
-  notOwnBuff.premod.dmg_.stellarswirl.add(c6Team_stellar_specialDmg_),
+  // C6 team *_specialDmg_. NOTE (M3.7d, reported): WR puts this in plain
+  // teamBuff with no `unequal(target.charKey, key)` guard (sheets
+  // Odette:308-320/524), unlike a1/c2/c4 — so WR Odette also receives it
+  // on top of c6Self. Kept notOwn per task spec until James decides.
+  notOwnBuff.trans.specialDmg_.stellarconduct.add(c6Team_stellar_specialDmg_),
+  notOwnBuff.trans.specialDmg_.stellarswirl.add(c6Team_stellar_specialDmg_),
   // WR teamBuff.premod.<ele>_enemyRes_ (attacker tag); Pando enemy preRes.
   enemyDebuff.common.preRes.cryo.add(c2Near_cryo_res_),
   enemyDebuff.common.preRes.electro.add(c2Near_electro_res_),
@@ -270,29 +288,49 @@ export default register(
   dmg('skill_codaDotDmg', info, 'atk', dm.skill.codaDotDmg, 'skill'),
   stellarHit(
     'skill_codaStellarconductDmg',
+    'stellarconduct',
     dm.skill.codaStellarconductDmg,
     scOrUnsetOn
   ),
-  stellarHit('skill_codaStellarswirlDmg', dm.skill.codaStellarswirlDmg, ssOn),
+  stellarHit(
+    'skill_codaStellarswirlDmg',
+    'stellarswirl',
+    dm.skill.codaStellarswirlDmg,
+    ssOn
+  ),
   dmg('skill_plumeDmg', info, 'atk', dm.skill.plumeDmg, 'skill'),
   stellarHit(
     'skill_plumeStellarconductDmg',
+    'stellarconduct',
     dm.skill.plumeStellarconductDmg,
     scOn
   ),
-  stellarHit('skill_plumeStellarswirlDmg', dm.skill.plumeStellarswirlDmg, ssOn),
+  stellarHit(
+    'skill_plumeStellarswirlDmg',
+    'stellarswirl',
+    dm.skill.plumeStellarswirlDmg,
+    ssOn
+  ),
   dmg('skill_wingDmg', info, 'atk', dm.skill.wingDmg, 'skill'),
   stellarHit(
     'skill_wingStellarconductDmg',
+    'stellarconduct',
     dm.skill.wingStellarconductDmg,
     scOn
   ),
-  stellarHit('skill_wingStellarswirlDmg', dm.skill.wingStellarswirlDmg, ssOn),
+  stellarHit(
+    'skill_wingStellarswirlDmg',
+    'stellarswirl',
+    dm.skill.wingStellarswirlDmg,
+    ssOn
+  ),
   dmg('burst_slashDmg', info, 'atk', dm.burst.slashDmg, 'burst'),
   dmg('burst_finalDmg', info, 'atk', dm.burst.finalDmg, 'burst'),
-  // WR stellarDmgNode (stellarconduct/stellarswirl / cryo); talent-style listing until trans pipeline exists.
-  customDmg(
+  // WR stellarDmgNode (sheets Odette:439/455/473/489), cryo variant,
+  // A4 specialMultiplier in the base, no overlay.
+  customSpecial(
     'c1_stellarconduct_dmg',
+    'stellarconduct',
     'cryo',
     'elemental',
     prod(
@@ -302,8 +340,9 @@ export default register(
     ),
     { cond: cmpGE(constellation, 1, scOrUnsetOn, '') }
   ),
-  customDmg(
+  customSpecial(
     'c1_stellarswirl_dmg',
+    'stellarswirl',
     'cryo',
     'elemental',
     prod(
@@ -313,8 +352,9 @@ export default register(
     ),
     { cond: cmpGE(constellation, 1, ssOn, '') }
   ),
-  customDmg(
+  customSpecial(
     'c4_stellarconduct_dmg',
+    'stellarconduct',
     'cryo',
     'elemental',
     prod(
@@ -324,8 +364,9 @@ export default register(
     ),
     { cond: cmpGE(constellation, 4, scOrUnsetOn, '') }
   ),
-  customDmg(
+  customSpecial(
     'c4_stellarswirl_dmg',
+    'stellarswirl',
     'cryo',
     'elemental',
     prod(
