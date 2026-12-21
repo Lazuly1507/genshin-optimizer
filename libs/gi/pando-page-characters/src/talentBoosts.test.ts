@@ -89,6 +89,19 @@ describe('C3/C5 talent boosts (M3.5b)', () => {
     expect(shown('Aloy', 6)).toEqual({ auto: 9, skill: 10, burst: 8 })
   })
 
+  it('Vesna/Vodyanitsa C3 Skill, C5 Burst (M3.7d fixup, were swapped)', () => {
+    for (const key of ['Vesna', 'Vodyanitsa'] as const) {
+      expect(constellationTalentBoosts[key]).toEqual(['skill', 'burst'])
+      expect(shown(key, 2)).toEqual({ auto: 9, skill: 10, burst: 8 })
+      expect(shown(key, 3)).toEqual({ auto: 9, skill: 13, burst: 8 })
+      expect(shown(key, 4)).toEqual({ auto: 9, skill: 13, burst: 8 })
+      expect(shown(key, 5)).toEqual({ auto: 9, skill: 13, burst: 11 })
+      expect(shown(key, 6)).toEqual({ auto: 9, skill: 13, burst: 11 })
+      expect(displayedTalent(key, 6, 'skill', 10).from).toBe(3)
+      expect(displayedTalent(key, 6, 'burst', 8).from).toBe(5)
+    }
+  })
+
   it('beta 7.3.50 Pingmo/Qingping follow their Pando formula', () => {
     for (const key of ['Pingmo', 'Qingping'] as const) {
       expect(constellationTalentBoosts[key]).toEqual(['skill', 'burst'])

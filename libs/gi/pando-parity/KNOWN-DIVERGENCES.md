@@ -286,16 +286,25 @@ Still open, deliberate:
   kept: the EM read is agg, not WR total EM (same shape as Linnea C1
   DEF above).
 
-Divergences found during the migration, recorded, NOT fixed here:
+Divergences found during the migration (the first two closed in the
+M3.7d fixup, the rest recorded, not fixed):
 
-- **Odette C6 team special:** Pando keeps `c6Team` `notOwn` per
-  James's spec; WR puts it in plain `teamBuff` with no
-  `unequal(target.charKey, key)` guard (unlike her a1/c2/c4), so WR
-  Odette also receives it stacked on `c6Self`. A parity assert on
-  Odette's own Stellar hits at C6 must allowlist this until James
-  decides.
-- **Vesna C3/C5 and Vodyanitsa C3/C5 talent boosts are swapped**
-  (skill/burst) — pre-dates M3.7d, out of scope, not fixed.
+- **Odette C6 team special — closed in the M3.7d fixup
+  (2026-12-21):** `c6Team` is now WR's plain `teamBuff` (no
+  `unequal(target.charKey, key)` guard, sheets Odette:308-320/524),
+  still gated on Marvelous Splendor, so Odette stacks the 25% team
+  half on her ungated-beyond-C6 20% `c6Self` (45% with Splendor on,
+  20% off, teammate 25%). No parity allowlist needed for her own C6
+  Stellar hits on this account. One shape difference remains, shared
+  with her A1 self half: WR gates on the conditional being set at all
+  (`unequal(condA1TeamSplendor, undefined)`, including an explicit
+  0-stack pick), Pando's numeric conditional cannot tell unset from 0
+  and gates on stacks ≥ 1.
+- **Vesna C3/C5 and Vodyanitsa C3/C5 talent boosts — closed in the
+  M3.7d fixup (2026-12-21):** both are C3 Elemental Skill +3 / C5
+  Elemental Burst +3 per wording and WR (`skillC3`/`burstC5`), in the
+  formula files and the hand-written `talentBoosts.ts` card table
+  (its drift test re-parses the formula source).
 - **Valeriy CRIT active gate:** Pando's dest-active gate on the C6
   CRIT writers differs from WR; kept as-is.
 - **Wriothesley ordinary talent gaps** pre-date M3.7d (only the

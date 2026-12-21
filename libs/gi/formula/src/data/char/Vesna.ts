@@ -219,9 +219,10 @@ function spiritHit(
 export default register(
   info.key,
   entriesForChar(info, data_gen),
-  // C3 (burst); C5 (skill)
-  ownBuff.char.burst.add(cmpGE(constellation, 3, 3)),
-  ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
+  // C3 Elemental Skill +3; C5 Elemental Burst +3 (wording and WR
+  // skillC3/burstC5, sheets Vesna:360-369; swapped before M3.7d fixup)
+  ownBuff.char.skill.add(cmpGE(constellation, 3, 3)),
+  ownBuff.char.burst.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.atk_.add(a4Radiance_atk_),
   ownBuff.premod.eleMas.add(a4Radiance_eleMas),

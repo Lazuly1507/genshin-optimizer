@@ -331,7 +331,7 @@ describe("M3.7d Stellar kits (real kits, WR assembly)", () => {
     expect(indirect(cryo, "stellarconduct")).toBe(0);
   });
 
-  test("Odette SC/SS Cryo + TravelerCryo: dmg_ / base / special, notOwn team halves", () => {
+  test("Odette SC/SS Cryo + TravelerCryo: dmg_ / base / special, C6 team half stacks on her", () => {
     for (const [rad, trans, name] of [
       [1, "stellarconduct", "skill_codaStellarconductDmg"],
       [2, "stellarswirl", "skill_codaStellarswirlDmg"],
@@ -347,13 +347,41 @@ describe("M3.7d Stellar kits (real kits, WR assembly)", () => {
       const w = wrHit(calc, name, trans, "cryo", 1);
       expect(calc.compute(own.final.eleMas).val).toBe(0);
       // Burst + A1 self Reaction Bonus inside the curve (EM 0), A0
-      // baseDmg_, C6 self special 0.2 only: c6Team is notOwn per
-      // James's spec (WR plain teamBuff would stack it on her too —
-      // recorded divergence, KNOWN-DIVERGENCES.md).
+      // baseDmg_, C6 special 0.45 (M3.7d fixup): WR c6Team is plain
+      // teamBuff with no target guard (sheets Odette:308-320/524) and
+      // the wording elevates Splendor-affected characters by 25% plus
+      // an additional 20% for Odette, who receives Splendor herself.
       expect(w.transMulti).toBeCloseTo(2.52, 9);
       expect(w.baseDmg_).toBeGreaterThan(0);
-      expect(w.specialDmg_).toBeCloseTo(0.2, 9);
+      expect(w.specialDmg_).toBeCloseTo(0.45, 9);
       expect(hit(calc, name)).toBeCloseTo(w.value, 3);
+      // Splendor off: the 25% team half is gated on it (WR
+      // `unequal(condA1TeamSplendor, undefined)`), c6Self 20% is not
+      // (WR sheets Odette:321-325, C6 only) — exactly 0.2 remains.
+      const off = at(
+        build([
+          { key: "Odette", conds: { a0StellarRadiance: rad, burst: 1 } },
+        ]),
+      );
+      expect(wrHit(off, name, trans, "cryo", 1).specialDmg_).toBeCloseTo(
+        0.2,
+        9,
+      );
+      expect(hit(off, name)).toBeCloseTo(
+        wrHit(off, name, trans, "cryo", 1).value,
+        3,
+      );
+      // C5 with Splendor on: neither half exists yet.
+      const c5 = at(
+        build([
+          {
+            key: "Odette",
+            c: 5,
+            conds: { a0StellarRadiance: rad, burst: 1, a1TeamSplendor: 5 },
+          },
+        ]),
+      );
+      expect(wrHit(c5, name, trans, "cryo", 1).specialDmg_).toBe(0);
     }
     // Teammate: Sandrone takes Odette's A0 base, A1/C4 dmg_ and C6 team
     // special (+0.25 over her own 0.2).
@@ -370,6 +398,37 @@ describe("M3.7d Stellar kits (real kits, WR assembly)", () => {
     expect(sw.specialDmg_).toBeCloseTo(0.45, 9);
     expect(sw.baseDmg_).toBeGreaterThan(0.1);
     expect(hit(so, "charged_beamStellarDmg")).toBeCloseTo(sw.value, 3);
+    // A teammate with no special of her own (TravelerCryo) takes exactly
+    // the 25% team half with Splendor on, and nothing with it off.
+    for (const [splendor, special] of [
+      [5, 0.25],
+      [0, 0],
+    ] as const) {
+      const duo = at(
+        build([
+          { key: "TravelerCryo", conds: { a0StellarRadiance: 1 } },
+          {
+            key: "Odette",
+            conds: {
+              a0StellarRadiance: 1,
+              ...(splendor ? { a1TeamSplendor: splendor } : {}),
+            },
+          },
+        ]),
+      );
+      const tw = wrHit(
+        duo,
+        "burst_javelinStellarconductDmg",
+        "stellarconduct",
+        "cryo",
+        1,
+      );
+      expect(tw.specialDmg_).toBeCloseTo(special, 9);
+      expect(hit(duo, "burst_javelinStellarconductDmg")).toBeCloseTo(
+        tw.value,
+        3,
+      );
+    }
 
     // TravelerCryo: A0 baseDmg_ ungated, no special of her own, C6
     // frostglow dmg_ is teammates-only Reaction Bonus.
@@ -656,5 +715,28 @@ describe("M3.7d Stellar kits (real kits, WR assembly)", () => {
         wrHit(yae, name, "stellarconduct", "electro", 1).value,
         4,
       );
+  });
+
+  test("Vesna / Vodyanitsa C3 Skill +3, C5 Burst +3 (M3.7d fixup)", () => {
+    // Wording and WR agree (sheets Vesna:360-369, Vodyanitsa:367-373
+    // skillC3/burstC5); Pando had both swapped. Base talents are 10/10
+    // in `build`, and these are the levels `talentSubscript` reads.
+    for (const key of ["Vesna", "Vodyanitsa"] as const)
+      for (const [c, skill, burst] of [
+        [2, 10, 10],
+        [3, 13, 10],
+        [4, 13, 10],
+        [5, 13, 13],
+        [6, 13, 13],
+      ] as const) {
+        const calc = at(build([{ key, c }]));
+        expect(calc.compute(own.char.skill).val, `${key} C${c} skill`).toBe(
+          skill,
+        );
+        expect(calc.compute(own.char.burst).val, `${key} C${c} burst`).toBe(
+          burst,
+        );
+        expect(calc.compute(own.char.auto).val, `${key} C${c} auto`).toBe(10);
+      }
   });
 });

@@ -272,8 +272,10 @@ const c6Song_cryo_dmg_ = c6Song_hydro_dmg_
 export default register(
   info.key,
   entriesForChar(info, data_gen),
-  ownBuff.char.burst.add(cmpGE(constellation, 3, 3)),
-  ownBuff.char.skill.add(cmpGE(constellation, 5, 3)),
+  // C3 Elemental Skill +3; C5 Elemental Burst +3 (wording and WR
+  // skillC3/burstC5, sheets Vodyanitsa:367-373; swapped before M3.7d fixup)
+  ownBuff.char.skill.add(cmpGE(constellation, 3, 3)),
+  ownBuff.char.burst.add(cmpGE(constellation, 5, 3)),
 
   ownBuff.premod.hp_.add(c4State_hp_),
   teamBuff.final.atk.add(c1Heal_atk),

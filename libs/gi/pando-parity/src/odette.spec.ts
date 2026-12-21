@@ -5,7 +5,8 @@
  * Bools `burst` / `c2NearOpponent` `'on'`. List `a0StellarRadiance` `'sc'`|`'ss'`
  * (Pando 1-based). Num `a1TeamSplendor` 0–6 (C1 unlocks 5–6). C3 skill / C5 burst.
  * A0 stellar base dmg_ is teamBuff (not in DEFAULT_FINALS). C2 self atk_ is
- * ownBuff. Team atk_ / A1 / C4 / C6 team stellar are notOwnBuff. Skip `atk`
+ * ownBuff. Team atk_ / A1 / C4 are notOwnBuff; C6 team specialDmg_ is plain
+ * teamBuff as in WR (M3.7d fixup, stacks on Odette herself). Skip `atk`
  * when splendor is on (teamBuff/notOwnBuff vs solo WR UIData).
  *
  *   nx test gi-pando-parity -- odette.spec.ts

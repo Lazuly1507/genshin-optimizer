@@ -266,12 +266,16 @@ export default register(
   notOwnBuff.premod.atk_.add(c2Team_atk_),
   notOwnBuff.premod.dmg_.stellarconduct.add(c4Burst_stellar_dmg_),
   notOwnBuff.premod.dmg_.stellarswirl.add(c4Burst_stellar_dmg_),
-  // C6 team *_specialDmg_. NOTE (M3.7d, reported): WR puts this in plain
-  // teamBuff with no `unequal(target.charKey, key)` guard (sheets
-  // Odette:308-320/524), unlike a1/c2/c4 — so WR Odette also receives it
-  // on top of c6Self. Kept notOwn per task spec until James decides.
-  notOwnBuff.trans.specialDmg_.stellarconduct.add(c6Team_stellar_specialDmg_),
-  notOwnBuff.trans.specialDmg_.stellarswirl.add(c6Team_stellar_specialDmg_),
+  // C6 team *_specialDmg_ +25% (M3.7d fixup): WR plain teamBuff with no
+  // `unequal(target.charKey, key)` guard (sheets Odette:308-320/524),
+  // unlike a1/c2/c4 — wording elevates characters affected by Marvelous
+  // Splendor by 25% and Odette by an additional 20%, and Odette receives
+  // Splendor herself, so she stacks both (45% with Splendor on). The
+  // team half keeps the Splendor gate above (`a1SplendorOn`; WR
+  // `unequal(condA1TeamSplendor, undefined)`); c6Self 20% is ungated
+  // beyond C6 in WR (sheets Odette:321-325), so Splendor off leaves 20%.
+  teamBuff.trans.specialDmg_.stellarconduct.add(c6Team_stellar_specialDmg_),
+  teamBuff.trans.specialDmg_.stellarswirl.add(c6Team_stellar_specialDmg_),
   // WR teamBuff.premod.<ele>_enemyRes_ (attacker tag); Pando enemy preRes.
   enemyDebuff.common.preRes.cryo.add(c2Near_cryo_res_),
   enemyDebuff.common.preRes.electro.add(c2Near_electro_res_),
