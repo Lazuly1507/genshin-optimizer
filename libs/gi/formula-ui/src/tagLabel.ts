@@ -20,6 +20,32 @@ const extraStatLabels: Record<string, string> = {
 for (const [ele, { name }] of Object.entries(elementalData)) {
   extraStatLabels[`${ele}_resMulti_`] = `Enemy ${name} DMG RES Multiplier`
 }
+// Lunar/Stellar pipeline nodes (M3.7a): KeyMap names these buckets in
+// English only and statKey_gen has none of them, so route every composed
+// `<trans>_<q>` key through sheet.extraStatLabel (vi/en/chs) instead of
+// painting the English KeyMap name in vi/chs tooltips.
+extraStatLabels.base_transformative_multi_ = 'Base Transformative Multiplier'
+const lunarStellarNames: Record<string, string> = {
+  lunarcharged: 'Lunar-Charged',
+  lunarbloom: 'Lunar-Bloom',
+  lunarcrystallize: 'Lunar-Crystallize',
+  stellarconduct: 'Stellar-Conduct',
+  stellarswirl: 'Stellar Swirl',
+}
+const lunarStellarSuffixes: Record<string, string> = {
+  baseDmg_: 'Base DMG Multiplier',
+  specialDmg_: 'Special DMG Bonus',
+  directDmgInc: 'Direct DMG Increase',
+  reactionDmgInc: 'Reaction DMG Increase',
+  dmg_: 'DMG Bonus',
+  dmgInc: 'DMG Increase',
+  critRate_: 'Crit Rate',
+  critDMG_: 'Crit DMG',
+  multi_: 'Multiplier',
+}
+for (const [trans, name] of Object.entries(lunarStellarNames))
+  for (const [q, suffix] of Object.entries(lunarStellarSuffixes))
+    extraStatLabels[`${trans}_${q}`] = `${name} ${suffix}`
 
 /**
  * Keys localized in `sheet.extraStatLabel` (vi/en/chs, M1.6b). The English
