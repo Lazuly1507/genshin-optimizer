@@ -274,6 +274,15 @@ describe('gi pando solver', () => {
     expect(
       StatFilterTagToTag({ q: 'atk', qt: 'final', ele: 'geo' })
     ).not.toHaveProperty('ele')
+    // Group A: heal_/shield_/atkSPD_ plain, dmg_ ele x move combined.
+    for (const q of ['heal_', 'shield_', 'atkSPD_'] as const)
+      expect(StatFilterTagToTag({ q, qt: 'final' })).toMatchObject({ q })
+    expect(
+      StatFilterTagToTag({ q: 'dmg_', qt: 'final', ele: 'geo', move: 'burst' })
+    ).toMatchObject({ q: 'dmg_', ele: 'geo', move: 'burst' })
+    expect(
+      StatFilterTagToTag({ q: 'dmg_', qt: 'final', move: 'skill' })
+    ).toMatchObject({ q: 'dmg_', move: 'skill' })
   })
 
   test('elemental DMG bonus goblet counts toward an elemental hit', () => {

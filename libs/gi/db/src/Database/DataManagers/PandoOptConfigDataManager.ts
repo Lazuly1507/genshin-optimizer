@@ -44,22 +44,37 @@ export const pandoStatFilterStatKeys = [
   'critRate_',
   'critDMG_',
   'dmg_',
+  'heal_',
+  'shield_',
+  'atkSPD_',
 ] as const
 export type PandoStatFilterStatKey = (typeof pandoStatFilterStatKeys)[number]
 export const pandoStatFilterStatQtKeys = ['final', 'premod', 'base'] as const
 export type PandoStatFilterStatQtKey =
   (typeof pandoStatFilterStatQtKeys)[number]
 
+export const pandoStatFilterMoveKeys = [
+  'normal',
+  'charged',
+  'plunging',
+  'skill',
+  'burst',
+] as const
+export type PandoStatFilterMoveKey =
+  (typeof pandoStatFilterMoveKeys)[number]
+
 export type PandoStatFilterTag = {
   q: PandoStatFilterStatKey
   qt?: PandoStatFilterStatQtKey
   ele?: ElementWithPhyKey
+  move?: PandoStatFilterMoveKey
 }
 
 const statFilterTagSchema = z.object({
   q: z.string(),
   qt: z.string().optional(),
   ele: z.string().optional(),
+  move: z.string().optional(),
 }) as z.ZodType<PandoStatFilterTag>
 
 const statFilterSchema = z.object({
@@ -279,24 +294,34 @@ export class PandoOptConfigDataManager extends DataManager<
       this.database.chars.get(this.database.chars.LocationToCharacterKey(lk))
     )
 
-    const statFilters = rawStatFilters.map((statFilter) => {
+    const statFilters = rawStatFilters.flatMap((statFilter) => {
       const { tag, value, isMax, disabled } = statFilter
-      const q =
-        validateValue(tag.q, pandoStatFilterStatKeys) ??
-        pandoStatFilterStatKeys[0]
-      const qt =
+      const q = validateValue(tag.q, pandoStatFilterStatKeys)
+      // Drop only the garbage element; valid filters survive a bad save.
+      if (!q) return []
+      let qt =
         validateValue(tag.qt, pandoStatFilterStatQtKeys) ??
         pandoStatFilterStatQtKeys[0]
+      // shield_/atkSPD_ have no final/base vocabulary in the formula
+      // tag map (premod only); heal_/dmg_ have no meaningful base.
+      if (q === 'shield_' || q === 'atkSPD_') qt = 'premod'
+      else if ((q === 'heal_' || q === 'dmg_') && qt === 'base')
+        qt = 'final'
       let ele = tag.ele
       if (q !== 'dmg_') ele = undefined
       if (ele) ele = validateValue(ele, allElementWithPhyKeys)
+      let move = tag.move
+      if (q !== 'dmg_') move = undefined
+      if (move) move = validateValue(move, pandoStatFilterMoveKeys)
 
-      return {
-        tag: removeUndefinedFields({ q, qt, ele }) as PandoStatFilterTag,
-        value,
-        isMax,
-        disabled,
-      }
+      return [
+        {
+          tag: removeUndefinedFields({ q, qt, ele, move }) as PandoStatFilterTag,
+          value,
+          isMax,
+          disabled,
+        },
+      ]
     })
 
     const generatedBuildListId =
@@ -361,6 +386,6 @@ export function newPandoStatFilterTag(
 ): PandoStatFilterTag {
   return {
     q,
-    qt: 'final',
+    qt: q === 'shield_' || q === 'atkSPD_' ? 'premod' : 'final',
   }
 }

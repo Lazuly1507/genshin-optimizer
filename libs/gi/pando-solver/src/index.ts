@@ -111,6 +111,7 @@ export function StatFilterTagToTag(tag: PandoStatFilterTag): Tag {
     q: tag.q,
     qt: tag.qt,
     ...(tag.q === 'dmg_' && tag.ele ? { ele: tag.ele } : {}),
+    ...(tag.q === 'dmg_' && tag.move ? { move: tag.move } : {}),
   }
 }
 
