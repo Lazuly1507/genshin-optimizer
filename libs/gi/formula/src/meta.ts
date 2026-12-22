@@ -4224,6 +4224,7 @@ export const conditionals = {
     enemyFrozen: { sheet: 'static', name: 'enemyFrozen', type: 'bool' },
     geoResShred: { sheet: 'static', name: 'geoResShred', type: 'bool' },
     hasShield: { sheet: 'static', name: 'hasShield', type: 'bool' },
+    oppInsidePole: { sheet: 'static', name: 'oppInsidePole', type: 'bool' },
     polestarStacks: {
       sheet: 'static',
       name: 'polestarStacks',
@@ -4232,6 +4233,7 @@ export const conditionals = {
       min: 0,
       max: 13,
     },
+    superconduct: { sheet: 'static', name: 'superconduct', type: 'bool' },
   },
 } as const
 export const formulas = {

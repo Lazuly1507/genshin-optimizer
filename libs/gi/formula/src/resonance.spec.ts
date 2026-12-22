@@ -1,7 +1,7 @@
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { ICharacter } from '@genshin-optimizer/gi/good'
 import type { ResonanceTicks } from './data/common/conds'
-import { resonanceEntries } from './data/common/conds'
+import { physicalResEntries, resonanceEntries } from './data/common/conds'
 import { enemy, own, ownBuff, team } from './data/util'
 import { genshinCalculatorWithEntries } from './index'
 import { charData, pandoContextEntries, teamData, withMember } from './util'
@@ -18,7 +18,8 @@ const members = ['0', '1', '2', '3'] as const
 function party(
   keys: CharacterKey[],
   ticks: Partial<ResonanceTicks> = {},
-  activeMember = '0'
+  activeMember = '0',
+  physical: { superconduct?: boolean; oppInsidePole?: boolean } = {}
 ) {
   const srcs = members.slice(0, keys.length)
   const calc = genshinCalculatorWithEntries([
@@ -27,6 +28,7 @@ function party(
     ownBuff.common.critMode.add('avg'),
     ...pandoContextEntries({ memberKeys: srcs, activeMember }),
     ...resonanceEntries(ticks),
+    ...physicalResEntries(physical),
   ])
   const mem = (i: number) => calc.withTag({ src: srcs[i] })
   return { calc, mem, val: (node: never, i = 0) => mem(i).compute(node).val }
@@ -138,5 +140,26 @@ describe('elemental resonance (WR Resonance.tsx numbers)', () => {
     expect(p.val(own.premod.atk_ as never)).toBe(0)
     expect(p.val(own.final.critRate_ as never)).toBeCloseTo(0.05, 10)
     expect(p.val(own.premod.eleMas as never)).toBe(0)
+  })
+
+  test('superconduct/oppInsidePole: -40% Physical RES once, OR, no party-size gate', () => {
+    const four: CharacterKey[] = ['Kaeya', 'Lisa', 'Amber', 'Barbara']
+    const res = (keys: CharacterKey[], physical = {}) =>
+      party(keys, {}, '0', physical).val(enemy.common.preRes.physical as never)
+    expect(res(four)).toBe(0)
+    expect(res(four, { superconduct: true })).toBeCloseTo(-0.4, 10)
+    expect(res(four, { oppInsidePole: true })).toBeCloseTo(-0.4, 10)
+    expect(res(four, { superconduct: true, oppInsidePole: true })).toBeCloseTo(
+      -0.4,
+      10
+    )
+    expect(res(['Kaeya'], { superconduct: true })).toBeCloseTo(-0.4, 10)
+    expect(res(['Lisa'], { oppInsidePole: true })).toBeCloseTo(-0.4, 10)
+    expect(
+      res(['Amber', 'Barbara', 'Sucrose', 'Noelle'], {
+        superconduct: true,
+        oppInsidePole: true,
+      })
+    ).toBe(0)
   })
 })

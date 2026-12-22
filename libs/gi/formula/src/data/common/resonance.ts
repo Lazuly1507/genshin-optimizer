@@ -8,7 +8,14 @@ import {
   team,
   teamBuff,
 } from '../util'
-import { enemyFrozen, geoResShred, hasShield, isActive } from './conds'
+import {
+  enemyFrozen,
+  geoResShred,
+  hasShield,
+  isActive,
+  oppInsidePole,
+  superconduct,
+} from './conds'
 
 const count = team.common.count
 /** Party size = sum of element tallies (empty slots tally nothing). */
@@ -59,5 +66,16 @@ export default register(
   // Impetuous Winds
   teamBuff.premod.staminaDec_.add(reso('anemo', -0.15)),
   teamBuff.premod.moveSPD_.add(reso('anemo', 0.1)),
-  teamBuff.premod.cdRed_.add(reso('anemo', -0.05))
+  teamBuff.premod.cdRed_.add(reso('anemo', -0.05)),
+  // Superconduct / oppInsidePole (WR Reaction.tsx): -40% Physical RES,
+  // OR logic (both on still -40%, never -80%), gate cryo+electro >= 1
+  // with NO party-size requirement. In the `reso` register so the
+  // enemyDebuff emits exactly once for the whole party.
+  enemyDebuff.common.preRes.physical.add(
+    cmpGE(
+      sum(count.cryo, count.electro),
+      1,
+      cmpGE(sum(superconduct.ifOn(1), oppInsidePole.ifOn(1)), 1, -0.4)
+    )
+  )
 )

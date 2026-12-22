@@ -18,9 +18,13 @@ import './resCustomOp'
 export * from './betaCalculationAudit'
 export { Calculator } from './calculator'
 export * from './conditionalUtil'
-export type { ResonanceTicks } from './data/common/conds'
+export type {
+  PhysicalResTicks,
+  ResonanceTicks,
+} from './data/common/conds'
 export {
   beta7350Entry,
+  physicalResEntries,
   polestarStacksEntry,
   resonanceEntries,
 } from './data/common/conds'

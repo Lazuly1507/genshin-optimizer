@@ -271,8 +271,11 @@ Still open, deliberate:
   tally.cryo + tally.electro >= 1, direct multiplier `1 + _mult_`
   in `trans.directMulti`, plus teamBuff Cryo/Electro DMG Bonus
   (stack 0 = +20%). `stellarswirl_mult_` stays 1 (no WR writer
-  anywhere). `superconduct` / `oppInsidePole` (-40% Physical RES)
-  still not migrated. **SS vortex 2/3** (0.75 unranked initial only),
+  anywhere). `superconduct` / `oppInsidePole` migrated (WR
+  Reaction.tsx:86-200): either tick -40% Physical RES, OR logic
+  never -80%, gate cryo+electro >= 1, no party-size requirement;
+  live wording chưa xác minh beyond WR, especially the
+  non-stacking exclusion. **SS vortex 2/3** (0.75 unranked initial only),
   **contributor ranking** (no team indirect DMG), **`transDef`**
   (~0.99999, DEF ignored exactly), and **`cond: ''` direct reads**
   (listing/display gating only, as in M3.7c — a direct read or old

@@ -45,6 +45,25 @@ export const { polestarStacks } = allNumConditionals('static', true, 0, 13)
 export const polestarStacksEntry = (encoded: number) =>
   conditionalEntries('static', null as never, null)('polestarStacks', encoded)
 
+/**
+ * Superconduct / opponent-inside-Polestar-field Physical RES shred
+ * (WR sheets Reaction.tsx): party-level booleans, default off.
+ * Either tick grants -40% Physical RES (never -80% stacked), gated
+ * tally.cryo + tally.electro >= 1 with no party-size requirement.
+ */
+export const { superconduct, oppInsidePole } = allBoolConditionals(
+  'static',
+  'both'
+)
+export type PhysicalResTicks = {
+  superconduct: boolean
+  oppInsidePole: boolean
+}
+export const physicalResEntries = (ticks: Partial<PhysicalResTicks> = {}) =>
+  (['superconduct', 'oppInsidePole'] as const).map((k) =>
+    conditionalEntries('static', null as never, null)(k, ticks[k] ? 1 : 0)
+  )
+
 export type ResonanceTicks = {
   enemyFrozen: boolean
   hasShield: boolean
