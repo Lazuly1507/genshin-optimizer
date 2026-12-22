@@ -58,6 +58,9 @@ export function ArtSheetDisplay({
               <ArtUiSheetElement
                 uiSheetElement={uiSheetElement}
                 collapse={key === '4'}
+                hideConditionals={
+                  key === '2' ? fade2 : key === '4' ? fade4 : false
+                }
               />
             </Box>
           ) : null
@@ -70,16 +73,21 @@ export function ArtSheetDisplay({
 function ArtUiSheetElement({
   uiSheetElement,
   collapse = false,
+  hideConditionals = false,
 }: {
   uiSheetElement: UISheetElement
   collapse?: boolean
+  /** Set bonus not active (below 2/4 pieces): hide its ticks. */
+  hideConditionals?: boolean
 }) {
   const { documents, title } = uiSheetElement
   return (
     <CardContent>
       <Typography variant="subtitle1">{title}</Typography>
       <Stack spacing={1}>
-        {documents.map((doc, i) => (
+        {documents
+          .filter((doc) => !hideConditionals || doc.type !== 'conditional')
+          .map((doc, i) => (
           <DocumentDisplay
             key={i}
             document={doc}

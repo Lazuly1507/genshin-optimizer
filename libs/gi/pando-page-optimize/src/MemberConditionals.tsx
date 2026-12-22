@@ -103,8 +103,8 @@ export function equippedSetCounts(
  * Callers wrap this in `MemberConditionalProvider` for the wearer, so a
  * tick is always stored with the wearer's `src`; the calc decides from the
  * formula whether it buffs the team, the enemy, or only the wearer.
- * Sets below a threshold are faded, not hidden, matching the main
- * character's cards — the formula gates 2pc/4pc on the real count.
+ * Sets below 2 pieces show no card and inactive 2pc/4pc sections hide
+ * their ticks — only activated set bonuses offer conditionals.
  */
 export function EquippedConditionals({
   character,
@@ -125,7 +125,9 @@ export function EquippedConditionals({
           },
         ]
       : []),
-    ...Object.entries(sets).map(([setKey, count]) => ({
+    ...Object.entries(sets)
+      .filter(([, count]) => (count ?? 0) >= 2)
+      .map(([setKey, count]) => ({
       key: setKey,
       card: (
         <ArtSheetDisplay
@@ -134,7 +136,7 @@ export function EquippedConditionals({
           fade4={(count ?? 0) < 4}
         />
       ),
-    })),
+      })),
   ]
   if (!cards.length) return null
   if (layout === 'stack')
