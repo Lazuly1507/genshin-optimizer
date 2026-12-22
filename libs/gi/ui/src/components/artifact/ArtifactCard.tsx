@@ -243,7 +243,7 @@ export function ArtifactCardObj({
               <IconButton
                 color="primary"
                 onClick={onLockToggle}
-                sx={{ position: 'absolute', right: 0, bottom: 0, zIndex: 2 }}
+                sx={{ position: 'absolute', right: 4, bottom: 4, zIndex: 2, p: 0.5 }}
               >
                 {lock ? <Lock /> : <LockOpen />}
               </IconButton>
