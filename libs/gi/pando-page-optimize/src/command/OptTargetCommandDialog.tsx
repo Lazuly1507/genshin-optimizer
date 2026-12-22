@@ -45,14 +45,25 @@ import {
   normalizeCommandSearch,
 } from './commandSearch'
 
-function rowMatchesSearch(row: CatalogJoinedRow, search: string): boolean {
+function rowMatchesSearch(
+  row: CatalogJoinedRow,
+  search: string,
+  i18n: Parameters<typeof catalogJoinedRowSearchFields>[1]
+): boolean {
   if (!refFromJoinedRow(row)) return false
-  return matchesCommandSearchAny(catalogJoinedRowSearchFields(row), search)
+  return matchesCommandSearchAny(
+    catalogJoinedRowSearchFields(row, i18n),
+    search
+  )
 }
 
-function filterRows(rows: CatalogJoinedRow[], search: string) {
+function filterRows(
+  rows: CatalogJoinedRow[],
+  search: string,
+  i18n: Parameters<typeof catalogJoinedRowSearchFields>[1]
+) {
   if (!search) return rows
-  return rows.filter((row) => rowMatchesSearch(row, search))
+  return rows.filter((row) => rowMatchesSearch(row, search, i18n))
 }
 
 export function OptTargetCommandDialog({
@@ -62,8 +73,13 @@ export function OptTargetCommandDialog({
   open: boolean
   onClose: () => void
 }) {
-  const { t } = useTranslation('page_optimize')
-  const { character } = useContext(CharacterContext)
+  const { character: charForNs } = useContext(CharacterContext)
+  const { t, i18n } = useTranslation([
+    'page_optimize',
+    'sheet',
+    ...(charForNs?.key ? [`char_${charForNs.key}`] : []),
+  ])
+  const character = charForNs
   const characterKey = character?.key
   const writer = usePandoTeamWriter(characterKey)
   const calc = useGiCalcContext()
@@ -89,22 +105,22 @@ export function OptTargetCommandDialog({
   }, [open])
 
   const filteredStatRows = useMemo(
-    () => filterRows(statRows, deferredSearch),
-    [statRows, deferredSearch]
+    () => filterRows(statRows, deferredSearch, i18n),
+    [statRows, deferredSearch, i18n]
   )
   const filteredOtherRows = useMemo(
-    () => filterRows(otherRows, deferredSearch),
-    [otherRows, deferredSearch]
+    () => filterRows(otherRows, deferredSearch, i18n),
+    [otherRows, deferredSearch, i18n]
   )
   const filteredCategorySections = useMemo(
     () =>
       categorySections
         .map((section) => ({
           ...section,
-          rows: filterRows(section.rows, deferredSearch),
+          rows: filterRows(section.rows, deferredSearch, i18n),
         }))
         .filter((section) => section.rows.length > 0),
-    [categorySections, deferredSearch]
+    [categorySections, deferredSearch, i18n]
   )
 
   const hasResults =

@@ -1,11 +1,23 @@
 /** Case-insensitive palette search; avoids mobile auto-capitalization on inputs. */
 export function normalizeCommandSearch(query: string): string {
-  return query.trim().toLocaleLowerCase()
+  return foldSearchDiacritics(query.trim().toLocaleLowerCase())
+}
+
+/** Vietnamese/CHS-friendly folding: `Xúc Xắc` and `xuc xac` match. */
+export function foldSearchDiacritics(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
 }
 
 /** Strip spaces/punctuation so `1hitdmg` matches `1-Hit DMG`, `er` matches `Energy Recharge`. */
 export function compactSearchKey(text: string): string {
-  return text.toLocaleLowerCase().replace(/[^a-z0-9]/g, '')
+  return foldSearchDiacritics(text.toLocaleLowerCase()).replace(
+    /[^a-z0-9\u4e00-\u9fff]/g,
+    ''
+  )
 }
 
 /** First letter of each word — `ks` matches `Kuki Shinobu`. */
@@ -28,7 +40,7 @@ export function splitCamelCaseForSearch(text: string): string {
 export function matchesCommandSearch(haystack: string, query: string): boolean {
   const q = normalizeCommandSearch(query)
   if (!q) return true
-  const lower = haystack.toLocaleLowerCase()
+  const lower = foldSearchDiacritics(haystack.toLocaleLowerCase())
   if (lower.includes(q)) return true
   const compactHay = compactSearchKey(haystack)
   const compactQ = compactSearchKey(q)

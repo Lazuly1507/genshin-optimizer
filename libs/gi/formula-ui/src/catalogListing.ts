@@ -19,7 +19,7 @@ import {
   allTalentSheetElementKey,
   type TalentSheetElementKey,
 } from './char/consts'
-import { catalogListingDisplayTitle } from './tagLabel'
+import { catalogListingDisplayTitle, listingLabelI18n } from './tagLabel'
 import { tagPlainDisplaySearchParts } from './tagPlainDisplayTitle'
 
 export type CatalogJoinedRow = {
@@ -139,12 +139,42 @@ export function dimReadForDisplay(
 }
 
 /** User-visible labels for command-palette / search filtering (one token per field). */
-export function catalogJoinedRowSearchFields(row: CatalogJoinedRow): string[] {
+type SearchI18n = {
+  exists: (key: string, opts?: { ns?: string }) => boolean
+  t: (key: string, opts?: Record<string, unknown>) => string
+}
+
+export function catalogJoinedRowSearchFields(
+  row: CatalogJoinedRow,
+  i18n?: SearchI18n
+): string[] {
   const parts = [
     row.entry.sheet,
     row.entry.name,
     catalogListingDisplayTitle(row.entry.name),
   ]
+  if (i18n) {
+    // Localized labels as displayed (vi/chs): per-character official
+    // listing label, else the generic sheet.listingLabel pattern.
+    const { sheet, name } = row.entry
+    const charNs = `char_${sheet}`
+    const eleSuffix =
+      /^(.+)_(anemo|geo|electro|hydro|pyro|cryo|dendro|physical)$/.exec(name)
+    for (const key of eleSuffix ? [name, eleSuffix[1]] : [name]) {
+      if (i18n.exists(`listing.${key}`, { ns: charNs })) {
+        parts.push(i18n.t(`listing.${key}`, { ns: charNs }))
+        break
+      }
+    }
+    const generic = listingLabelI18n(name)
+    if (generic)
+      parts.push(
+        i18n.t(`listingLabel.${generic.key}`, {
+          ns: 'sheet',
+          ...generic.values,
+        })
+      )
+  }
   for (const read of row.reads.values()) {
     parts.push(...tagPlainDisplaySearchParts(read.tag))
   }
