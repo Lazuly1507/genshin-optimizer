@@ -262,5 +262,8 @@
   "confirmClearBuildsBody": "Only the generated Builds list is cleared; saved builds are not affected.",
   "confirmDeleteSavedBody": "Delete this saved build? Inventory gear is not deleted.",
   "savedBuildsEmpty": "No saved builds for this character yet. Use Save on a generated build row to keep one.",
-  "buildSaved": "Build saved."
+  "buildSaved": "Build saved.",
+  "polestarLabel": "Polestar Field",
+  "polestarOff": "Off",
+  "polestarStack0Note": "0 stacks still grants +20% Cryo/Electro DMG"
 }

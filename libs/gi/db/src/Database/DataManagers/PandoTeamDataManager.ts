@@ -300,6 +300,9 @@ const pandoTeamSchema = z.object({
   geoResShred: z.boolean().catch(false),
   nearbyDendro1: z.boolean().catch(false),
   nearbyDendro2: z.boolean().catch(false),
+  // Polestar stacks: -1 = off/unset (default, no buffs), 0..12 = stack.
+  // Injected encoded zero-is-off (stack + 1); never a DB conditional.
+  polestarStacks: z.number().int().min(-1).max(12).catch(-1),
   // Evaluate the optimization target and the stat filters as if the
   // optimized character were on-field (active-only buffs), while the saved
   // team and stats table keep the team context. Like `critMode` it persists
@@ -442,6 +445,7 @@ export type PandoTeamRecord = Pick<
   | 'geoResShred'
   | 'nearbyDendro1'
   | 'nearbyDendro2'
+  | 'polestarStacks'
 > & {
   name: string
   members: PandoTeamMembers
@@ -489,6 +493,7 @@ const recordKeys = [
   'geoResShred',
   'nearbyDendro1',
   'nearbyDendro2',
+  'polestarStacks',
 ] as const
 
 // Field schemas are picked from the legacy flat schema, not restated, so
@@ -524,6 +529,7 @@ const pandoTeamRecordSchema = pandoTeamSchema
     geoResShred: true,
     nearbyDendro1: true,
     nearbyDendro2: true,
+    polestarStacks: true,
   })
   .extend({
     name: z.string().catch(''),
@@ -643,6 +649,7 @@ function initialRecord(primaryFor: CharacterKey | '' = ''): PandoTeamRecord {
     geoResShred: team.geoResShred,
     nearbyDendro1: team.nearbyDendro1,
     nearbyDendro2: team.nearbyDendro2,
+    polestarStacks: team.polestarStacks,
   }
 }
 
@@ -753,6 +760,7 @@ export function projectTeamForMember(
       geoResShred: record.geoResShred,
       nearbyDendro1: record.nearbyDendro1,
       nearbyDendro2: record.nearbyDendro2,
+      polestarStacks: record.polestarStacks,
       ...config,
       conditionals: record.conditionals.map((c) =>
         translateConditional(c, canonToProj)
@@ -1210,6 +1218,7 @@ export class PandoTeamDataManager extends DataManager<
       'geoResShred',
       'nearbyDendro1',
       'nearbyDendro2',
+      'polestarStacks',
     ] as const)
       if (key in patch) record[key] = patch[key]
     if (patch.conditionals)

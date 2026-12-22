@@ -262,5 +262,8 @@
   "confirmClearBuildsBody": "仅清除刚生成的配装列表；已保存配装不受影响。",
   "confirmDeleteSavedBody": "删除此已保存配装？仓库装备不会被删除。",
   "savedBuildsEmpty": "该角色尚无已保存配装。在生成的配装行点击保存即可保留。",
-  "buildSaved": "配装已保存。"
+  "buildSaved": "配装已保存。",
+  "polestarLabel": "极星领域",
+  "polestarOff": "关闭",
+  "polestarStack0Note": "0层仍提供+20%冰/雷元素伤害"
 }

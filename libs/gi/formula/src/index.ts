@@ -19,7 +19,11 @@ export * from './betaCalculationAudit'
 export { Calculator } from './calculator'
 export * from './conditionalUtil'
 export type { ResonanceTicks } from './data/common/conds'
-export { beta7350Entry, resonanceEntries } from './data/common/conds'
+export {
+  beta7350Entry,
+  polestarStacksEntry,
+  resonanceEntries,
+} from './data/common/conds'
 export * from './data/util'
 export * from './formulaCatalog'
 export * from './formulaCatalogBuild'

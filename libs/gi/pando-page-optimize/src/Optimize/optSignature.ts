@@ -105,6 +105,7 @@ export function optConfigSignature({
     geoResShred: team.geoResShred,
     nearbyDendro1: team.nearbyDendro1,
     nearbyDendro2: team.nearbyDendro2,
+    polestarStacks: team.polestarStacks,
     forceOnField: team.forceOnField,
     ref: team.ref,
     teammates: team.teammates,

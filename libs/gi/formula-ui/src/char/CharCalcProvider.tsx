@@ -55,6 +55,7 @@ import {
   ownBuff,
   ownTag,
   pandoContextEntries,
+  polestarStacksEntry,
   resonanceEntries,
   TEAM_PRESET,
   teamData,
@@ -173,6 +174,11 @@ export function CharCalcProvider({
         // consumes this very calc (useGiCalcContext -> createOptimizeConfig),
         // so display and Generate can never disagree on them.
         ...resonanceEntries(pandoTeam),
+        // Polestar stacks, zero-is-off encoding: DB -1 (off) -> 0,
+        // stack 0..12 -> 1..13 (stack 0 still grants +20% Cryo/Electro).
+        polestarStacksEntry(
+          pandoTeam.polestarStacks < 0 ? 0 : pandoTeam.polestarStacks + 1
+        ),
         // M1c manual bonus stats for the optimized character, `custom`
         // sheet at this one injection site: the optimizer detaches only
         // `dyn` artifact stats from this calc, so preview, stats table

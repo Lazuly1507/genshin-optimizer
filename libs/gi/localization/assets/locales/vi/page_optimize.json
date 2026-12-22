@@ -262,5 +262,8 @@
   "confirmClearBuildsBody": "Chỉ xóa danh sách Các Build vừa tạo; build đã lưu không bị ảnh hưởng.",
   "confirmDeleteSavedBody": "Xóa build đã lưu này? Đồ trong kho không bị xóa.",
   "savedBuildsEmpty": "Chưa có build đã lưu cho nhân vật này. Bấm Lưu ở một dòng Các Build để giữ lại.",
-  "buildSaved": "Đã lưu build."
+  "buildSaved": "Đã lưu build.",
+  "polestarLabel": "Vùng Trục Sao (Polestar)",
+  "polestarOff": "Tắt",
+  "polestarStack0Note": "0 tầng vẫn +20% ST Băng/Lôi"
 }

@@ -4,6 +4,7 @@ import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import type { PandoMember, PandoTeamCached } from '@genshin-optimizer/gi/db'
 import { useDatabase, useDBMeta } from '@genshin-optimizer/gi/db-ui'
 import { pandoCardSx } from '@genshin-optimizer/gi/formula-ui'
+import { getCharEle } from '@genshin-optimizer/gi/stats'
 import {
   CharacterName,
   CharacterSingleSelectionModal,
@@ -16,6 +17,8 @@ import {
   CardContent,
   Grid,
   IconButton,
+  MenuItem,
+  Select,
   Stack,
   ToggleButton,
   Typography,
@@ -219,6 +222,34 @@ export function TeamSetup({
               ticks={team}
               onToggle={(key, on) => setTeam({ [key]: on })}
             />
+            {team.members.some(
+              (k) => k && ['cryo', 'electro'].includes(getCharEle(k))
+            ) && (
+              <Stack spacing={0.5}>
+                <Typography variant="subtitle2">
+                  {t('polestarLabel')}
+                </Typography>
+                <Box sx={{ maxWidth: '24em' }}>
+                  <Select
+                    size="small"
+                    fullWidth
+                    data-testid="polestarStacksSelect"
+                    value={team.polestarStacks}
+                    onChange={(e) =>
+                      setTeam({ polestarStacks: Number(e.target.value) })
+                    }
+                  >
+                    <MenuItem value={-1}>{t('polestarOff')}</MenuItem>
+                    {Array.from({ length: 13 }, (_, stack) => (
+                      <MenuItem key={stack} value={stack}>
+                        {stack}
+                        {stack === 0 ? ` (${t('polestarStack0Note')})` : ''}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </Box>
+              </Stack>
+            )}
             <Stack spacing={0.5}>
               <Typography variant="subtitle2">{t('beta7350Label')}</Typography>
               <Box sx={{ maxWidth: '24em' }}>
