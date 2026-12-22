@@ -5,10 +5,7 @@ import {
   CompareCalcContext,
   CompareValueDisplay,
 } from '@genshin-optimizer/game-opt/sheet-ui'
-import {
-  allArtifactSlotKeys,
-  charKeyToLocCharKey,
-} from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { PandoGeneratedBuild } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
@@ -26,7 +23,6 @@ import {
   useRequiredGiCalcContext,
   useResolvedOptTarget,
 } from '@genshin-optimizer/gi/formula-ui'
-import CheckroomIcon from '@mui/icons-material/Checkroom'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
@@ -36,6 +32,10 @@ import {
   CardContent,
   Chip,
   Collapse,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Grid,
   Stack,
   Table,
@@ -58,6 +58,11 @@ import { BuildEquipGrid } from '../BuildEquipGrid'
 import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
 import { deltaString, MultiOptBuildRows } from '../OptTargetRow/MultiOptPanel'
+import {
+  DeleteBuildButton,
+  EquipBuildButton,
+  SaveBuildButton,
+} from './buildActions'
 import { ForceOnFieldContextNote } from './ForceOnFieldContextNote'
 import { buildsAreStale } from './optSignature'
 import { useOptSignature } from './useOptSignature'
@@ -80,8 +85,11 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
       ? dimLabel(ref.dim)
       : (ref?.name ?? '')
   const builds = useMemo(() => {
-    const list = [...(generatedBuildList?.builds ?? [])]
-    list.sort((a, b) => b.value - a.value)
+    const list = (generatedBuildList?.builds ?? []).map((build, origIndex) => ({
+      build,
+      origIndex,
+    }))
+    list.sort((a, b) => b.build.value - a.build.value)
     return list
   }, [generatedBuildList?.builds])
 
@@ -96,6 +104,7 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
 
   return (
     <Stack spacing={1}>
+      <ClearGeneratedButton listId={optConfig.generatedBuildListId ?? ''} />
       {stale && (
         <Alert severity="warning" data-testid="buildsStale">
           {t('buildsStale')}
@@ -111,22 +120,26 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
           </TableRow>
         </TableHead>
         <TableBody>
-          {builds.map((build, i) => (
+          {builds.map(({ build, origIndex }, i) => (
             <BuildTableRow
               key={`${i}-${build.weaponId}-${Object.values(build.artIds).join('-')}`}
               build={build}
               index={i}
+              origIndex={origIndex}
+              listId={optConfig.generatedBuildListId ?? ''}
               baseValue={baseValue}
               valueLabel={valueLabel}
             />
           ))}
         </TableBody>
       </Table>
-      {builds.map((build, i) => (
+      {builds.map(({ build, origIndex }, i) => (
         <GeneratedBuildDisplay
           key={`m-${i}-${build.weaponId}-${Object.values(build.artIds).join('-')}`}
           build={build}
           index={i}
+          origIndex={origIndex}
+          listId={optConfig.generatedBuildListId ?? ''}
           baseValue={baseValue}
           valueLabel={valueLabel}
           sx={{ display: { xs: 'block', md: 'none' } }}
@@ -164,11 +177,15 @@ function BuildsEmpty() {
 function BuildTableRow({
   build,
   index,
+  origIndex,
+  listId,
   baseValue,
   valueLabel,
 }: {
   build: PandoGeneratedBuild
   index: number
+  origIndex: number
+  listId: string
   baseValue: number | undefined
   valueLabel: string
 }) {
@@ -228,7 +245,13 @@ function BuildTableRow({
           <DeltaPercent value={build.value} baseValue={baseValue} />
         </TableCell>
         <TableCell align="right" onClick={(e) => e.stopPropagation()}>
-          <EquipBtn build={build} />
+          <BuildRowActions
+            build={build}
+            index={index}
+            origIndex={origIndex}
+            listId={listId}
+            valueLabel={valueLabel}
+          />
         </TableCell>
       </TableRow>
       <TableRow>
@@ -247,31 +270,88 @@ function BuildTableRow({
   )
 }
 
-function EquipBtn({
-  build: { artIds, weaponId },
+function BuildRowActions({
+  build,
+  index,
+  origIndex,
+  listId,
+  valueLabel,
+  mobile,
 }: {
   build: PandoGeneratedBuild
+  index: number
+  origIndex: number
+  listId: string
+  valueLabel: string
+  mobile?: boolean
 }) {
+  const database = useDatabase()
+  const suffix = mobile ? '-m' : ''
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        gap: 0.5,
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: mobile ? 'flex-start' : 'flex-end',
+      }}
+    >
+      <EquipBuildButton build={build} testId={`equipBuild-${index}${suffix}`} />
+      <SaveBuildButton
+        build={build}
+        score={build.value}
+        targetLabel={valueLabel}
+        testId={`saveBuild-${index}${suffix}`}
+      />
+      <DeleteBuildButton
+        testId={`deleteGenerated-${index}${suffix}`}
+        onDelete={() =>
+          database.pandoGeneratedBuildList.removeGeneratedBuild(
+            listId,
+            origIndex
+          )
+        }
+      />
+    </Box>
+  )
+}
+
+function ClearGeneratedButton({ listId }: { listId: string }) {
   const { t } = useTranslation('page_optimize')
   const database = useDatabase()
-  const { character } = useContext(CharacterContext)
-  const onEquip = useCallback(() => {
-    if (!character) return
-    const locKey = charKeyToLocCharKey(character.key)
-    Object.values(artIds).forEach(
-      (artId) => artId && database.arts.set(artId, { location: locKey })
-    )
-    weaponId && database.weapons.set(weaponId, { location: locKey })
-  }, [character, artIds, weaponId, database.weapons, database.arts])
+  const [open, setOpen] = useState(false)
   return (
-    <Button
-      color="info"
-      size="small"
-      startIcon={<CheckroomIcon />}
-      onClick={onEquip}
-    >
-      {t('equipToCrr')}
-    </Button>
+    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+      <Button
+        size="small"
+        color="error"
+        data-testid="clearGenerated"
+        onClick={() => setOpen(true)}
+      >
+        {t('deleteAllBuilds')}
+      </Button>
+      <Dialog open={open} onClose={() => setOpen(false)}>
+        <DialogTitle>{t('confirmClearBuildsTitle')}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2">{t('confirmClearBuildsBody')}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpen(false)}>{t('cancel')}</Button>
+          <Button
+            variant="contained"
+            color="error"
+            data-testid="clearGeneratedConfirm"
+            onClick={() => {
+              database.pandoGeneratedBuildList.clearGeneratedBuilds(listId)
+              setOpen(false)
+            }}
+          >
+            {t('deleteAllBuilds')}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
   )
 }
 
@@ -319,12 +399,16 @@ function DeltaPercent({
 function GeneratedBuildDisplay({
   build,
   index,
+  origIndex,
+  listId,
   baseValue,
   valueLabel,
   sx,
 }: {
   build: PandoGeneratedBuild
   index: number
+  origIndex: number
+  listId: string
   baseValue: number | undefined
   valueLabel: string
   sx?: object
@@ -388,9 +472,16 @@ function GeneratedBuildDisplay({
               <DeltaPercent value={build.value} baseValue={baseValue} />
             </Box>
           </Box>
-          <Box onClick={(e) => e.stopPropagation()} sx={{ flexShrink: 0 }}>
-            <EquipBtn build={build} />
-          </Box>
+        </Box>
+        <Box onClick={(e) => e.stopPropagation()} sx={{ mt: 0.5 }}>
+          <BuildRowActions
+            build={build}
+            index={index}
+            origIndex={origIndex}
+            listId={listId}
+            valueLabel={valueLabel}
+            mobile
+          />
         </Box>
         <Collapse in={expanded} timeout="auto" unmountOnExit>
           <Box sx={{ pt: 1 }}>

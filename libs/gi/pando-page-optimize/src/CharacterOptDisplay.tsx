@@ -26,12 +26,14 @@ import { OPT_SECTION_IDS } from './nav/optimizeSections'
 import { SectionAnchor } from './nav/SectionAnchor'
 import { DesktopSectionRail } from './nav/SectionRail'
 import Optimize from './Optimize'
+import { BuildActionsProvider } from './Optimize/buildActions'
 import { ForceOnFieldContextNote } from './Optimize/ForceOnFieldContextNote'
 import GeneratedBuildsDisplay from './Optimize/GeneratedBuildsDisplay'
 import {
   MobileOptimizeBar,
   MobileOptimizeBarSpacer,
 } from './Optimize/MobileOptimizeBar'
+import SavedBuildsDisplay from './Optimize/SavedBuildsDisplay'
 import { OptTargetHero } from './OptTargetHero'
 import { OptTargetRow } from './OptTargetRow'
 import { TeammatesSection } from './Teammates'
@@ -46,7 +48,10 @@ export function CharacterOptDisplay() {
         <Optimize />
       </SectionAnchor>
       <SectionAnchor sectionId={OPT_SECTION_IDS.builds}>
-        <GeneratedBuildsDisplay />
+        <BuildActionsProvider>
+          <GeneratedBuildsDisplay />
+          <SavedBuildsDisplay />
+        </BuildActionsProvider>
       </SectionAnchor>
     </>
   )
