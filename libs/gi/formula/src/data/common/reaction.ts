@@ -19,7 +19,7 @@ import {
   sumfrac,
 } from '@genshin-optimizer/pando/engine'
 import type { Read, TagMapNodeEntries } from '../util'
-import { own, ownBuff, percent, team, teamBuff } from '../util'
+import { own, ownBuff, percent, team } from '../util'
 import { polestarStacks } from './conds'
 import { critModeSource } from './critMode'
 
@@ -556,9 +556,12 @@ const data: TagMapNodeEntries = [
   ),
   // Polestar field Cryo/Electro DMG Bonus (WR cryo_electro_dmg_arr,
   // same gate; encoded 0 = off grants nothing, encoded 1 = stack 0
-  // grants +20%).
+  // grants +20%). ownBuff, not teamBuff: this common sheet is read
+  // per member, so a teamBuff writer here would stack once per
+  // teammate (QA caught 2x); WR's activeCharBuff dedup makes it
+  // exactly once per member, which ownBuff reproduces.
   ...(['cryo', 'electro'] as const).map((ele) =>
-    teamBuff.premod.dmg_[ele].add(
+    ownBuff.premod.dmg_[ele].add(
       cmpGE(
         sum(team.common.count.cryo, team.common.count.electro),
         1,
