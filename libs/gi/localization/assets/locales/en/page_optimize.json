@@ -192,6 +192,7 @@
   "excludeWeapon": "Exclude",
   "excludeWeaponExcluded": "Excluded",
   "excludeWeaponGroup": "Exclude group",
+  "excludeWeaponGroupExcluded": "Group excluded",
   "excludeWeaponShowMore": "+{{count}} more",
   "excludeWeaponShowLess": "Show less",
   "excludeArtExclude": "Exclude this artifact",

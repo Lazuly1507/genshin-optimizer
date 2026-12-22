@@ -267,7 +267,7 @@ function WeaponCondSelector({
       >
         <Typography variant="h6">{t('weaponCondConfig')}</Typography>
         <WeaponExclusionHeader
-          count={excluded.length}
+          count={excluded.filter((id) => allWeapons.some((w) => w.id === id)).length}
           disabled={disabled}
           onClear={() => setExclusion([])}
         />
@@ -314,7 +314,7 @@ function getMockWeapon(key: WeaponKey) {
 }
 
 const weaponLabel = (w: ICachedWeapon) =>
-  `${w.level}/${[20, 40, 50, 60, 70, 80, 90][w.ascension] ?? 90} R${w.refinement}`
+  `${w.level}/${[20, 40, 50, 60, 70, 80, 90][w.ascension] ?? 90} R${w.refinement}${w.location ? ` · ${w.location}` : ''}`
 
 /** Per-copy exclusion controls inside one WeaponCondCard. Excluded ids
  * are dropped from solver candidates while optWeapon is on. */
@@ -336,7 +336,7 @@ export function WeaponExclusionControls({
   if (owned.length === 1) {
     const w = owned[0]!
     const isExcluded = excluded.includes(w.id)
-    return (
+    const button = (
       <Button
         size="small"
         fullWidth
@@ -351,6 +351,13 @@ export function WeaponExclusionControls({
         {isExcluded ? t('excludeWeaponExcluded') : t('excludeWeapon')}
       </Button>
     )
+    return w.location ? (
+      <Tooltip title={w.location}>
+        <span>{button}</span>
+      </Tooltip>
+    ) : (
+      button
+    )
   }
   const visible = expanded ? owned : owned.slice(0, 4)
   return (
@@ -359,7 +366,7 @@ export function WeaponExclusionControls({
         size="small"
         fullWidth
         disabled={disabled}
-        aria-pressed={excludedCount === owned.length}
+        aria-pressed={excludedCount === owned.length ? true : excludedCount ? 'mixed' : false}
         variant={excludedCount ? 'contained' : 'outlined'}
         color={excludedCount ? 'error' : 'inherit'}
         onClick={() =>
@@ -367,7 +374,7 @@ export function WeaponExclusionControls({
         }
         sx={{ textTransform: 'none' }}
       >
-        {t('excludeWeaponGroup')} {excludedCount}/{owned.length}
+        {excludedCount === owned.length ? t('excludeWeaponGroupExcluded') : t('excludeWeaponGroup')} {excludedCount}/{owned.length}
       </Button>
       <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
         {visible.map((w) => {
@@ -453,7 +460,7 @@ function WeaponCondCard({
         headerAction={
           <SqBadge color={count ? 'primary' : 'secondary'}>{count}</SqBadge>
         }
-        fade={!count}
+        fade={!count && !allExcluded}
       />
     </Box>
   )

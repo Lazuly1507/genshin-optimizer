@@ -192,6 +192,7 @@
   "excludeWeapon": "排除",
   "excludeWeaponExcluded": "已排除",
   "excludeWeaponGroup": "排除整组",
+  "excludeWeaponGroupExcluded": "整组已排除",
   "excludeWeaponShowMore": "再显示 {{count}} 把",
   "excludeWeaponShowLess": "收起",
   "excludeArtExclude": "排除此圣遗物",

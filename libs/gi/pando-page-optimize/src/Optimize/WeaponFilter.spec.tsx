@@ -19,6 +19,7 @@ void i18n.use(initReactI18next).init({
         excludeWeapon: 'Exclude',
         excludeWeaponExcluded: 'Excluded',
         excludeWeaponGroup: 'Exclude group',
+        excludeWeaponGroupExcluded: 'Group excluded',
         excludeWeaponShowMore: '+{{count}} more',
         excludeWeaponShowLess: 'Show less',
         excludeWeapons: 'Excluded Weapons ({{count}})',
@@ -42,7 +43,8 @@ const w = (id: string, level = 90, refinement = 1): ICachedWeapon =>
 const renderControls = (
   owned: ICachedWeapon[],
   excluded: string[],
-  onChange = vi.fn()
+  onChange = vi.fn(),
+  disabled?: boolean
 ) => {
   render(
     <I18nextProvider i18n={i18n}>
@@ -50,6 +52,7 @@ const renderControls = (
         owned={owned}
         excluded={excluded}
         onExclusionChange={onChange}
+        disabled={disabled}
       />
     </I18nextProvider>
   )
@@ -113,5 +116,32 @@ describe('WeaponExclusionControls', () => {
       'a',
       'b',
     ])
+  })
+
+  test('>4 copies expand/collapse chips', () => {
+    const owned = ['a','b','c','d','e','f'].map((id,i)=>w(id,90-i,1))
+    renderControls(owned, [])
+    expect(screen.queryByRole('button',{name:'85/90 R1'})).toBeNull()
+    fireEvent.click(screen.getByRole('button',{name:'+2 more'}))
+    expect(screen.getByRole('button',{name:'85/90 R1'})).toBeTruthy()
+    fireEvent.click(screen.getByRole('button',{name:'Show less'}))
+    expect(screen.queryByRole('button',{name:'85/90 R1'})).toBeNull()
+  })
+
+  test('partial exclusion: group button mixed, click excludes rest', () => {
+    const owned=[w('a'),w('b',80,2),w('c',70,1)]
+    const onChange=renderControls(owned,['a'])
+    const group=screen.getByRole('button',{name:/Exclude group 1\/3/})
+    expect(group.getAttribute('aria-pressed')).toBe('mixed')
+    fireEvent.click(group)
+    expect(onChange).toHaveBeenCalledWith(['a','b','c'])
+  })
+
+  test('disabled blocks toggles', () => {
+    const onChange=renderControls([w('a'),w('b',80,2)],[],vi.fn(),true)
+    const group=screen.getByRole('button',{name:/Exclude group/})
+    expect((group as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(group)
+    expect(onChange).not.toHaveBeenCalled()
   })
 })
