@@ -144,6 +144,9 @@ function OptimizeWrapper() {
       // so Generate disables instead of hanging a worker.
       setFilter: setFilterConfigOf(optConfig),
       weapons: filteredWeapons,
+      excludedWeaponIds: optConfig.optWeapon
+        ? optConfig.weaponExclusion
+        : [],
       artsBySlot,
       numWorkers,
       numOfBuilds: optConfig.maxBuildsToShow,

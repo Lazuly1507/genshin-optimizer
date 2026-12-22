@@ -100,6 +100,8 @@ export type CreateSolverConfigArgs = {
   /** Project candidate main stats up to this level (0 = real levels). */
   mainStatAssumptionLevel?: number
   weapons: ICachedWeapon[]
+  /** Weapon ids excluded from candidates (optWeapon only, caller-gated). */
+  excludedWeaponIds?: string[]
   artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
   numWorkers: number
   numOfBuilds: number
@@ -311,9 +313,13 @@ export function createSolverConfig(
   args: CreateSolverConfigArgs
 ): SolverConfig<string> {
   const base = buildDetachedSolverBase(args)
+  const excluded = new Set(args.excludedWeaponIds ?? [])
+  const weapons = excluded.size
+    ? args.weapons.filter((w) => !excluded.has(w.id))
+    : args.weapons
   return solverConfigFromBase(
     base,
-    slotCandidates(args.weapons, args.artsBySlot, args.mainStatAssumptionLevel),
+    slotCandidates(weapons, args.artsBySlot, args.mainStatAssumptionLevel),
     {
       numWorkers: args.numWorkers,
       numOfBuilds: args.numOfBuilds,
@@ -331,7 +337,9 @@ export function createOptimizeConfig(
     if (!isUnrestrictedSetFilter(args.setFilter)) {
       cfg.filter = setFilterGroups({
         artsBySlot: args.artsBySlot,
-        weapons: args.weapons,
+        weapons: args.weapons.filter(
+          (w) => !args.excludedWeaponIds?.includes(w.id)
+        ),
         config: args.setFilter,
       })
       if (!cfg.filter.length) return null

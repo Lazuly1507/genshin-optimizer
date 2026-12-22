@@ -1,6 +1,8 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed, ModalWrapper, SqBadge } from '@genshin-optimizer/common/ui'
-import { stableArr } from '@genshin-optimizer/common/util'
+import { stableArr, toggleArr } from '@genshin-optimizer/common/util'
+import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
+import { WeaponCardPico } from '@genshin-optimizer/gi/ui'
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type {
@@ -150,6 +152,7 @@ function WeaponFilterModal({
               >
                 {t('useEquippedWeapon')}
               </Button>
+              <WeaponExclusionSelector disabled={disabled} />
               <WeaponCondSelector weapons={weapons} />
             </Stack>
           </Suspense>
@@ -229,5 +232,62 @@ function WeaponCondCard({
       }
       fade={!count}
     />
+  )
+}
+
+
+/** Per-weapon exclusion (like artExclusion): owned weapons of this
+ * character's type, tap to exclude/include. Excluded ids are dropped
+ * from solver candidates while optWeapon is on; excluding the equipped
+ * weapon is fine (Generate just picks another), excluding all leaves
+ * 0 candidates and Generate disables. */
+function WeaponExclusionSelector({ disabled }: { disabled?: boolean }) {
+  const { t } = useTranslation('page_optimize')
+  const database = useDatabase()
+  const { optConfigId, optConfig } = useContext(PandoOptConfigContext)
+  const { character } = useContext(CharacterContext)
+  const allWeapons = useDataManagerValues(database.weapons)
+  const charWeaponType = getCharStat(character.key).weaponType
+  const owned = useMemo(
+    () =>
+      allWeapons.filter(
+        (w) => getWeaponStat(w.key).weaponType === charWeaponType
+      ),
+    [allWeapons, charWeaponType]
+  )
+  const excluded = optConfig.weaponExclusion
+  return (
+    <Box>
+      <Typography variant="h6">
+        {t('excludeWeapons', { count: excluded.length })}
+      </Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {t('excludeWeaponsDesc')}
+      </Typography>
+      <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
+        {owned.map((w) => {
+          const isExcluded = excluded.includes(w.id)
+          return (
+            <Grid key={w.id} size={1}>
+              <Button
+                fullWidth
+                disabled={disabled}
+                aria-pressed={isExcluded}
+                variant={isExcluded ? 'contained' : 'outlined'}
+                color={isExcluded ? 'error' : 'inherit'}
+                onClick={() =>
+                  database.pandoOptConfigs.set(optConfigId, {
+                    weaponExclusion: toggleArr(excluded, w.id),
+                  })
+                }
+                sx={{ opacity: isExcluded ? 0.65 : 1, textTransform: 'none' }}
+              >
+                <WeaponCardPico weaponId={w.id} />
+              </Button>
+            </Grid>
+          )
+        })}
+      </Grid>
+    </Box>
   )
 }

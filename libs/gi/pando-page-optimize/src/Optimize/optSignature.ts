@@ -118,6 +118,7 @@ export function optConfigSignature({
     generatedBuildListId: _listId,
     maxBuildsToShow: _max,
     artExclusion,
+    weaponExclusion,
     excludedLocations,
     setFilter2,
     setFilter4,
@@ -159,6 +160,7 @@ export function optConfigSignature({
     optConfig: {
       ...configRest,
       artExclusion: sortedSet(artExclusion),
+      weaponExclusion: sortedSet(weaponExclusion),
       excludedLocations: sortedSet(excludedLocations),
       setFilter2: sortedSet(setFilter2),
       setFilter4: sortedSet(setFilter4),

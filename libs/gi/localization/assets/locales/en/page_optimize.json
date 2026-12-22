@@ -186,6 +186,8 @@
   "excludeArtsDesc": "Exclude individual pieces with the button under an artifact card in a generated build, then run again. Excluded pieces never enter the search.",
   "useExcludedArts": "Temporarily use excluded artifacts too",
   "excludeArtsClear": "Clear all exclusions",
+  "excludeWeapons": "Excluded Weapons ({{count}})",
+  "excludeWeaponsDesc": "Excluded weapons never enter the search while Optimize Weapon is on. Excluding the equipped weapon still runs with another; excluding all leaves no builds.",
   "excludeArtExclude": "Exclude this artifact",
   "excludeArtInclude": "Excluded — include again",
   "resoAuto": "always active, no tick needed",

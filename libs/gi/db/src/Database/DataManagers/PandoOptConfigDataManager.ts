@@ -203,6 +203,9 @@ const pandoOptConfigSchema = z.object({
   useExcludedArts: zodBoolean(),
 
   optWeapon: zodBoolean(),
+  // Individual excluded weapon ids (like artExclusion): dropped from
+  // candidates only while optWeapon is on. Dangling ids drop in validate.
+  weaponExclusion: z.array(z.string()).catch([]),
   wlevelLow: z.number().int().min(0).max(90).catch(0),
   wlevelHigh: z.number().int().min(0).max(90).catch(90),
   useEquippedWeapon: zodBoolean(),
@@ -285,6 +288,7 @@ export class PandoOptConfigDataManager extends DataManager<
       statFilters: rawStatFilters,
       generatedBuildListId: rawGeneratedBuildListId,
       artExclusion: rawArtExclusion,
+      weaponExclusion: rawWeaponExclusion,
       excludedLocations: rawExcludedLocations,
       sands,
       goblet,
@@ -304,6 +308,9 @@ export class PandoOptConfigDataManager extends DataManager<
     // already exist when this runs.
     const artExclusion = [...new Set(rawArtExclusion)].filter((id) =>
       this.database.arts.keys.includes(id)
+    )
+    const weaponExclusion = [...new Set(rawWeaponExclusion)].filter((id) =>
+      this.database.weapons.keys.includes(id)
     )
     const excludedLocations = rawExcludedLocations.filter((lk) =>
       this.database.chars.get(this.database.chars.LocationToCharacterKey(lk))
@@ -361,6 +368,7 @@ export class PandoOptConfigDataManager extends DataManager<
       circlet: circlet.length ? circlet : [...artSlotMainKeys.circlet],
       statFilters,
       artExclusion,
+      weaponExclusion,
       excludedLocations,
       generatedBuildListId,
     }

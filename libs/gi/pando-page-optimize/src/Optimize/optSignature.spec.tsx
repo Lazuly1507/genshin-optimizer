@@ -247,6 +247,7 @@ describe('M2.5d config signature', () => {
           disabled: false,
         }),
       'exclude artifact': (i) => i.optConfig.artExclusion.push('art1'),
+      'exclude weapon': (i) => i.optConfig.weaponExclusion.push('weapon1'),
       'exclude location': (i) =>
         i.optConfig.excludedLocations.push('Bennett' as never),
       useExcludedArts: (i) => (i.optConfig.useExcludedArts = true),

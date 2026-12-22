@@ -15,6 +15,7 @@ describe('PandoOptConfig exclusions (M1d)', () => {
     expect(config.useEquipped).toBe(true)
     expect(config.excludedLocations).toEqual([])
     expect(config.artExclusion).toEqual([])
+    expect(config.weaponExclusion).toEqual([])
     expect(config.useExcludedArts).toBe(false)
   })
 
@@ -38,24 +39,28 @@ describe('PandoOptConfig exclusions (M1d)', () => {
       // Nahida is a valid key but not in this DB; 'Nope' is not a key.
       excludedLocations: ['Bennett', 'Nahida', 'Nope'],
       artExclusion: ['artifact_flower', 'artifact_flower', 'artifact_gone'],
+      weaponExclusion: ['weapon_gone', 'weapon_gone'],
       useExcludedArts: true,
     } as never)
     const config = database.pandoOptConfigs.get(id)!
     expect(config.levelLow).toBe(5)
     expect(config.excludedLocations).toEqual(['Bennett'])
     expect(config.artExclusion).toEqual(['artifact_flower'])
+    expect(config.weaponExclusion).toEqual([])
     expect(config.useExcludedArts).toBe(true)
 
     // Wholly malformed fields catch to empty, config survives.
     database.pandoOptConfigs.set(id, {
       excludedLocations: 'Bennett',
       artExclusion: 42,
+      weaponExclusion: 'weapon_x',
       useExcludedArts: 'yes',
     } as never)
     const caught = database.pandoOptConfigs.get(id)!
     expect(caught.levelLow).toBe(5)
     expect(caught.excludedLocations).toEqual([])
     expect(caught.artExclusion).toEqual([])
+    expect(caught.weaponExclusion).toEqual([])
     expect(caught.useExcludedArts).toBe(false)
   })
 })

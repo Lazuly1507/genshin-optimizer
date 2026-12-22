@@ -112,3 +112,56 @@ test('weapon candidates score by their own stats/passive', () => {
   const pruned = prune(cfg.nodes, cfg.candidates, 'q', cfg.minimum, cfg.topN)
   expect(pruned.candidates[0].map((c) => c.id)).toContain('w-pjws')
 })
+
+
+test('excludedWeaponIds drops candidates; excluding all yields null config', () => {
+  const calc = genshinCalculatorWithEntries([
+    ...teamData(['0']),
+    ...pandoContextEntries({ memberKeys: ['0'], activeMember: '0' }),
+    ...withMember(
+      '0',
+      ...charData({
+        key: 'Pingmo',
+        level: 90,
+        talent: { auto: 10, skill: 10, burst: 10 },
+        ascension: 6,
+        constellation: 0,
+      }),
+      ...weaponData({
+        key: 'FavoniusLance',
+        level: 90,
+        ascension: 6,
+        refinement: 1,
+        location: '',
+        lock: false,
+      }),
+      ...artifactsData([])
+    ),
+    enemyDebuff.reaction.cata.add(''),
+    enemyDebuff.reaction.amp.add(''),
+    enemyDebuff.common.lvl.add(90),
+    enemyDebuff.common.preRes.add(0.1),
+    ownBuff.common.critMode.add('avg'),
+    beta7350Entry(true),
+  ]).withTag({ src: '0' })
+  const weapons = [wep('w-fav', 'FavoniusLance'), wep('w-pjws', 'PrimordialJadeWingedSpear')]
+  const artsBySlot = objKeyMap(allArtifactSlotKeys, (slot) => [art(`a-${slot}`, slot)])
+  const base = {
+    calc,
+    frames: [{ tag: formulaCatalog['Pingmo']!['skill']!.dims['dmg']!, multiplier: 1 }],
+    statFilters: [],
+    setFilter2: [],
+    setFilter4: [],
+    allowRainbow: true,
+    weapons,
+    artsBySlot,
+    numWorkers: 1,
+    numOfBuilds: 5,
+    setProgress: () => {},
+  }
+  const cfg = createOptimizeConfig({ ...base, excludedWeaponIds: ['w-pjws'] })!
+  expect(cfg.candidates[0].map((c) => c.id)).toEqual(['w-fav'])
+  expect(
+    createOptimizeConfig({ ...base, excludedWeaponIds: ['w-fav', 'w-pjws'] })
+  ).toBeNull()
+})
