@@ -8,12 +8,14 @@ import { isPercentStat, type UnArray } from '@genshin-optimizer/common/util'
 import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type {
+  PandoStatFilterMoveKey,
   PandoStatFilters,
   PandoStatFilterTag,
 } from '@genshin-optimizer/gi/db'
 import {
   newPandoStatFilterTag,
   type PandoStatFilterStatKey,
+  pandoStatFilterMoveKeys,
   pandoStatFilterStatKeys,
   pandoStatFilterStatQtKeys,
 } from '@genshin-optimizer/gi/db'
@@ -187,11 +189,17 @@ function InitialStatDropdown({
   const { t } = useTranslation('page_optimize')
   return (
     <DropdownButton title={t('addStatFilter')}>
-      {pandoStatFilterStatKeys.map((statKey) => (
-        <MenuItem key={statKey} onClick={() => onSelect(statKey)}>
-          <StatWithUnit statKey={statKey as StatKey} />
-        </MenuItem>
-      ))}
+      {pandoStatFilterStatKeys
+        .filter((k) => k !== 'atkSPD_')
+        .map((statKey) => (
+          <MenuItem key={statKey} onClick={() => onSelect(statKey)}>
+            <StatWithUnit statKey={statKey as StatKey} />
+          </MenuItem>
+        ))}
+      <Divider />
+      <MenuItem onClick={() => onSelect('atkSPD_')}>
+        <StatWithUnit statKey={'atkSPD_' as StatKey} />
+      </MenuItem>
     </DropdownButton>
   )
 }
@@ -218,7 +226,7 @@ function StatFilterItem({
   const isPercent = isPercentStat(tag.q ?? '')
   return (
     <CardThemed>
-      <CardContent sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+      <CardContent sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
         <Button
           color={valueDisabled ? 'secondary' : 'success'}
           onClick={() => setDisabled(!valueDisabled)}
@@ -230,7 +238,16 @@ function StatFilterItem({
         <Typography>
           <TagDisplay tag={StatFilterTagToTag(tag)} />
         </Typography>
-        <QtDropdown qt={tag.qt} setQt={(qt) => setTarget({ ...tag, qt })} />
+        <QtDropdown q={tag.q} qt={tag.qt} setQt={(qt) => setTarget({ ...tag, qt })} />
+        {tag.q === 'dmg_' && (
+          <MoveDropdown
+            tag={tag}
+            setMove={(move) => {
+              const { move: _move, ...rest } = tag
+              setTarget(move ? { ...rest, move } : rest)
+            }}
+          />
+        )}
         {tag.q === 'dmg_' && (
           <EleDropdown
             tag={tag}
@@ -299,16 +316,44 @@ function EleDropdown({
   )
 }
 
+function MoveDropdown({
+  tag,
+  setMove,
+}: {
+  tag: PandoStatFilterTag
+  setMove: (move: PandoStatFilterMoveKey | null) => void
+}) {
+  return (
+    <DropdownButton title={tag.move ?? 'move'}>
+      <MenuItem onClick={() => setMove(null)}>move</MenuItem>
+      {pandoStatFilterMoveKeys.map((move) => (
+        <MenuItem key={move} onClick={() => setMove(move)}>
+          {move}
+        </MenuItem>
+      ))}
+    </DropdownButton>
+  )
+}
+
 function QtDropdown({
+  q: statQ,
   qt,
   setQt,
 }: {
+  q: PandoStatFilterTag['q']
   qt: PandoStatFilterTag['qt']
   setQt: (qt: (typeof pandoStatFilterStatQtKeys)[number]) => void
 }) {
+  // shield_/atkSPD_ are premod-only; heal_/dmg_ have no base.
+  const allowed =
+    statQ === 'shield_' || statQ === 'atkSPD_'
+      ? (['premod'] as const)
+      : statQ === 'heal_' || statQ === 'dmg_'
+        ? (['final', 'premod'] as const)
+        : pandoStatFilterStatQtKeys
   return (
     <DropdownButton title={qt && qtMap[qt]}>
-      {pandoStatFilterStatQtKeys.map((q) => (
+      {allowed.map((q) => (
         <MenuItem
           key={q}
           onClick={() => setQt(q)}
