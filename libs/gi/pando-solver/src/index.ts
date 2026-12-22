@@ -26,7 +26,13 @@ import type {
 } from '@genshin-optimizer/gi/db'
 import type { Calculator, Tag } from '@genshin-optimizer/gi/formula'
 import { getMainStatDisplayValue } from '@genshin-optimizer/gi/util'
-import { Read, TEAM_PRESET, tagToStat } from '@genshin-optimizer/gi/formula'
+import {
+  calculatorWithExtraEntries,
+  Read,
+  TEAM_PRESET,
+  tagToStat,
+  weaponCandidateEntries,
+} from '@genshin-optimizer/gi/formula'
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
 import {
   cmpGE,
@@ -100,6 +106,11 @@ export type CreateSolverConfigArgs = {
   /** Project candidate main stats up to this level (0 = real levels). */
   mainStatAssumptionLevel?: number
   weapons: ICachedWeapon[]
+  /** Key of the weapon the calc was built with (member 0 equipped).
+   * Required for candidate weapons to be visible: their entries are
+   * injected gated by count, minus the equipped contribution already
+   * in the calc. Omitted = single-weapon column, calc used as-is. */
+  equippedWeaponKey?: WeaponKey
   /** Weapon ids excluded from candidates (optWeapon only, caller-gated). */
   excludedWeaponIds?: string[]
   artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
@@ -312,11 +323,25 @@ function solverConfigFromBase(
 export function createSolverConfig(
   args: CreateSolverConfigArgs
 ): SolverConfig<string> {
-  const base = buildDetachedSolverBase(args)
   const excluded = new Set(args.excludedWeaponIds ?? [])
   const weapons = excluded.size
     ? args.weapons.filter((w) => !excluded.has(w.id))
     : args.weapons
+  // Candidate weapons are invisible in the display calc (only the
+  // equipped sheet is reread into agg). Inject gated copies for exactly
+  // the candidate keys; a single equipped candidate injects nothing and
+  // the detached DAG stays bit-identical to the flag-off shape.
+  const calc =
+    args.equippedWeaponKey && weapons.length
+      ? calculatorWithExtraEntries(
+          args.calc,
+          weaponCandidateEntries(
+            weapons.map((w) => w.key as WeaponKey),
+            args.equippedWeaponKey
+          )
+        )
+      : args.calc
+  const base = buildDetachedSolverBase({ ...args, calc })
   return solverConfigFromBase(
     base,
     slotCandidates(weapons, args.artsBySlot, args.mainStatAssumptionLevel),
@@ -366,7 +391,8 @@ export function assumedMainStatVal(
   assumeLevel = 0
 ): number {
   const max = artMaxLevel[art.rarity]
-  if (!assumeLevel || assumeLevel <= 0 || max === undefined) return art.mainStatVal
+  if (!assumeLevel || assumeLevel <= 0 || max === undefined)
+    return art.mainStatVal
   const target = Math.min(assumeLevel, max)
   if (art.level >= target) return art.mainStatVal
   return getMainStatDisplayValue(art.mainStatKey, art.rarity, target)

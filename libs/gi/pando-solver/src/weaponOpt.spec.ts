@@ -1,5 +1,8 @@
 import { objKeyMap } from '@genshin-optimizer/common/util'
-import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import {
+  allArtifactSlotKeys,
+  allWeaponKeys,
+} from '@genshin-optimizer/gi/consts'
 import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
 import {
   artifactsData,
@@ -89,12 +92,15 @@ test('weapon candidates score by their own stats/passive', () => {
   ])
   const cfg = createOptimizeConfig({
     calc,
-    frames: [{ tag: formulaCatalog['Pingmo']!['skill']!.dims['dmg']!, multiplier: 1 }],
+    frames: [
+      { tag: formulaCatalog['Pingmo']!['skill']!.dims['dmg']!, multiplier: 1 },
+    ],
     statFilters: [],
     setFilter2: [],
     setFilter4: [],
     allowRainbow: true,
     weapons,
+    equippedWeaponKey: 'FavoniusLance',
     artsBySlot,
     numWorkers: 1,
     numOfBuilds: 5,
@@ -112,7 +118,6 @@ test('weapon candidates score by their own stats/passive', () => {
   const pruned = prune(cfg.nodes, cfg.candidates, 'q', cfg.minimum, cfg.topN)
   expect(pruned.candidates[0].map((c) => c.id)).toContain('w-pjws')
 })
-
 
 test('excludedWeaponIds drops candidates; excluding all yields null config', () => {
   const calc = genshinCalculatorWithEntries([
@@ -144,16 +149,24 @@ test('excludedWeaponIds drops candidates; excluding all yields null config', () 
     ownBuff.common.critMode.add('avg'),
     beta7350Entry(true),
   ]).withTag({ src: '0' })
-  const weapons = [wep('w-fav', 'FavoniusLance'), wep('w-pjws', 'PrimordialJadeWingedSpear')]
-  const artsBySlot = objKeyMap(allArtifactSlotKeys, (slot) => [art(`a-${slot}`, slot)])
+  const weapons = [
+    wep('w-fav', 'FavoniusLance'),
+    wep('w-pjws', 'PrimordialJadeWingedSpear'),
+  ]
+  const artsBySlot = objKeyMap(allArtifactSlotKeys, (slot) => [
+    art(`a-${slot}`, slot),
+  ])
   const base = {
     calc,
-    frames: [{ tag: formulaCatalog['Pingmo']!['skill']!.dims['dmg']!, multiplier: 1 }],
+    frames: [
+      { tag: formulaCatalog['Pingmo']!['skill']!.dims['dmg']!, multiplier: 1 },
+    ],
     statFilters: [],
     setFilter2: [],
     setFilter4: [],
     allowRainbow: true,
     weapons,
+    equippedWeaponKey: 'FavoniusLance',
     artsBySlot,
     numWorkers: 1,
     numOfBuilds: 5,
@@ -164,4 +177,283 @@ test('excludedWeaponIds drops candidates; excluding all yields null config', () 
   expect(
     createOptimizeConfig({ ...base, excludedWeaponIds: ['w-fav', 'w-pjws'] })
   ).toBeNull()
+})
+
+// --- a901b652 root-cause fix: candidate entries are injected only for
+// the candidate keys (gated copies minus equipped), never mirrored for
+// every weapon in the global data.
+
+import { conditionalEntries, own } from '@genshin-optimizer/gi/formula'
+
+function memberCalc({
+  charKey,
+  equippedKey,
+  teammateKey,
+  teammateWeaponKey,
+  conds = [],
+  activeMember = '0',
+  equippedRefinement = 1,
+}: {
+  charKey: string
+  equippedKey: string
+  teammateKey?: string
+  teammateWeaponKey?: string
+  conds?: Array<[string, string, string, number | string]>
+  activeMember?: string
+  equippedRefinement?: number
+}) {
+  const members = teammateKey ? (['0', '1'] as const) : (['0'] as const)
+  return genshinCalculatorWithEntries([
+    ...teamData([...members]),
+    ...pandoContextEntries({
+      memberKeys: [...members],
+      activeMember: activeMember as never,
+    }),
+    ...withMember(
+      '0',
+      ...charData({
+        key: charKey,
+        level: 90,
+        talent: { auto: 10, skill: 10, burst: 10 },
+        ascension: 6,
+        constellation: 0,
+      } as never),
+      ...weaponData({
+        key: equippedKey,
+        level: 90,
+        ascension: 6,
+        refinement: equippedRefinement,
+        location: '',
+        lock: false,
+      } as never),
+      ...artifactsData([
+        { set: 'GladiatorsFinale', stats: [{ key: 'hp', value: 4780 }] },
+        { set: 'GladiatorsFinale', stats: [{ key: 'atk', value: 311 }] },
+        { set: 'GladiatorsFinale', stats: [{ key: 'atk_', value: 0.466 }] },
+        { set: 'GladiatorsFinale', stats: [{ key: 'atk_', value: 0.466 }] },
+        { set: 'GladiatorsFinale', stats: [{ key: 'atk_', value: 0.466 }] },
+      ] as never)
+    ),
+    ...(teammateKey
+      ? withMember(
+          '1',
+          ...charData({
+            key: teammateKey,
+            level: 90,
+            talent: { auto: 10, skill: 10, burst: 10 },
+            ascension: 6,
+            constellation: 0,
+          } as never),
+          ...weaponData({
+            key: teammateWeaponKey!,
+            level: 90,
+            ascension: 6,
+            refinement: 1,
+            location: '',
+            lock: false,
+          } as never),
+          ...artifactsData([])
+        )
+      : []),
+    ...conds.map(([sheet, src, key, value]) =>
+      conditionalEntries(sheet as never, src as never, null)(key, value)
+    ),
+    enemyDebuff.reaction.cata.add(''),
+    enemyDebuff.reaction.amp.add(''),
+    enemyDebuff.common.lvl.add(90),
+    enemyDebuff.common.preRes.add(0.1),
+    ownBuff.common.critMode.add('avg'),
+    beta7350Entry(true),
+  ]).withTag({ src: '0' })
+}
+
+function bruteWeapons(
+  calc: ReturnType<typeof memberCalc>,
+  frameTag: object,
+  weapons: ICachedWeapon[],
+  equippedWeaponKey: string
+) {
+  const artsBySlot = objKeyMap(allArtifactSlotKeys, (slot) => [
+    art(`a-${slot}`, slot),
+  ])
+  const cfg = createOptimizeConfig({
+    calc,
+    frames: [{ tag: frameTag as never, multiplier: 1 }],
+    statFilters: [],
+    setFilter2: [],
+    setFilter4: [],
+    allowRainbow: true,
+    weapons,
+    equippedWeaponKey: equippedWeaponKey as never,
+    artsBySlot,
+    numWorkers: 1,
+    numOfBuilds: 5,
+    setProgress: () => {},
+  })!
+  const evaluate = compile(cfg.nodes, 'q', cfg.candidates.length)
+  const byId = Object.fromEntries(
+    cfg.candidates[0].map((w) => [
+      w.id,
+      evaluate([w, ...cfg.candidates.slice(1).map((c) => c[0])])[0],
+    ])
+  )
+  return { cfg, byId }
+}
+
+test('Xiao polearm ranking Homa > PJWS > Skyward > Favonius > Catch', () => {
+  const calc = memberCalc({ charKey: 'Xiao', equippedKey: 'FavoniusLance' })
+  const { byId } = bruteWeapons(
+    calc,
+    formulaCatalog['Xiao']!['skill']!.dims['dmg']!,
+    [
+      wep('w-fav', 'FavoniusLance'),
+      wep('w-homa', 'StaffOfHoma'),
+      wep('w-pjws', 'PrimordialJadeWingedSpear'),
+      wep('w-catch', 'TheCatch', 5),
+      wep('w-sky', 'SkywardSpine'),
+    ],
+    'FavoniusLance'
+  )
+  expect(byId['w-homa']).toBeGreaterThan(byId['w-pjws'])
+  expect(byId['w-pjws']).toBeGreaterThan(byId['w-sky'])
+  expect(byId['w-sky']).toBeGreaterThan(byId['w-fav'])
+  expect(byId['w-fav']).toBeGreaterThan(byId['w-catch'])
+})
+
+test('teamBuff candidate (Elegy) does not leak or double-count', () => {
+  // Member 0 bow user, teammate present. Elegy conditional on: its
+  // teamBuff eleMas/atk_ must apply exactly once when Elegy is the
+  // selected candidate, and not at all for the other candidate, even
+  // though the tick stays on in the calc.
+  const conds: Array<[string, string, string, number | string]> = [
+    ['ElegyForTheEnd', '0', 'ThePartingRefrain', 1],
+  ]
+  const calc = memberCalc({
+    charKey: 'Yelan',
+    equippedKey: 'FavoniusWarbow',
+    teammateKey: 'HuTao',
+    teammateWeaponKey: 'StaffOfHoma',
+    conds,
+  })
+  const frame = (own.final.atk as never as { tag: object }).tag
+  const { byId } = bruteWeapons(
+    calc,
+    frame,
+    [wep('w-fav', 'FavoniusWarbow'), wep('w-elegy', 'ElegyForTheEnd')],
+    'FavoniusWarbow'
+  )
+  // Hand-built calc actually equipping Elegy must match the candidate.
+  const hand = memberCalc({
+    charKey: 'Yelan',
+    equippedKey: 'ElegyForTheEnd',
+    teammateKey: 'HuTao',
+    teammateWeaponKey: 'StaffOfHoma',
+    conds,
+  })
+  const handAtk = hand.compute(own.final.atk as never).val
+  // Solver objective includes artifact candidates; hand calc has none,
+  // so compare the Elegy-vs-Favonius delta against a hand Favonius calc.
+  const handFav = memberCalc({
+    charKey: 'Yelan',
+    equippedKey: 'FavoniusWarbow',
+    teammateKey: 'HuTao',
+    teammateWeaponKey: 'StaffOfHoma',
+    conds,
+  })
+  const handFavAtk = handFav.compute(own.final.atk as never).val
+  expect(byId['w-elegy'] - byId['w-fav']).toBeCloseTo(handAtk - handFavAtk, 4)
+  expect(handAtk).toBeGreaterThan(handFavAtk)
+})
+
+test('notOwnBuff/addOnce candidate (TTDS) applies once, to teammate only', () => {
+  const conds: Array<[string, string, string, number | string]> = [
+    ['ThrillingTalesOfDragonSlayers', '0', 'Heritage', 1],
+  ]
+  const calc = memberCalc({
+    charKey: 'Barbara',
+    equippedKey: 'FavoniusCodex',
+    teammateKey: 'HuTao',
+    teammateWeaponKey: 'StaffOfHoma',
+    conds,
+    activeMember: '1',
+  })
+  // Objective: teammate (src 1) final ATK via target frame tag src pin.
+  const { byId } = bruteWeapons(
+    calc,
+    { ...(own.final.atk as never as { tag: object }).tag, src: '1' },
+    [
+      wep('w-fav', 'FavoniusCodex'),
+      wep('w-ttds', 'ThrillingTalesOfDragonSlayers', 5),
+    ],
+    'FavoniusCodex'
+  )
+  const hand = memberCalc({
+    charKey: 'Barbara',
+    equippedKey: 'ThrillingTalesOfDragonSlayers',
+    equippedRefinement: 5,
+    teammateKey: 'HuTao',
+    teammateWeaponKey: 'StaffOfHoma',
+    conds,
+    activeMember: '1',
+  })
+  const handFav = memberCalc({
+    charKey: 'Barbara',
+    equippedKey: 'FavoniusCodex',
+    teammateKey: 'HuTao',
+    teammateWeaponKey: 'StaffOfHoma',
+    conds,
+    activeMember: '1',
+  })
+  const atk1 = (c: ReturnType<typeof memberCalc>) =>
+    c.withTag({ src: '1' }).compute(own.final.atk as never).val
+  expect(byId['w-ttds'] - byId['w-fav']).toBeCloseTo(
+    atk1(hand) - atk1(handFav),
+    4
+  )
+  expect(atk1(hand)).toBeGreaterThan(atk1(handFav))
+})
+
+test('DAG size: single equipped weapon injects nothing; report 5/44', () => {
+  const calc = memberCalc({ charKey: 'Xiao', equippedKey: 'FavoniusLance' })
+  const frame = formulaCatalog['Xiao']!['skill']!.dims['dmg']!
+  const five = [
+    wep('w-fav', 'FavoniusLance'),
+    wep('w-homa', 'StaffOfHoma'),
+    wep('w-pjws', 'PrimordialJadeWingedSpear'),
+    wep('w-catch', 'TheCatch', 5),
+    wep('w-sky', 'SkywardSpine'),
+  ]
+  const single = bruteWeapons(calc, frame, [five[0]], 'FavoniusLance')
+  const noKey = (() => {
+    const artsBySlot = objKeyMap(allArtifactSlotKeys, (slot) => [
+      art(`a-${slot}`, slot),
+    ])
+    return createOptimizeConfig({
+      calc,
+      frames: [{ tag: frame, multiplier: 1 }],
+      statFilters: [],
+      setFilter2: [],
+      setFilter4: [],
+      allowRainbow: true,
+      weapons: [five[0]],
+      artsBySlot,
+      numWorkers: 1,
+      numOfBuilds: 5,
+      setProgress: () => {},
+    })!
+  })()
+  expect(JSON.stringify(single.cfg.nodes)).toBe(JSON.stringify(noKey.nodes))
+  const fiveCfg = bruteWeapons(calc, frame, five, 'FavoniusLance').cfg
+  const polearms = allWeaponKeys.slice(0, 44)
+  const many = bruteWeapons(
+    calc,
+    frame,
+    polearms.map((k, i) => wep(`w-${i}`, k)),
+    'FavoniusLance'
+  ).cfg
+  // eslint-disable-next-line no-console
+  console.log(
+    `DAG chars single=${JSON.stringify(single.cfg.nodes).length} five=${JSON.stringify(fiveCfg.nodes).length} many(${polearms.length})=${JSON.stringify(many.nodes).length}`
+  )
+  expect(JSON.stringify(fiveCfg.nodes).length).toBeLessThan(200_000)
 })

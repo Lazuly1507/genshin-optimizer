@@ -62,7 +62,6 @@ export const sheets = [
   ...allWeaponKeys,
   ...allArtifactSetKeys,
   'art',
-  'weapon',
   'reso',
   'dyn',
   'enemy',

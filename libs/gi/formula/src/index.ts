@@ -36,6 +36,7 @@ export * from './formulaText'
 export * from './meta'
 export * from './optTarget'
 export * from './util'
+export * from './weaponCandidate'
 
 export function genshinCalculatorWithValues(extras: TagMapEntries<number>) {
   return genshinCalculatorWithEntries(
@@ -46,7 +47,29 @@ export function genshinCalculatorWithEntries(
   extras: TagMapEntries<AnyNode | ReRead>
 ) {
   const extraEntries = compileTagMapValues(keys, extras)
-  return new Calculator(keys, values, extraEntries)
+  const calc = new Calculator(keys, values, extraEntries)
+  // Own property so `withTag` clones (Object.assign) carry it along.
+  ;(calc as any).__extraEntries = extras
+  return calc
+}
+
+/** Derived calc with additional entries on top of `calc`'s own extras.
+ * Used by the optimizer to inject candidate-weapon entries for exactly
+ * the candidate keys, leaving the display calc untouched. `calc` may be
+ * a `withTag` clone: clones copy the extras property via Object.assign. */
+export function calculatorWithExtraEntries(
+  calc: Calculator,
+  extras: TagMapEntries<AnyNode | ReRead>
+): Calculator {
+  if (!extras.length) return calc
+  const base = (calc as any).__extraEntries as
+    | TagMapEntries<AnyNode | ReRead>
+    | undefined
+  if (!base)
+    throw new Error(
+      'calculatorWithExtraEntries: calc was not built by genshinCalculatorWithEntries'
+    )
+  return genshinCalculatorWithEntries([...base, ...extras])
 }
 
 /** Create a Tag Map that allows looking up a value using a tag. */

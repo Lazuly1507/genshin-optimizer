@@ -1,3 +1,5 @@
+import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
+import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import type { TagMapNodeEntries } from '../util'
 import Absolution from './Absolution'
 import Akuoumaru from './Akuoumaru'
@@ -515,4 +517,16 @@ const data: TagMapNodeEntries[] = [
   WintersHeavyHeart,
 ]
 
-export default data.flat()
+const flat = data.flat()
+
+/** Entries grouped by weapon sheet, for candidate-weapon injection in
+ * the optimizer (only the candidate keys are copied, gated by count). */
+export const weaponEntriesByKey: Partial<Record<WeaponKey, TagMapNodeEntries>> =
+  {}
+for (const entry of flat) {
+  const sheet = entry.tag.sheet as WeaponKey
+  if ((allWeaponKeys as readonly string[]).includes(sheet))
+    (weaponEntriesByKey[sheet] ??= []).push(entry)
+}
+
+export default flat

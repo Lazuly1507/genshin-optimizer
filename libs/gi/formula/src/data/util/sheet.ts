@@ -1,5 +1,4 @@
 import { tag } from '@genshin-optimizer/game-opt/engine'
-import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type {
   ArtifactSetKey,
   ElementKey,
@@ -10,7 +9,7 @@ import type {
 } from '@genshin-optimizer/gi/consts'
 import type { StatKey } from '@genshin-optimizer/gi/dm'
 import type { NumNode, StrNode } from '@genshin-optimizer/pando/engine'
-import { cmpGE, prod } from '@genshin-optimizer/pando/engine'
+import { prod } from '@genshin-optimizer/pando/engine'
 import type { Sheet, Stat } from './listing'
 import type { Read } from './read'
 import { reader } from './read'
@@ -22,41 +21,16 @@ export function register(
   sheet: Exclude<Sheet, ArtifactSetKey>,
   ...data: (TagMapNodeEntry | TagMapNodeEntries)[]
 ): TagMapNodeEntries {
-  const isWeapon = (allWeaponKeys as readonly string[]).includes(sheet)
-  const internal = ({ tag: entryTag, value }: TagMapNodeEntry): TagMapNodeEntries => {
+  const internal = ({ tag, value }: TagMapNodeEntry) => {
     // Sheet-specific `enemy` stats adds to `enemyDeBuff` instead
-    if (entryTag.et === 'enemy') entryTag = { ...entryTag, et: 'enemyDeBuff' }
+    if (tag.et === 'enemy') tag = { ...tag, et: 'enemyDeBuff' }
     // Keep addOnce / stackToken channels on the non-stack group sheet.
-    if (entryTag.qt === 'stackIn' || entryTag.qt === 'stackTmp' || entryTag.qt === 'stackOut')
-      return [{ tag: entryTag, value }]
-    const specific = { tag: { ...entryTag, sheet }, value }
-    if (!isWeapon) return [specific]
-    // Weapon optimization: the calc only rereads the equipped weapon's
-    // sheet into `agg`, so candidate weapons were invisible to the
-    // solver (every weapon scored identically). Mirror artifacts: also
-    // register under the shared `weapon` sheet, gated by the weapon
-    // count read the solver detaches into candidate keys. String
-    // entries (listing identity/element) stay sheet-specific only.
-    if (value.op === 'const' && typeof value.ex === 'string')
-      return [specific]
-    let gated = value
-    if (
-      gated.op === 'reread' ||
-      ((gated.op === 'tag' || gated.op === 'read') &&
-        !entryTag.et?.endsWith('Buff'))
-    )
-      gated = { ...gated, tag: { ...gated.tag, sheet } }
-    else gated = tag(gated as NumNode, { sheet })
-    return [
-      specific,
-      {
-        tag: { ...entryTag, sheet: 'weapon' as Sheet },
-        value: cmpGE(own.common.count.sheet(sheet as never), 1, gated as NumNode),
-      },
-    ]
+    if (tag.qt === 'stackIn' || tag.qt === 'stackTmp' || tag.qt === 'stackOut')
+      return { tag, value }
+    return { tag: { ...tag, sheet }, value }
   }
   return data.flatMap((data) =>
-    Array.isArray(data) ? data.flatMap(internal) : internal(data)
+    Array.isArray(data) ? data.map(internal) : internal(data)
   )
 }
 

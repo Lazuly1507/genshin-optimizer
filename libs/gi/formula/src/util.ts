@@ -230,7 +230,7 @@ export function weaponData(data: IWeapon): TagMapNodeEntries {
   const { lvl, ascension, refinement } = own.weapon
 
   return [
-    reader.sheet('agg').reread(reader.sheet('weapon')),
+    reader.sheet('agg').reread(reader.sheet(data.key)),
     own.common.count.sheet(data.key).add(1),
 
     lvl.add(data.level),
