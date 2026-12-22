@@ -265,5 +265,7 @@
   "buildSaved": "Đã lưu build.",
   "polestarLabel": "Vùng Trục Sao (Polestar)",
   "polestarOff": "Tắt",
-  "polestarStack0Note": "0 tầng vẫn +20% ST Băng/Lôi"
+  "polestarStack0Note": "0 tầng vẫn +20% ST Băng/Lôi",
+  "superconductLabel": "Địch bị Siêu Dẫn (Superconduct, -40% kháng Vật Lý, 12s)",
+  "oppInsidePoleLabel": "Kẻ địch ở trong Vùng Trục Sao (-40% kháng Vật Lý)"
 }

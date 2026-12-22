@@ -15,6 +15,8 @@ import {
   Box,
   Button,
   CardContent,
+  Checkbox,
+  FormControlLabel,
   Grid,
   IconButton,
   MenuItem,
@@ -248,6 +250,40 @@ export function TeamSetup({
                     ))}
                   </Select>
                 </Box>
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      data-testid="superconductTick"
+                      checked={team.superconduct}
+                      onChange={(e) =>
+                        setTeam({ superconduct: e.target.checked })
+                      }
+                    />
+                  }
+                  label={t('superconductLabel')}
+                />
+                <FormControlLabel
+                  control={
+                    <Checkbox
+                      data-testid="oppInsidePoleTick"
+                      checked={team.oppInsidePole}
+                      onChange={(e) =>
+                        setTeam({ oppInsidePole: e.target.checked })
+                      }
+                    />
+                  }
+                  label={
+                    <span
+                      style={
+                        team.superconduct
+                          ? { textDecoration: 'line-through' }
+                          : undefined
+                      }
+                    >
+                      {t('oppInsidePoleLabel')}
+                    </span>
+                  }
+                />
               </Stack>
             )}
             <Stack spacing={0.5}>

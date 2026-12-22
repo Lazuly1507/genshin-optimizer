@@ -106,6 +106,8 @@ export function optConfigSignature({
     nearbyDendro1: team.nearbyDendro1,
     nearbyDendro2: team.nearbyDendro2,
     polestarStacks: team.polestarStacks,
+    superconduct: team.superconduct,
+    oppInsidePole: team.oppInsidePole,
     forceOnField: team.forceOnField,
     ref: team.ref,
     teammates: team.teammates,

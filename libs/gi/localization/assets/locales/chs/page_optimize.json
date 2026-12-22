@@ -265,5 +265,7 @@
   "buildSaved": "配装已保存。",
   "polestarLabel": "极星领域",
   "polestarOff": "关闭",
-  "polestarStack0Note": "0层仍提供+20%冰/雷元素伤害"
+  "polestarStack0Note": "0层仍提供+20%冰/雷元素伤害",
+  "superconductLabel": "敌人受到超导影响（物理抗性-40%，12秒）",
+  "oppInsidePoleLabel": "敌人处于极星辉域中（物理抗性-40%）"
 }

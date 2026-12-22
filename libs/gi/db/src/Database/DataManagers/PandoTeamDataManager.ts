@@ -303,6 +303,9 @@ const pandoTeamSchema = z.object({
   // Polestar stacks: -1 = off/unset (default, no buffs), 0..12 = stack.
   // Injected encoded zero-is-off (stack + 1); never a DB conditional.
   polestarStacks: z.number().int().min(-1).max(12).catch(-1),
+  // Superconduct / oppInsidePole Physical RES ticks, default off.
+  superconduct: z.boolean().catch(false),
+  oppInsidePole: z.boolean().catch(false),
   // Evaluate the optimization target and the stat filters as if the
   // optimized character were on-field (active-only buffs), while the saved
   // team and stats table keep the team context. Like `critMode` it persists
@@ -446,6 +449,8 @@ export type PandoTeamRecord = Pick<
   | 'nearbyDendro1'
   | 'nearbyDendro2'
   | 'polestarStacks'
+  | 'superconduct'
+  | 'oppInsidePole'
 > & {
   name: string
   members: PandoTeamMembers
@@ -494,6 +499,8 @@ const recordKeys = [
   'nearbyDendro1',
   'nearbyDendro2',
   'polestarStacks',
+  'superconduct',
+  'oppInsidePole',
 ] as const
 
 // Field schemas are picked from the legacy flat schema, not restated, so
@@ -530,6 +537,8 @@ const pandoTeamRecordSchema = pandoTeamSchema
     nearbyDendro1: true,
     nearbyDendro2: true,
     polestarStacks: true,
+    superconduct: true,
+    oppInsidePole: true,
   })
   .extend({
     name: z.string().catch(''),
@@ -650,6 +659,8 @@ function initialRecord(primaryFor: CharacterKey | '' = ''): PandoTeamRecord {
     nearbyDendro1: team.nearbyDendro1,
     nearbyDendro2: team.nearbyDendro2,
     polestarStacks: team.polestarStacks,
+    superconduct: team.superconduct,
+    oppInsidePole: team.oppInsidePole,
   }
 }
 
@@ -761,6 +772,8 @@ export function projectTeamForMember(
       nearbyDendro1: record.nearbyDendro1,
       nearbyDendro2: record.nearbyDendro2,
       polestarStacks: record.polestarStacks,
+      superconduct: record.superconduct,
+      oppInsidePole: record.oppInsidePole,
       ...config,
       conditionals: record.conditionals.map((c) =>
         translateConditional(c, canonToProj)
@@ -1219,6 +1232,8 @@ export class PandoTeamDataManager extends DataManager<
       'nearbyDendro1',
       'nearbyDendro2',
       'polestarStacks',
+      'superconduct',
+      'oppInsidePole',
     ] as const)
       if (key in patch) record[key] = patch[key]
     if (patch.conditionals)

@@ -55,6 +55,7 @@ import {
   ownBuff,
   ownTag,
   pandoContextEntries,
+  physicalResEntries,
   polestarStacksEntry,
   resonanceEntries,
   TEAM_PRESET,
@@ -179,6 +180,7 @@ export function CharCalcProvider({
         polestarStacksEntry(
           pandoTeam.polestarStacks < 0 ? 0 : pandoTeam.polestarStacks + 1
         ),
+        ...physicalResEntries(pandoTeam),
         // M1c manual bonus stats for the optimized character, `custom`
         // sheet at this one injection site: the optimizer detaches only
         // `dyn` artifact stats from this calc, so preview, stats table

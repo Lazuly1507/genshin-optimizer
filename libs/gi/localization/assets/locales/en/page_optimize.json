@@ -265,5 +265,7 @@
   "buildSaved": "Build saved.",
   "polestarLabel": "Polestar Field",
   "polestarOff": "Off",
-  "polestarStack0Note": "0 stacks still grants +20% Cryo/Electro DMG"
+  "polestarStack0Note": "0 stacks still grants +20% Cryo/Electro DMG",
+  "superconductLabel": "Enemy affected by Superconduct (-40% Physical RES, 12s)",
+  "oppInsidePoleLabel": "Opponent inside a Polestar Field (-40% Physical RES)"
 }
