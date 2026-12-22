@@ -267,5 +267,9 @@
   "polestarOff": "关闭",
   "polestarStack0Note": "0层仍提供+20%冰/雷元素伤害",
   "superconductLabel": "敌人受到超导影响（物理抗性-40%，12秒）",
-  "oppInsidePoleLabel": "敌人处于极星辉域中（物理抗性-40%）"
+  "oppInsidePoleLabel": "敌人处于极星辉域中（物理抗性-40%）",
+  "assumeMainStatLevel": "假设圣遗物主词条等级",
+  "assumeMainStatOff": "关闭（真实等级）",
+  "assumeMainStatBadge": "假设 +{{lvl}}",
+  "assumeMainStatNote": "仅主词条按假设等级计算；副词条与库存圣遗物不变。"
 }

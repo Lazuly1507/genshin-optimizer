@@ -110,6 +110,14 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
           {t('buildsStale')}
         </Alert>
       )}
+      {!!generatedBuildList?.mainStatAssumptionLevel && (
+        <Alert severity="info" data-testid="assumeMainStatBadge">
+          {t('assumeMainStatBadge', {
+            lvl: generatedBuildList.mainStatAssumptionLevel,
+          })}{' '}
+          {t('assumeMainStatNote')}
+        </Alert>
+      )}
       <Table size="small" sx={{ display: { xs: 'none', md: 'table' } }}>
         <TableHead>
           <TableRow>
@@ -129,6 +137,7 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
               listId={optConfig.generatedBuildListId ?? ''}
               baseValue={baseValue}
               valueLabel={valueLabel}
+              mainStatAssumptionLevel={generatedBuildList?.mainStatAssumptionLevel}
             />
           ))}
         </TableBody>
@@ -142,6 +151,7 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
           listId={optConfig.generatedBuildListId ?? ''}
           baseValue={baseValue}
           valueLabel={valueLabel}
+          mainStatAssumptionLevel={generatedBuildList?.mainStatAssumptionLevel}
           sx={{ display: { xs: 'block', md: 'none' } }}
         />
       ))}
@@ -181,6 +191,7 @@ function BuildTableRow({
   listId,
   baseValue,
   valueLabel,
+  mainStatAssumptionLevel,
 }: {
   build: PandoGeneratedBuild
   index: number
@@ -188,6 +199,7 @@ function BuildTableRow({
   listId: string
   baseValue: number | undefined
   valueLabel: string
+  mainStatAssumptionLevel?: 0 | 4 | 8 | 12 | 16 | 20
 }) {
   const { t } = useTranslation('page_optimize')
   const [expanded, setExpanded] = useState(false)
@@ -251,6 +263,7 @@ function BuildTableRow({
             origIndex={origIndex}
             listId={listId}
             valueLabel={valueLabel}
+            mainStatAssumptionLevel={mainStatAssumptionLevel}
           />
         </TableCell>
       </TableRow>
@@ -276,6 +289,7 @@ function BuildRowActions({
   origIndex,
   listId,
   valueLabel,
+  mainStatAssumptionLevel,
   mobile,
 }: {
   build: PandoGeneratedBuild
@@ -283,6 +297,7 @@ function BuildRowActions({
   origIndex: number
   listId: string
   valueLabel: string
+  mainStatAssumptionLevel?: 0 | 4 | 8 | 12 | 16 | 20
   mobile?: boolean
 }) {
   const database = useDatabase()
@@ -302,6 +317,7 @@ function BuildRowActions({
         build={build}
         score={build.value}
         targetLabel={valueLabel}
+        mainStatAssumptionLevel={mainStatAssumptionLevel}
         testId={`saveBuild-${index}${suffix}`}
       />
       <DeleteBuildButton
@@ -403,6 +419,7 @@ function GeneratedBuildDisplay({
   listId,
   baseValue,
   valueLabel,
+  mainStatAssumptionLevel,
   sx,
 }: {
   build: PandoGeneratedBuild
@@ -411,6 +428,7 @@ function GeneratedBuildDisplay({
   listId: string
   baseValue: number | undefined
   valueLabel: string
+  mainStatAssumptionLevel?: 0 | 4 | 8 | 12 | 16 | 20
   sx?: object
 }) {
   const { t } = useTranslation('page_optimize')
@@ -480,6 +498,7 @@ function GeneratedBuildDisplay({
             origIndex={origIndex}
             listId={listId}
             valueLabel={valueLabel}
+            mainStatAssumptionLevel={mainStatAssumptionLevel}
             mobile
           />
         </Box>

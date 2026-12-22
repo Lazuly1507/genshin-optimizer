@@ -132,6 +132,7 @@ function OptimizeWrapper() {
       calc,
       frames: optFrames,
       statFilters: (optConfig.statFilters ?? []).filter((s) => !s.disabled),
+      mainStatAssumptionLevel: optConfig.mainStatAssumptionLevel,
       setFilter2: optConfig.setFilter2,
       setFilter4: optConfig.setFilter4,
       allowRainbow: optConfig.allowRainbow,
@@ -213,11 +214,13 @@ function OptimizeWrapper() {
       })),
       buildDate: Date.now(),
       configSignature,
+      mainStatAssumptionLevel: optConfig.mainStatAssumptionLevel || undefined,
     })
     scrollToSection(OPT_SECTION_IDS.builds)
   }, [
     cfg,
     configSignature,
+    optConfig.mainStatAssumptionLevel,
     database.pandoOptConfigs,
     optConfigId,
     scrollToSection,

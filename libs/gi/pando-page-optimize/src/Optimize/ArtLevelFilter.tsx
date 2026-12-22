@@ -1,7 +1,13 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { PandoOptConfigContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { ArtifactLevelSlider } from '@genshin-optimizer/gi/ui'
-import { CardContent, Divider, Typography } from '@mui/material'
+import {
+  CardContent,
+  Divider,
+  MenuItem,
+  Select,
+  Typography,
+} from '@mui/material'
 import { memo, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -38,6 +44,31 @@ export const ArtLevelFilter = memo(function ArtLevelFilter({
         }
         disabled={disabled}
       />
+      <Divider />
+      <CardContent
+        sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}
+      >
+        <Typography variant="body2" sx={{ flex: 1, minWidth: 140 }}>
+          {t('assumeMainStatLevel')}
+        </Typography>
+        <Select
+          size="small"
+          disabled={disabled}
+          value={optConfig.mainStatAssumptionLevel}
+          data-testid="assumeMainStatLevel"
+          onChange={(e) =>
+            database.pandoOptConfigs.set(optConfigId, {
+              mainStatAssumptionLevel: e.target.value as never,
+            })
+          }
+        >
+          {[0, 4, 8, 12, 16, 20].map((lvl) => (
+            <MenuItem key={lvl} value={lvl}>
+              {lvl ? `+${lvl}` : t('assumeMainStatOff')}
+            </MenuItem>
+          ))}
+        </Select>
+      </CardContent>
     </CardThemed>
   )
 })

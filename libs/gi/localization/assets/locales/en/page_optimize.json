@@ -267,5 +267,9 @@
   "polestarOff": "Off",
   "polestarStack0Note": "0 stacks still grants +20% Cryo/Electro DMG",
   "superconductLabel": "Enemy affected by Superconduct (-40% Physical RES, 12s)",
-  "oppInsidePoleLabel": "Opponent inside a Polestar Field (-40% Physical RES)"
+  "oppInsidePoleLabel": "Opponent inside a Polestar Field (-40% Physical RES)",
+  "assumeMainStatLevel": "Assume artifact main stat level",
+  "assumeMainStatOff": "Off (real level)",
+  "assumeMainStatBadge": "Assumed +{{lvl}}",
+  "assumeMainStatNote": "Only main stats are projected; substats and inventory artifacts are unchanged."
 }

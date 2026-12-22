@@ -234,11 +234,13 @@ export function SaveBuildButton({
   build,
   score,
   targetLabel,
+  mainStatAssumptionLevel,
   testId,
 }: {
   build: EquipableBuild
   score?: number
   targetLabel?: string
+  mainStatAssumptionLevel?: 0 | 4 | 8 | 12 | 16 | 20
   testId: string
 }) {
   const { t } = useTranslation('page_optimize')
@@ -256,6 +258,7 @@ export function SaveBuildButton({
       weaponId: build.weaponId,
       score,
       targetLabel: targetLabel || undefined,
+      mainStatAssumptionLevel: mainStatAssumptionLevel || undefined,
     })
     if (id) {
       setOpen(false)

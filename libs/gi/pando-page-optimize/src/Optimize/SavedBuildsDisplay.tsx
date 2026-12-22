@@ -166,6 +166,10 @@ function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
                 ` · ${t('savedScore', {
                   score: Math.round(build.score).toLocaleString(),
                 })}`}
+              {!!build.mainStatAssumptionLevel &&
+                ` · ${t('assumeMainStatBadge', {
+                  lvl: build.mainStatAssumptionLevel,
+                })}`}
             </Typography>
           )}
           <Box

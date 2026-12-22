@@ -267,5 +267,9 @@
   "polestarOff": "Tắt",
   "polestarStack0Note": "0 tầng vẫn +20% ST Băng/Lôi",
   "superconductLabel": "Địch bị Siêu Dẫn (Superconduct, -40% kháng Vật Lý, 12s)",
-  "oppInsidePoleLabel": "Kẻ địch ở trong Vùng Trục Sao (-40% kháng Vật Lý)"
+  "oppInsidePoleLabel": "Kẻ địch ở trong Vùng Trục Sao (-40% kháng Vật Lý)",
+  "assumeMainStatLevel": "Giả định cấp dòng chính TDV",
+  "assumeMainStatOff": "Tắt (cấp thật)",
+  "assumeMainStatBadge": "Giả định +{{lvl}}",
+  "assumeMainStatNote": "Chỉ tính dòng chính ở cấp giả định; dòng phụ và TDV thật trong kho không đổi."
 }
