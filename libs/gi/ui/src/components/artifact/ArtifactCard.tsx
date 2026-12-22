@@ -264,11 +264,8 @@ export function ArtifactCardObj({
                 position: 'relative',
                 zIndex: 2,
                 // Wide enough that long piece names don't squeeze into a
-                // 4-line column; the scrim below keeps text readable over
-                // bright piece art.
+                // 4-line column.
                 maxWidth: '80%',
-                textShadow:
-                  '0 1px 3px rgba(0,0,0,0.85), 0 0 6px rgba(0,0,0,0.55)',
                 boxSizing: 'border-box',
               }}
             >
@@ -343,18 +340,6 @@ export function ArtifactCardObj({
               <StarsDisplay stars={rarity} colored />
               {/* {process.env.NODE_ENV === "development" && <Typography color="common.black">{id || `""`} </Typography>} */}
             </Box>
-            {/* Dark scrim over the piece art so header text stays readable
-                on bright pieces (white goblet, golden feather). */}
-            <Box
-              sx={{
-                position: 'absolute',
-                inset: 0,
-                zIndex: 1,
-                pointerEvents: 'none',
-                background:
-                  'linear-gradient(90deg, rgba(10,12,20,0.72) 0%, rgba(10,12,20,0.55) 45%, rgba(10,12,20,0.18) 75%, rgba(10,12,20,0) 100%)',
-              }}
-            />
             <Box
               sx={{ height: '100%', position: 'absolute', right: 0, top: 0 }}
             >
