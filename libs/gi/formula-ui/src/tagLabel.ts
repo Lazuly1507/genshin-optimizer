@@ -182,11 +182,13 @@ export function tagLabelStr(key: string): string | undefined {
  * `formulaListingLabel`, for rendered tooltips/rows. Returns undefined
  * when KeyMap already names the key or no listing pattern matches, so
  * the English map stays only the plain-text/search fallback.
- * `skill` / `burst` come first: KeyMap names those keys too, but as the
- * talent *level* stats ("Elemental Skill Lv.", English only), which made
- * the branches below dead code and left every unauthored Skill/Burst
- * listing in English. Callers must only pass listing names here
- * (`TagLabel` gates on `tag.name`), never stat keys.
+ * `skill` / `burst` and the generic listing maps come first: KeyMap names
+ * some of those keys too (`skill`/`burst` as the talent *level* stats,
+ * `dmg_` as the DMG Bonus stat), which made the branches below dead code
+ * and left unauthored listings in English (Skill/Burst, and the four
+ * weapon `dmg_` listings found by the 2026-12-22 reverse audit). Callers
+ * must only pass listing names here (`TagLabel` gates on `tag.name`),
+ * never stat keys.
  */
 export function listingLabelI18n(
   name: string,
@@ -201,12 +203,6 @@ export function listingLabelI18n(
     if (base) return { ...base, ele: eleSuffix[2] };
   }
   if (name === "skill" || name === "burst") return { key: name };
-  if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined;
-  const normal = /^normal_(\d+)$/.exec(name);
-  if (normal) return { key: "hit", values: { n: Number(normal[1]) + 1 } };
-  const chargedNum = /^charged_(\d+)$/.exec(name);
-  if (chargedNum)
-    return { key: "chargedHit", values: { n: Number(chargedNum[1]) } };
   if (
     chargedListingLabels[name] ||
     plungingListingLabels[name] ||
@@ -214,6 +210,12 @@ export function listingLabelI18n(
     genericListingLabels[name]
   )
     return { key: name };
+  if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined;
+  const normal = /^normal_(\d+)$/.exec(name);
+  if (normal) return { key: "hit", values: { n: Number(normal[1]) + 1 } };
+  const chargedNum = /^charged_(\d+)$/.exec(name);
+  if (chargedNum)
+    return { key: "chargedHit", values: { n: Number(chargedNum[1]) } };
   if (name === "hit") return { key: "hitDmg" };
   const skillDmg = /^skill_dmg(\d+)$/.exec(name);
   if (skillDmg) return { key: "skillDmg", values: { n: Number(skillDmg[1]) } };

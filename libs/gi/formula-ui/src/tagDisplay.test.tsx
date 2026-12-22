@@ -341,6 +341,10 @@ describe('M3a tooltip labels', () => {
     // humanize to English (Yelan burst_press/burst_throw).
     expect(listingLabelI18n('burst_press')).toEqual({ key: 'burst_press' })
     expect(listingLabelI18n('burst_throw')).toEqual({ key: 'burst_throw' })
+    // Reverse audit 2026-12-22: weapon `dmg_` listings (FilletBlade,
+    // SwordOfDescension, TheFlute, EyeOfPerception) stayed "DMG Bonus"
+    // because KeyMap names `dmg_` as a stat and shadowed the generic map.
+    expect(listingLabelI18n('dmg_')).toEqual({ key: 'dmg_' })
     expect(listingLabelI18n('normal_0_pyro')).toEqual({
       key: 'hit',
       values: { n: 1 },
