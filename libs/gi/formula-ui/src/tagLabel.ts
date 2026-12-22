@@ -79,6 +79,37 @@ const stellarListingLabels: Record<string, string> = {
   c6_lusterDmg: "Luster: Vaulting Fist Icicle DMG",
 };
 
+// Generic listing names shared across characters/weapons (2026-12-22
+// audit: 608 unauthored listings humanized to English; these patterns
+// plus the element-suffix recursion below cover the generic share).
+// vi/chs in `sheet.listingLabel`; burst_press/burst_throw use Yelan's
+// official talent text (Sát Thương Kỹ Năng / Xúc Xắc Tinh Tế).
+const genericListingLabels: Record<string, string> = {
+  skill_press: "Elemental Skill Press DMG",
+  skill_hold: "Elemental Skill Hold DMG",
+  burst_press: "Skill DMG",
+  burst_throw: "Exquisite Throw DMG",
+  burst_dmg1: "Elemental Burst DMG 1",
+  charged: "Charged Attack DMG",
+  c1: "Constellation 1 DMG",
+  c2: "Constellation 2 DMG",
+  c4: "Constellation 4 DMG",
+  c6: "Constellation 6 DMG",
+  lockedPassive: "Locked Passive DMG",
+  lockedPassive_dmg1: "Locked Passive DMG 1",
+  lockedPassive_dmg2: "Locked Passive DMG 2",
+  lockedPassive_heal: "Locked Passive Healing",
+  dmg: "DMG",
+  dmg_: "DMG Bonus",
+  dmgAoe: "AoE DMG",
+  dmgOnCryoOp: "DMG against Cryo-affected opponents",
+  heal: "Healing",
+  healing: "Healing",
+  shield: "Shield",
+  hit: "Hit DMG",
+  foam: "Sea-Dyed Foam DMG",
+};
+
 const plungingListingLabels: Record<string, string> = {
   plunging_dmg: "Plunging Attack DMG",
   plunging_low: "Low Plunge DMG",
@@ -101,6 +132,14 @@ export function formulaListingLabel(name: string): string | undefined {
 
   const stellar = stellarListingLabels[name];
   if (stellar) return stellar;
+
+  const generic = genericListingLabels[name];
+  if (generic) return generic;
+
+  const skillDmg = /^skill_dmg(\d+)$/.exec(name);
+  if (skillDmg) return `Elemental Skill DMG ${skillDmg[1]}`;
+  const skillHold = /^skill_hold(\d+)$/.exec(name);
+  if (skillHold) return `Elemental Skill Hold DMG ${skillHold[1]}`;
 
   if (name === "skill") return "Elemental Skill";
   if (name === "burst") return "Elemental Burst";
@@ -150,7 +189,16 @@ export function tagLabelStr(key: string): string | undefined {
  */
 export function listingLabelI18n(
   name: string,
-): { key: string; values?: Record<string, number> } | undefined {
+): { key: string; values?: Record<string, number>; ele?: string } | undefined {
+  // Element-suffixed variants (`normal_0_pyro`, `plunging_low_electro`):
+  // 235 of the 608 humanized listings in the 2026-12-22 audit. Resolve
+  // the base label and let the renderer append the element name.
+  const eleSuffix =
+    /^(.+)_(anemo|geo|electro|hydro|pyro|cryo|dendro|physical)$/.exec(name);
+  if (eleSuffix) {
+    const base = listingLabelI18n(eleSuffix[1]);
+    if (base) return { ...base, ele: eleSuffix[2] };
+  }
   if (name === "skill" || name === "burst") return { key: name };
   if (KeyMap.getStr(name) || extraStatLabels[name]) return undefined;
   const normal = /^normal_(\d+)$/.exec(name);
@@ -161,9 +209,15 @@ export function listingLabelI18n(
   if (
     chargedListingLabels[name] ||
     plungingListingLabels[name] ||
-    stellarListingLabels[name]
+    stellarListingLabels[name] ||
+    genericListingLabels[name]
   )
     return { key: name };
+  const skillDmg = /^skill_dmg(\d+)$/.exec(name);
+  if (skillDmg) return { key: "skillDmg", values: { n: Number(skillDmg[1]) } };
+  const skillHold = /^skill_hold(\d+)$/.exec(name);
+  if (skillHold)
+    return { key: "skillHold", values: { n: Number(skillHold[1]) } };
   if (name.endsWith("_cd")) return { key: "cd" };
   if (name.endsWith("_duration")) return { key: "duration" };
   if (name.endsWith("_enerCost")) return { key: "enerCost" };

@@ -416,7 +416,7 @@
     "dendro": "Dendro"
   },
   "listingLabel": {
-    "hit": "Hit {{n}}",
+    "hit": "Hit DMG",
     "chargedHit": "Charged Attack Hit {{n}}",
     "charged_cyclic": "Cyclic Charged Attack DMG",
     "charged_final": "Final Charged Attack DMG",
@@ -440,6 +440,30 @@
     "a1_hit5": "Stellar-Conduct 5-Hit DMG",
     "a1_lusterDmg": "Luster: Vaulting Fist DMG",
     "c6_hit5": "Stellar-Conduct 5-Hit Icicle DMG",
-    "c6_lusterDmg": "Luster: Vaulting Fist Icicle DMG"
+    "c6_lusterDmg": "Luster: Vaulting Fist Icicle DMG",
+    "skill_press": "Elemental Skill Press DMG",
+    "skill_hold": "Elemental Skill Hold DMG",
+    "skillDmg": "Elemental Skill DMG {{n}}",
+    "skillHold": "Elemental Skill Hold DMG {{n}}",
+    "burst_press": "Skill DMG",
+    "burst_throw": "Exquisite Throw DMG",
+    "burst_dmg1": "Elemental Burst DMG 1",
+    "charged": "Charged Attack DMG",
+    "c1": "Constellation 1 DMG",
+    "c2": "Constellation 2 DMG",
+    "c4": "Constellation 4 DMG",
+    "c6": "Constellation 6 DMG",
+    "lockedPassive": "Locked Passive DMG",
+    "lockedPassive_dmg1": "Locked Passive DMG 1",
+    "lockedPassive_dmg2": "Locked Passive DMG 2",
+    "lockedPassive_heal": "Locked Passive Healing",
+    "dmg": "DMG",
+    "dmg_": "DMG Bonus",
+    "dmgAoe": "AoE DMG",
+    "dmgOnCryoOp": "DMG against Cryo-affected opponents",
+    "heal": "Healing",
+    "healing": "Healing",
+    "shield": "Shield",
+    "foam": "Sea-Dyed Foam DMG"
   }
 }

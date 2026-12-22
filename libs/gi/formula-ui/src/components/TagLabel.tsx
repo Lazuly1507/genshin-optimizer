@@ -47,11 +47,20 @@ export function TagLabel({ tag }: { tag: Tag }) {
       ) : extra ? (
         <Translate ns="sheet" key18={`extraStatLabel.${key}`} />
       ) : listing ? (
-        <Translate
-          ns="sheet"
-          key18={`listingLabel.${listing.key}`}
-          values={listing.values}
-        />
+        <>
+          <Translate
+            ns="sheet"
+            key18={`listingLabel.${listing.key}`}
+            values={listing.values}
+          />
+          {listing.ele && (
+            <>
+              {' ('}
+              <Translate ns="sheet" key18={`elementBadge.${listing.ele}`} />
+              {')'}
+            </>
+          )}
+        </>
       ) : (
         mapped
       )}
@@ -72,10 +81,19 @@ export function CatalogListingTitle({ name }: { name: string }) {
   const listing = listingLabelI18n(name)
   if (!listing) return <>{catalogListingDisplayTitle(name)}</>
   return (
-    <Translate
-      ns="sheet"
-      key18={`listingLabel.${listing.key}`}
-      values={listing.values}
-    />
+    <>
+      <Translate
+        ns="sheet"
+        key18={`listingLabel.${listing.key}`}
+        values={listing.values}
+      />
+      {listing.ele && (
+        <>
+          {' ('}
+          <Translate ns="sheet" key18={`elementBadge.${listing.ele}`} />
+          {')'}
+        </>
+      )}
+    </>
   )
 }

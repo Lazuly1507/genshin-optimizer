@@ -337,6 +337,36 @@ describe('M3a tooltip labels', () => {
       values: { n: 1 },
     })
     expect(listingLabelI18n('burst_cd')).toEqual({ key: 'cd' })
+    // 2026-12-22 audit: generic + element-suffixed listings must not
+    // humanize to English (Yelan burst_press/burst_throw).
+    expect(listingLabelI18n('burst_press')).toEqual({ key: 'burst_press' })
+    expect(listingLabelI18n('burst_throw')).toEqual({ key: 'burst_throw' })
+    expect(listingLabelI18n('normal_0_pyro')).toEqual({
+      key: 'hit',
+      values: { n: 1 },
+      ele: 'pyro',
+    })
+    expect(listingLabelI18n('plunging_low_electro')).toEqual({
+      key: 'plunging_low',
+      ele: 'electro',
+    })
+    expect(listingLabelI18n('skill_hold2')).toEqual({
+      key: 'skillHold',
+      values: { n: 2 },
+    })
+    for (const lang of ['en', 'vi', 'chs']) {
+      const sheet = JSON.parse(
+        readFileSync(
+          join(
+            __dirname,
+            `../../localization/assets/locales/${lang}/sheet.json`
+          ),
+          'utf8'
+        )
+      )
+      for (const k of ['burst_press', 'burst_throw', 'skill_press', 'c6'])
+        expect(sheet.listingLabel[k], `${lang}.${k}`).toBeTruthy()
+    }
     for (const lang of ['en', 'vi', 'chs']) {
       const sheet = JSON.parse(
         readFileSync(
