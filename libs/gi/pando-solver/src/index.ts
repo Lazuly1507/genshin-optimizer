@@ -35,14 +35,14 @@ import {
   read,
   sum,
 } from '@genshin-optimizer/pando/engine'
-import { dropHopelessGroups } from './boundDrop'
-import type { SetFilterConfig } from './filters'
+import { dropHopelessGroups } from './boundDrop.js'
+import type { SetFilterConfig } from './filters.js'
 import {
   isUnrestrictedSetFilter,
   rainbowFilter,
   setFilterGroups,
   setFilterNodeMinima,
-} from './filters'
+} from './filters.js'
 
 const EPSILON = 1e-7
 /** Candidate key holding a piece's set index (see the identity node). */
@@ -288,6 +288,14 @@ function solverConfigFromBase(
     numWorkers,
     topN: numOfBuilds,
     setProgress,
+    // GI worker entry: registers `custom('res')` in the worker realm
+    // before installing the generic handler. The default solver worker
+    // has an empty custom-op registry, so a DMG node whose enemy RES
+    // varies with the candidates crashed there reading `.range`.
+    createWorker: () =>
+      new Worker(new URL('./optimizeWorker.ts', import.meta.url), {
+        type: 'module',
+      }),
   }
 }
 
@@ -364,7 +372,7 @@ export type {
   SetExclusion,
   SetFilterConfig,
   SetShape,
-} from './filters'
+} from './filters.js'
 export {
   allowedSetCounts,
   allowedSetShapes,
@@ -379,4 +387,4 @@ export {
   setFilterGroups,
   setFilterNodeMinima,
   setFilterSummary,
-} from './filters'
+} from './filters.js'

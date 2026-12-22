@@ -62,7 +62,11 @@ class FakeWorker {
           break
       }
     } catch (error) {
-      this.emit({ ty: 'err', msg: `${error}` })
+      this.emit({
+        ty: 'err',
+        msg: `${error}`,
+        stack: error instanceof Error ? error.stack : undefined,
+      })
     }
   }
 
@@ -222,5 +226,10 @@ test('worker error rejects instead of hanging silently', async () => {
     numWorkers: 2,
     setProgress: () => {},
   })
-  await expect(solver.results).rejects.toContain('boom')
+  const error = await solver.results.catch((e: unknown) => e)
+  expect(error).toBeInstanceOf(Error)
+  expect((error as Error).message).toContain('boom')
+  expect((error as Error).message).toContain('(Worker Error)')
+  // The worker-side stack survives postMessage for the UI Alert.
+  expect((error as Error).stack).toContain('boom')
 })

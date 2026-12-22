@@ -4,7 +4,6 @@ import type {
   TagMapEntries,
 } from '@genshin-optimizer/pando/engine'
 import {
-  addCustomOperation,
   compileTagMapValues,
   constant,
   TagMapSubset,
@@ -12,6 +11,9 @@ import {
 import { Calculator } from './calculator'
 import { keys, values } from './data'
 import type { Tag } from './data/util'
+// Registers `custom('res')` in this realm; the optimizer worker entry
+// imports the same leaf module for its own realm (see resCustomOp.ts).
+import './resCustomOp'
 
 export * from './betaCalculationAudit'
 export { Calculator } from './calculator'
@@ -26,20 +28,6 @@ export * from './formulaText'
 export * from './meta'
 export * from './optTarget'
 export * from './util'
-
-{
-  const res = (args: (number | string)[]): number => {
-    const x = args[0] as number
-    if (x >= 0.75) return 1 / (1 + 4 * x)
-    if (x >= 0) return 1 - x
-    return 1 - 0.5 * x
-  }
-  addCustomOperation('res', {
-    range: ([r]) => ({ min: res([r.max]), max: res([r.min]) }),
-    monotonicity: (_) => [{ inc: false, dec: true }],
-    calc: res,
-  })
-}
 
 export function genshinCalculatorWithValues(extras: TagMapEntries<number>) {
   return genshinCalculatorWithEntries(

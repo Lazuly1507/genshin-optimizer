@@ -12,6 +12,12 @@ export interface SolverConfig<ID> {
   candidates: Candidate<ID>[][]
   topN: number
   numWorkers: number
+  /**
+   * Spawn one solver worker. Defaults to the game-agnostic entry;
+   * a game whose detached nodes carry custom operations must supply
+   * an entry that registers them in the worker realm first.
+   */
+  createWorker?: () => Worker
   setProgress: (_: Progress) => void
   /** The list of ids in each group, default to [<all ids>].
    * Only groups in this list will be tested.  */
@@ -45,12 +51,13 @@ export class Solver<ID extends string | number> {
   constructor(cfg: SolverConfig<ID>) {
     const { progress } = this
     const { topN, numWorkers, setProgress } = cfg
-    const workers = [...Array(numWorkers)].map(
-      () =>
-        new Worker(new URL('./workerHandle.ts', import.meta.url), {
+    const createWorker =
+      cfg.createWorker ??
+      (() =>
+        new Worker(new URL('./workerEntry.ts', import.meta.url), {
           type: 'module',
-        })
-    )
+        }))
+    const workers = [...Array(numWorkers)].map(() => createWorker())
 
     cfg.filter ??= [new Set(cfg.candidates.flatMap((c) => c.map((c) => c.id)))]
     const unprunedCounts = cfg.filter.map((allowed) =>
@@ -173,8 +180,13 @@ export class Solver<ID extends string | number> {
       case 'add':
         this.distribute(msg.works)
         break
-      case 'err':
-        this.terminate(`${msg.msg} (Worker Error)`)
+      case 'err': {
+        const error = new Error(`${msg.msg} (Worker Error)`)
+        // Keep the worker-side stack so the UI can show where it threw,
+        // not just the message that crossed postMessage.
+        if (msg.stack) error.stack = msg.stack
+        this.terminate(error)
+      }
     }
   }
 }

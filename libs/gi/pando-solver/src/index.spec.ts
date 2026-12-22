@@ -139,6 +139,9 @@ describe('gi pando solver', () => {
       })
     )
     expect(cfg.candidates).toHaveLength(6)
+    // GI configs must spawn the GI worker entry (registers
+    // `custom('res')` in the worker realm), not the generic default.
+    expect(cfg.createWorker).toBeTypeOf('function')
     expect(cfg.candidates[0]).toHaveLength(1)
     expect(cfg.candidates[0][0].id).toBe('w1')
     allArtifactSlotKeys.forEach((slot, i) => {

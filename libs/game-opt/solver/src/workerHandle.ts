@@ -20,15 +20,27 @@ export type ProgressMsg = {
   builds: BuildResult[]
   idle: boolean
 } & Progress
-/** error message */
-export type ErrMsg = { ty: 'err'; msg: string }
+/** error message; `stack` is the worker-side stack, when available */
+export type ErrMsg = { ty: 'err'; msg: string; stack?: string | undefined }
 
-onmessage = async ({ data }: MessageEvent<Command>) => {
-  try {
-    const res = await processMsg(data)
-    if (res) postMessage(res)
-  } catch (error) {
-    postMessage({ ty: 'err', msg: `${error}` })
+/**
+ * Install the solver message handler in this worker realm. Entry
+ * modules call this after registering any game-specific custom
+ * operations their detached nodes may carry (registrations do not
+ * cross `postMessage` from the main thread).
+ */
+export function installWorkerHandler() {
+  onmessage = async ({ data }: MessageEvent<Command>) => {
+    try {
+      const res = await processMsg(data)
+      if (res) postMessage(res)
+    } catch (error) {
+      postMessage({
+        ty: 'err',
+        msg: `${error}`,
+        stack: error instanceof Error ? error.stack : undefined,
+      })
+    }
   }
 }
 

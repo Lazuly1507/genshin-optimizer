@@ -12,7 +12,7 @@ import type {
   ICachedArtifact,
   ICachedWeapon,
 } from '@genshin-optimizer/gi/db'
-import type { CreateSolverConfigArgs } from '.'
+import type { CreateSolverConfigArgs } from './index.js'
 
 /** 4+1 ID groups partitioning the rainbow-off builds. The off-piece may
  * match the 4pc set only in the first slot: a 5pc build's set is present in
