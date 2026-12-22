@@ -237,5 +237,6 @@
   "teamMoveLeft": "Chuyển sang trái",
   "teamMoveRight": "Chuyển sang phải",
   "teamGearNote": "Đồ dùng chung: vũ khí và thánh di vật lấy từ kho nhân vật, đội không có bộ đồ riêng — đổi đồ ở tab nhân vật sẽ áp dụng cho mọi đội.",
-  "teamEmptyHint": "Đội chưa có nhân vật. Chọn nhân vật cho từng vị trí bên dưới."
+  "teamEmptyHint": "Đội chưa có nhân vật. Chọn nhân vật cho từng vị trí bên dưới.",
+  "solverError": "Tạo build thất bại. Chi tiết lỗi ở dưới (kèm stack trace), đồng thời đã ghi vào Console trình duyệt."
 }

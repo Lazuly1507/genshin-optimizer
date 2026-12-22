@@ -115,8 +115,15 @@ export class Solver<ID extends string | number> {
     const { state, progress, info } = this
     if (state.ty === 'idle') state.workers.add(worker)
     else if (this.give(state.works, worker)) {
-      const maxKeep = progress.remaining / (info.size + 0.5) // half a portion at `Solver`
-      info.forEach((_, w) => postMsg(w, { ty: 'work?', maxKeep }))
+      // Ask every worker for excess work, including the one just given
+      // `add`: that self-steal is how a single large (rainbow) group is
+      // redistributed to idle workers. It cannot cycle any more because
+      // `Worker.steal` never takes the last subwork. With a single
+      // worker there is nobody to redistribute to, so skip it.
+      if (info.size > 1) {
+        const maxKeep = progress.remaining / (info.size + 0.5) // half a portion at `Solver`
+        info.forEach((_, w) => postMsg(w, { ty: 'work?', maxKeep }))
+      }
     } else this.state = { ty: 'idle', workers: new Set([worker]) }
   }
 

@@ -23,6 +23,7 @@ import { useNumWorkers } from '@genshin-optimizer/gi/ui'
 import CloseIcon from '@mui/icons-material/Close'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import {
+  Alert,
   Box,
   Button,
   Drawer,
@@ -114,6 +115,9 @@ function OptimizeWrapper() {
   ])
 
   const [optimizing, setOptimizing] = useState(false)
+  // A worker/solver failure must surface, not freeze progress at 0: the
+  // last Generate error (message + stack) shown under the progress bar.
+  const [solverError, setSolverError] = useState<string | null>(null)
 
   const cancelToken = useRef(() => {})
   useEffect(() => () => cancelToken.current(), [])
@@ -166,6 +170,7 @@ function OptimizeWrapper() {
   const onOptimize = useCallback(async () => {
     const cancelled = new Promise<void>((r) => (cancelToken.current = r))
     setProgress(undefined)
+    setSolverError(null)
     setOptimizing(true)
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => setTimeout(resolve, 0))
@@ -179,7 +184,16 @@ function OptimizeWrapper() {
       currentSolver.current = optimizer = new Solver(cfg)
       results = await optimizer.results
       if (currentSolver.current !== optimizer) return
-    } catch {
+    } catch (error) {
+      // User cancel and a superseded run reject too; those stay silent.
+      // Anything else (worker `{ty:'err'}`, solver throw) is shown with
+      // its stack instead of leaving progress frozen with no build.
+      if (currentSolver.current !== optimizer || error === 'user cancelled')
+        return
+      console.error('Optimize failed', error)
+      setSolverError(
+        error instanceof Error ? (error.stack ?? error.message) : String(error)
+      )
       return
     } finally {
       if (currentSolver.current === optimizer) {
@@ -262,6 +276,23 @@ function OptimizeWrapper() {
       </Drawer>
 
       <OptimizeProgress store={progressStore} />
+      {solverError && (
+        <Alert severity="error" data-testid="solverError">
+          {t('solverError')}
+          <Box
+            component="pre"
+            sx={{
+              m: 0,
+              mt: 0.5,
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              fontSize: '0.75rem',
+            }}
+          >
+            {solverError}
+          </Box>
+        </Alert>
+      )}
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },

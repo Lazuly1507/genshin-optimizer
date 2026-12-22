@@ -237,5 +237,6 @@
   "teamMoveLeft": "Move left",
   "teamMoveRight": "Move right",
   "teamGearNote": "Gear is shared: weapons and artifacts come from the character inventory, a team has no loadout of its own — changing gear on a character tab applies to every team.",
-  "teamEmptyHint": "This team has no characters yet. Pick a character for each slot below."
+  "teamEmptyHint": "This team has no characters yet. Pick a character for each slot below.",
+  "solverError": "Generate failed. Error details below (with stack trace); also logged to the browser Console."
 }

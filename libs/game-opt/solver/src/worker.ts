@@ -95,6 +95,14 @@ export class Worker {
 
   steal(maxKeep: number): Work[] {
     const { subworks, progress } = this
+    // Never steal the last subwork: `steal` moves whole subworks (the
+    // splitting lives in `spreadSubworks`, for counts over
+    // `splitThreshold`), so taking the only one just hands the same work
+    // back to the solver and can ping-pong it between idle workers
+    // without any of them reaching `compute`. A large rainbow group is
+    // unaffected: `spreadSubworks` has already split it into many
+    // subworks, and only the final <= `splitThreshold` tail stays put.
+    if (subworks.length <= 1) return []
     maxKeep = Math.floor(Math.max(maxKeep, splitThreshold))
     let quota = progress.remaining - maxKeep // steal a little more than this
     if (quota <= 0) return []
