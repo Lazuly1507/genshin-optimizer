@@ -1,4 +1,7 @@
 {
   "c1CondName": "Nhấn giữ kỹ năng trong hơn 1s",
-  "c1PullSpeed": "Tăng tốc độ kéo"
+  "c1PullSpeed": "Tăng tốc độ kéo",
+  "listing": {
+    "burst_enterExit": "Sát thương trong vùng đất"
+  }
 }

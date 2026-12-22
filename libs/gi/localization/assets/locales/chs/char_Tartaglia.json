@@ -1,0 +1,10 @@
+{
+  "listing": {
+    "burst_melee": "技能伤害·近战",
+    "burst_ranged": "技能伤害·远程",
+    "burst_riptideBlast": "断流·爆 伤害",
+    "riptide_burst": "断流·破 伤害",
+    "riptide_flash": "断流·闪 伤害",
+    "skill_stance": "状态激发伤害"
+  }
+}

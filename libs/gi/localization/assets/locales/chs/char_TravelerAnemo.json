@@ -5,5 +5,29 @@
   "initialEleDmg": "初始切割伤害",
   "maxEleDmg": "最大切割伤害",
   "stormEleDmg": "初始爆风伤害",
-  "stormEleMaxDmg": "最大爆风伤害"
+  "stormEleMaxDmg": "最大爆风伤害",
+  "listing": {
+    "a1": "天赋1伤害",
+    "a2_heal": "天赋2治疗",
+    "burst_absorb_cryo": "附加元素伤害",
+    "burst_absorb_electro": "附加元素伤害",
+    "burst_absorb_hydro": "附加元素伤害",
+    "burst_absorb_pyro": "附加元素伤害",
+    "skill_initial_ele_cryo": "初始切割伤害",
+    "skill_initial_ele_electro": "初始切割伤害",
+    "skill_initial_ele_hydro": "初始切割伤害",
+    "skill_initial_ele_pyro": "初始切割伤害",
+    "skill_max_ele_cryo": "最大切割伤害",
+    "skill_max_ele_electro": "最大切割伤害",
+    "skill_max_ele_hydro": "最大切割伤害",
+    "skill_max_ele_pyro": "最大切割伤害",
+    "skill_storm_ele_cryo": "初始爆风伤害",
+    "skill_storm_ele_electro": "初始爆风伤害",
+    "skill_storm_ele_hydro": "初始爆风伤害",
+    "skill_storm_ele_max_cryo": "最大爆风伤害",
+    "skill_storm_ele_max_electro": "最大爆风伤害",
+    "skill_storm_ele_max_hydro": "最大爆风伤害",
+    "skill_storm_ele_max_pyro": "最大爆风伤害",
+    "skill_storm_ele_pyro": "初始爆风伤害"
+  }
 }

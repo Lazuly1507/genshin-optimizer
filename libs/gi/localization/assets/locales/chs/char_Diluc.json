@@ -2,5 +2,15 @@
   "skillB": {
     "0": "强化二段伤害",
     "1": "强化三段伤害"
+  },
+  "listing": {
+    "burst_dot": "持续伤害",
+    "burst_explosion": "爆裂伤害",
+    "burst_slash": "斩击伤害",
+    "c4_second": "二段伤害",
+    "c4_third": "三段伤害",
+    "skill_first": "一段伤害",
+    "skill_second": "二段伤害",
+    "skill_third": "三段伤害"
   }
 }

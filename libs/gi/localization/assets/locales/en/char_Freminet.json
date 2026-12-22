@@ -1,5 +1,18 @@
 {
   "frost_dmgMult_": "Frost DMG Multiplier",
   "pressure_dmg_": "Shattering Pressure DMG Bonus",
-  "pressure_critRate_": "Shattering Pressure Crit Rate"
+  "pressure_critRate_": "Shattering Pressure Crit Rate",
+  "listing": {
+    "frostDmg": "Frost DMG",
+    "level0Dmg": "Level 0 Shattering Pressure DMG",
+    "level1CryoDmg": "Level 1 Shattering Pressure DMG",
+    "level1PhysDmg": "Level 1 Shattering Pressure DMG",
+    "level2CryoDmg": "Level 2 Shattering Pressure DMG",
+    "level2PhysDmg": "Level 2 Shattering Pressure DMG",
+    "level3CryoDmg": "Level 3 Shattering Pressure DMG",
+    "level3PhysDmg": "Level 3 Shattering Pressure DMG",
+    "level4Dmg": "Level 4 Shattering Pressure DMG",
+    "thornDmg": "Spiritbreath Thorn DMG",
+    "thrustDmg": "Upward Thrust DMG"
+  }
 }

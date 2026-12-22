@@ -2,5 +2,18 @@
   "p1Dmg": "渡荒之雷伤害",
   "judication": "触发裁定效果后",
   "burstNormalDmgInc": "启途誓使普通攻击伤害加成",
-  "boltDmgInc": "渡荒之雷伤害加成"
+  "boltDmgInc": "渡荒之雷伤害加成",
+  "listing": {
+    "a1_bolt": "天赋1雷电伤害",
+    "a1_bolt_stellar": "天赋1星超导雷电伤害",
+    "burst_normal_0": "一段伤害",
+    "burst_normal_1": "二段伤害",
+    "burst_normal_2": "三段伤害",
+    "burst_normal_3": "四段伤害",
+    "burst_normal_4": "五段伤害",
+    "burst_plunging_dmg": "下坠期间伤害",
+    "burst_plunging_high": "低空/高空坠地冲击伤害",
+    "burst_plunging_low": "低空/高空坠地冲击伤害",
+    "skill_rite": "冥祭伤害"
+  }
 }

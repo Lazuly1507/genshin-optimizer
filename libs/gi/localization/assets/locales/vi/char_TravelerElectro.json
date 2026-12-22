@@ -17,5 +17,10 @@
   },
   "c2": {
     "thunderHit": "Địch đã trúng đòn <Strong>Sấm Sét Uy Vũ</strong>"
+  },
+  "listing": {
+    "burst_thirdThunder": "Sát thương Sấm Sét Uy Vũ",
+    "burst_thunder": "Sát thương Sấm Sét Uy Vũ",
+    "lockedPassive_lightning": "Sát thương sét Thiên Phú Ẩn"
   }
 }

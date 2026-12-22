@@ -1,3 +1,9 @@
 {
-  "hydroInfusion": "<hydro>单手剑、双手剑、长柄武器水元素附魔</hydro>"
+  "hydroInfusion": "<hydro>单手剑、双手剑、长柄武器水元素附魔</hydro>",
+  "listing": {
+    "burst_skill": "技能伤害",
+    "burst_wave": "水波冲击伤害",
+    "skill_basic": "基础伤害",
+    "skill_charged": "蓄力完成伤害"
+  }
 }

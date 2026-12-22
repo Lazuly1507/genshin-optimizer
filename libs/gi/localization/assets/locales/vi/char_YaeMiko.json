@@ -1,4 +1,11 @@
 {
   "c4": "Địch đã bị <strong>Sesshou Sakura</strong> giáng sét",
-  "c6": "Lượng phòng ngự Sesshou Sakura bỏ qua"
+  "c6": "Lượng phòng ngự Sesshou Sakura bỏ qua",
+  "listing": {
+    "burst_tenko": "Sát Thương Thiên Hồ Lôi Đình",
+    "skill_1": "Sát Thương Sesshou Sakura Bậc 1",
+    "skill_2": "Sát Thương Sesshou Sakura Bậc 2",
+    "skill_3": "Sát Thương Sesshou Sakura Bậc 3",
+    "skill_4": "Sát Thương Sesshou Sakura Bậc 4"
+  }
 }

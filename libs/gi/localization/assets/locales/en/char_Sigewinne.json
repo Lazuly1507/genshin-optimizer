@@ -2,5 +2,9 @@
   "skillTierCond": "Bolstering Bubblebalm Tier",
   "bubbleHeal_": "Bolstering Bubblebalm Healing Bonus",
   "convaCond": "Convalescence stack consumed",
-  "a4Cond": "Total team Bond of Life"
+  "a4Cond": "Total team Bond of Life",
+  "listing": {
+    "c2_hydroShield": "C2 Hydro Shield",
+    "c2_shield": "C2 Shield"
+  }
 }

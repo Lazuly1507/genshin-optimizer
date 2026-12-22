@@ -4,5 +4,12 @@
   "c4CondKey": "在启明的影响下",
   "starDmg_": "流星加成伤害",
   "slugDmg_": "星光蛞蝓加成的伤害",
-  "starInterval_": "晚星的间隔"
+  "starInterval_": "晚星的间隔",
+  "listing": {
+    "skillCryoShield": "护盾基础吸收量",
+    "skillDmg": "技能伤害",
+    "skillShield": "护盾基础吸收量",
+    "slugDmg": "星光弹伤害",
+    "starDmg": "飞星伤害"
+  }
 }

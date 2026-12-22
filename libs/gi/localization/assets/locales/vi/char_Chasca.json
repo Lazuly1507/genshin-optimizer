@@ -1,0 +1,12 @@
+{
+  "listing": {
+    "burst_radiantDmg_cryo": "Sát Thương Đạn Diệt Hồn Rực Rỡ",
+    "burst_radiantDmg_electro": "Sát Thương Đạn Diệt Hồn Rực Rỡ",
+    "burst_radiantDmg_hydro": "Sát Thương Đạn Diệt Hồn Rực Rỡ",
+    "burst_radiantDmg_pyro": "Sát Thương Đạn Diệt Hồn Rực Rỡ",
+    "skill_shiningShellDmg_cryo": "Sát Thương Đạn Truy Ảnh Sáng Chói",
+    "skill_shiningShellDmg_electro": "Sát Thương Đạn Truy Ảnh Sáng Chói",
+    "skill_shiningShellDmg_hydro": "Sát Thương Đạn Truy Ảnh Sáng Chói",
+    "skill_shiningShellDmg_pyro": "Sát Thương Đạn Truy Ảnh Sáng Chói"
+  }
+}

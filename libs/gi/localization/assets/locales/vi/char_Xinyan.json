@@ -21,5 +21,16 @@
   },
   "c6": {
     "duringCharge": "Trong khi thi triển Trọng Kích"
+  },
+  "listing": {
+    "dotPyroDmg": "Sát Thương Nguyên Tố Hỏa Kéo Dài",
+    "lvl3Dmg": "Sát Thương Kéo Dài",
+    "normShield1": "Khiên Cấp 1 hấp thu",
+    "normShield2": "Khiên Cấp 2 hấp thu",
+    "normShield3": "Khiên Cấp 3 hấp thu",
+    "pressPhysDmg": "Sát Thương Kỹ Năng",
+    "pyroShield1": "Khiên Cấp 1 hấp thu",
+    "pyroShield2": "Khiên Cấp 2 hấp thu",
+    "pyroShield3": "Khiên Cấp 3 hấp thu"
   }
 }

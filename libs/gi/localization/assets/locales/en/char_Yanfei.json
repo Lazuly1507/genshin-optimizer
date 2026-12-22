@@ -47,5 +47,10 @@
     "sealCount": "{{count}} seal(s)",
     "sealedVerdictCond": "Accord: Scarlet Seals reached the maximum, Sealed Verdict active (only the next Charged Attack gains 20% Pyro DMG Bonus)",
     "c6SealsConsumedCond": "Beta C6: Scarlet Seals consumed by this Charged Attack (0–4 seals; this Charged Attack's CRIT Rate +5% per seal, up to +20%)"
+  },
+  "listing": {
+    "a4": "A4 DMG",
+    "c4_pyroShield": "C4 Pyro Shield",
+    "c4_shield": "C4 Shield"
   }
 }

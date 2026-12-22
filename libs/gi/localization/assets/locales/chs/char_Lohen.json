@@ -1,0 +1,14 @@
+{
+  "listing": {
+    "skill_0": "一段伤害",
+    "skill_1": "二段伤害",
+    "skill_2": "三段伤害",
+    "skill_3": "四段伤害",
+    "skill_4": "五段伤害",
+    "skill_5": "五段伤害",
+    "skill_charged": "重击伤害",
+    "skill_plunging_dmg": "下坠期间伤害",
+    "skill_plunging_high": "低空/高空坠地冲击伤害",
+    "skill_plunging_low": "低空/高空坠地冲击伤害"
+  }
+}

@@ -9,5 +9,18 @@
   "boltStellarDmgInc": "Duststalker Bolt - Starsame DMG Inc.",
   "a1soulfarer_dmg_": "Chasmic Soulfarer DMG Bonus",
   "c1Cond": "Character under the <strong>Together We Rise</strong> effect",
-  "c2Cond": "After hitting an opponent with a Normal Attack or Charged Attack while under the <strong>Together We Rise</strong> effect"
+  "c2Cond": "After hitting an opponent with a Normal Attack or Charged Attack while under the <strong>Together We Rise</strong> effect",
+  "listing": {
+    "a1_bolt": "A1 Bolt DMG",
+    "a1_bolt_stellar": "A1 Stellar Bolt DMG",
+    "burst_normal_0": "1-Hit DMG",
+    "burst_normal_1": "2-Hit DMG",
+    "burst_normal_2": "3-Hit DMG",
+    "burst_normal_3": "4-Hit DMG",
+    "burst_normal_4": "5-Hit DMG",
+    "burst_plunging_dmg": "Plunge DMG",
+    "burst_plunging_high": "Low/High Plunge DMG",
+    "burst_plunging_low": "Low/High Plunge DMG",
+    "skill_rite": "Mortuary Rite DMG"
+  }
 }

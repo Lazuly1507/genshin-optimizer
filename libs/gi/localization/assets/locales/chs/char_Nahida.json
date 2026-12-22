@@ -10,5 +10,8 @@
     "qasCondName": "被<strong>蕴种印</strong>标记的敌人受到原激化、超激化、蔓激化反应影响"
   },
   "c4CondName": "附近处于<strong>所闻遍计</strong>的蕴种印状态下的敌人数量",
-  "c6KarmicDmg": "业障除伤害"
+  "c6KarmicDmg": "业障除伤害",
+  "listing": {
+    "karma_dmg": "灭净三业伤害"
+  }
 }

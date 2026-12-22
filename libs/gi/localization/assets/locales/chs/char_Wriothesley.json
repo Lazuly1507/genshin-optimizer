@@ -1,4 +1,9 @@
 {
   "c1LusterCond": "天辉·凌跃拳命中敌人后",
-  "c15HitCond": "被寒烈的惩裁强化的斥逐拳第五段攻击命中敌人后"
+  "c15HitCond": "被寒烈的惩裁强化的斥逐拳第五段攻击命中敌人后",
+  "listing": {
+    "a1_heal": "天赋1治疗",
+    "burst_blade": "流涌之刃伤害",
+    "charged_rebuke": "重击伤害"
+  }
 }

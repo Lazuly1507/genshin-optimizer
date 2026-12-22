@@ -1,4 +1,10 @@
 {
   "a4C": "受到<strong>蔷薇的雷光</strong>攻击",
-  "c2C": "<strong>苍雷</strong>长按"
+  "c2C": "<strong>苍雷</strong>长按",
+  "listing": {
+    "skill_stack0": "无引雷长按伤害",
+    "skill_stack1": "一层引雷长按伤害",
+    "skill_stack2": "二层引雷长按伤害",
+    "skill_stack3": "三层引雷长按伤害"
+  }
 }

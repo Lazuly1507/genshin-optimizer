@@ -1,3 +1,6 @@
 {
-  "c6Dmg": "Pairidaeza's Light DMG"
+  "c6Dmg": "Pairidaeza's Light DMG",
+  "listing": {
+    "a1Heal": "A1 Healing"
+  }
 }

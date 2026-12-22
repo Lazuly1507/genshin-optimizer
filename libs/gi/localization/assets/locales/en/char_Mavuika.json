@@ -8,5 +8,14 @@
   "c2RingCond": "In Ring of Searing Radiance form",
   "c2FlameCond": "In Flamestrider form",
   "flamestriderDmg": "Flamestrider DMG",
-  "c2Exception": "Enemy DEF Reduction will not apply to Flamestrider or Burst hits until C6"
+  "c2Exception": "Enemy DEF Reduction will not apply to Flamestrider or Burst hits until C6",
+  "listing": {
+    "c6_flamestriderDmg": "C6 Flamestrider DMG",
+    "c6_ringDmg": "C6 Ring DMG",
+    "skill_normal_0": "Flamestrider Normal Attack 1-Hit DMG",
+    "skill_normal_1": "Flamestrider Normal Attack 2-Hit DMG",
+    "skill_normal_2": "Flamestrider Normal Attack 3-Hit DMG",
+    "skill_normal_3": "Flamestrider Normal Attack 4-Hit DMG",
+    "skill_normal_4": "Flamestrider Normal Attack 5-Hit DMG"
+  }
 }

@@ -2,5 +2,11 @@
   "shadow_dmgInc": "Shadowpiercing Shot DMG Inc.",
   "shadow_critRate_": "Shadowpiercing Shot Crit Rate",
   "a4Cond": "Under the Scorching Sandshade effect",
-  "c4Cond": "After <strong>Shadowpiercing Shot</strong> or <strong>Dusk Bolt</strong> strikes 2 or more opponents"
+  "c4Cond": "After <strong>Shadowpiercing Shot</strong> or <strong>Dusk Bolt</strong> strikes 2 or more opponents",
+  "listing": {
+    "dusk_0": "Dusk Bolt DMG Increase",
+    "dusk_1": "Dusk Bolt DMG Increase",
+    "dusk_2": "Dusk Bolt DMG Increase",
+    "dusk_3": "Dusk Bolt DMG Increase"
+  }
 }

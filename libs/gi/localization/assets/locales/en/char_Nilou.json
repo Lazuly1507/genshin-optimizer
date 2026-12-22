@@ -18,5 +18,16 @@
   },
   "c4": {
     "condName": "After the third dance step of Pirouette hits opponents"
+  },
+  "listing": {
+    "burst_aeon": "Lingering Aeon DMG",
+    "burst_skill": "Skill DMG",
+    "skill_dance1": "Sword Dance/Whirling Steps 1-Hit DMG",
+    "skill_dance2": "Sword Dance/Whirling Steps 2-Hit DMG",
+    "skill_moon": "Luminous Illusion/Water Wheel DMG",
+    "skill_skill": "Skill DMG",
+    "skill_wheel": "Luminous Illusion/Water Wheel DMG",
+    "skill_whirl1": "Sword Dance/Whirling Steps 1-Hit DMG",
+    "skill_whirl2": "Sword Dance/Whirling Steps 2-Hit DMG"
   }
 }

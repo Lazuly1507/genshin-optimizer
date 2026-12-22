@@ -13,5 +13,8 @@
   "c4C": {
     "dmgBonus": "Lightfall Sword Explosion DMG Bonus"
   },
-  "passive1": "Shattered Lightfall Sword DMG"
+  "passive1": "Shattered Lightfall Sword DMG",
+  "listing": {
+    "burst_lightfall": "Lightfall Sword Base DMG"
+  }
 }

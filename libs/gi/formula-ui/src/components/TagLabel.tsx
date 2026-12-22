@@ -4,6 +4,7 @@ import type { Tag } from '@genshin-optimizer/gi/formula'
 import { Translate } from '@genshin-optimizer/gi/i18n'
 import { StatIcon } from '@genshin-optimizer/gi/svgicons'
 import { localizedStatPaths } from '@genshin-optimizer/gi/ui'
+import { useTranslation } from 'react-i18next'
 import {
   catalogListingDisplayTitle,
   extraStatLabelKeys,
@@ -77,7 +78,43 @@ export function TagLabel({ tag }: { tag: Tag }) {
  * English string stays only for names with no i18n pattern (humanized
  * custom hits) and for plain-text search (`tagPlainDisplayTitle`).
  */
-export function CatalogListingTitle({ name }: { name: string }) {
+export function CatalogListingTitle({
+  name,
+  sheetKey,
+}: {
+  name: string
+  sheetKey?: string
+}) {
+  // Per-character official talent labels (`char_<Sheet>.listing.<name>`,
+  // mapped from dm-localization skillParams 2026-12-22) win over the
+  // generic patterns; element-suffixed variants share the base label.
+  const charNs = sheetKey ? `char_${sheetKey}` : 'sheet'
+  const { i18n, ready } = useTranslation([charNs, 'sheet'])
+  if (sheetKey && ready) {
+    const eleSuffix =
+      /^(.+)_(anemo|geo|electro|hydro|pyro|cryo|dendro|physical)$/.exec(name)
+    const candidates = eleSuffix
+      ? [
+          { key: name, ele: undefined },
+          { key: eleSuffix[1], ele: eleSuffix[2] },
+        ]
+      : [{ key: name, ele: undefined }]
+    for (const { key, ele } of candidates) {
+      if (!i18n.exists(`listing.${key}`, { ns: charNs })) continue
+      return (
+        <>
+          <Translate ns={charNs} key18={`listing.${key}`} />
+          {ele && (
+            <>
+              {' ('}
+              <Translate ns="sheet" key18={`elementBadge.${ele}`} />
+              {')'}
+            </>
+          )}
+        </>
+      )
+    }
+  }
   const listing = listingLabelI18n(name)
   if (!listing) return <>{catalogListingDisplayTitle(name)}</>
   return (

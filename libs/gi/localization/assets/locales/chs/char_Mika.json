@@ -1,5 +1,12 @@
 {
   "inSoulwind": "处于灵风状态下",
   "numDetectorStacks": "侦明效果",
-  "incDetectorStacks": "侦明效果叠加层数上限提升"
+  "incDetectorStacks": "侦明效果叠加层数上限提升",
+  "listing": {
+    "arrowDmg": "霜流矢伤害",
+    "castHeal": "施放治疗量",
+    "flareDmg": "冰星信标伤害",
+    "plumeHeal": "鹰翎治疗量",
+    "shardDmg": "冰星破片伤害"
+  }
 }

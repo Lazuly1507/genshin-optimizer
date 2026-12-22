@@ -4,5 +4,13 @@
   "pressCryoShield": "Press Shield Cryo DMG Absorption",
   "holdShield": "Hold Shield DMG Absorption",
   "holdCryoShield": "Hold Shield Cryo DMG Absorption",
-  "a1shielded": "Character is shielded by <strong>Icy Paws</strong>"
+  "a1shielded": "Character is shielded by <strong>Icy Paws</strong>",
+  "listing": {
+    "burst_field": "Continuous Field DMG",
+    "burst_heal": "HP Regeneration Over Time",
+    "holdCryoShield": "Base Shield DMG Absorption",
+    "holdShield": "Base Shield DMG Absorption",
+    "pressCryoShield": "Base Shield DMG Absorption",
+    "pressShield": "Base Shield DMG Absorption"
+  }
 }

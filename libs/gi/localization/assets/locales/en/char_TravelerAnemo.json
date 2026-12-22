@@ -5,5 +5,29 @@
   "initialEleDmg": "Initial Cutting Absorption DMG",
   "maxEleDmg": "Max Cutting Absorption DMG",
   "stormEleDmg": "Initial Storm Absorption DMG",
-  "stormEleMaxDmg": "Max Storm Absorption DMG"
+  "stormEleMaxDmg": "Max Storm Absorption DMG",
+  "listing": {
+    "a1": "A1 DMG",
+    "a2_heal": "A4 Healing",
+    "burst_absorb_cryo": "Additional Elemental DMG",
+    "burst_absorb_electro": "Additional Elemental DMG",
+    "burst_absorb_hydro": "Additional Elemental DMG",
+    "burst_absorb_pyro": "Additional Elemental DMG",
+    "skill_initial_ele_cryo": "Initial Cutting DMG",
+    "skill_initial_ele_electro": "Initial Cutting DMG",
+    "skill_initial_ele_hydro": "Initial Cutting DMG",
+    "skill_initial_ele_pyro": "Initial Cutting DMG",
+    "skill_max_ele_cryo": "Max Cutting DMG",
+    "skill_max_ele_electro": "Max Cutting DMG",
+    "skill_max_ele_hydro": "Max Cutting DMG",
+    "skill_max_ele_pyro": "Max Cutting DMG",
+    "skill_storm_ele_cryo": "Initial Storm DMG",
+    "skill_storm_ele_electro": "Initial Storm DMG",
+    "skill_storm_ele_hydro": "Initial Storm DMG",
+    "skill_storm_ele_max_cryo": "Max Storm DMG",
+    "skill_storm_ele_max_electro": "Max Storm DMG",
+    "skill_storm_ele_max_hydro": "Max Storm DMG",
+    "skill_storm_ele_max_pyro": "Max Storm DMG",
+    "skill_storm_ele_pyro": "Initial Storm DMG"
+  }
 }

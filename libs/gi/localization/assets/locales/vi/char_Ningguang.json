@@ -4,5 +4,8 @@
   "skillReset": "Làm mới CD khi Vách Toàn Cơ vỡ tan, mỗi 6s kích hoạt tối đa 1 lần",
   "a4toggle": "Sau khi đi qua Vách Toàn Cơ",
   "c4toggle": "Trong phạm vi 10m của Vách Toàn Cơ",
-  "c6bonus": "Số Tinh Thạch nhận được"
+  "c6bonus": "Số Tinh Thạch nhận được",
+  "listing": {
+    "charged_jade": "Sát thương Tinh Thạch"
+  }
 }

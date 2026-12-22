@@ -5,5 +5,14 @@
     "rushState": "Thời gian duy trì trong trạng thái Hồ Băng"
   },
   "a1CondName": "Sau khi nhận hiệu quả Dây Móc",
-  "normCryoInfus": "<cryo>Đính kèm nguyên tố Băng lên tấn công thường</cryo>"
+  "normCryoInfus": "<cryo>Đính kèm nguyên tố Băng lên tấn công thường</cryo>",
+  "listing": {
+    "chillWaterBomblets": "Sát Thương Lựu Đạn Băng Giá",
+    "freezeBombDmg": "Sát Thương Bom Băng Giá",
+    "normal_0_rush": "Sát Thương Lần 1",
+    "normal_1_rush": "Sát Thương Lần 1",
+    "normal_2_rush": "Sát Thương Lần 2",
+    "normal_3_rush": "Sát Thương Lần 3",
+    "normal_4_rush": "Sát Thương Lần 4"
+  }
 }

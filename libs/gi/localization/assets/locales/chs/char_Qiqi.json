@@ -1,3 +1,8 @@
 {
-  "a1C": "处于<strong>仙法 • 寒病鬼差</strong>状态下的角色触发元素反应"
+  "a1C": "处于<strong>仙法 • 寒病鬼差</strong>状态下的角色触发元素反应",
+  "listing": {
+    "burst_stellar": "星超导伤害",
+    "skill_frostCoord": "寒病鬼差协同攻击伤害",
+    "skill_tick": "寒病鬼差伤害"
+  }
 }

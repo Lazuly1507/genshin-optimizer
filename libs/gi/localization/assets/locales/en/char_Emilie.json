@@ -1,5 +1,10 @@
 {
   "a1_dmg_": "Lingering Fragrance DMG Bonus",
   "c2Cond": "After hitting an enemy with <strong>Fragrance Extraction</strong>, <strong>Aromatic Explication</strong>, or Cleardew Cologne",
-  "c6Cond": "Under the effects of Abiding Fragrance"
+  "c6Cond": "Under the effects of Abiding Fragrance",
+  "listing": {
+    "skill_level1": "Level 1 Lumidouce Case Attack DMG",
+    "skill_level2": "Level 2 Lumidouce Case Attack DMG",
+    "skill_thorn": "Spiritbreath Thorn DMG"
+  }
 }

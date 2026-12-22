@@ -416,7 +416,6 @@
     "dendro": "Dendro"
   },
   "listingLabel": {
-    "hit": "Hit DMG",
     "chargedHit": "Charged Attack Hit {{n}}",
     "charged_cyclic": "Cyclic Charged Attack DMG",
     "charged_final": "Final Charged Attack DMG",
@@ -464,6 +463,8 @@
     "heal": "Healing",
     "healing": "Healing",
     "shield": "Shield",
-    "foam": "Sea-Dyed Foam DMG"
+    "foam": "Sea-Dyed Foam DMG",
+    "hit": "Hit {{n}}",
+    "hitDmg": "Hit DMG"
   }
 }

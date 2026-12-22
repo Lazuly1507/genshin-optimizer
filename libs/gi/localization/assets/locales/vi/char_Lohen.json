@@ -1,0 +1,14 @@
+{
+  "listing": {
+    "skill_0": "Sát thương lần 1",
+    "skill_1": "Sát thương lần 2",
+    "skill_2": "Sát thương lần 3",
+    "skill_3": "Sát thương lần 4",
+    "skill_4": "Sát thương lần 5",
+    "skill_5": "Sát thương lần 5",
+    "skill_charged": "Sát thương Trọng Kích",
+    "skill_plunging_dmg": "Sát thương khi đáp",
+    "skill_plunging_high": "Sát thương khi đáp từ độ cao thấp/cao",
+    "skill_plunging_low": "Sát thương khi đáp từ độ cao thấp/cao"
+  }
+}

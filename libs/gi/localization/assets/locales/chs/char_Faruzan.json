@@ -3,5 +3,8 @@
   "a4CondName": "七窟遗智是有效的",
   "c2DurationInc": "赫耀多方面体的存在时间延长增长",
   "c6Arrow": "造成伤害时发射另一支飓风箭",
-  "baleCondName": "敌人受到诡风之祸影响"
+  "baleCondName": "敌人受到诡风之祸影响",
+  "listing": {
+    "vortexDmg": "风压坍陷风涡伤害"
+  }
 }

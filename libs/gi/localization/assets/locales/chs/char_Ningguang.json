@@ -4,5 +4,8 @@
   "skillReset": "碎裂时清除冷却时间，每6秒只能触发一次",
   "a4toggle": "穿过璇玑屏",
   "c4toggle": "距离璇玑屏10米内的角色",
-  "c6bonus": "生成的星璇"
+  "c6bonus": "生成的星璇",
+  "listing": {
+    "charged_jade": "星璇伤害"
+  }
 }

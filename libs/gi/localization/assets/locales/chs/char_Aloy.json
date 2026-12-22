@@ -5,5 +5,14 @@
     "rushState": "处于冰驰状态下（每秒1层）"
   },
   "a1CondName": "埃洛伊获得<strong>冰尘雪野</strong>的线圈效果时",
-  "normCryoInfus": "<cryo>普攻冰附魔</cryo>"
+  "normCryoInfus": "<cryo>普攻冰附魔</cryo>",
+  "listing": {
+    "chillWaterBomblets": "冷冻炸弹伤害",
+    "freezeBombDmg": "冰尘弹伤害",
+    "normal_0_rush": "一段伤害",
+    "normal_1_rush": "一段伤害",
+    "normal_2_rush": "二段伤害",
+    "normal_3_rush": "三段伤害",
+    "normal_4_rush": "四段伤害"
+  }
 }

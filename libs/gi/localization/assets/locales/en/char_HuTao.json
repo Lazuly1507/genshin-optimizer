@@ -44,5 +44,8 @@
     "name": "HP tier (Pyro DMG Bonus)",
     "low": "Beta 7.3.50: HP below 50%, Pyro DMG Bonus +44%; Official: HP ≤50%, +33%",
     "mid": "Only with Beta 7.3.50 on: HP ≤75%, Pyro DMG Bonus +33% (beta off: 0%)"
+  },
+  "listing": {
+    "burst_lowHp": "Low HP Skill DMG"
   }
 }

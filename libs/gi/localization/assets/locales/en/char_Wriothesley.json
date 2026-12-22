@@ -16,5 +16,10 @@
   "normalAddlMult": "Normal Attack Addl. DMG Mult.",
   "chargedAddlMult": "Charged Attack Addl. DMG Mult.",
   "c1LusterCond": "After hitting an opponent with Luster: Vaulting Fist",
-  "c15HitCond": "After hitting an opponent with Chilling Penalty Repelling Fist 5-Hit"
+  "c15HitCond": "After hitting an opponent with Chilling Penalty Repelling Fist 5-Hit",
+  "listing": {
+    "a1_heal": "A1 Healing",
+    "burst_blade": "Surging Blade DMG",
+    "charged_rebuke": "Charged Attack DMG"
+  }
 }

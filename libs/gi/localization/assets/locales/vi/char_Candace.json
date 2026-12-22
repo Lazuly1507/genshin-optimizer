@@ -1,3 +1,9 @@
 {
-  "hydroInfusion": "<hydro>Đính kèm nguyên tố Thủy lên Kiếm Đơn, Trọng Kiếm và Vũ Khí Cán Dài</hydro>"
+  "hydroInfusion": "<hydro>Đính kèm nguyên tố Thủy lên Kiếm Đơn, Trọng Kiếm và Vũ Khí Cán Dài</hydro>",
+  "listing": {
+    "burst_skill": "Sát Thương Kỹ Năng",
+    "burst_wave": "Sát Thương Sóng Nước Xung Kích",
+    "skill_basic": "Sát Thương Cơ Bản",
+    "skill_charged": "Sát Thương Hoàn Thành Tụ Lực"
+  }
 }

@@ -17,5 +17,10 @@
   },
   "c2": {
     "thunderHit": "Opponent's been hit by <strong>Falling Thunder</strong>"
+  },
+  "listing": {
+    "burst_thirdThunder": "Falling Thunder DMG",
+    "burst_thunder": "Falling Thunder DMG",
+    "lockedPassive_lightning": "Locked Passive Lightning DMG"
   }
 }

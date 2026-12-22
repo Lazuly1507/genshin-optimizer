@@ -1,4 +1,8 @@
 {
   "hypersense_dmg_": "Hypersense DMG Bonus",
-  "c6Cond": "Hypersense triggers"
+  "c6Cond": "Hypersense triggers",
+  "listing": {
+    "burst_activation": "Ritual DMG",
+    "burst_soundwave": "Soundwave Collision DMG"
+  }
 }

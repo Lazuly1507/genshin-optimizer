@@ -67,7 +67,10 @@ function buildTagFieldMap() {
         value: {
           // Rendered title, not the English string: unauthored listings
           // must go through `sheet.listingLabel` (see CatalogListingTitle).
-          title: createElement(CatalogListingTitle, { name: entry.name }),
+          title: createElement(CatalogListingTitle, {
+            name: entry.name,
+            sheetKey,
+          }),
           fieldRef: tag,
         },
       })

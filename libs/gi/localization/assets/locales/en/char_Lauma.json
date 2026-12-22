@@ -3,5 +3,8 @@
   "burstPaleCond": "Pale Hymn stack consumed",
   "charged_cdRed_": "Charged Attack CD Reduction",
   "frostgroveAddlDmg": "Frostgrove Sanctuary DMG",
-  "normalAddlDmg": "Normal Attack DMG"
+  "normalAddlDmg": "Normal Attack DMG",
+  "listing": {
+    "skill_hold2Dmg": "2-Hit Hold DMG"
+  }
 }

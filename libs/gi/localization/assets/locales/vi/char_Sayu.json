@@ -6,5 +6,14 @@
   "c2KickDmg_": "Tăng sát thương Cú Đá Lốc Xoáy",
   "c2Cond": "Thời gian trong trạng thái <strong>Bánh Xe Gió Fuufuu</strong>",
   "c6DarumaDmgInc": "Lượng sát thương thêm của Muji-Muji Daruma",
-  "c6DarumaHealInc": "Lượng trị liệu thêm của Muji-Muji Daruma"
+  "c6DarumaHealInc": "Lượng trị liệu thêm của Muji-Muji Daruma",
+  "listing": {
+    "darumaDmg": "Sát Thương Muji-Muji Daruma",
+    "darumaHeal": "Lượng trị liệu Muji-Muji Daruma",
+    "kickHoldDmg": "Sát Thương Nhấn Giữ Cú Đá Lốc Xoáy",
+    "kickPressDmg": "Sát Thương Nhấn Cú Đá Lốc Xoáy",
+    "pressDmg": "Sát Thương Dùng Kỹ Năng",
+    "pressHeal": "Lượng trị liệu kỹ năng",
+    "wheelDmg": "Sát Thương Bánh Xe Gió Fuufuu"
+  }
 }

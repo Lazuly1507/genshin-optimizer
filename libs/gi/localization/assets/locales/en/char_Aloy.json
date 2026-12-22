@@ -5,5 +5,14 @@
     "rushState": "Time spent in the Rushing Ice state"
   },
   "a1CondName": "After receiving the Coil effect",
-  "normCryoInfus": "<cryo>Normal Att. Cryo Infusion</cryo>"
+  "normCryoInfus": "<cryo>Normal Att. Cryo Infusion</cryo>",
+  "listing": {
+    "chillWaterBomblets": "Chillwater Bomblet DMG",
+    "freezeBombDmg": "Freeze Bomb DMG",
+    "normal_0_rush": "1-Hit DMG",
+    "normal_1_rush": "1-Hit DMG",
+    "normal_2_rush": "2-Hit DMG",
+    "normal_3_rush": "3-Hit DMG",
+    "normal_4_rush": "4-Hit DMG"
+  }
 }

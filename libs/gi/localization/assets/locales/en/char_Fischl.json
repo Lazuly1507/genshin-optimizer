@@ -6,5 +6,10 @@
   "c6OzDmg": "Coordinated Attack DMG",
   "lockEcLcCond": "After a party member triggers an <electrocharged>Electro-Charged</electrocharged> or <lunarcharged>Lunar-Charged</lunarcharged> Reaction",
   "c6Cond": "After Oz performs a coordinated attack",
-  "c6Text": "<strong>Witch's Eve Rite: Phantasmal Nocturne</strong> effects increase"
+  "c6Text": "<strong>Witch's Eve Rite: Phantasmal Nocturne</strong> effects increase",
+  "listing": {
+    "a1_aimedChargedOz": "Fully-Charged Aimed Shot",
+    "skill_oz": "Oz's ATK DMG",
+    "skill_summon": "Summoning DMG"
+  }
 }

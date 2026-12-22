@@ -14,5 +14,16 @@
   },
   "c4": {
     "condName": "<strong>七域舞步</strong>的翩转状态下的第三段舞步命中敌人后"
+  },
+  "listing": {
+    "burst_aeon": "永世流沔伤害",
+    "burst_skill": "技能伤害",
+    "skill_dance1": "剑舞步/旋舞步一段伤害",
+    "skill_dance2": "剑舞步/旋舞步二段伤害",
+    "skill_moon": "水月/水轮伤害",
+    "skill_skill": "技能伤害",
+    "skill_wheel": "水月/水轮伤害",
+    "skill_whirl1": "剑舞步/旋舞步一段伤害",
+    "skill_whirl2": "剑舞步/旋舞步二段伤害"
   }
 }

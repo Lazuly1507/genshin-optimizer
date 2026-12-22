@@ -21,5 +21,16 @@
   },
   "c6": {
     "duringCharge": "释放重击时"
+  },
+  "listing": {
+    "dotPyroDmg": "火元素持续伤害",
+    "lvl3Dmg": "持续伤害",
+    "normShield1": "一级护盾吸收量",
+    "normShield2": "二级护盾吸收量",
+    "normShield3": "三级护盾吸收量",
+    "pressPhysDmg": "技能伤害",
+    "pyroShield1": "一级护盾吸收量",
+    "pyroShield2": "二级护盾吸收量",
+    "pyroShield3": "三级护盾吸收量"
   }
 }

@@ -1,0 +1,11 @@
+{
+  "listing": {
+    "c6_flamestriderDmg": "命之座6驰轮车伤害",
+    "c6_ringDmg": "命之座6火环伤害",
+    "skill_normal_0": "驰轮车普通攻击一段伤害",
+    "skill_normal_1": "驰轮车普通攻击二段伤害",
+    "skill_normal_2": "驰轮车普通攻击三段伤害",
+    "skill_normal_3": "驰轮车普通攻击四段伤害",
+    "skill_normal_4": "驰轮车普通攻击五段伤害"
+  }
+}

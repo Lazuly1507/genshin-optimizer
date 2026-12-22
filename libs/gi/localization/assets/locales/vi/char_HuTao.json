@@ -44,5 +44,8 @@
     "name": "Mức HP (Tăng Sát Thương Nguyên Tố Hỏa)",
     "low": "Beta 7.3.50: HP dưới 50%, Tăng Sát Thương Nguyên Tố Hỏa +44%; Chính thức: HP ≤50%, +33%",
     "mid": "Chỉ khi bật Beta 7.3.50: HP ≤75%, Tăng Sát Thương Nguyên Tố Hỏa +33% (tắt beta: 0%)"
+  },
+  "listing": {
+    "burst_lowHp": "Sát thương kỹ năng khi HP thấp"
   }
 }

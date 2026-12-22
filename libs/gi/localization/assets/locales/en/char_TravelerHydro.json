@@ -3,5 +3,10 @@
   "a4CondName": "Percentage of Max HP consumed by Suffusion",
   "surgeDmgInc": "Torrent Surge DMG Inc.",
   "skillCondName": "In the Suffusion state",
-  "lockedPassiveCond": "HP consumed"
+  "lockedPassiveCond": "HP consumed",
+  "listing": {
+    "skill_dewdrop": "Dewdrop DMG",
+    "skill_surge": "Torrent Surge DMG",
+    "skill_thorn": "Spiritbreath Thorn DMG"
+  }
 }

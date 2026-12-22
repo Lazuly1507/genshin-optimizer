@@ -6,5 +6,14 @@
   "c2KickDmg_": "风风轮舞踢长按伤害加成",
   "c2Cond": "<strong>风风轮</strong>状态持续时间",
   "c6DarumaDmgInc": "不倒貉貉攻击造成的伤害增加",
-  "c6DarumaHealInc": "不倒貉貉回复量增加"
+  "c6DarumaHealInc": "不倒貉貉回复量增加",
+  "listing": {
+    "darumaDmg": "不倒貉貉伤害",
+    "darumaHeal": "不倒貉貉治疗量",
+    "kickHoldDmg": "风风轮舞踢长按伤害",
+    "kickPressDmg": "风风轮舞踢点按伤害",
+    "pressDmg": "技能发动伤害",
+    "pressHeal": "技能发动治疗量",
+    "wheelDmg": "风风轮伤害"
+  }
 }

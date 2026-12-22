@@ -4,5 +4,8 @@
   "duringBurst": "Stormbreaker is active",
   "tidecallerMaxDmg": "After unleashing Tidecaller with maximum DMG bonus",
   "a4charge": "Reduced delay before unleashing Charged Attacks",
-  "c4dmg": "Stunning Revenge Electro DMG"
+  "c4dmg": "Stunning Revenge Electro DMG",
+  "listing": {
+    "burst_lightning": "Lightning DMG"
+  }
 }

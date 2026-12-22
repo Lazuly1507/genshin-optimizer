@@ -1,0 +1,12 @@
+{
+  "listing": {
+    "burstDmg": "技能伤害",
+    "castHeal": "施放治疗量",
+    "focusMarkDmg": "「聚焦印象」印记伤害",
+    "kameraDmg": "相机伤害",
+    "kameraHeal": "相机持续治疗量",
+    "photoHoldDmg": "长按拍照伤害",
+    "photoPressDmg": "点按拍照伤害",
+    "snapMarkDmg": "「瞬时剪影」印记伤害"
+  }
+}

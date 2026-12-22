@@ -3,5 +3,10 @@
   "c2Cond": "First Scalespiker Cannon fired",
   "cannon_dmgInc": "Scalespiker Cannon DMG Inc.",
   "cannon_critDMG_": "Scalespiker Cannon CRIT DMG",
-  "cannon_dmg_": "Scalespiker Cannon DMG Bonus"
+  "cannon_dmg_": "Scalespiker Cannon DMG Bonus",
+  "listing": {
+    "burst_laser": "Dragon Breath DMG",
+    "skill_cannon": "Scalespiker Cannon DMG",
+    "skill_shot": "Loop Shot DMG"
+  }
 }

@@ -1,3 +1,12 @@
 {
-  "c6CondName": "Sau khi thi triển Đột Kích Ảo Ảnh của <strong>Thủ Thuật Che Mắt</strong>"
+  "c6CondName": "Sau khi thi triển Đột Kích Ảo Ảnh của <strong>Thủ Thuật Che Mắt</strong>",
+  "listing": {
+    "burst_box": "Sát Thương Hộp Mèo Kỳ Quái",
+    "burst_shot_cryo": "Sát Thương Bom Rực Rỡ",
+    "burst_shot_electro": "Sát Thương Bom Rực Rỡ",
+    "burst_shot_hydro": "Sát Thương Bom Rực Rỡ",
+    "burst_shot_pyro": "Sát Thương Bom Rực Rỡ",
+    "skill_blade": "Sát Thương Lưỡi Dao Nổi Sóng",
+    "skill_thrust": "Sát Thương Đột Kích Ảo Ảnh"
+  }
 }

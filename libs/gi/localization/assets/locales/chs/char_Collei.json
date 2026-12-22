@@ -1,4 +1,8 @@
 {
   "sproutDmg": "新叶伤害",
-  "miniAnbarDmg": "迷你柯里安巴伤害"
+  "miniAnbarDmg": "迷你柯里安巴伤害",
+  "listing": {
+    "burst_explosion": "爆发伤害",
+    "burst_leap": "跃动伤害"
+  }
 }

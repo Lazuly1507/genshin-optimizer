@@ -23,5 +23,15 @@
     "c2AfterSkillCond": "Cung mệnh 2: trong 15s sau khi thi triển Bộ Thiên Thê (Tấn Công của Nhàn Vân tăng 20%; Beta, Tiểu Hợp Nghi: trong cùng thời gian này, Tấn Công của nhân vật Khải Huyền khác trong đội tăng 50%)",
     "c6DefShredCond": "Cung mệnh 6, Tiểu Hợp Nghi: Sóng Xung Kích Mây Trôi đã đánh trúng kẻ địch (Phòng Ngự của kẻ địch giảm 30%, duy trì 16s)",
     "activeElementCond": "Đại Hợp Nghi: nguyên tố của nhân vật đang ra trận (khi đòn tấn công của Trúc Tinh đánh trúng, kháng nguyên tố này của kẻ địch giảm 40%, duy trì 4.5s)"
+  },
+  "listing": {
+    "burst_coord": "Sát thương Trúc Tinh",
+    "c4_heal1": "Hồi máu Cung Mệnh 4 (1)",
+    "c4_heal2": "Hồi máu Cung Mệnh 4 (2)",
+    "c4_heal3": "Hồi máu Cung Mệnh 4 (3)",
+    "skill_leap1": "Sát Thương Sóng Xung Kích Mây Trôi",
+    "skill_leap2": "Sát Thương Sóng Xung Kích Mây Trôi",
+    "skill_leap3": "Sát Thương Sóng Xung Kích Mây Trôi",
+    "skill_trail": "Sát Thương Kỹ Năng"
   }
 }

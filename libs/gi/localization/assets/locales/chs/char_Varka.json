@@ -1,0 +1,20 @@
+{
+  "listing": {
+    "c1_azure1": "苍噬伤害",
+    "c1_azure2": "苍噬伤害",
+    "c1_fourWind1": "四风将起伤害",
+    "c1_fourWind2": "四风将起伤害",
+    "skill_azure1": "苍噬伤害",
+    "skill_ca1": "狂飙突进·重击伤害",
+    "skill_fourWind1": "四风将起伤害",
+    "skill_na1": "狂飙突进·一段伤害",
+    "skill_na21": "狂飙突进·二段伤害",
+    "skill_na22": "狂飙突进·二段伤害",
+    "skill_na31": "狂飙突进·三段伤害",
+    "skill_na32": "狂飙突进·三段伤害",
+    "skill_na41": "狂飙突进·四段伤害",
+    "skill_na42": "狂飙突进·四段伤害",
+    "skill_na51": "狂飙突进·五段伤害",
+    "skill_na52": "狂飙突进·五段伤害"
+  }
+}

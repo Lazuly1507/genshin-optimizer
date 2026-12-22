@@ -6,5 +6,9 @@
   "lockedCond": "Boom Badges held",
   "c1Cond": "After summoning a spark",
   "c2CondName": "Opponent's been hit by <strong>Jumpty Dumpty</strong>'s mines",
-  "c6CondName": "After using Sparks 'n' Splash"
+  "c6CondName": "After using Sparks 'n' Splash",
+  "listing": {
+    "jumptyDumptyDmg": "Jumpy Dumpty DMG",
+    "mineDmg": "Mine DMG"
+  }
 }

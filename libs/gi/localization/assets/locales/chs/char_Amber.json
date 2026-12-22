@@ -3,5 +3,11 @@
   "critRateBonus": "<strong>箭雨</strong>暴击率加成",
   "aoeRangeBonus": "<strong>箭雨</strong>的额外影响范围",
   "manualDetonationDmg": "主动引爆伤害",
-  "c6CondName": "使用<strong>箭雨</strong>"
+  "c6CondName": "使用<strong>箭雨</strong>",
+  "listing": {
+    "c1_secondAimed": "瞄准射击",
+    "c1_secondAimedCharged": "满蓄力瞄准射击",
+    "dmgPerWave": "箭雨单次伤害",
+    "rainDmg": "箭雨总伤害"
+  }
 }

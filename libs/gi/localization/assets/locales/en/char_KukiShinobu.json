@@ -4,5 +4,11 @@
   },
   "c4": {
     "dmg": "Thundergrass Mark DMG"
+  },
+  "listing": {
+    "pressDmg": "Skill DMG",
+    "ringDmg": "Grass Ring of Sanctification DMG",
+    "ringHeal": "Grass Ring of Sanctification Healing",
+    "singleDmg": "Single Instance DMG"
   }
 }

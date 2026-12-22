@@ -10,5 +10,8 @@
     "qasCondName": "Sau khi kích hoạt phản ứng <spread>Sinh Trưởng</spread>, <aggravate>Tăng Cường</aggravate> hoặc <spread>Lan Tràn</spread> lên kẻ địch bị đánh dấu bởi Hạt Giống Skandha"
   },
   "c4CondName": "Số kẻ địch bị ảnh hưởng bởi <strong>Hạt Giống Skandha</strong>",
-  "c6KarmicDmg": "Sát thương Giải Nghiệp"
+  "c6KarmicDmg": "Sát thương Giải Nghiệp",
+  "listing": {
+    "karma_dmg": "Sát Thương Diệt Tịnh Tam Nghiệp"
+  }
 }

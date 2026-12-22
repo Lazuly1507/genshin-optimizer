@@ -2,5 +2,8 @@
   "seamlessDendro": "Seamless Shield Dendro DMG Absorption",
   "a4Cond": "Under the Year of Verdant Favor effect",
   "c2Dmg": "Gossamer Sprite: Splice DMG",
-  "c2Heal": "Gossamer Sprite: Splice Healing"
+  "c2Heal": "Gossamer Sprite: Splice Healing",
+  "listing": {
+    "burst_dendroShield": "Seamless Shield DMG Absorption"
+  }
 }

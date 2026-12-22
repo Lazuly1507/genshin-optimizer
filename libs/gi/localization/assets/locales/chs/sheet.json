@@ -288,7 +288,6 @@
     "dendro": "草"
   },
   "listingLabel": {
-    "hit": "攻击伤害",
     "chargedHit": "重击第{{n}}段",
     "charged_cyclic": "重击循环伤害",
     "charged_final": "重击终结伤害",
@@ -336,7 +335,9 @@
     "heal": "治疗",
     "healing": "治疗",
     "shield": "护盾",
-    "foam": "海染泡沫伤害"
+    "foam": "海染泡沫伤害",
+    "hit": "第{{n}}段",
+    "hitDmg": "攻击伤害"
   },
   "otherDmg": {
     "stellarconduct": "星超导伤害",

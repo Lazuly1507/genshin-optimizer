@@ -5,5 +5,29 @@
   "initialEleDmg": "Sát thương Cắt Chuyển Hóa Ban Đầu",
   "maxEleDmg": "Sát thương Cắt Chuyển Hóa Lớn Nhất",
   "stormEleDmg": "Sát thương Bạo Phong Chuyển Hóa Ban Đầu",
-  "stormEleMaxDmg": "Sát thương Bạo Phong Chuyển Hóa Lớn Nhất"
+  "stormEleMaxDmg": "Sát thương Bạo Phong Chuyển Hóa Lớn Nhất",
+  "listing": {
+    "a1": "Sát thương Thiên Phú 1",
+    "a2_heal": "Hồi máu Thiên Phú 2",
+    "burst_absorb_cryo": "Sát Thương Nguyên Tố Kèm Theo",
+    "burst_absorb_electro": "Sát Thương Nguyên Tố Kèm Theo",
+    "burst_absorb_hydro": "Sát Thương Nguyên Tố Kèm Theo",
+    "burst_absorb_pyro": "Sát Thương Nguyên Tố Kèm Theo",
+    "skill_initial_ele_cryo": "Sát Thương Cắt Ban Đầu",
+    "skill_initial_ele_electro": "Sát Thương Cắt Ban Đầu",
+    "skill_initial_ele_hydro": "Sát Thương Cắt Ban Đầu",
+    "skill_initial_ele_pyro": "Sát Thương Cắt Ban Đầu",
+    "skill_max_ele_cryo": "Sát Thương Cắt Lớn Nhất",
+    "skill_max_ele_electro": "Sát Thương Cắt Lớn Nhất",
+    "skill_max_ele_hydro": "Sát Thương Cắt Lớn Nhất",
+    "skill_max_ele_pyro": "Sát Thương Cắt Lớn Nhất",
+    "skill_storm_ele_cryo": "ST Bạo Phong Ban Đầu",
+    "skill_storm_ele_electro": "ST Bạo Phong Ban Đầu",
+    "skill_storm_ele_hydro": "ST Bạo Phong Ban Đầu",
+    "skill_storm_ele_max_cryo": "ST Bạo Phong Lớn Nhất",
+    "skill_storm_ele_max_electro": "ST Bạo Phong Lớn Nhất",
+    "skill_storm_ele_max_hydro": "ST Bạo Phong Lớn Nhất",
+    "skill_storm_ele_max_pyro": "ST Bạo Phong Lớn Nhất",
+    "skill_storm_ele_pyro": "ST Bạo Phong Ban Đầu"
+  }
 }

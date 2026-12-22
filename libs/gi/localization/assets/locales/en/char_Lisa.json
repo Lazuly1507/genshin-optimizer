@@ -1,4 +1,10 @@
 {
   "a4C": "Opponent's been hit by <strong>Lightning Rose</strong>",
-  "c2C": "Holding <strong>Violet Arc</strong>"
+  "c2C": "Holding <strong>Violet Arc</strong>",
+  "listing": {
+    "skill_stack0": "Non-Conductive Hold DMG",
+    "skill_stack1": "Stack 1 Conductive Hold DMG",
+    "skill_stack2": "Stack 2 Conductive Hold DMG",
+    "skill_stack3": "Stack 3 Conductive Hold DMG"
+  }
 }

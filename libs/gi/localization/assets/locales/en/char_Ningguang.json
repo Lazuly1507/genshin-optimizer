@@ -4,5 +4,8 @@
   "skillReset": "CD is reset upon shattering, every 6s",
   "a4toggle": "After passing through Jade Screen",
   "c4toggle": "Within 10m of Jade Screen",
-  "c6bonus": "Star Jades gained"
+  "c6bonus": "Star Jades gained",
+  "listing": {
+    "charged_jade": "DMG per Star Jade"
+  }
 }

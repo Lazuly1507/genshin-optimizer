@@ -1,4 +1,8 @@
 {
   "sproutDmg": "Sprout DMG",
-  "miniAnbarDmg": "Miniature Cuilein-Anbar DMG"
+  "miniAnbarDmg": "Miniature Cuilein-Anbar DMG",
+  "listing": {
+    "burst_explosion": "Explosion DMG",
+    "burst_leap": "Leap DMG"
+  }
 }

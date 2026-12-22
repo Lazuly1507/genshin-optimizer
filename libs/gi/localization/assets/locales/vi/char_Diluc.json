@@ -2,5 +2,15 @@
   "skillB": {
     "0": "Sát Thương Lần 2 (buff C4)",
     "1": "Sát Thương Lần 3 (buff C4)"
+  },
+  "listing": {
+    "burst_dot": "Sát Thương Kéo Dài",
+    "burst_explosion": "Sát Thương Nổ",
+    "burst_slash": "Sát Thương Chém",
+    "c4_second": "Sát Thương Lần 2",
+    "c4_third": "Sát Thương Lần 3",
+    "skill_first": "Sát Thương Lần 1",
+    "skill_second": "Sát Thương Lần 2",
+    "skill_third": "Sát Thương Lần 3"
   }
 }

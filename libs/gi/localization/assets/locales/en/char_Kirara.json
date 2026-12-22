@@ -1,4 +1,10 @@
 {
   "extraCardamom": "Extra Cat Grass Cardamoms",
-  "c4Dmg": "Small Cat Grass Cardamom DMG"
+  "c4Dmg": "Small Cat Grass Cardamom DMG",
+  "listing": {
+    "burst_explosion": "Cat Grass Cardamom Explosion DMG",
+    "skill_parcel": "Urgent Neko Parcel Hit DMG",
+    "skill_strike": "Flipclaw Strike DMG",
+    "skill_tail": "Tail-Flicking Flying Kick DMG"
+  }
 }

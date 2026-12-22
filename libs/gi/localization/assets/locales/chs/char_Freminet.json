@@ -1,0 +1,15 @@
+{
+  "listing": {
+    "frostDmg": "霜寒伤害",
+    "level0Dmg": "零阶高压粉碎伤害",
+    "level1CryoDmg": "一阶高压粉碎伤害",
+    "level1PhysDmg": "一阶高压粉碎伤害",
+    "level2CryoDmg": "二阶高压粉碎伤害",
+    "level2PhysDmg": "二阶高压粉碎伤害",
+    "level3CryoDmg": "三阶高压粉碎伤害",
+    "level3PhysDmg": "三阶高压粉碎伤害",
+    "level4Dmg": "四阶高压粉碎伤害",
+    "thornDmg": "灵息之刺伤害",
+    "thrustDmg": "上挑攻击伤害"
+  }
+}

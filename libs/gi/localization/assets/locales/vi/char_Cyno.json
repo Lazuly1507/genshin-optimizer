@@ -5,5 +5,18 @@
   "boltDmgInc": "Lượng tăng sát thương Tia Sét Xuyên Thấu",
   "duringBurst": "Trong trạng thái <strong>Sứ Giả Dẫn Lối</strong>",
   "afterBurstOrJudication": "Sau khi thi triển <strong>Nghi Thức Thần Thánh - Nhanh Như Sói</strong> hoặc kích hoạt hiệu quả Phán Quyết",
-  "a1soulfarer_dmg_": "Tăng sát thương Dẫn Hồn Đáy Vực"
+  "a1soulfarer_dmg_": "Tăng sát thương Dẫn Hồn Đáy Vực",
+  "listing": {
+    "a1_bolt": "Sát thương tia sét Thiên Phú 1",
+    "a1_bolt_stellar": "Sát thương tia sét Tinh-Siêu Dẫn Thiên Phú 1",
+    "burst_normal_0": "Sát Thương Lần 1",
+    "burst_normal_1": "Sát Thương Lần 2",
+    "burst_normal_2": "Sát Thương Lần 3",
+    "burst_normal_3": "Sát Thương Lần 4",
+    "burst_normal_4": "Sát Thương Lần 5",
+    "burst_plunging_dmg": "Sát Thương Khi Đáp",
+    "burst_plunging_high": "ST Khi Rơi Từ Độ Cao Thấp/Cao",
+    "burst_plunging_low": "ST Khi Rơi Từ Độ Cao Thấp/Cao",
+    "skill_rite": "Sát Thương Tang Lễ"
+  }
 }

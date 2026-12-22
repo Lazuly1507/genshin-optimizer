@@ -1,5 +1,11 @@
 {
   "notPyroElectroTeam": "Hint: Set your team with only <pyro>Pyro</pyro> and <electro>Electro</electro> characters to see conditionals and effects",
   "a4CondName": "After firing an Overcharged Ball",
-  "c6CondName": "After being healed by Short-Range Rapid Interdiction Fire"
+  "c6CondName": "After being healed by Short-Range Rapid Interdiction Fire",
+  "listing": {
+    "burst_grenade": "Explosive Grenade DMG",
+    "burst_shell": "Secondary Explosive Shell DMG",
+    "skill_ball": "Overcharged Ball DMG",
+    "skill_blade": "Surging Blade DMG"
+  }
 }

@@ -13,5 +13,8 @@
   "passive1": "残缺光降之剑伤害",
   "c4C": {
     "dmgBonus": "光降之剑造成的伤害提高"
+  },
+  "listing": {
+    "burst_lightfall": "光降之剑基础伤害"
   }
 }

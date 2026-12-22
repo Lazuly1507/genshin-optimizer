@@ -3,5 +3,10 @@
   "a2Name": "圣裁之雷伤害",
   "c1Name": "一命协同攻击伤害",
   "c4AoeDmg": "额外范围伤害",
-  "c6OzDmg": "六命协同攻击伤害"
+  "c6OzDmg": "六命协同攻击伤害",
+  "listing": {
+    "a1_aimedChargedOz": "满蓄力瞄准射击",
+    "skill_oz": "奥兹攻击伤害",
+    "skill_summon": "召唤伤害"
+  }
 }

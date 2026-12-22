@@ -1,0 +1,12 @@
+{
+  "listing": {
+    "burst_radiantDmg_cryo": "溢光索魂弹伤害",
+    "burst_radiantDmg_electro": "溢光索魂弹伤害",
+    "burst_radiantDmg_hydro": "溢光索魂弹伤害",
+    "burst_radiantDmg_pyro": "溢光索魂弹伤害",
+    "skill_shiningShellDmg_cryo": "焕光追影弹伤害",
+    "skill_shiningShellDmg_electro": "焕光追影弹伤害",
+    "skill_shiningShellDmg_hydro": "焕光追影弹伤害",
+    "skill_shiningShellDmg_pyro": "焕光追影弹伤害"
+  }
+}

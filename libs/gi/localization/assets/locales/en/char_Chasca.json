@@ -2,5 +2,15 @@
   "shining_dmg_": "Shining Shadowhunt Shell DMG Bonus",
   "multiFire_critDMG_": "Multitarget Fire CRIT DMG",
   "a1Cond": "In the Multitarget Fire state",
-  "c6Cond": "In the Fatal Rounds state"
+  "c6Cond": "In the Fatal Rounds state",
+  "listing": {
+    "burst_radiantDmg_cryo": "Radiant Soulseeker Shell DMG",
+    "burst_radiantDmg_electro": "Radiant Soulseeker Shell DMG",
+    "burst_radiantDmg_hydro": "Radiant Soulseeker Shell DMG",
+    "burst_radiantDmg_pyro": "Radiant Soulseeker Shell DMG",
+    "skill_shiningShellDmg_cryo": "Shining Shadowhunt Shell DMG",
+    "skill_shiningShellDmg_electro": "Shining Shadowhunt Shell DMG",
+    "skill_shiningShellDmg_hydro": "Shining Shadowhunt Shell DMG",
+    "skill_shiningShellDmg_pyro": "Shining Shadowhunt Shell DMG"
+  }
 }

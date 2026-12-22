@@ -18,5 +18,16 @@
   },
   "c1": {
     "illusion_dmg_": "Tăng sát thương Thủy Nguyệt"
+  },
+  "listing": {
+    "burst_aeon": "Sát Thương Dòng Nước Vĩnh Hằng",
+    "burst_skill": "Sát Thương Kỹ Năng",
+    "skill_dance1": "Sát Thương Vũ Điệu Bão Kiếm/Vũ Điệu Xoay Vòng Lần 1",
+    "skill_dance2": "Sát Thương Vũ Điệu Bão Kiếm/Vũ Điệu Xoay Vòng Lần 2",
+    "skill_moon": "Sát Thương Thủy Nguyệt/Thủy Luân",
+    "skill_skill": "Sát Thương Kỹ Năng",
+    "skill_wheel": "Sát Thương Thủy Nguyệt/Thủy Luân",
+    "skill_whirl1": "Sát Thương Vũ Điệu Bão Kiếm/Vũ Điệu Xoay Vòng Lần 1",
+    "skill_whirl2": "Sát Thương Vũ Điệu Bão Kiếm/Vũ Điệu Xoay Vòng Lần 2"
   }
 }

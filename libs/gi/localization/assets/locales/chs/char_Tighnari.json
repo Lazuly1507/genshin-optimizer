@@ -2,5 +2,10 @@
   "p1Cond": "发射<strong>花筥箭</strong>后",
   "c4ReactCond": "触发<dendro>草元素</dendro>相关反应",
   "c6DmgKey": "额外藏蕴花矢伤害",
-  "c6WreathRed": "<strong>花筥箭</strong>蓄力时间减少"
+  "c6WreathRed": "<strong>花筥箭</strong>蓄力时间减少",
+  "listing": {
+    "burst_primary": "缠藤箭伤害",
+    "burst_secondary": "次级缠藤箭伤害",
+    "c6_cluster": "命之座6簇生箭伤害"
+  }
 }

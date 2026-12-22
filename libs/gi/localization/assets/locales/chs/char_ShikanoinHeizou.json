@@ -1,3 +1,10 @@
 {
-  "takingField": "登场后"
+  "takingField": "登场后",
+  "listing": {
+    "burst_iris_cryo": "聚风真眼伤害",
+    "burst_iris_electro": "聚风真眼伤害",
+    "burst_iris_hydro": "聚风真眼伤害",
+    "burst_iris_pyro": "聚风真眼伤害",
+    "burst_slugger": "不动流·真空弹伤害"
+  }
 }

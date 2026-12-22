@@ -6,5 +6,10 @@
   "shot_critDMG_": "Rosula Shardshot CRIT DMG",
   "chargesCond": "Crystal Shrapnel charges consumed",
   "shotsFired": "Rosula Shardshots Fired",
-  "shotsHitCond": "Rosula Shardshots hit"
+  "shotsHitCond": "Rosula Shardshots hit",
+  "listing": {
+    "bladeDmg": "Surging Blade DMG",
+    "supportDmg": "Cannon Fire Support DMG",
+    "totalShardDmg": "Rosula Shardshot Base DMG"
+  }
 }

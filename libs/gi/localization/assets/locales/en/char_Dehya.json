@@ -3,5 +3,12 @@
   "field_dmg_": "Fiery Sanctum DMG Bonus",
   "initialHeal": "Initial Healing",
   "dotHeal": "Additional Healing",
-  "critHitDuringBurst": "After Flame-Mane's Fist deals a CRIT Hit"
+  "critHitDuringBurst": "After Flame-Mane's Fist deals a CRIT Hit",
+  "listing": {
+    "burst_drive": "Incineration Drive DMG",
+    "burst_fist": "Flame-Mane's Fist DMG",
+    "skill_field": "Field DMG",
+    "skill_indomitable": "Indomitable Flame DMG",
+    "skill_ranging": "Ranging Flame DMG"
+  }
 }

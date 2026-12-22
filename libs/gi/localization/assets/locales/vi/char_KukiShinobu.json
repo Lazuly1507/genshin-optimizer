@@ -4,5 +4,11 @@
   },
   "c4": {
     "dmg": "Sát thương Lôi Thảo Ấn"
+  },
+  "listing": {
+    "pressDmg": "Sát Thương Kỹ Năng",
+    "ringDmg": "Sát Thương Vòng Cỏ Thánh Hóa",
+    "ringHeal": "Lượng Trị Liệu Vòng Cỏ Thánh Hóa",
+    "singleDmg": "Sát Thương Đơn Lẻ"
   }
 }

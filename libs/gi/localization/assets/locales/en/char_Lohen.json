@@ -6,5 +6,17 @@
   "c1Text": "<strong>Will to Win</strong> limit increase",
   "c2Cond": "Evilsbane Blade triggered",
   "etch_critDMG_": "Etched Into Bone and Soul CRIT DMG",
-  "c6Cond": "<strong>Masterstroke</strong> mode active while unleashing Elemental Burst"
+  "c6Cond": "<strong>Masterstroke</strong> mode active while unleashing Elemental Burst",
+  "listing": {
+    "skill_0": "1-Hit DMG",
+    "skill_1": "2-Hit DMG",
+    "skill_2": "3-Hit DMG",
+    "skill_3": "4-Hit DMG",
+    "skill_4": "5-Hit DMG",
+    "skill_5": "5-Hit DMG",
+    "skill_charged": "Charged Attack DMG",
+    "skill_plunging_dmg": "Plunge DMG",
+    "skill_plunging_high": "Low/High Plunge DMG",
+    "skill_plunging_low": "Low/High Plunge DMG"
+  }
 }

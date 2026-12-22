@@ -4,5 +4,11 @@
   },
   "c4": {
     "dmg": "雷草标伤害"
+  },
+  "listing": {
+    "pressDmg": "技能伤害",
+    "ringDmg": "越祓草轮伤害",
+    "ringHeal": "越祓草轮治疗量",
+    "singleDmg": "单次伤害"
   }
 }

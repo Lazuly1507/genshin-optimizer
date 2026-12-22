@@ -10,5 +10,8 @@
     "qasCondName": "After triggering <spread>Quicken</spread> <aggravate>Aggravate</aggravate>, or <spread>Spread</spread> on the opponent marked by Seeds of Skandha"
   },
   "c4CondName": "Opponents affected by <strong>Seeds of Skandha</strong>",
-  "c6KarmicDmg": "Karmic Oblivion DMG"
+  "c6KarmicDmg": "Karmic Oblivion DMG",
+  "listing": {
+    "karma_dmg": "Tri-Karma Purification DMG"
+  }
 }

@@ -6,5 +6,10 @@
   "rebuke_critDMG_": "ST Bạo Kích Cú Đấm Trừng Phạt",
   "rebuke_dmg_": "Tăng sát thương Cú Đấm Trừng Phạt",
   "c1LusterCond": "Sau khi Cú Đấm Huy Hoàng đánh trúng kẻ địch",
-  "c15HitCond": "Sau khi Cú Đấm Bài Xích đòn thứ 5 được cường hóa bởi Hàn Băng Phán Quyết đánh trúng kẻ địch"
+  "c15HitCond": "Sau khi Cú Đấm Bài Xích đòn thứ 5 được cường hóa bởi Hàn Băng Phán Quyết đánh trúng kẻ địch",
+  "listing": {
+    "a1_heal": "Hồi máu Thiên Phú 1",
+    "burst_blade": "Sát Thương Lưỡi Dao Nổi Sóng",
+    "charged_rebuke": "Sát Thương Trọng Kích"
+  }
 }

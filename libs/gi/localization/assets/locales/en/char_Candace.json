@@ -1,3 +1,9 @@
 {
-  "hydroInfusion": "<hydro>Sword, Claymore and Polearm Hydro Infusion</hydro>"
+  "hydroInfusion": "<hydro>Sword, Claymore and Polearm Hydro Infusion</hydro>",
+  "listing": {
+    "burst_skill": "Skill DMG",
+    "burst_wave": "Wave Impact DMG",
+    "skill_basic": "Basic DMG",
+    "skill_charged": "Charged Up DMG"
+  }
 }

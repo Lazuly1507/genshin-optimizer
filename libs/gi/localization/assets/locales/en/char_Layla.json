@@ -4,5 +4,12 @@
   "c4CondKey": "Under the Dawn Star effect",
   "starDmg_": "Shooting Star DMG Bonus",
   "slugDmg_": "Starlight Slug DMG Bonus",
-  "starInterval_": "Night Star Creation Interval"
+  "starInterval_": "Night Star Creation Interval",
+  "listing": {
+    "skillCryoShield": "Base Shield DMG Absorption",
+    "skillDmg": "Skill DMG",
+    "skillShield": "Base Shield DMG Absorption",
+    "slugDmg": "Starlight Slug DMG",
+    "starDmg": "Shooting Star DMG"
+  }
 }

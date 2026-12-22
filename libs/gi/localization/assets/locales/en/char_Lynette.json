@@ -1,3 +1,12 @@
 {
-  "c6CondName": "After using <strong>Enigmatic Feint</strong>'s Enigma Thrust"
+  "c6CondName": "After using <strong>Enigmatic Feint</strong>'s Enigma Thrust",
+  "listing": {
+    "burst_box": "Bogglecat Box DMG",
+    "burst_shot_cryo": "Vivid Shot DMG",
+    "burst_shot_electro": "Vivid Shot DMG",
+    "burst_shot_hydro": "Vivid Shot DMG",
+    "burst_shot_pyro": "Vivid Shot DMG",
+    "skill_blade": "Surging Blade DMG",
+    "skill_thrust": "Enigma Thrust DMG"
+  }
 }

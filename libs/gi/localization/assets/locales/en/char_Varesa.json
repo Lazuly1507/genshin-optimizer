@@ -8,5 +8,10 @@
   "c1Effect": "Fiery Passion Plunging Impact DMG Increase from Passive 1 now applied to Volcano Kablam DMG",
   "c4DiligentCond": "Under the Diligent Refinement effect",
   "c4FpApexCond": "In either the Fiery Passion or Apex Drive state",
-  "volcanoDmg_": "Volcano Kablam DMG Bonus"
+  "volcanoDmg_": "Volcano Kablam DMG Bonus",
+  "listing": {
+    "normal_fp0": "Fiery Passion 1-Hit DMG",
+    "normal_fp1": "Fiery Passion 2-Hit DMG",
+    "normal_fp2": "Fiery Passion 3-Hit DMG"
+  }
 }

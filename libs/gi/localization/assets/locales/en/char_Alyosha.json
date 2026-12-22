@@ -1,3 +1,7 @@
 {
-  "skillCond": "Hunter's Precision stacks"
+  "skillCond": "Hunter's Precision stacks",
+  "listing": {
+    "burst_field": "Fulgurite Hunting Field DMG",
+    "burst_tugarin": "Tugarin DMG"
+  }
 }

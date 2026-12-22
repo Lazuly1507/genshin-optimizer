@@ -1,4 +1,14 @@
 {
   "c2Cond": "Monsieur Verite has hit opponents",
-  "c4Cond": "Opponent marked by Snappy Silhouette or Focused Impression"
+  "c4Cond": "Opponent marked by Snappy Silhouette or Focused Impression",
+  "listing": {
+    "burstDmg": "Skill DMG",
+    "castHeal": "Cast Healing",
+    "focusMarkDmg": "\"Focused Impression\" Mark DMG",
+    "kameraDmg": "Kamera DMG",
+    "kameraHeal": "Kamera Continuous Regeneration",
+    "photoHoldDmg": "Photo DMG (Hold)",
+    "photoPressDmg": "Photo DMG (Press)",
+    "snapMarkDmg": "\"Snappy Silhouette\" Mark DMG"
+  }
 }

@@ -23,5 +23,15 @@
     "c2AfterSkillCond": "C2: within 15s after using a Skyladder (Xianyun's ATK +20%; Beta Accord: during this same window, other Enlightened party members' ATK +50%)",
     "c6DefShredCond": "C6 Accord: a Driftcloud Wave has hit the opponent (opponent DEF -30%, 16s)",
     "activeElementCond": "Grand Accord: element of the current active character (when Starwicker's attack hits, the opponent's RES of this element is decreased by 40% for 4.5s)"
+  },
+  "listing": {
+    "burst_coord": "Starwicker DMG",
+    "c4_heal1": "C4 Healing 1",
+    "c4_heal2": "C4 Healing 2",
+    "c4_heal3": "C4 Healing 3",
+    "skill_leap1": "Driftcloud Wave DMG",
+    "skill_leap2": "Driftcloud Wave DMG",
+    "skill_leap3": "Driftcloud Wave DMG",
+    "skill_trail": "Skill DMG"
   }
 }

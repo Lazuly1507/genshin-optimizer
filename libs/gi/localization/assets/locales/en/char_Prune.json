@@ -3,5 +3,14 @@
   "lockCond": "After a Hexerei character under the Tolling Rally effect triggers an elemental reaction",
   "swirl": "Swirl or Stellar Swirl reaction",
   "nonSwirl": "Non-Swirl reaction",
-  "c6Cond": "After a character under the Tolling Rally effect triggers an elemental reaction"
+  "c6Cond": "After a character under the Tolling Rally effect triggers an elemental reaction",
+  "listing": {
+    "a1": "A1 DMG",
+    "burst_bell": "Witchlure Bell DMG",
+    "skill_clang_cryo": "Clang Clang! Witch-tribution Comes! DMG",
+    "skill_clang_electro": "Clang Clang! Witch-tribution Comes! DMG",
+    "skill_clang_hydro": "Clang Clang! Witch-tribution Comes! DMG",
+    "skill_clang_pyro": "Clang Clang! Witch-tribution Comes! DMG",
+    "skill_ring": "Ring-A-Ding-Ding! Hexhunter Chime DMG"
+  }
 }

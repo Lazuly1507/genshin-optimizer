@@ -13,5 +13,8 @@
   "passive1": "Sát thương Kiếm Ánh Sáng",
   "c4C": {
     "dmgBonus": "Tăng sát thương nổ Kiếm Ánh Sáng"
+  },
+  "listing": {
+    "burst_lightfall": "Sát Thương Cơ Bản Kiếm Ánh Sáng"
   }
 }

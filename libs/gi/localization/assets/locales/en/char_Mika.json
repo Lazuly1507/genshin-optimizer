@@ -1,5 +1,12 @@
 {
   "inSoulwind": "In the Soulwind state",
   "numDetectorStacks": "Detector",
-  "incDetectorStacks": "Max. Detector stacks Inc."
+  "incDetectorStacks": "Max. Detector stacks Inc.",
+  "listing": {
+    "arrowDmg": "Flowfrost Arrow DMG",
+    "castHeal": "Cast Healing",
+    "flareDmg": "Rimestar Flare DMG",
+    "plumeHeal": "Eagleplume Healing",
+    "shardDmg": "Rimestar Shard DMG"
+  }
 }

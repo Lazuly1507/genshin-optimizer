@@ -7,5 +7,10 @@
   "c2Atk_blurb": "The above ATK buff will not be applied to Skirk's Normal Attack, Elemental Burst, nor her C6 Burst DMG",
   "c6BurstDmg": "Burst DMG",
   "c6NormalDmg": "Normal Attack DMG",
-  "c6ChargedDmg": "Charged Attack DMG"
+  "c6ChargedDmg": "Charged Attack DMG",
+  "listing": {
+    "c6_burst": "C6 Burst DMG",
+    "c6_charged": "C6 Charged Attack DMG",
+    "c6_normal": "C6 Normal Attack DMG"
+  }
 }

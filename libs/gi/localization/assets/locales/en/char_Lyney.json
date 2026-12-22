@@ -3,5 +3,9 @@
   "propStacksUsed": "Prop Surplus Consumed",
   "hatDmgInc": "Pyrotechnic Strike DMG Increase",
   "a1CondName": "<strong>Prop Arrow</strong> consumed HP",
-  "c6Dmg": "Pyrotechnic Strike: Reprised DMG"
+  "c6Dmg": "Pyrotechnic Strike: Reprised DMG",
+  "listing": {
+    "burst_firework": "Explosive Firework DMG",
+    "skill_hpRegen": "HP Regeneration"
+  }
 }

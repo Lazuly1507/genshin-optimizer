@@ -1,4 +1,14 @@
 {
   "c2Cond": "Ngài Verite đánh trúng địch",
-  "c4Cond": "Địch bị đánh dấu bởi Cắt Hình Siêu Tốc hoặc Ấn Tượng Tập Trung"
+  "c4Cond": "Địch bị đánh dấu bởi Cắt Hình Siêu Tốc hoặc Ấn Tượng Tập Trung",
+  "listing": {
+    "burstDmg": "Sát Thương Kỹ Năng",
+    "castHeal": "Lượng Trị Liệu Thi Triển",
+    "focusMarkDmg": "Sát Thương \"Ấn Tượng Tập Trung\"",
+    "kameraDmg": "Sát Thương Máy Ảnh",
+    "kameraHeal": "Lượng Trị Liệu Máy Ảnh",
+    "photoHoldDmg": "Sát Thương Nhấn Giữ Chụp Ảnh",
+    "photoPressDmg": "Sát Thương Nhấn Chụp Ảnh",
+    "snapMarkDmg": "Sát Thương \"Cắt Hình Siêu Tốc\""
+  }
 }

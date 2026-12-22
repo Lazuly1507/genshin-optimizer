@@ -331,7 +331,6 @@
     "dendro": "Thảo"
   },
   "listingLabel": {
-    "hit": "Sát thương đòn đánh",
     "chargedHit": "Trọng Kích đòn {{n}}",
     "charged_cyclic": "Sát thương Trọng Kích xoay vòng",
     "charged_final": "Sát thương Trọng Kích kết thúc",
@@ -379,7 +378,9 @@
     "heal": "Hồi máu",
     "healing": "Hồi máu",
     "shield": "Khiên",
-    "foam": "Sát thương Bọt Biển Nhuộm Màu"
+    "foam": "Sát thương Bọt Biển Nhuộm Màu",
+    "hit": "Đòn {{n}}",
+    "hitDmg": "Sát thương đòn đánh"
   },
   "otherDmg": {
     "stellarconduct": "Sát thương Tinh-Siêu Dẫn",

@@ -1,4 +1,7 @@
 {
   "a1Cond": "Under the Precise Movement effect",
-  "c6Cond": "Under the Extreme Force effect"
+  "c6Cond": "Under the Extreme Force effect",
+  "listing": {
+    "passive2_heal": "A4 Healing"
+  }
 }

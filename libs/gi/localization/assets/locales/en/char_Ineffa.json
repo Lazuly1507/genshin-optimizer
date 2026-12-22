@@ -1,3 +1,6 @@
 {
-  "c1Cond": "After Ineffa activates her Optical Flow Shield Barrier"
+  "c1Cond": "After Ineffa activates her Optical Flow Shield Barrier",
+  "listing": {
+    "skill_electroShield": "Shield DMG Absorption"
+  }
 }

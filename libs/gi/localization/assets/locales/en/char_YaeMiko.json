@@ -4,5 +4,12 @@
   "c2Cond": "Level of Sesshou Sakura",
   "a1Dmg": "Lightning Strike DMG",
   "a1StellarDmg": "Lightning Strike Stellar-Conduct DMG",
-  "lockStellarDmg": "Additional Stellar-Conduct DMG"
+  "lockStellarDmg": "Additional Stellar-Conduct DMG",
+  "listing": {
+    "burst_tenko": "Tenko Thunderbolt DMG",
+    "skill_1": "Sesshou Sakura DMG: Level 1",
+    "skill_2": "Sesshou Sakura DMG: Level 2",
+    "skill_3": "Sesshou Sakura DMG: Level 3",
+    "skill_4": "Sesshou Sakura DMG: Level 4"
+  }
 }

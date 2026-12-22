@@ -3,5 +3,12 @@
   "field_dmg_": "净焰剑狱伤害加成",
   "initialHeal": "初始治疗量",
   "dotHeal": "后续治疗量",
-  "critHitDuringBurst": "炽鬃拳暴击后"
+  "critHitDuringBurst": "炽鬃拳暴击后",
+  "listing": {
+    "burst_drive": "焚落踢伤害",
+    "burst_fist": "炽鬃拳伤害",
+    "skill_field": "领域伤害",
+    "skill_indomitable": "净焰昂藏伤害",
+    "skill_ranging": "剑域炽焰伤害"
+  }
 }

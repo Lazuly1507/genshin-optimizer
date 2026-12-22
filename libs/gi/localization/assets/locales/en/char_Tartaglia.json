@@ -1,0 +1,10 @@
+{
+  "listing": {
+    "burst_melee": "Skill DMG: Melee",
+    "burst_ranged": "Skill DMG: Ranged",
+    "burst_riptideBlast": "Riptide Blast DMG",
+    "riptide_burst": "Riptide Burst DMG",
+    "riptide_flash": "Riptide Flash DMG",
+    "skill_stance": "Stance Change DMG"
+  }
+}

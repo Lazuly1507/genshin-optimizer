@@ -1,4 +1,9 @@
 {
   "a1Cond": "Under the Tailoring effect",
-  "a4Cond": "After a nearby party member creates a <geo>Geo Construct</geo>"
+  "a4Cond": "After a nearby party member creates a <geo>Geo Construct</geo>",
+  "listing": {
+    "bloomDmg": "Skill DMG",
+    "sweepDmg": "Upward Sweep Attack DMG",
+    "turretDmg": "Tamoto DMG"
+  }
 }

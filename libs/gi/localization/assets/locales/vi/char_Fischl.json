@@ -3,5 +3,10 @@
   "a2Name": "Sát thương của Quả Báo Sấm Sét",
   "c1Name": "Sát thương của đòn hỗ trợ",
   "c4AoeDmg": "Sát thương phạm vi thêm",
-  "c6OzDmg": "Sát thương đòn tấn công cùng"
+  "c6OzDmg": "Sát thương đòn tấn công cùng",
+  "listing": {
+    "a1_aimedChargedOz": "Tụ Lực Ngắm Bắn",
+    "skill_oz": "Sát thương tấn công Oz",
+    "skill_summon": "Sát thương triệu hồi"
+  }
 }

@@ -3,5 +3,11 @@
   "iceStorm_dmgInc": "Ice Storm DMG Inc.",
   "a1Cond": "While Itzpapa is on the field, and a nearby party member triggers <shattered>Frozen</shattered> or <vaporize>Melt</vaporize> reaction",
   "c1Cond": "Consuming Stellar Blade",
-  "c2Cond": "Character shieled by Opal Shield"
+  "c2Cond": "Character shieled by Opal Shield",
+  "listing": {
+    "frostfallStormDmg": "Frostfall Storm DMG",
+    "iceStormDmg": "Ice Storm DMG",
+    "obsidianDmg": "Obsidian Tzitzimitl DMG",
+    "skullDmg": "Spiritvessel Skull DMG"
+  }
 }

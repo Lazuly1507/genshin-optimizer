@@ -1,4 +1,8 @@
 {
   "sproutDmg": "Sát thương Lá Mới",
-  "miniAnbarDmg": "Sát thương Cuilein-Anbar Mini"
+  "miniAnbarDmg": "Sát thương Cuilein-Anbar Mini",
+  "listing": {
+    "burst_explosion": "Sát Thương Nổ",
+    "burst_leap": "Sát Thương Nhảy"
+  }
 }

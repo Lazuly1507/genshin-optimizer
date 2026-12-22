@@ -10,5 +10,11 @@
   "opHitWithClawAndThunder": "Opponent's been hit by <strong>Claw and Thunder</strong> (Press)",
   "electroSigilPerProc": "Electro Sigils Per Proc",
   "wolf_dmgInc": "<strong>The Wolf Within</strong> Addl. DMG Increase",
-  "c6LockCond": "After consuming Electro Sigils"
+  "c6LockCond": "After consuming Electro Sigils",
+  "listing": {
+    "companionDmg1": "Soul Companion DMG",
+    "companionDmg2": "Soul Companion DMG",
+    "companionDmg3": "Soul Companion DMG",
+    "companionDmg4": "Soul Companion DMG"
+  }
 }

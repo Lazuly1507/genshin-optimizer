@@ -46,5 +46,10 @@
     "sealCount": "{{count}} 枚丹火印",
     "sealedVerdictCond": "小合仪：丹火印达到上限，已获得盖印论定（仅下一次重击获得20%火元素伤害加成）",
     "c6SealsConsumedCond": "Beta 6命：当次重击消耗的丹火印数量（0–4枚；当次重击暴击率+5%/枚，至多+20%）"
+  },
+  "listing": {
+    "a4": "天赋4伤害",
+    "c4_pyroShield": "命之座4火元素护盾",
+    "c4_shield": "命之座4护盾"
   }
 }

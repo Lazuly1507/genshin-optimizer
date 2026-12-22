@@ -1,3 +1,10 @@
 {
-  "takingField": "Sau khi ra trận"
+  "takingField": "Sau khi ra trận",
+  "listing": {
+    "burst_iris_cryo": "Sát Thương Tụ Phong Nhãn",
+    "burst_iris_electro": "Sát Thương Tụ Phong Nhãn",
+    "burst_iris_hydro": "Sát Thương Tụ Phong Nhãn",
+    "burst_iris_pyro": "Sát Thương Tụ Phong Nhãn",
+    "burst_slugger": "Sát Thương Trường Phái Fudou - Đạn Chân Không"
+  }
 }

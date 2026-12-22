@@ -6,5 +6,10 @@
   "shot_critDMG_": "ST Bạo Kích Đạn Pha Lê Rosula",
   "chargesCond": "Số lượng Mảnh Đạn Pha Lê tiêu hao",
   "shotsFired": "Số lượng Đạn Pha Lê Rosula đã bắn",
-  "shotsHitCond": "Số lượng Đạn Pha Lê Rosula bắn trúng"
+  "shotsHitCond": "Số lượng Đạn Pha Lê Rosula bắn trúng",
+  "listing": {
+    "bladeDmg": "Sát Thương Lưỡi Dao Nổi Sóng",
+    "supportDmg": "Sát Thương Pháo Kích Chi Viện",
+    "totalShardDmg": "Sát Thương Cơ Bản Đạn Pha Lê Rosula"
+  }
 }

@@ -1,5 +1,12 @@
 {
   "inSoulwind": "Trong trạng thái Gió Linh Hồn",
   "numDetectorStacks": "Do Thám",
-  "incDetectorStacks": "Tăng giới hạn số tầng Do Thám"
+  "incDetectorStacks": "Tăng giới hạn số tầng Do Thám",
+  "listing": {
+    "arrowDmg": "Sát Thương Mũi Tên Băng Giá",
+    "castHeal": "Lượng Trị Liệu Thi Triển",
+    "flareDmg": "Sát Thương Pháo Hiệu Sao Băng",
+    "plumeHeal": "Lượng Trị Liệu Lông Vũ Chim Ưng",
+    "shardDmg": "Sát Thương Mảnh Sao Băng"
+  }
 }

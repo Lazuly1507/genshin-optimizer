@@ -4,5 +4,13 @@
   "a1shielded": "Nhân vật được bảo vệ bởi khiên <strong>Móng Mèo</strong>",
   "holdCryoShield": "Lượng sát thương Băng khiên hấp thụ khi nhấn giữ",
   "pressShield": "Lượng sát thương Băng khiên hấp thụ khi nhấn",
-  "pressCryoShield": "Lượng sát thương Băng khiên hấp thụ khi nhấn"
+  "pressCryoShield": "Lượng sát thương Băng khiên hấp thụ khi nhấn",
+  "listing": {
+    "burst_field": "Sát thương duy trì trong khu vực",
+    "burst_heal": "Lượng trị liệu liên tục",
+    "holdCryoShield": "Khiên hấp thu cơ bản",
+    "holdShield": "Khiên hấp thu cơ bản",
+    "pressCryoShield": "Khiên hấp thu cơ bản",
+    "pressShield": "Khiên hấp thu cơ bản"
+  }
 }

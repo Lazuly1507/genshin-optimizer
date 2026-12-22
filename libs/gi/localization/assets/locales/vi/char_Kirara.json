@@ -1,4 +1,10 @@
 {
   "extraCardamom": "Số Đậu Khấu Cỏ Mèo sinh ra thêm",
-  "c4Dmg": "Sát thương Đậu Khấu Cỏ Mèo hỗ trợ"
+  "c4Dmg": "Sát thương Đậu Khấu Cỏ Mèo hỗ trợ",
+  "listing": {
+    "burst_explosion": "Sát Thương Nổ Đậu Khấu Cỏ Mèo",
+    "skill_parcel": "Sát Thương Va Chạm Bưu Kiện Mèo Khẩn Cấp",
+    "skill_strike": "Sát Thương Vuốt Mèo Đột Kích",
+    "skill_tail": "Sát Thương Vẫy Đuôi Tung Cước"
+  }
 }

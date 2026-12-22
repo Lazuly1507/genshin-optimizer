@@ -106,7 +106,7 @@ const genericListingLabels: Record<string, string> = {
   heal: "Healing",
   healing: "Healing",
   shield: "Shield",
-  hit: "Hit DMG",
+  hitDmg: "Hit DMG",
   foam: "Sea-Dyed Foam DMG",
 };
 
@@ -133,6 +133,7 @@ export function formulaListingLabel(name: string): string | undefined {
   const stellar = stellarListingLabels[name];
   if (stellar) return stellar;
 
+  if (name === "hit") return genericListingLabels.hitDmg;
   const generic = genericListingLabels[name];
   if (generic) return generic;
 
@@ -213,6 +214,7 @@ export function listingLabelI18n(
     genericListingLabels[name]
   )
     return { key: name };
+  if (name === "hit") return { key: "hitDmg" };
   const skillDmg = /^skill_dmg(\d+)$/.exec(name);
   if (skillDmg) return { key: "skillDmg", values: { n: Number(skillDmg[1]) } };
   const skillHold = /^skill_hold(\d+)$/.exec(name);

@@ -12,5 +12,10 @@
   },
   "c2": {
     "thunderHit": "<strong>威光落雷</strong>命中敌人"
+  },
+  "listing": {
+    "burst_thirdThunder": "威光落雷伤害",
+    "burst_thunder": "威光落雷伤害",
+    "lockedPassive_lightning": "隐藏天赋雷电伤害"
   }
 }

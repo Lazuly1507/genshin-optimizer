@@ -1,5 +1,23 @@
 {
   "sturm_mult_": "Sturm und Drang DMG Mult.",
   "sturm_dmg_": "Sturm und Drang DMG Bonus",
-  "c6Text": "Passive Talent <strong>Wind's Vanguard</strong> is enhanced"
+  "c6Text": "Passive Talent <strong>Wind's Vanguard</strong> is enhanced",
+  "listing": {
+    "c1_azure1": "Azure Devour DMG",
+    "c1_azure2": "Azure Devour DMG",
+    "c1_fourWind1": "Four Winds' Ascension DMG",
+    "c1_fourWind2": "Four Winds' Ascension DMG",
+    "skill_azure1": "Azure Devour DMG",
+    "skill_ca1": "Sturm und Drang Charged Attack DMG",
+    "skill_fourWind1": "Four Winds' Ascension DMG",
+    "skill_na1": "Sturm und Drang 1-Hit DMG",
+    "skill_na21": "Sturm und Drang 2-Hit DMG",
+    "skill_na22": "Sturm und Drang 2-Hit DMG",
+    "skill_na31": "Sturm und Drang 3-Hit DMG",
+    "skill_na32": "Sturm und Drang 3-Hit DMG",
+    "skill_na41": "Sturm und Drang 4-Hit DMG",
+    "skill_na42": "Sturm und Drang 4-Hit DMG",
+    "skill_na51": "Sturm und Drang 5-Hit DMG",
+    "skill_na52": "Sturm und Drang 5-Hit DMG"
+  }
 }

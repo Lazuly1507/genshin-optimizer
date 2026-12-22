@@ -2,5 +2,9 @@
   "skillTierCond": "Cấp của Bong Bóng Chữa Trị",
   "bubbleHeal_": "Tăng trị liệu Bong Bóng Chữa Trị",
   "convaCond": "Đã tiêu hao tầng Tịnh Dưỡng",
-  "a4Cond": "Tổng Khế Ước Sinh Mệnh của đội"
+  "a4Cond": "Tổng Khế Ước Sinh Mệnh của đội",
+  "listing": {
+    "c2_hydroShield": "Khiên Thủy Cung Mệnh 2",
+    "c2_shield": "Khiên Cung Mệnh 2"
+  }
 }

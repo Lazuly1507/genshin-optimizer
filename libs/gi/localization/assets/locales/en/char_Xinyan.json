@@ -21,5 +21,16 @@
   },
   "c6": {
     "duringCharge": "While performing a Charged Attack"
+  },
+  "listing": {
+    "dotPyroDmg": "Pyro DoT",
+    "lvl3Dmg": "DoT",
+    "normShield1": "Shield Level 1 DMG Absorption",
+    "normShield2": "Shield Level 2 DMG Absorption",
+    "normShield3": "Shield Level 3 DMG Absorption",
+    "pressPhysDmg": "Skill DMG",
+    "pyroShield1": "Shield Level 1 DMG Absorption",
+    "pyroShield2": "Shield Level 2 DMG Absorption",
+    "pyroShield3": "Shield Level 3 DMG Absorption"
   }
 }

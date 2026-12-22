@@ -1,3 +1,8 @@
 {
-  "a1C": "Gây ra phản ứng nguyên tố khi hiệu quả <strong>Tiên Pháp - Hàn Bệnh Quỷ Sai</strong> đang có hiệu lực"
+  "a1C": "Gây ra phản ứng nguyên tố khi hiệu quả <strong>Tiên Pháp - Hàn Bệnh Quỷ Sai</strong> đang có hiệu lực",
+  "listing": {
+    "burst_stellar": "Sát thương Tinh-Siêu Dẫn",
+    "skill_frostCoord": "Sát thương Hàn Bệnh Quỷ Sai tấn công phối hợp",
+    "skill_tick": "Sát thương Hàn Bệnh Quỷ Sai"
+  }
 }
