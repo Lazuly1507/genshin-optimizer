@@ -118,6 +118,7 @@ function OptimizeWrapper() {
   // A worker/solver failure must surface, not freeze progress at 0: the
   // last Generate error (message + stack) shown under the progress bar.
   const [solverError, setSolverError] = useState<string | null>(null)
+  const [noBuildsDiag, setNoBuildsDiag] = useState<string | null>(null)
 
   const cancelToken = useRef(() => {})
   useEffect(() => () => cancelToken.current(), [])
@@ -172,6 +173,7 @@ function OptimizeWrapper() {
     const cancelled = new Promise<void>((r) => (cancelToken.current = r))
     setProgress(undefined)
     setSolverError(null)
+    setNoBuildsDiag(null)
     setOptimizing(true)
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => setTimeout(resolve, 0))
@@ -203,6 +205,23 @@ function OptimizeWrapper() {
         setOptimizing(false)
       }
     }
+    if (!results.length)
+      setNoBuildsDiag(
+        JSON.stringify(
+          {
+            character: characterKey,
+            optConfig,
+            weapons: filteredWeapons.length,
+            artsBySlot: objKeyMap(
+              allArtifactSlotKeys,
+              (slot) => artsBySlot[slot].length
+            ),
+            frames: optFrames,
+          },
+          null,
+          1
+        )
+      )
     database.pandoOptConfigs.newOrSetGeneratedBuildList(optConfigId, {
       builds: results.map(({ ids, value }) => ({
         weaponId: ids[0],
@@ -225,6 +244,11 @@ function OptimizeWrapper() {
     optConfigId,
     scrollToSection,
     setProgress,
+    characterKey,
+    optConfig,
+    filteredWeapons,
+    artsBySlot,
+    optFrames,
   ])
 
   const onCancel = useCallback(() => {
@@ -293,6 +317,25 @@ function OptimizeWrapper() {
             }}
           >
             {solverError}
+          </Box>
+        </Alert>
+      )}
+      {noBuildsDiag && (
+        <Alert severity="warning" data-testid="noBuildsDiag">
+          {t('noBuildsDiag')}
+          <Box
+            component="pre"
+            sx={{
+              m: 0,
+              mt: 0.5,
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              fontSize: '0.75rem',
+              maxHeight: 240,
+              overflow: 'auto',
+            }}
+          >
+            {noBuildsDiag}
           </Box>
         </Alert>
       )}

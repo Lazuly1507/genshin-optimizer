@@ -275,5 +275,6 @@
   "noMove": "Mọi đòn",
   "statFilterHeal": "Tăng Trị Liệu",
   "statFilterShield": "Hiệu Quả Khiên",
-  "statFilterAtkSpd": "Tốc Độ Đánh"
+  "statFilterAtkSpd": "Tốc Độ Đánh",
+  "noBuildsDiag": "Không có build nào thỏa điều kiện. Gửi đoạn trạng thái dưới đây để chẩn đoán:"
 }

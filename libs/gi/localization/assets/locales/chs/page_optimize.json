@@ -275,5 +275,6 @@
   "noMove": "任意攻击",
   "statFilterHeal": "治疗加成",
   "statFilterShield": "护盾强效",
-  "statFilterAtkSpd": "攻击速度"
+  "statFilterAtkSpd": "攻击速度",
+  "noBuildsDiag": "没有配装满足约束条件。请发送下方状态快照以便诊断："
 }

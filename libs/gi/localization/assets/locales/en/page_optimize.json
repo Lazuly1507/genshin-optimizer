@@ -275,5 +275,6 @@
   "noMove": "Any move",
   "statFilterHeal": "Healing Bonus",
   "statFilterShield": "Shield Strength",
-  "statFilterAtkSpd": "ATK SPD"
+  "statFilterAtkSpd": "ATK SPD",
+  "noBuildsDiag": "No build satisfied the constraints. Send the state snapshot below for diagnosis:"
 }
