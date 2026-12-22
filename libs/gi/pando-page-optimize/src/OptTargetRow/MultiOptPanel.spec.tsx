@@ -343,6 +343,9 @@ describe('Multi-Opt panel UI', () => {
     expect(deltaString(900, 1000)).toBe('-100 (-10%)')
     expect(deltaString(5, 0)).toBe('+5')
     expect(deltaString(5, undefined)).toBe('')
+    // Float noise from comparing a build against itself reads as zero
+    expect(deltaString(1000 - 4.5e-13, 1000)).toBe('+0 (+0.0%)')
+    expect(deltaString(649402 - 4.5e-13, 649402)).toBe('+0 (+0.0%)')
   })
 
   test('every Multi-Opt key exists in vi/en/chs with no raw key as text', () => {

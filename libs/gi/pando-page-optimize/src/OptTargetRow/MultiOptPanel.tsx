@@ -63,6 +63,10 @@ import { OptTargetFieldMenuItem } from './OptTargetFieldMenuItem'
 export function deltaString(value: number, base: number | undefined): string {
   if (base === undefined) return ''
   const delta = value - base
+  // Same build computed through two paths differs by float noise
+  // (~1e-13); that must read as exactly zero, not `-4.5e-13 (-0.0%)`.
+  if (Math.abs(delta) <= Math.max(1e-9, Math.abs(base) * 1e-12))
+    return base !== 0 ? '+0 (+0.0%)' : '+0'
   const sign = delta >= 0 ? '+' : '-'
   const pct =
     base !== 0 ? ` (${sign}${valueString(Math.abs(delta / base), '%', 1)})` : ''
