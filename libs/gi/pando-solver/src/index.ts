@@ -35,6 +35,7 @@ import {
   read,
   sum,
 } from '@genshin-optimizer/pando/engine'
+import { dropHopelessGroups } from './boundDrop'
 import type { SetFilterConfig } from './filters'
 import {
   isUnrestrictedSetFilter,
@@ -323,6 +324,9 @@ export function createOptimizeConfig(
     cfg.filter = rainbowFilter(args)
     if (!cfg.filter?.length) return null
   }
+  // Thousands of exact boxes (2+2+1) would each cost the worker a
+  // bound pass + prune fixpoint; drop the provably hopeless ones.
+  cfg.filter = dropHopelessGroups(cfg)
   return cfg
 }
 
