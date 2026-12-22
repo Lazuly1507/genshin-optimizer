@@ -2,7 +2,6 @@ import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed, ModalWrapper, SqBadge } from '@genshin-optimizer/common/ui'
 import { stableArr, toggleArr } from '@genshin-optimizer/common/util'
 import { useDataManagerValues } from '@genshin-optimizer/common/database-ui'
-import { WeaponCardPico } from '@genshin-optimizer/gi/ui'
 import type { WeaponKey } from '@genshin-optimizer/gi/consts'
 import { allWeaponKeys } from '@genshin-optimizer/gi/consts'
 import type {
@@ -33,10 +32,11 @@ import {
   IconButton,
   Skeleton,
   Stack,
+  Tooltip,
   Typography,
 } from '@mui/material'
 import { Box } from '@mui/system'
-import { Suspense, useContext, useMemo } from 'react'
+import { Suspense, useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MemberConditionalProvider } from '../MemberConditionals'
 import { WeaponLevelFilter } from './WeaponLevelFilter'
@@ -152,8 +152,7 @@ function WeaponFilterModal({
               >
                 {t('useEquippedWeapon')}
               </Button>
-              <WeaponExclusionSelector disabled={disabled} />
-              <WeaponCondSelector weapons={weapons} />
+              <WeaponCondSelector weapons={weapons} disabled={disabled} />
             </Stack>
           </Suspense>
         </CardContent>
@@ -162,12 +161,73 @@ function WeaponFilterModal({
   )
 }
 
-function WeaponCondSelector({ weapons }: { weapons: ICachedWeapon[] }) {
+/** Owned weapons of one WeaponKey, stable-sorted: equipped by the
+ * optimized character first, then level, ascension, refinement, id. */
+export function sortOwnedWeapons(
+  owned: ICachedWeapon[],
+  equippedWeaponId?: string
+): ICachedWeapon[] {
+  return [...owned].sort(
+    (a, b) =>
+      Number(b.id === equippedWeaponId) - Number(a.id === equippedWeaponId) ||
+      b.level - a.level ||
+      b.ascension - a.ascension ||
+      b.refinement - a.refinement ||
+      a.id.localeCompare(b.id)
+  )
+}
+
+/** Group toggle: all excluded -> include all of this key; otherwise
+ * exclude every missing id of this key. Other keys untouched. */
+export function toggleWeaponGroupExclusion(
+  excluded: string[],
+  owned: ICachedWeapon[]
+): string[] {
+  const ids = owned.map((w) => w.id)
+  return ids.every((id) => excluded.includes(id))
+    ? excluded.filter((id) => !ids.includes(id))
+    : [...excluded, ...ids.filter((id) => !excluded.includes(id))]
+}
+
+export function WeaponExclusionHeader({
+  count,
+  disabled,
+  onClear,
+}: {
+  count: number
+  disabled?: boolean
+  onClear: () => void
+}) {
   const { t } = useTranslation('page_optimize')
+  return (
+    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+      <Typography variant="body2">
+        {t('excludeWeapons', { count })}
+      </Typography>
+      <Button
+        size="small"
+        disabled={disabled || count === 0}
+        onClick={onClear}
+      >
+        {t('excludeWeaponsClear')}
+      </Button>
+    </Box>
+  )
+}
+
+function WeaponCondSelector({
+  weapons,
+  disabled,
+}: {
+  weapons: ICachedWeapon[]
+  disabled?: boolean
+}) {
+  const { t } = useTranslation('page_optimize')
+  const database = useDatabase()
+  const { optConfigId, optConfig } = useContext(PandoOptConfigContext)
   const { character } = useContext(CharacterContext)
+  const allWeapons = useDataManagerValues(database.weapons)
   const pandoTeam = usePandoTeam(character.key)
-  // Main-character config only (M1a): teammate equipment ticks live on the
-  // teammate cards and must not appear here or in the mock calc.
   const conditionals = (
     pandoTeam?.conditionals ?? stableArr<PandoTeamConditional>()
   ).filter(({ src }) => src === '0')
@@ -179,10 +239,43 @@ function WeaponCondSelector({ weapons }: { weapons: ICachedWeapon[] }) {
       ),
     [charWeaponType]
   )
+  const ownedByKey = useMemo(() => {
+    const map = new Map<WeaponKey, ICachedWeapon[]>()
+    for (const w of allWeapons) {
+      if (getWeaponStat(w.key).weaponType !== charWeaponType) continue
+      const list = map.get(w.key) ?? []
+      list.push(w)
+      map.set(w.key, list)
+    }
+    for (const [key, list] of map)
+      map.set(key, sortOwnedWeapons(list, character.equippedWeapon))
+    return map
+  }, [allWeapons, charWeaponType, character.equippedWeapon])
+  const excluded = optConfig.weaponExclusion
+  const setExclusion = (weaponExclusion: string[]) =>
+    database.pandoOptConfigs.set(optConfigId, { weaponExclusion })
   return (
     <Box>
-      <Typography variant="h6">{t('weaponCondConfig')}</Typography>
+      <Box
+        sx={{
+          display: 'flex',
+          gap: 1,
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Typography variant="h6">{t('weaponCondConfig')}</Typography>
+        <WeaponExclusionHeader
+          count={excluded.length}
+          disabled={disabled}
+          onClear={() => setExclusion([])}
+        />
+      </Box>
       <Typography>{t('weaponCondMockHint')}</Typography>
+      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        {t('excludeWeaponsDesc')}
+      </Typography>
       <CharCalcMockCountProvider
         character={character}
         conditionals={conditionals}
@@ -195,6 +288,10 @@ function WeaponCondSelector({ weapons }: { weapons: ICachedWeapon[] }) {
                 <WeaponCondCard
                   weaponKey={d}
                   count={weapons.filter((w) => w.key === d).length}
+                  owned={ownedByKey.get(d) ?? []}
+                  excluded={excluded}
+                  disabled={disabled}
+                  onExclusionChange={setExclusion}
                 />
               </Grid>
             ))}
@@ -216,78 +313,148 @@ function getMockWeapon(key: WeaponKey) {
   }
 }
 
-function WeaponCondCard({
-  weaponKey,
-  count,
+const weaponLabel = (w: ICachedWeapon) =>
+  `${w.level}/${[20, 40, 50, 60, 70, 80, 90][w.ascension] ?? 90} R${w.refinement}`
+
+/** Per-copy exclusion controls inside one WeaponCondCard. Excluded ids
+ * are dropped from solver candidates while optWeapon is on. */
+export function WeaponExclusionControls({
+  owned,
+  excluded,
+  disabled,
+  onExclusionChange,
 }: {
-  weaponKey: WeaponKey
-  count: number
+  owned: ICachedWeapon[]
+  excluded: string[]
+  disabled?: boolean
+  onExclusionChange: (next: string[]) => void
 }) {
-  const weapon = useMemo(() => getMockWeapon(weaponKey), [weaponKey])
+  const { t } = useTranslation('page_optimize')
+  const [expanded, setExpanded] = useState(false)
+  if (!owned.length) return null
+  const excludedCount = owned.filter((w) => excluded.includes(w.id)).length
+  if (owned.length === 1) {
+    const w = owned[0]!
+    const isExcluded = excluded.includes(w.id)
+    return (
+      <Button
+        size="small"
+        fullWidth
+        disabled={disabled}
+        aria-pressed={isExcluded}
+        variant={isExcluded ? 'contained' : 'outlined'}
+        color={isExcluded ? 'error' : 'inherit'}
+        onClick={() => onExclusionChange(toggleArr(excluded, w.id))}
+        sx={{ textTransform: 'none' }}
+      >
+        {weaponLabel(w)} ·{' '}
+        {isExcluded ? t('excludeWeaponExcluded') : t('excludeWeapon')}
+      </Button>
+    )
+  }
+  const visible = expanded ? owned : owned.slice(0, 4)
   return (
-    <WeaponSheetDisplay
-      weapon={weapon}
-      headerAction={
-        <SqBadge color={count ? 'primary' : 'secondary'}>{count}</SqBadge>
-      }
-      fade={!count}
-    />
+    <Stack spacing={0.5}>
+      <Button
+        size="small"
+        fullWidth
+        disabled={disabled}
+        aria-pressed={excludedCount === owned.length}
+        variant={excludedCount ? 'contained' : 'outlined'}
+        color={excludedCount ? 'error' : 'inherit'}
+        onClick={() =>
+          onExclusionChange(toggleWeaponGroupExclusion(excluded, owned))
+        }
+        sx={{ textTransform: 'none' }}
+      >
+        {t('excludeWeaponGroup')} {excludedCount}/{owned.length}
+      </Button>
+      <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
+        {visible.map((w) => {
+          const isExcluded = excluded.includes(w.id)
+          const chip = (
+            <Button
+              size="small"
+              disabled={disabled}
+              aria-pressed={isExcluded}
+              variant={isExcluded ? 'contained' : 'outlined'}
+              color={isExcluded ? 'error' : 'inherit'}
+              onClick={() => onExclusionChange(toggleArr(excluded, w.id))}
+              sx={{ textTransform: 'none', minWidth: 0, px: 1 }}
+            >
+              {weaponLabel(w)}
+            </Button>
+          )
+          return w.location ? (
+            <Tooltip key={w.id} title={w.location}>
+              <span>{chip}</span>
+            </Tooltip>
+          ) : (
+            <Box key={w.id}>{chip}</Box>
+          )
+        })}
+        {owned.length > 4 && (
+          <Button
+            size="small"
+            disabled={disabled}
+            onClick={() => setExpanded(!expanded)}
+            sx={{ textTransform: 'none', minWidth: 0, px: 1 }}
+          >
+            {expanded
+              ? t('excludeWeaponShowLess')
+              : t('excludeWeaponShowMore', { count: owned.length - 4 })}
+          </Button>
+        )}
+      </Box>
+    </Stack>
   )
 }
 
-
-/** Per-weapon exclusion (like artExclusion): owned weapons of this
- * character's type, tap to exclude/include. Excluded ids are dropped
- * from solver candidates while optWeapon is on; excluding the equipped
- * weapon is fine (Generate just picks another), excluding all leaves
- * 0 candidates and Generate disables. */
-function WeaponExclusionSelector({ disabled }: { disabled?: boolean }) {
-  const { t } = useTranslation('page_optimize')
-  const database = useDatabase()
-  const { optConfigId, optConfig } = useContext(PandoOptConfigContext)
-  const { character } = useContext(CharacterContext)
-  const allWeapons = useDataManagerValues(database.weapons)
-  const charWeaponType = getCharStat(character.key).weaponType
-  const owned = useMemo(
-    () =>
-      allWeapons.filter(
-        (w) => getWeaponStat(w.key).weaponType === charWeaponType
-      ),
-    [allWeapons, charWeaponType]
-  )
-  const excluded = optConfig.weaponExclusion
+function WeaponCondCard({
+  weaponKey,
+  count,
+  owned,
+  excluded,
+  disabled,
+  onExclusionChange,
+}: {
+  weaponKey: WeaponKey
+  count: number
+  owned: ICachedWeapon[]
+  excluded: string[]
+  disabled?: boolean
+  onExclusionChange: (next: string[]) => void
+}) {
+  const weapon = useMemo(() => getMockWeapon(weaponKey), [weaponKey])
+  const allExcluded =
+    owned.length > 0 && owned.every((w) => excluded.includes(w.id))
   return (
-    <Box>
-      <Typography variant="h6">
-        {t('excludeWeapons', { count: excluded.length })}
-      </Typography>
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        {t('excludeWeaponsDesc')}
-      </Typography>
-      <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
-        {owned.map((w) => {
-          const isExcluded = excluded.includes(w.id)
-          return (
-            <Grid key={w.id} size={1}>
-              <Button
-                fullWidth
-                disabled={disabled}
-                aria-pressed={isExcluded}
-                variant={isExcluded ? 'contained' : 'outlined'}
-                color={isExcluded ? 'error' : 'inherit'}
-                onClick={() =>
-                  database.pandoOptConfigs.set(optConfigId, {
-                    weaponExclusion: toggleArr(excluded, w.id),
-                  })
-                }
-                sx={{ opacity: isExcluded ? 0.65 : 1, textTransform: 'none' }}
-              >
-                <WeaponCardPico weaponId={w.id} />
-              </Button>
-            </Grid>
-          )
-        })}
-      </Grid>
+    <Box
+      sx={{
+        height: '100%',
+        opacity: allExcluded ? 0.65 : 1,
+        border: allExcluded ? '1px solid' : '1px solid transparent',
+        borderColor: allExcluded ? 'error.main' : 'transparent',
+        borderRadius: 1,
+      }}
+    >
+      {!!owned.length && (
+        <Box sx={{ p: 1, pb: 0 }}>
+          <WeaponExclusionControls
+            owned={owned}
+            excluded={excluded}
+            disabled={disabled}
+            onExclusionChange={onExclusionChange}
+          />
+        </Box>
+      )}
+      <WeaponSheetDisplay
+        weapon={weapon}
+        headerAction={
+          <SqBadge color={count ? 'primary' : 'secondary'}>{count}</SqBadge>
+        }
+        fade={!count}
+      />
     </Box>
   )
 }
