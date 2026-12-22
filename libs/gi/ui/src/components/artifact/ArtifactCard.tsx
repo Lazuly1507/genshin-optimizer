@@ -262,10 +262,13 @@ export function ArtifactCardObj({
                 pt: 2,
                 px: 2,
                 position: 'relative',
-                zIndex: 1,
-                // Keep main-stat label/value clear of the absolute
-                // piece image on narrow cards (HP 4780 under the art).
-                maxWidth: '62%',
+                zIndex: 2,
+                // Wide enough that long piece names don't squeeze into a
+                // 4-line column; the scrim below keeps text readable over
+                // bright piece art.
+                maxWidth: '80%',
+                textShadow:
+                  '0 1px 3px rgba(0,0,0,0.85), 0 0 6px rgba(0,0,0,0.55)',
                 boxSizing: 'border-box',
               }}
             >
@@ -340,6 +343,18 @@ export function ArtifactCardObj({
               <StarsDisplay stars={rarity} colored />
               {/* {process.env.NODE_ENV === "development" && <Typography color="common.black">{id || `""`} </Typography>} */}
             </Box>
+            {/* Dark scrim over the piece art so header text stays readable
+                on bright pieces (white goblet, golden feather). */}
+            <Box
+              sx={{
+                position: 'absolute',
+                inset: 0,
+                zIndex: 1,
+                pointerEvents: 'none',
+                background:
+                  'linear-gradient(90deg, rgba(10,12,20,0.72) 0%, rgba(10,12,20,0.55) 45%, rgba(10,12,20,0.18) 75%, rgba(10,12,20,0) 100%)',
+              }}
+            />
             <Box
               sx={{ height: '100%', position: 'absolute', right: 0, top: 0 }}
             >
@@ -445,13 +460,16 @@ export function ArtifactCardObj({
               sx={{
                 color: 'success.main',
                 display: 'flex',
-                gap: 1,
+                flexWrap: 'wrap',
+                gap: 0.5,
                 alignItems: 'center',
                 mt: 1,
               }}
             >
-              {(setKey && <ArtifactSetName setKey={setKey} />) ||
-                'Artifact Set'}{' '}
+              <Box component="span" sx={{ flex: '1 1 auto', minWidth: 0 }}>
+                {(setKey && <ArtifactSetName setKey={setKey} />) ||
+                  'Artifact Set'}
+              </Box>
               {setKey && (
                 <InfoTooltipInline
                   title={<ArtifactSetTooltipContent setKey={setKey} />}
@@ -460,6 +478,8 @@ export function ArtifactCardObj({
               <SqBadge
                 sx={{
                   ml: 'auto',
+                  flexShrink: 0,
+                  whiteSpace: 'nowrap',
                   cursor: builds.length ? 'pointer' : 'default',
                 }}
                 color={builds.length ? 'success' : 'secondary'}
