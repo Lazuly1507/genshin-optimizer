@@ -562,3 +562,138 @@ describe('rainbow off optimizer results', () => {
     ).toEqual(['flowerTie0', 'flowerTie1', 'flowerTie2'])
   })
 })
+
+describe('M4b set filter in the optimizer', () => {
+  test('2+2+1 wins, 3+2 second, both above every 4+1, top 5 exact', () => {
+    const artsBySlot = emptyArts()
+    const add = (
+      slot: ArtifactSlotKey,
+      set: ArtifactSetKey,
+      id: string,
+      boost = 0
+    ) =>
+      artsBySlot[slot].push(
+        piece(slot, allArtifactSlotKeys.indexOf(slot), 1, set, id, boost)
+      )
+    // Strong A pair, strong B pair, strongest C circlet, slightly
+    // weaker A circlet; every 4pc needs at least two weak pieces.
+    add('flower', SET_A, 'flowerA', 60)
+    add('flower', SET_B, 'flowerB')
+    add('flower', SET_C, 'flowerC')
+    add('plume', SET_A, 'plumeA', 60)
+    add('plume', SET_B, 'plumeB')
+    add('plume', SET_C, 'plumeC')
+    add('sands', SET_B, 'sandsB', 60)
+    add('sands', SET_A, 'sandsA')
+    add('sands', SET_C, 'sandsC')
+    add('goblet', SET_B, 'gobletB', 60)
+    add('goblet', SET_A, 'gobletA')
+    add('goblet', SET_C, 'gobletC')
+    add('circlet', SET_C, 'circletC', 80)
+    add('circlet', SET_A, 'circletA', 55)
+    add('circlet', SET_B, 'circletB')
+
+    const setOf = new Map(
+      Object.values(artsBySlot).flatMap((arts) =>
+        arts.map((a) => [a.id, a.setKey] as const)
+      )
+    )
+    const shapeOf = (ids: string[]) => {
+      const counts = new Map<string, number>()
+      for (const id of ids.slice(1))
+        counts.set(setOf.get(id)!, (counts.get(setOf.get(id)!) ?? 0) + 1)
+      return [...counts.values()].sort((a, b) => b - a).join('+')
+    }
+    // The nodes are deliberately weak (the groups are exact), so the
+    // brute-force oracle applies the standard shapes itself.
+    const cfg = optimizeCfg({ artsBySlot, setFilter: {} })
+    const brute = bruteForce(cfg).filter((b) =>
+      ['5', '4+1', '3+2', '2+2+1'].includes(shapeOf(b.ids))
+    )
+    expect(shapeOf(brute[0]!.ids)).toBe('2+2+1')
+    expect(shapeOf(brute[1]!.ids)).toBe('3+2')
+    const best4 = brute.find((b) => ['5', '4+1'].includes(shapeOf(b.ids)))!
+    expect(brute[1]!.value).toBeGreaterThan(best4.value)
+
+    const builds = runSolver(cfg, 3)
+    expectTopN(builds, brute, 5)
+    expect(builds).toHaveLength(5)
+    expect(shapeOf(builds[0]!.ids)).toBe('2+2+1')
+    expect(shapeOf(builds[1]!.ids)).toBe('3+2')
+
+    // Only 2+2+1 and a required set go through the same pipeline
+    for (const [setFilter, shapes] of [
+      [{ allow4pc: false }, ['3+2', '2+2+1']],
+      [{ requiredSet: SET_A }, ['5', '4+1']],
+      [
+        { exclusion: { [SET_A]: [2] as (2 | 4)[] } },
+        ['5', '4+1', '3+2', '2+2+1'],
+      ],
+    ] as const) {
+      const c = optimizeCfg({ artsBySlot, setFilter })
+      const expected = bruteForce(c).filter((b) => {
+        if (!shapes.includes(shapeOf(b.ids) as never)) return false
+        const a = b.ids.slice(1).filter((id) => setOf.get(id) === SET_A).length
+        return 'requiredSet' in setFilter
+          ? a >= 4
+          : 'exclusion' in setFilter
+            ? [0, 1, 4, 5].includes(a)
+            : true
+      })
+      expect(expected.length).toBeGreaterThan(5)
+      expectTopN(runSolver(c, 3), expected, 5)
+    }
+  })
+})
+
+describe('M4b set identity node', () => {
+  test('global prune cannot drop an objective-irrelevant 4pc set', () => {
+    // Maiden Beloved does nothing for Xiao's skill, and five stronger
+    // pieces in every slot dominate its pieces stat for stat -- but
+    // those sets never repeat across slots, so Maiden 4+1 builds are
+    // the only 4pc builds there are.
+    const maiden = 'MaidenBeloved' as ArtifactSetKey
+    const others = [
+      'GladiatorsFinale',
+      'WanderersTroupe',
+      'NoblesseOblige',
+      'CrimsonWitchOfFlames',
+      'ViridescentVenerer',
+      'ThunderingFury',
+      'ArchaicPetra',
+      'RetracingBolide',
+      'BloodstainedChivalry',
+      'HeartOfDepth',
+      'TenacityOfTheMillelith',
+      'PaleFlame',
+      'ShimenawasReminiscence',
+      'EmblemOfSeveredFate',
+      'HuskOfOpulentDreams',
+      'OceanHuedClam',
+      'VermillionHereafter',
+      'EchoesOfAnOffering',
+      'DeepwoodMemories',
+      'GildedDreams',
+      'DesertPavilionChronicle',
+      'FlowerOfParadiseLost',
+      'NymphsDream',
+      'VourukashasGlow',
+      'MarechausseeHunter',
+    ] as ArtifactSetKey[]
+    const artsBySlot = emptyArts()
+    allArtifactSlotKeys.forEach((slot, s) => {
+      artsBySlot[slot].push(piece(slot, s, 1, maiden, `${slot}Maiden`))
+      for (let j = 0; j < 5; j++)
+        artsBySlot[slot].push(
+          piece(slot, s, 1, others[s * 5 + j]!, `${slot}Strong${j}`, 60 + j)
+        )
+    })
+    const cfg = optimizeCfg({ artsBySlot, setFilter: { allow2pc2pc: false } })
+    const builds = runSolver(cfg, 2)
+    expect(builds).toHaveLength(5)
+    for (const build of builds)
+      expect(
+        build.ids.filter((id) => id.endsWith('Maiden')).length
+      ).toBeGreaterThanOrEqual(4)
+  })
+})

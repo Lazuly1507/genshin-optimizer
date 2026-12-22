@@ -27,6 +27,7 @@ import type { Calculator, Tag } from '@genshin-optimizer/gi/formula'
 import { Read, TEAM_PRESET, tagToStat } from '@genshin-optimizer/gi/formula'
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
 import {
+  cmpGE,
   constant,
   detach,
   max,
@@ -34,9 +35,17 @@ import {
   read,
   sum,
 } from '@genshin-optimizer/pando/engine'
-import { rainbowFilter } from './filters'
+import type { SetFilterConfig } from './filters'
+import {
+  isUnrestrictedSetFilter,
+  rainbowFilter,
+  setFilterGroups,
+  setFilterNodeMinima,
+} from './filters'
 
 const EPSILON = 1e-7
+/** Candidate key holding a piece's set index (see the identity node). */
+const setIdentityKey = '__setIdentity'
 const artSetKeys = new Set<string>(allArtifactSetKeys)
 const weaponKeys = new Set<string>(allWeaponKeys)
 
@@ -78,7 +87,13 @@ export type CreateSolverConfigArgs = {
   statFilters: Array<Omit<PandoStatFilter, 'disabled'>>
   setFilter2: ArtifactSetKey[]
   setFilter4: ArtifactSetKey[]
-  allowRainbow: boolean
+  allowRainbow?: boolean
+  /**
+   * M4b set filter (4+1 / 2+2+1 / rainbow modes, `artSetExclusion`,
+   * required set). When present it replaces `setFilter2`/`setFilter4`/
+   * `allowRainbow` entirely; when absent the legacy path is unchanged.
+   */
+  setFilter?: SetFilterConfig
   weapons: ICachedWeapon[]
   artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
   numWorkers: number
@@ -110,9 +125,11 @@ function buildDetachedSolverBase({
   setFilter2,
   setFilter4,
   allowRainbow,
+  setFilter,
+  artsBySlot,
 }: Omit<
   CreateSolverConfigArgs,
-  'weapons' | 'artsBySlot' | 'numWorkers' | 'numOfBuilds' | 'setProgress'
+  'weapons' | 'numWorkers' | 'numOfBuilds' | 'setProgress'
 >): DetachedSolverBase {
   const undetachedNodes = [
     sum(
@@ -171,14 +188,64 @@ function buildDetachedSolverBase({
   const fourPcSets = setFilter4.length ? setFilter4 : [...allArtifactSetKeys]
   const needFourPc = !!setFilter4.length || !allowRainbow
 
-  nodes.push(
-    setFilter2.length
-      ? max(...setFilter2.map((q) => read({ q }, 'sum')))
-      : constant(Number.POSITIVE_INFINITY),
-    needFourPc
-      ? max(...fourPcSets.map((q) => read({ q }, 'sum')))
-      : constant(Number.POSITIVE_INFINITY)
+  // M4b: the filter groups enforce the set filter exactly, so no
+  // set-count constraint is needed -- but the global prune must not
+  // dominance-drop pieces of a set the objective ignores and a
+  // 4pc/2+2 box needs. One incomparable set-identity read does that:
+  // `pruneBottom` only compares candidates whose incomparable keys
+  // match, i.e. pieces of the same set. The node is identically 1
+  // (`x >= k` plus `x < k`); `k` sits inside the inventory's identity
+  // range so interval pruning cannot fold it away, and when that
+  // range is a point every slot holds one set and there is nothing
+  // to protect. Reading every set count instead measured ~3x slower
+  // per filter group (dense candidate keys). Unrestricted keeps the
+  // legacy rainbow fast path: no set nodes, no filter.
+  const setIds = allArtifactSlotKeys.map((slot) =>
+    artsBySlot[slot].map((art) => allArtifactSetKeys.indexOf(art.setKey) + 1)
   )
+  const idLo = setIds.reduce(
+    (n, list) => n + (list.length ? Math.min(...list) : 0),
+    0
+  )
+  const idHi = setIds.reduce((n, list) => n + Math.max(...list, 0), 0)
+  const identity = read({ q: setIdentityKey }, 'sum')
+  const identityNode =
+    idHi > idLo
+      ? sum(
+          cmpGE(identity, (idLo + idHi) / 2, 1),
+          cmpGE(identity, (idLo + idHi) / 2, 0, 1)
+        )
+      : constant(1)
+  const [setNodes, setMinima] =
+    setFilter && !isUnrestrictedSetFilter(setFilter)
+      ? [
+          [constant(Number.POSITIVE_INFINITY), identityNode],
+          // No shapes at all: an impossible minimum, not a silent pass
+          (setFilterNodeMinima(setFilter)[1] > 5 ? [2, 2] : [2, 1]) as [
+            number,
+            number,
+          ],
+        ]
+      : setFilter
+        ? [
+            [
+              constant(Number.POSITIVE_INFINITY),
+              constant(Number.POSITIVE_INFINITY),
+            ],
+            [2, 4] as [number, number],
+          ]
+        : [
+            [
+              setFilter2.length
+                ? max(...setFilter2.map((q) => read({ q }, 'sum')))
+                : constant(Number.POSITIVE_INFINITY),
+              needFourPc
+                ? max(...fourPcSets.map((q) => read({ q }, 'sum')))
+                : constant(Number.POSITIVE_INFINITY),
+            ],
+            [2, 4] as [number, number],
+          ]
+  nodes.push(...setNodes)
 
   return {
     nodes,
@@ -188,8 +255,7 @@ function buildDetachedSolverBase({
         const decimalVal = toDecimal(value, tag.q ?? '')
         return (isMax ? decimalVal * -1 : decimalVal) - EPSILON
       }),
-      2,
-      4,
+      ...setMinima,
     ],
   }
 }
@@ -244,7 +310,16 @@ export function createOptimizeConfig(
 ): SolverConfig<string> | null {
   const cfg = createSolverConfig(args)
   if (!buildCount(cfg.candidates)) return null
-  if (!args.allowRainbow) {
+  if (args.setFilter) {
+    if (!isUnrestrictedSetFilter(args.setFilter)) {
+      cfg.filter = setFilterGroups({
+        artsBySlot: args.artsBySlot,
+        weapons: args.weapons,
+        config: args.setFilter,
+      })
+      if (!cfg.filter.length) return null
+    }
+  } else if (!args.allowRainbow) {
     cfg.filter = rainbowFilter(args)
     if (!cfg.filter?.length) return null
   }
@@ -265,6 +340,7 @@ function artifactCandidate(art: ICachedArtifact): Candidate<string> {
         ])
     ),
     [setKey]: 1,
+    [setIdentityKey]: allArtifactSetKeys.indexOf(setKey) + 1,
   } as Candidate<string>
 }
 
@@ -279,4 +355,24 @@ function weaponCandidate(weapon: ICachedWeapon): Candidate<string> {
   } as Candidate<string>
 }
 
-export { rainbowFilter } from './filters'
+export type {
+  NormalizedSetFilter,
+  SetExclusion,
+  SetFilterConfig,
+  SetShape,
+} from './filters'
+export {
+  allowedSetCounts,
+  allowedSetShapes,
+  allSetShapes,
+  countSetFilterBuilds,
+  isSetFilterEmpty,
+  isUnrestrictedSetFilter,
+  matchesSetFilter,
+  normalizeSetFilter,
+  rainbowFilter,
+  setFilterFromExclusion,
+  setFilterGroups,
+  setFilterNodeMinima,
+  setFilterSummary,
+} from './filters'
