@@ -99,8 +99,8 @@ export function TeamSwitcher({
   const [confirmDelete, setConfirmDelete] = useState(false)
   return (
     <CardThemed bgt="light" sx={pandoCardSx} data-testid="teamSwitcher">
-      <CardContent sx={{ py: 1, '&:last-child': { pb: 1 } }}>
-        <Stack spacing={1}>
+      <CardContent sx={{ py: 0.5, '&:last-child': { pb: 0.5 } }}>
+        <Stack spacing={0.5}>
           <Box
             sx={{
               display: 'flex',
@@ -154,6 +154,7 @@ export function TeamSwitcher({
             variant="scrollable"
             scrollButtons="auto"
             aria-label={t('teamRowLabel')}
+            sx={{ minHeight: 40, '& .MuiTab-root': { minHeight: 40, py: 0.5 } }}
           >
             <Tab
               value="setup"
@@ -178,8 +179,8 @@ export function TeamSwitcher({
                         src={characterAsset(ck, 'icon', gender ?? 'F')}
                         alt=""
                         sx={{
-                          width: 32,
-                          height: 32,
+                          width: 28,
+                          height: 28,
                           borderRadius: '50%',
                           // Same on-field ring as the dashboard header.
                           ...(team.onField === String(slot) && {

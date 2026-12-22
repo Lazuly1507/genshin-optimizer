@@ -124,6 +124,7 @@
     "maximum": "MRV",
     "current": "RV"
   },
+  "builds_zero": "Not in any build",
   "builds_one": "{{count}} Build",
   "builds_other": "{{count}} Builds",
   "artifactUsage": "Artifact is used in the following character builds: ",

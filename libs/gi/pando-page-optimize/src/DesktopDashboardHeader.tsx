@@ -38,7 +38,7 @@ import { useOptimizePage } from './context/OptimizePageContext'
 import { OPT_SECTION_IDS } from './nav/optimizeSections'
 import { OptimizeReadinessBadge } from './readiness/OptimizeReadinessBadge'
 
-const PORTRAIT_PX = 52
+const PORTRAIT_PX = 44
 
 export function DesktopDashboardHeader({
   characterKey,
@@ -339,8 +339,8 @@ function DashboardRegion({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'stretch',
-        px: 2,
-        py: 1.25,
+        px: 1.5,
+        py: 0.75,
         minWidth: 0,
         textAlign: 'left',
         '&:hover': { bgcolor: 'action.selected' },

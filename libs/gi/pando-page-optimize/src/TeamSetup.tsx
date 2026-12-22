@@ -54,8 +54,7 @@ export function TeamSetup({
   const { gender } = useDBMeta()
   const [pickingSlot, setPickingSlot] = useState<Slot>()
   const teams = database.pandoTeams
-  const setTeam = (patch: Partial<PandoTeamCached>) =>
-    teams.set(team.id, patch)
+  const setTeam = (patch: Partial<PandoTeamCached>) => teams.set(team.id, patch)
 
   return (
     <Stack spacing={2} data-testid="teamSetup">
@@ -181,13 +180,26 @@ export function TeamSetup({
                       value={String(slot)}
                       selected={onField}
                       disabled={!ck}
+                      color={onField ? 'success' : 'standard'}
+                      aria-pressed={onField}
                       data-testid={`teamOnField-${slot}`}
                       onChange={() =>
                         setTeam({ onField: String(slot) as PandoMember })
                       }
-                      sx={{ alignSelf: 'flex-start', textTransform: 'none' }}
+                      sx={{
+                        alignSelf: 'flex-start',
+                        textTransform: 'none',
+                        ...(onField && {
+                          fontWeight: 600,
+                          '&.Mui-selected': {
+                            bgcolor: 'success.main',
+                            color: 'success.contrastText',
+                            '&:hover': { bgcolor: 'success.dark' },
+                          },
+                        }),
+                      }}
                     >
-                      {t('onField')}
+                      {onField ? t('onFieldActive') : t('chooseOnField')}
                     </ToggleButton>
                   </Stack>
                 </CardContent>

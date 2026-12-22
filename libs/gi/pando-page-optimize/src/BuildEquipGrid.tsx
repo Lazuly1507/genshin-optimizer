@@ -2,6 +2,7 @@ import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { PandoGeneratedBuild } from '@genshin-optimizer/gi/db'
 import { ArtifactCard, WeaponCard } from '@genshin-optimizer/gi/ui'
 import { Grid, Stack } from '@mui/material'
+import { useTranslation } from 'react-i18next'
 import { ArtExclusionButton } from './Optimize/ExcludeArts'
 
 const columns = {
@@ -23,6 +24,7 @@ export function BuildEquipGrid({
   /** M1d: per-artifact exclude button under each card (generated builds). */
   excludable?: boolean
 }) {
+  const { t } = useTranslation('page_optimize')
   return (
     <Grid container columns={columns} spacing={1}>
       {weaponId ? (
@@ -36,7 +38,14 @@ export function BuildEquipGrid({
         return (
           <Grid key={slot} size={1}>
             <Stack spacing={0.5}>
-              <ArtifactCard artifactId={artId} hideLocation />
+              {/* ArtifactCard's badge counts legacy saved builds, which
+                  Pando generated builds are not part of, so it read
+                  "0 Build" here; name the actual context instead. */}
+              <ArtifactCard
+                artifactId={artId}
+                hideLocation
+                buildsBadgeLabel={t('inThisBuild')}
+              />
               {excludable && <ArtExclusionButton artifactId={artId} />}
             </Stack>
           </Grid>

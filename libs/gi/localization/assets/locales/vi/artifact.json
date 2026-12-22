@@ -1,4 +1,5 @@
 {
+  "builds_zero": "Chưa vào build nào",
   "builds_one": "{{count}} Build",
   "builds_other": "{{count}} Build",
   "editor": {

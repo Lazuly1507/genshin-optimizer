@@ -45,7 +45,12 @@ export function ArtFilter({
       <CardContent>
         <Stack spacing={1}>
           <Box
-            sx={{ display: 'flex', gap: 2, justifyContent: 'space-between' }}
+            sx={{
+              display: 'flex',
+              gap: 1,
+              justifyContent: 'space-between',
+              alignItems: 'stretch',
+            }}
           >
             {allArtifactSlotKeys.map((key) => (
               <ArtTypo key={key} artsBySlot={artsBySlot} slotKey={key} />
@@ -77,13 +82,31 @@ function ArtTypo({
   artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
   slotKey: ArtifactSlotKey
 }) {
+  // Column with the badge pinned to the bottom: long Vietnamese slot
+  // names wrap to different line counts at 390px, and an inline badge
+  // after the last word used to sit at a different height per slot.
   return (
-    <Typography>
-      <ArtifactSlotName slotKey={slotKey} />{' '}
-      <SqBadge color={artsBySlot[slotKey].length ? 'primary' : 'error'}>
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        textAlign: 'center',
+        height: '100%',
+        flex: 1,
+        minWidth: 0,
+      }}
+    >
+      <Typography variant="body2" sx={{ flexGrow: 1 }}>
+        <ArtifactSlotName slotKey={slotKey} />
+      </Typography>
+      <SqBadge
+        sx={{ mt: 'auto' }}
+        color={artsBySlot[slotKey].length ? 'primary' : 'error'}
+      >
         {artsBySlot[slotKey].length}
       </SqBadge>
-    </Typography>
+    </Box>
   )
 }
 

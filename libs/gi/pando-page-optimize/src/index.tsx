@@ -120,11 +120,8 @@ function OptimizePageContent({
             onClose={closeTargetPicker}
           />
         </Suspense>
-        <OptimizeChrome
-          characterKey={character.key}
-          onCharacterKeyChange={setCharacterKey}
-        />
-        <Box sx={{ mt: 1 }}>
+        <OptimizeChrome characterKey={character.key} />
+        <Box sx={{ mt: 0.5 }}>
           {/* Team too: the same character in another team has another
               solver config and builds, none of that state may carry. */}
           <CharacterOptDisplay key={`${teamId}:${character.key}`} />
@@ -351,7 +348,7 @@ export default function PageOptimize() {
   return (
     <OptimizePageProvider>
       {team && teamNav && (
-        <Box sx={{ mb: 1 }}>
+        <Box sx={{ mb: 0.5 }}>
           <TeamSwitcher
             teams={teams}
             team={team}

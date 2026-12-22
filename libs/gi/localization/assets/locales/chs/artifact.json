@@ -1,4 +1,5 @@
 {
+  "builds_zero": "未在任何配装中",
   "builds_one": "{{count}} 套配装",
   "builds_other": "{{count}} 套配装",
   "editor": {
