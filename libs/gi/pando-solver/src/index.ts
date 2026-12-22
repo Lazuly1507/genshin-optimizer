@@ -16,6 +16,7 @@ import {
   allArtifactSetKeys,
   allArtifactSlotKeys,
   allWeaponKeys,
+  artMaxLevel,
 } from '@genshin-optimizer/gi/consts'
 import type {
   ICachedArtifact,
@@ -24,6 +25,7 @@ import type {
   PandoStatFilterTag,
 } from '@genshin-optimizer/gi/db'
 import type { Calculator, Tag } from '@genshin-optimizer/gi/formula'
+import { getMainStatDisplayValue } from '@genshin-optimizer/gi/util'
 import { Read, TEAM_PRESET, tagToStat } from '@genshin-optimizer/gi/formula'
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
 import {
@@ -95,6 +97,8 @@ export type CreateSolverConfigArgs = {
    * `allowRainbow` entirely; when absent the legacy path is unchanged.
    */
   setFilter?: SetFilterConfig
+  /** Project candidate main stats up to this level (0 = real levels). */
+  mainStatAssumptionLevel?: number
   weapons: ICachedWeapon[]
   artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
   numWorkers: number
@@ -264,12 +268,15 @@ function buildDetachedSolverBase({
 
 function slotCandidates(
   weapons: ICachedWeapon[],
-  artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
+  artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>,
+  mainStatAssumptionLevel = 0
 ): Candidate<string>[][] {
   return [
     weapons.map(weaponCandidate),
     ...allArtifactSlotKeys.map((slot) =>
-      artsBySlot[slot].map(artifactCandidate)
+      artsBySlot[slot].map((art) =>
+        artifactCandidate(art, mainStatAssumptionLevel)
+      )
     ),
   ]
 }
@@ -306,7 +313,7 @@ export function createSolverConfig(
   const base = buildDetachedSolverBase(args)
   return solverConfigFromBase(
     base,
-    slotCandidates(args.weapons, args.artsBySlot),
+    slotCandidates(args.weapons, args.artsBySlot, args.mainStatAssumptionLevel),
     {
       numWorkers: args.numWorkers,
       numOfBuilds: args.numOfBuilds,
@@ -339,11 +346,35 @@ export function createOptimizeConfig(
   return cfg
 }
 
-function artifactCandidate(art: ICachedArtifact): Candidate<string> {
-  const { id, mainStatKey, mainStatVal, setKey, substats } = art
+/** Main stat value projected to the assumed level: never lowers a
+ * piece, caps at the rarity max (2* = 4), and falls back to the cached
+ * real value for unknown rarity / already-higher levels. Substats are
+ * never projected. */
+export function assumedMainStatVal(
+  art: Pick<
+    ICachedArtifact,
+    'mainStatKey' | 'mainStatVal' | 'rarity' | 'level'
+  >,
+  assumeLevel = 0
+): number {
+  const max = artMaxLevel[art.rarity]
+  if (!assumeLevel || assumeLevel <= 0 || max === undefined) return art.mainStatVal
+  const target = Math.min(assumeLevel, max)
+  if (art.level >= target) return art.mainStatVal
+  return getMainStatDisplayValue(art.mainStatKey, art.rarity, target)
+}
+
+function artifactCandidate(
+  art: ICachedArtifact,
+  mainStatAssumptionLevel = 0
+): Candidate<string> {
+  const { id, mainStatKey, setKey, substats } = art
   return {
     id,
-    [mainStatKey]: toDecimal(mainStatVal, mainStatKey),
+    [mainStatKey]: toDecimal(
+      assumedMainStatVal(art, mainStatAssumptionLevel),
+      mainStatKey
+    ),
     ...Object.fromEntries(
       substats
         .filter((sub): sub is typeof sub & { key: SubstatKey } => !!sub.key)

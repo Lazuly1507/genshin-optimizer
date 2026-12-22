@@ -10,6 +10,7 @@ import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
 import type { PandoArtIds } from './PandoGeneratedBuildListDataManager'
+import { mainStatAssumptionLevelSchema } from './PandoOptConfigDataManager'
 
 // Saved builds are user-kept copies of a generated (or equipped) loadout,
 // stored one record per build (`pandoSavedBuild_<n>`) so one malformed
@@ -46,6 +47,9 @@ const pandoSavedBuildSchema = z.object({
   score: z.number().optional().catch(undefined),
   targetLabel: z.string().optional().catch(undefined),
   createdAt: z.number().catch(0),
+  mainStatAssumptionLevel: mainStatAssumptionLevelSchema
+    .optional()
+    .catch(undefined),
 })
 
 export type PandoSavedBuild = Omit<

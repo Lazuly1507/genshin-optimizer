@@ -135,6 +135,18 @@ const artSetExclusionSchema = z
   )
   .catch({}) as z.ZodType<ArtSetExclusion>
 
+export const mainStatAssumptionLevelSchema = z.union([
+  z.literal(0),
+  z.literal(4),
+  z.literal(8),
+  z.literal(12),
+  z.literal(16),
+  z.literal(20),
+])
+export type MainStatAssumptionLevel = z.infer<
+  typeof mainStatAssumptionLevelSchema
+>
+
 const pandoOptConfigSchema = z.object({
   statFilters: z.array(statFilterSchema).catch([]),
   maxBuildsToShow: zodNumericLiteralWithDefault(
@@ -143,6 +155,9 @@ const pandoOptConfigSchema = z.object({
   ),
 
   levelLow: z.number().int().min(0).max(20).catch(0),
+  // Assume main stat level: project candidate main stats up to this
+  // level at Generate time only; inventory levels never change.
+  mainStatAssumptionLevel: mainStatAssumptionLevelSchema.catch(0),
   levelHigh: z.number().int().min(0).max(20).catch(defaultOptArtifactLevel),
   sands: zodFilteredArray(artSlotMainKeys.sands, [
     ...artSlotMainKeys.sands,

@@ -5,6 +5,7 @@ import {
 } from '@genshin-optimizer/gi/consts'
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
+import { mainStatAssumptionLevelSchema } from './PandoOptConfigDataManager'
 import { DataManager } from '../DataManager'
 
 // Per-ref `.catch(undefined)`: one malformed slot id drops only that
@@ -48,6 +49,10 @@ const pandoGeneratedBuildListSchema = z.object({
   // malformed signature, keeps every build and simply shows no stale
   // banner -- never a crash, never a deletion.
   configSignature: z.string().optional().catch(undefined),
+  // Assumption level the builds were scored under; snapshot, not live.
+  mainStatAssumptionLevel: mainStatAssumptionLevelSchema
+    .optional()
+    .catch(undefined),
 })
 
 export type PandoGeneratedBuildList = z.infer<
@@ -74,7 +79,8 @@ export class PandoGeneratedBuildListDataManager extends DataManager<
     const result = pandoGeneratedBuildListSchema.safeParse(obj)
     if (!result.success) return undefined
 
-    const { builds: rawBuilds, buildDate, configSignature } = result.data
+    const { builds: rawBuilds, buildDate, configSignature, mainStatAssumptionLevel } =
+      result.data
 
     const builds: PandoGeneratedBuild[] = rawBuilds.map((build) => {
       const { artIds: artIdsRaw, value } = build
@@ -95,6 +101,7 @@ export class PandoGeneratedBuildListDataManager extends DataManager<
       builds,
       buildDate,
       configSignature,
+      mainStatAssumptionLevel,
     }
   }
 
