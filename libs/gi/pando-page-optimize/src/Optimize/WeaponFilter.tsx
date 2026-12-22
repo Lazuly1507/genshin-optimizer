@@ -20,6 +20,7 @@ import {
   WeaponSheetDisplay,
 } from '@genshin-optimizer/gi/formula-ui'
 import { getCharStat, getWeaponStat } from '@genshin-optimizer/gi/stats'
+import { CharacterName } from '@genshin-optimizer/gi/ui'
 import CheckBoxIcon from '@mui/icons-material/CheckBox'
 import CheckBoxOutlineBlankIcon from '@mui/icons-material/CheckBoxOutlineBlank'
 import CloseIcon from '@mui/icons-material/Close'
@@ -282,7 +283,7 @@ function WeaponCondSelector({
         beta7350={pandoTeam?.beta7350 ?? true}
       >
         <MemberConditionalProvider member="0">
-          <Grid container spacing={1} columns={{ xs: 2, md: 3, lg: 4 }}>
+          <Grid container spacing={1} columns={{ xs: 1, md: 3, lg: 4 }}>
             {weaponKeys.map((d) => (
               <Grid key={d} size={1}>
                 <WeaponCondCard
@@ -313,8 +314,17 @@ function getMockWeapon(key: WeaponKey) {
   }
 }
 
-const weaponLabel = (w: ICachedWeapon) =>
-  `${w.level}/${[20, 40, 50, 60, 70, 80, 90][w.ascension] ?? 90} R${w.refinement}${w.location ? ` · ${w.location}` : ''}`
+const weaponLabel = (w: ICachedWeapon) => (
+  <>
+    {`${w.level}/${[20, 40, 50, 60, 70, 80, 90][w.ascension] ?? 90} R${w.refinement}`}
+    {w.location ? (
+      <>
+        {' · '}
+        <CharacterName characterKey={w.location === 'Traveler' ? 'TravelerAnemo' : w.location} gender="F" />
+      </>
+    ) : null}
+  </>
+)
 
 /** Per-copy exclusion controls inside one WeaponCondCard. Excluded ids
  * are dropped from solver candidates while optWeapon is on. */
@@ -352,7 +362,7 @@ export function WeaponExclusionControls({
       </Button>
     )
     return w.location ? (
-      <Tooltip title={w.location}>
+      <Tooltip title={<CharacterName characterKey={w.location === 'Traveler' ? 'TravelerAnemo' : w.location} gender="F" />}>
         <span>{button}</span>
       </Tooltip>
     ) : (
@@ -393,7 +403,7 @@ export function WeaponExclusionControls({
             </Button>
           )
           return w.location ? (
-            <Tooltip key={w.id} title={w.location}>
+            <Tooltip key={w.id} title={<CharacterName characterKey={w.location === 'Traveler' ? 'TravelerAnemo' : w.location} gender="F" />}>
               <span>{chip}</span>
             </Tooltip>
           ) : (
@@ -439,14 +449,24 @@ function WeaponCondCard({
     <Box
       sx={{
         height: '100%',
-        opacity: allExcluded ? 0.65 : 1,
+        display: 'flex',
+        flexDirection: 'column',
         border: allExcluded ? '1px solid' : '1px solid transparent',
         borderColor: allExcluded ? 'error.main' : 'transparent',
         borderRadius: 1,
       }}
     >
+      <Box sx={{ flexGrow: 1, opacity: allExcluded ? 0.65 : 1 }}>
+        <WeaponSheetDisplay
+          weapon={weapon}
+          headerAction={
+            <SqBadge color={count ? 'primary' : 'secondary'}>{count}</SqBadge>
+          }
+          fade={!count && !allExcluded}
+        />
+      </Box>
       {!!owned.length && (
-        <Box sx={{ p: 1, pb: 0 }}>
+        <Box sx={{ p: 1, pt: 0 }}>
           <WeaponExclusionControls
             owned={owned}
             excluded={excluded}
@@ -455,13 +475,6 @@ function WeaponCondCard({
           />
         </Box>
       )}
-      <WeaponSheetDisplay
-        weapon={weapon}
-        headerAction={
-          <SqBadge color={count ? 'primary' : 'secondary'}>{count}</SqBadge>
-        }
-        fade={!count && !allExcluded}
-      />
     </Box>
   )
 }

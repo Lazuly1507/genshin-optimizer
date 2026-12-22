@@ -257,19 +257,8 @@ export function ArtifactCardObj({
                 <ExcludeIcon />
               </SvgIcon>
             )}
-            <Box
-              sx={{
-                pt: 2,
-                px: 2,
-                position: 'relative',
-                zIndex: 2,
-                // Wide enough that long piece names don't squeeze into a
-                // 4-line column.
-                maxWidth: '80%',
-                boxSizing: 'border-box',
-              }}
-            >
-              {/* header */}
+            <Box sx={{ pt: 2, px: 2, boxSizing: 'border-box' }}>
+              {/* header tier 1: level + piece name + info, full width */}
               <Box
                 component="div"
                 sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 1 }}
@@ -283,8 +272,6 @@ export function ArtifactCardObj({
                 {slotName && (
                   <Typography
                     sx={{
-                      // M1.6b: long localized piece names wrap instead of
-                      // ellipsizing in a 3-column equipped grid.
                       minWidth: 0,
                       overflowWrap: 'anywhere',
                       textAlign: 'center',
@@ -313,64 +300,64 @@ export function ArtifactCardObj({
                   </Box>
                 )}
               </Box>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: 'text.secondary',
-                  display: 'flex',
-                  gap: 0.5,
-                  alignItems: 'center',
-                }}
-              >
-                <SlotIcon
-                  iconProps={{ fontSize: 'inherit' }}
-                  slotKey={slotKey}
-                />
-                {t(`slotName.${slotKey}`)}
-              </Typography>
-              <Typography
-                variant="h6"
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <StatIcon
-                  statKey={mainStatKey}
-                  iconProps={{ sx: { color: `${ele}.main` } }}
-                />
-                <span>{tk(mainStatKey)}</span>
-              </Typography>
-              <Typography variant="h5">
-                <strong>
-                  <ColorText
-                    color={mainStatLevel !== level ? 'warning' : undefined}
+              {/* header tier 2: text column + art side by side, no overlap */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                      display: 'flex',
+                      gap: 0.5,
+                      alignItems: 'center',
+                    }}
                   >
-                    {getMainStatDisplayStr(mainStatKey, rarity, mainStatLevel)}
-                  </ColorText>
-                </strong>
-              </Typography>
-              <StarsDisplay stars={rarity} colored />
-              {/* {process.env.NODE_ENV === "development" && <Typography color="common.black">{id || `""`} </Typography>} */}
-            </Box>
-            <Box
-              sx={{ height: '100%', position: 'absolute', right: 0, top: 0, overflow: 'hidden', maxWidth: '55%' }}
-            >
-              <Box
-                component="img"
-                alt="Artifact Piece Image"
-                src={artifactAsset(setKey, slotKey)}
-                sx={{
-                  width: 'auto',
-                  height: '110%',
-                  float: 'right',
-                  marginBottom: '-5%',
-                  marginTop: '-5%',
-                  marginRight: '-18%',
-                }}
-              />
+                    <SlotIcon
+                      iconProps={{ fontSize: 'inherit' }}
+                      slotKey={slotKey}
+                    />
+                    {t(`slotName.${slotKey}`)}
+                  </Typography>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      flexWrap: 'wrap',
+                    }}
+                  >
+                    <StatIcon
+                      statKey={mainStatKey}
+                      iconProps={{ sx: { color: `${ele}.main` } }}
+                    />
+                    <span>{tk(mainStatKey)}</span>
+                  </Typography>
+                  <Typography variant="h5">
+                    <strong>
+                      <ColorText
+                        color={mainStatLevel !== level ? 'warning' : undefined}
+                      >
+                        {getMainStatDisplayStr(mainStatKey, rarity, mainStatLevel)}
+                      </ColorText>
+                    </strong>
+                  </Typography>
+                  <StarsDisplay stars={rarity} colored />
+                </Box>
+                <Box
+                  component="img"
+                  alt="Artifact Piece Image"
+                  src={artifactAsset(setKey, slotKey)}
+                  sx={{
+                    flexShrink: 0,
+                    width: '32%',
+                    minWidth: 64,
+                    maxWidth: 108,
+                    maxHeight: 96,
+                    objectFit: 'contain',
+                  }}
+                />
+              </Box>
             </Box>
           </Box>
           <CardContent
