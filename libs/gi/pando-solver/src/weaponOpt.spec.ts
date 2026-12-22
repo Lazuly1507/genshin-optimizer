@@ -444,16 +444,102 @@ test('DAG size: single equipped weapon injects nothing; report 5/44', () => {
   })()
   expect(JSON.stringify(single.cfg.nodes)).toBe(JSON.stringify(noKey.nodes))
   const fiveCfg = bruteWeapons(calc, frame, five, 'FavoniusLance').cfg
-  const polearms = allWeaponKeys.slice(0, 44)
+  const first44Weapons = allWeaponKeys.slice(0, 44)
   const many = bruteWeapons(
     calc,
     frame,
-    polearms.map((k, i) => wep(`w-${i}`, k)),
+    first44Weapons.map((k, i) => wep(`w-${i}`, k)),
     'FavoniusLance'
   ).cfg
   // eslint-disable-next-line no-console
   console.log(
-    `DAG chars single=${JSON.stringify(single.cfg.nodes).length} five=${JSON.stringify(fiveCfg.nodes).length} many(${polearms.length})=${JSON.stringify(many.nodes).length}`
+    `DAG chars single=${JSON.stringify(single.cfg.nodes).length} five=${JSON.stringify(fiveCfg.nodes).length} many(${first44Weapons.length})=${JSON.stringify(many.nodes).length}`
   )
   expect(JSON.stringify(fiveCfg.nodes).length).toBeLessThan(200_000)
+  expect(JSON.stringify(many.nodes).length).toBeLessThan(1_000_000)
+})
+
+
+// --- hardening: defaultTag preservation + leak/double-count blind spots
+import { calculatorWithExtraEntries } from '@genshin-optimizer/gi/formula'
+
+test('calculatorWithExtraEntries preserves default tag src 0', () => {
+  const calc = memberCalc({ charKey: 'Xiao', equippedKey: 'FavoniusLance' })
+  const derived = calculatorWithExtraEntries(calc, [
+    ownBuff.common.critMode.add('avg'),
+  ] as never)
+  expect((derived as never as { cache: { tag: object } }).cache.tag).toEqual({
+    src: '0',
+  })
+  expect(derived.compute(own.final.atk as never).val).toBeCloseTo(
+    calc.compute(own.final.atk as never).val,
+    6
+  )
+})
+
+const elegyConds: Array<[string, string, string, number | string]> = [
+  ['ElegyForTheEnd', '0', 'ThePartingRefrain', 1],
+]
+const ttdsConds: Array<[string, string, string, number | string]> = [
+  ['ThrillingTalesOfDragonSlayers', '0', 'Heritage', 1],
+]
+const atkTag = () => (own.final.atk as never as { tag: object }).tag
+
+test('Elegy: no constant leak, reverse direction, src0+src1', () => {
+  const weapons = [wep('w-fav', 'FavoniusWarbow'), wep('w-elegy', 'ElegyForTheEnd')]
+  const mk = (conds: typeof elegyConds, equippedKey = 'FavoniusWarbow', teammateWeaponKey = 'StaffOfHoma') =>
+    memberCalc({ charKey: 'Yelan', equippedKey, teammateKey: 'HuTao', teammateWeaponKey, conds })
+  // Leak: Favonius value identical with Elegy conditional on vs off.
+  const on = bruteWeapons(mk(elegyConds), atkTag(), weapons, 'FavoniusWarbow').byId
+  const off = bruteWeapons(mk([]), atkTag(), weapons, 'FavoniusWarbow').byId
+  expect(Math.abs(on['w-fav'] - off['w-fav'])).toBeLessThan(1e-6)
+  expect(on['w-elegy']).toBeGreaterThan(on['w-fav'])
+  // Reverse: equipped Elegy, scoring Favonius must cancel Elegy buff.
+  const rev = bruteWeapons(mk(elegyConds, 'ElegyForTheEnd'), atkTag(), weapons, 'ElegyForTheEnd').byId
+  expect(rev['w-fav']).toBeCloseTo(on['w-fav'], 4)
+  expect(rev['w-elegy']).toBeCloseTo(on['w-elegy'], 4)
+  // Teammate src1 receives teamBuff exactly as hand-built.
+  const eleMasTag = (own.final.eleMas as never as { tag: object }).tag
+  const frame1 = { ...eleMasTag, src: '1' }
+  const team = bruteWeapons(mk(elegyConds), frame1, weapons, 'FavoniusWarbow').byId
+  const handE = mk(elegyConds, 'ElegyForTheEnd').withTag({ src: '1' }).compute(own.final.eleMas as never).val
+  const handF = mk(elegyConds).withTag({ src: '1' }).compute(own.final.eleMas as never).val
+  expect(team['w-elegy'] - team['w-fav']).toBeCloseTo(handE - handF, 4)
+  expect(handE).toBeGreaterThan(handF)
+})
+
+test('TTDS: no leak, reverse, src1 receives src0 does not self-buff', () => {
+  const weapons = [wep('w-fav', 'FavoniusCodex'), wep('w-ttds', 'ThrillingTalesOfDragonSlayers', 5)]
+  const mk = (conds: typeof ttdsConds, equippedKey = 'FavoniusCodex', equippedRefinement = 1) =>
+    memberCalc({ charKey: 'Barbara', equippedKey, equippedRefinement, teammateKey: 'HuTao', teammateWeaponKey: 'StaffOfHoma', conds, activeMember: '1' })
+  const frame1 = { ...atkTag(), src: '1' }
+  const on = bruteWeapons(mk(ttdsConds), frame1, weapons, 'FavoniusCodex').byId
+  const off = bruteWeapons(mk([]), frame1, weapons, 'FavoniusCodex').byId
+  expect(Math.abs(on['w-fav'] - off['w-fav'])).toBeLessThan(1e-6)
+  expect(on['w-ttds']).toBeGreaterThan(on['w-fav'])
+  const rev = bruteWeapons(mk(ttdsConds, 'ThrillingTalesOfDragonSlayers', 5), frame1, weapons, 'ThrillingTalesOfDragonSlayers').byId
+  expect(rev['w-fav']).toBeCloseTo(on['w-fav'], 4)
+  // src0 must not receive notOwnBuff: Barbara ATK delta only from weapon stats,
+  // matching hand-built delta (which excludes self buff by construction).
+  const self = bruteWeapons(mk(ttdsConds), atkTag(), weapons, 'FavoniusCodex').byId
+  const handT = mk(ttdsConds, 'ThrillingTalesOfDragonSlayers', 5).compute(own.final.atk as never).val
+  const handF = mk(ttdsConds).compute(own.final.atk as never).val
+  expect(self['w-ttds'] - self['w-fav']).toBeCloseTo(handT - handF, 4)
+})
+
+test('addOnce duplicate: teammate Elegy real buff kept, no double', () => {
+  const weapons = [wep('w-fav', 'FavoniusWarbow'), wep('w-elegy', 'ElegyForTheEnd')]
+  const conds: Array<[string, string, string, number | string]> = [
+    ['ElegyForTheEnd', '0', 'ThePartingRefrain', 1],
+    ['ElegyForTheEnd', '1', 'ThePartingRefrain', 1],
+  ]
+  const calc = memberCalc({ charKey: 'Yelan', equippedKey: 'FavoniusWarbow', teammateKey: 'HuTao', teammateWeaponKey: 'ElegyForTheEnd', conds })
+  const { byId } = bruteWeapons(calc, atkTag(), weapons, 'FavoniusWarbow')
+  const handFav = memberCalc({ charKey: 'Yelan', equippedKey: 'FavoniusWarbow', teammateKey: 'HuTao', teammateWeaponKey: 'ElegyForTheEnd', conds })
+  const handElegy = memberCalc({ charKey: 'Yelan', equippedKey: 'ElegyForTheEnd', teammateKey: 'HuTao', teammateWeaponKey: 'ElegyForTheEnd', conds })
+  expect(byId['w-elegy'] - byId['w-fav']).toBeCloseTo(
+    handElegy.compute(own.final.atk as never).val -
+      handFav.compute(own.final.atk as never).val,
+    4
+  )
 })

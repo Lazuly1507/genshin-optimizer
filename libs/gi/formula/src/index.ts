@@ -69,7 +69,13 @@ export function calculatorWithExtraEntries(
     throw new Error(
       'calculatorWithExtraEntries: calc was not built by genshinCalculatorWithEntries'
     )
-  return genshinCalculatorWithEntries([...base, ...extras])
+  const derived = genshinCalculatorWithEntries([...base, ...extras])
+  // Preserve the input calc's default tag (e.g. { src: '0' } from a
+  // withTag clone); it lives on cache.tag in the engine.
+  const defaultTag = (calc as any).cache?.tag as Record<string, unknown> | undefined
+  return defaultTag && Object.keys(defaultTag).length
+    ? derived.withTag(defaultTag as never)
+    : derived
 }
 
 /** Create a Tag Map that allows looking up a value using a tag. */

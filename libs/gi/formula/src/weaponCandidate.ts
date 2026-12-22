@@ -20,30 +20,34 @@ import { weaponEntriesByKey } from './data/weapon'
  * copy of the equipped weapon. Total = E_eq + gate_k * E_k - E_eq,
  * i.e. exactly the selected candidate's contribution: no leak from
  * unselected candidates, no double-count of the equipped weapon.
- * `addOnce` stackIn channels stay global (conditional-gated); only the
- * teamBuff/notOwnBuff stackOut entry is copied, gated like the rest.
+ * `addOnce` stack channels (stackIn/stackTmp/stackOut) are dropped by
+ * both sheet.ts register() and copyEntries below, so the global
+ * conditional-gated stackOut of the equipped weapon stays as-is; the
+ * copied teamBuff/notOwnBuff entries carry the gated value directly.
  *
  * Returns [] when the only candidate is the equipped weapon itself
  * (optWeapon off), keeping the detached DAG bit-identical.
  */
 export function weaponCandidateEntries(
   candidateKeys: readonly WeaponKey[],
-  equippedKey: WeaponKey
+  equippedKey: WeaponKey,
+  src: string = '0'
 ): TagMapNodeEntries {
   const keys = [...new Set(candidateKeys)]
   if (!keys.length || (keys.length === 1 && keys[0] === equippedKey)) return []
   return [
     ...keys.flatMap((key) =>
-      copyEntries(key, (value) =>
+      copyEntries(key, src, (value) =>
         cmpGE(own.common.count.sheet(key as never), 1, value)
       )
     ),
-    ...copyEntries(equippedKey, (value) => prod(-1, value)),
+    ...copyEntries(equippedKey, src, (value) => prod(-1, value)),
   ]
 }
 
 function copyEntries(
   key: WeaponKey,
+  src: string,
   wrap: (value: NumNode) => NumNode
 ): TagMapNodeEntries {
   return (weaponEntriesByKey[key] ?? []).flatMap(
@@ -60,20 +64,22 @@ function copyEntries(
         entryTag.qt === 'stackOut'
       )
         return []
+      // No weapon data file uses reread entries (verified by scan);
+      // wrapping one would re-gather the whole sheet ungated.
+      if ((value.op as string) === 'reread') return []
       // Preserve the weapon-sheet context for reads inside the value
       // (conditionals, refinement, sheet-scoped stats), mirroring how
       // the agg reread evaluates the original entry.
       let scoped = value as NumNode
       if (
-        (scoped.op as string) === 'reread' ||
-        ((scoped.op === 'tag' || scoped.op === 'read') &&
-          !entryTag.et?.endsWith('Buff'))
+        (scoped.op === 'tag' || scoped.op === 'read') &&
+        !entryTag.et?.endsWith('Buff')
       )
         scoped = { ...scoped, tag: { ...scoped.tag, sheet: key } } as NumNode
       else scoped = tag(scoped, { sheet: key })
       return [
         {
-          tag: { ...entryTag, sheet: 'agg' as const, src: '0' as const },
+          tag: { ...entryTag, sheet: 'agg' as const, src: src as never },
           value: wrap(scoped),
         },
       ]
