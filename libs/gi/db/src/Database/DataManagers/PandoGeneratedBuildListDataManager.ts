@@ -30,7 +30,9 @@ const artIdsSchema = z
   })
 
 const pandoGeneratedBuildSchema = z.object({
-  value: z.number(),
+  // Per-entry catch: one malformed score must not wipe the whole list
+  // via the array-level `.catch([])` below.
+  value: z.number().catch(0),
   weaponId: refIdSchema,
   artIds: artIdsSchema,
 })
@@ -100,5 +102,20 @@ export class PandoGeneratedBuildListDataManager extends DataManager<
     const id = this.generateKey()
     this.set(id, { ...data })
     return id
+  }
+
+  /** Remove one generated build by its index in the stored list. */
+  removeGeneratedBuild(listId: string, index: number): boolean {
+    const list = this.get(listId)
+    if (!list || index < 0 || index >= list.builds.length) return false
+    return this.set(listId, {
+      builds: list.builds.filter((_, i) => i !== index),
+    })
+  }
+
+  /** Clear the temporary generated results, keeping date/signature. */
+  clearGeneratedBuilds(listId: string): boolean {
+    if (!this.get(listId)) return false
+    return this.set(listId, { builds: [] })
   }
 }

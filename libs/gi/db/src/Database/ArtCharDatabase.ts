@@ -19,6 +19,7 @@ import { GeneratedBuildListDataManager } from './DataManagers/GeneratedBuildList
 import { OptConfigDataManager } from './DataManagers/OptConfigDataManager'
 import { PandoGeneratedBuildListDataManager } from './DataManagers/PandoGeneratedBuildListDataManager'
 import { PandoOptConfigDataManager } from './DataManagers/PandoOptConfigDataManager'
+import { PandoSavedBuildDataManager } from './DataManagers/PandoSavedBuildDataManager'
 import { PandoTeamDataManager } from './DataManagers/PandoTeamDataManager'
 import { TeamCharacterDataManager } from './DataManagers/TeamCharacterDataManager'
 import { TeamDataManager } from './DataManagers/TeamDataManager'
@@ -40,6 +41,7 @@ export class ArtCharDatabase extends Database {
   pandoGeneratedBuildList: PandoGeneratedBuildListDataManager
   pandoOptConfigs: PandoOptConfigDataManager
   pandoTeams: PandoTeamDataManager
+  pandoSavedBuilds: PandoSavedBuildDataManager
 
   dbMeta: DBMetaEntry
   displayWeapon: DisplayWeaponEntry
@@ -90,6 +92,7 @@ export class ArtCharDatabase extends Database {
     this.pandoGeneratedBuildList = new PandoGeneratedBuildListDataManager(this)
     this.pandoOptConfigs = new PandoOptConfigDataManager(this)
     this.pandoTeams = new PandoTeamDataManager(this)
+    this.pandoSavedBuilds = new PandoSavedBuildDataManager(this)
 
     // Handle DataEntries
     this.dbMeta = new DBMetaEntry(this)
@@ -117,6 +120,7 @@ export class ArtCharDatabase extends Database {
     this.pandoGeneratedBuildList.followAny(updateLastEdit)
     this.pandoOptConfigs.followAny(updateLastEdit)
     this.pandoTeams.followAny(updateLastEdit)
+    this.pandoSavedBuilds.followAny(updateLastEdit)
     this.displayWeapon.follow(updateLastEdit)
     this.displayArtifact.follow(updateLastEdit)
     this.displayCharacter.follow(updateLastEdit)
@@ -140,6 +144,7 @@ export class ArtCharDatabase extends Database {
       this.pandoGeneratedBuildList,
       this.pandoOptConfigs,
       this.pandoTeams,
+      this.pandoSavedBuilds,
     ] as const
   }
   get dataEntries() {

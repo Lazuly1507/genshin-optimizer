@@ -57,6 +57,12 @@ import {
   setFilterConfigOf,
 } from './PandoOptConfigDataManager'
 import type {
+  PandoEquipSummary,
+  PandoSavedBuild,
+  PandoSavedBuildCached,
+} from './PandoSavedBuildDataManager'
+import { equipPandoBuild } from './PandoSavedBuildDataManager'
+import type {
   PandoBonusStatKey,
   PandoBonusStats,
   PandoCritModeKey,
@@ -132,6 +138,7 @@ export type {
   PandoBonusStats,
   PandoCritModeKey,
   PandoEnemyRes,
+  PandoEquipSummary,
   PandoGeneratedBuild,
   PandoGeneratedBuildList,
   PandoMember,
@@ -140,6 +147,8 @@ export type {
   PandoMultiOptReaction,
   PandoMultiOptRow,
   PandoOptConfig,
+  PandoSavedBuild,
+  PandoSavedBuildCached,
   PandoSetFilterConfig,
   PandoStatFilter,
   PandoStatFilterStatKey,
@@ -167,6 +176,7 @@ export {
   defaultInitialWeapon,
   defaultInitialWeaponKey,
   defLoadoutExportSetting,
+  equipPandoBuild,
   handleArtSetExclusion,
   initCharTC,
   initCustomMultiTarget,
