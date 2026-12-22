@@ -4224,6 +4224,14 @@ export const conditionals = {
     enemyFrozen: { sheet: 'static', name: 'enemyFrozen', type: 'bool' },
     geoResShred: { sheet: 'static', name: 'geoResShred', type: 'bool' },
     hasShield: { sheet: 'static', name: 'hasShield', type: 'bool' },
+    polestarStacks: {
+      sheet: 'static',
+      name: 'polestarStacks',
+      type: 'num',
+      int_only: true,
+      min: 0,
+      max: 13,
+    },
   },
 } as const
 export const formulas = {

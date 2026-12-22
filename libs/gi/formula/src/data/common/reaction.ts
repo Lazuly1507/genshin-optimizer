@@ -11,6 +11,7 @@ import {
 import type { NumNode, StrNode } from '@genshin-optimizer/pando/engine'
 import {
   cmpEq,
+  cmpGE,
   lookup,
   prod,
   subscript,
@@ -18,7 +19,8 @@ import {
   sumfrac,
 } from '@genshin-optimizer/pando/engine'
 import type { Read, TagMapNodeEntries } from '../util'
-import { own, ownBuff, percent } from '../util'
+import { own, ownBuff, percent, team, teamBuff } from '../util'
+import { polestarStacks } from './conds'
 import { critModeSource } from './critMode'
 
 const transLvlMultis = [
@@ -524,20 +526,52 @@ const data: TagMapNodeEntries = [
     )
   ),
   // WR direct reaction multiplier: `lunar.ts` 3 / 1 / 1.6, `stellar.ts`
-  // `1 + <variant>_mult_`. Pando has no Stellar `_mult_` writer (the
-  // Polestar stacks in sheets `Reaction.tsx` are not migrated), so both
-  // Stellar variants are 1 for now — chưa xác minh beyond the WR shape,
-  // and Polestar must land as a `_mult_` bucket here, not folded into
-  // `dmg_` or a kit base.
+  // `1 + <variant>_mult_`. Stellar-Conduct `_mult_` is the Polestar
+  // field (WR sheets `Reaction.tsx:24-86`, teamBuff premod wrapped in
+  // activeCharBuff which only deduplicates the source): gate
+  // tally.cryo + tally.electro >= 1, tables by stack 0..12, encoded
+  // zero-is-off in `polestarStacks` (see conds.ts). Stellar Swirl has
+  // no `_mult_` writer anywhere in WR, so it stays 1. Wording live
+  // chưa xác minh beyond WR.
   ...(
     [
       ['lunarcharged', 3],
       ['lunarbloom', 1],
       ['lunarcrystallize', 1.6],
-      ['stellarconduct', 1],
       ['stellarswirl', 1],
     ] as const
   ).map(([trans, multi]) => ownBuff.trans.directMulti[trans].add(multi)),
+  ownBuff.trans.directMulti.stellarconduct.add(
+    sum(
+      1,
+      cmpGE(
+        sum(team.common.count.cryo, team.common.count.electro),
+        1,
+        subscript(
+          polestarStacks,
+          [0, 0, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1]
+        )
+      )
+    )
+  ),
+  // Polestar field Cryo/Electro DMG Bonus (WR cryo_electro_dmg_arr,
+  // same gate; encoded 0 = off grants nothing, encoded 1 = stack 0
+  // grants +20%).
+  ...(['cryo', 'electro'] as const).map((ele) =>
+    teamBuff.premod.dmg_[ele].add(
+      cmpGE(
+        sum(team.common.count.cryo, team.common.count.electro),
+        1,
+        subscript(
+          polestarStacks,
+          [
+            0, 0.2, 0.29, 0.3, 0.31, 0.32, 0.33, 0.34, 0.35, 0.36, 0.37, 0.38,
+            0.39, 0.4,
+          ]
+        )
+      )
+    )
+  ),
   // CRIT, per reaction (M3.7a). Classic transformative keeps
   // reaction-specific writers only (Nahida C2, Lauma, Yumemizuki Mizuki
   // C6 Swirl, …), never the character's own CRIT stats. Lunar/Stellar

@@ -2,6 +2,7 @@ import { detach, prod } from '@genshin-optimizer/pando/engine'
 import { genshinCalculatorWithEntries } from '../../index'
 import { artifactsData, teamData, withMember } from '../../util'
 import type { Tag, TagMapNodeEntries } from '../util'
+import { polestarStacksEntry } from './conds'
 import {
   customSpecial,
   enemyDebuff,
@@ -144,8 +145,8 @@ describe('direct Lunar/Stellar (formula.special)', () => {
     expect(hit(calc, 'skill')).toBeCloseTo(3000, 9)
     expect(hit(calc, 'burst')).toBeCloseTo(1000, 9)
     expect(hit(calc, 'charged')).toBeCloseTo(1600, 9)
-    // WR Stellar is `1 + <variant>_mult_`; Pando has no _mult_ writer
-    // (Polestar unmigrated), so exactly 1 — not a guessed stack value.
+    // WR Stellar is `1 + <variant>_mult_`; Polestar off by default
+    // (encoded 0), so exactly 1 — not a guessed stack value.
     expect(hit(calc, 'a1')).toBeCloseTo(1000, 9)
     expect(hit(calc, 'a4')).toBeCloseTo(1000, 9)
   })
@@ -437,5 +438,53 @@ describe('indirect buckets and standard CRIT (M3.7a)', () => {
     expect(graph).toContain('critRate_')
     expect(graph).toContain('critDMG_')
     expect(graph).not.toContain('electro_dmg_')
+  })
+
+  test('Polestar stacks: zero-is-off, WR tables, element gate', () => {
+    const listing = [
+      ...customSpecial('a1', 'stellarconduct', 'electro', 'skill', base1000),
+      ...customSpecial('a4', 'stellarswirl', 'anemo', 'skill', base1000),
+    ]
+    const dmg = (calc: ReturnType<typeof calcFor>, ele: string) =>
+      calc.compute(own.premod.dmg_.withTag({ ele })).val as number
+    // Off (no entry): directMulti 1, no Cryo/Electro DMG bonus.
+    const off = calcFor({ member: listing })
+    expect(hit(off, 'a1')).toBeCloseTo(1000, 9)
+    expect(dmg(off, 'cryo')).toBeCloseTo(0, 9)
+    expect(dmg(off, 'electro')).toBeCloseTo(0, 9)
+    // Encoded 1 = stack 0: mult 0 but +20% Cryo/Electro DMG (WR).
+    // Member ele is anemo in calcFor, so add a cryo teammate via ele
+    // override entry on member 0 instead.
+    const stack0 = calcFor({
+      member: [...listing, ownBuff.common.count.cryo.add(1)],
+      enemy: [polestarStacksEntry(1)],
+    })
+    expect(hit(stack0, 'a1')).toBeCloseTo(1000, 9)
+    expect(dmg(stack0, 'cryo')).toBeCloseTo(0.2, 9)
+    expect(dmg(stack0, 'electro')).toBeCloseTo(0.2, 9)
+    // Encoded 2 = 1 stack: 1.45x direct, +29% DMG; swirl stays 1.
+    const stack1 = calcFor({
+      member: [...listing, ownBuff.common.count.electro.add(1)],
+      enemy: [polestarStacksEntry(2)],
+    })
+    expect(hit(stack1, 'a1')).toBeCloseTo(1450, 9)
+    expect(hit(stack1, 'a4')).toBeCloseTo(1000, 9)
+    expect(dmg(stack1, 'cryo')).toBeCloseTo(0.29, 9)
+    // Encoded 13 = 12 stacks: 2x direct, +40% DMG.
+    const stack12 = calcFor({
+      member: [...listing, ownBuff.common.count.cryo.add(1)],
+      enemy: [polestarStacksEntry(13)],
+    })
+    expect(hit(stack12, 'a1')).toBeCloseTo(2000, 9)
+    expect(dmg(stack12, 'electro')).toBeCloseTo(0.4, 9)
+    // No Cryo/Electro in team: gate blocks everything even at 13.
+    const gated = calcFor({
+      member: listing,
+      enemy: [polestarStacksEntry(13)],
+    })
+    expect(hit(gated, 'a1')).toBeCloseTo(1000, 9)
+    expect(dmg(gated, 'cryo')).toBeCloseTo(0, 9)
+    // Indirect Stellar-Conduct stays structural 0.
+    expect(hit(stack12, 'stellarconduct')).toBeCloseTo(0, 9)
   })
 })

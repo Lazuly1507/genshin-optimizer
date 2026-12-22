@@ -1,4 +1,9 @@
-import { allBoolConditionals, conditionalEntries, reader } from '../util'
+import {
+  allBoolConditionals,
+  allNumConditionals,
+  conditionalEntries,
+  reader,
+} from '../util'
 
 export const { enemyFrozen } = allBoolConditionals('static', 'both')
 /**
@@ -26,6 +31,19 @@ export const beta7350Entry = (on = true) =>
 export const { hasShield } = allBoolConditionals('static', 'both')
 /** Enduring Rock: -20% enemy Geo RES, 15s after dealing DMG while shielded. */
 export const { geoResShred } = allBoolConditionals('static', 'both')
+
+/**
+ * Polestar stacks (Stellar-Conduct field), party-level like resonance.
+ * Zero-is-off encoding: 0 = off/unset (engine default, no buffs),
+ * 1..13 = stack 0..12 (WR `Reaction.tsx` tables indexed by stack;
+ * stack 0 still grants +20% Cryo/Electro DMG, so 0 cannot mean
+ * stack 0 here). DB stores -1 = off, 0..12 = stack; the UI maps
+ * -1 -> 0 and stack -> stack + 1 when injecting.
+ */
+export const { polestarStacks } = allNumConditionals('static', true, 0, 13)
+/** The one src:null/dst:null entry for the Polestar stack selector. */
+export const polestarStacksEntry = (encoded: number) =>
+  conditionalEntries('static', null as never, null)('polestarStacks', encoded)
 
 export type ResonanceTicks = {
   enemyFrozen: boolean

@@ -264,9 +264,15 @@ artifact/weapon writers were out of scope and untouched.
 
 Still open, deliberate:
 
-- **Polestar / Stellar `_mult_` = 1** (no writer; the direct
-  multiplier must land as its own bucket, never folded into `dmg_` or
-  a kit base), **SS vortex 2/3** (0.75 unranked initial only),
+- **Polestar `stellarconduct_mult_` migrated** (WR sheets
+  `Reaction.tsx` tables + `stellar.ts`/`special.ts` shape; live
+  wording chưa xác minh beyond WR): team cond `polestarStacks`
+  zero-is-off (0 = off, 1..13 = stack 0..12), gate
+  tally.cryo + tally.electro >= 1, direct multiplier `1 + _mult_`
+  in `trans.directMulti`, plus teamBuff Cryo/Electro DMG Bonus
+  (stack 0 = +20%). `stellarswirl_mult_` stays 1 (no WR writer
+  anywhere). `superconduct` / `oppInsidePole` (-40% Physical RES)
+  still not migrated. **SS vortex 2/3** (0.75 unranked initial only),
   **contributor ranking** (no team indirect DMG), **`transDef`**
   (~0.99999, DEF ignored exactly), and **`cond: ''` direct reads**
   (listing/display gating only, as in M3.7c — a direct read or old
