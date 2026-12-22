@@ -128,6 +128,15 @@ export function SetFilterQuick({ artsBySlot }: { artsBySlot: ArtsBySlot }) {
           </Tooltip>
         ))}
       </Box>
+      {pinned && (
+        <Typography
+          variant="caption"
+          data-testid="setModePinnedNote"
+          sx={{ color: 'text.secondary' }}
+        >
+          {t('setModeOverriddenByPin')}
+        </Typography>
+      )}
       {(optConfig.requiredArtSet ||
         excludedCount > 0 ||
         optConfig.setFilter2.length > 0 ||

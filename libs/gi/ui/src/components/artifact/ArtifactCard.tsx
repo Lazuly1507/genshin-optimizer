@@ -257,7 +257,18 @@ export function ArtifactCardObj({
                 <ExcludeIcon />
               </SvgIcon>
             )}
-            <Box sx={{ pt: 2, px: 2, position: 'relative', zIndex: 1 }}>
+            <Box
+              sx={{
+                pt: 2,
+                px: 2,
+                position: 'relative',
+                zIndex: 1,
+                // Keep main-stat label/value clear of the absolute
+                // piece image on narrow cards (HP 4780 under the art).
+                maxWidth: '62%',
+                boxSizing: 'border-box',
+              }}
+            >
               {/* header */}
               <Box
                 component="div"
@@ -304,7 +315,12 @@ export function ArtifactCardObj({
               </Typography>
               <Typography
                 variant="h6"
-                sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  flexWrap: 'wrap',
+                }}
               >
                 <StatIcon
                   statKey={mainStatKey}

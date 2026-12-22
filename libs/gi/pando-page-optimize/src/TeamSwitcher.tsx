@@ -99,7 +99,7 @@ export function TeamSwitcher({
   const [confirmDelete, setConfirmDelete] = useState(false)
   return (
     <CardThemed bgt="light" sx={pandoCardSx} data-testid="teamSwitcher">
-      <CardContent sx={{ py: 0.5, '&:last-child': { pb: 0.5 } }}>
+      <CardContent sx={{ pt: 1.25, pb: 0.5, '&:last-child': { pb: 0.5 } }}>
         <Stack spacing={0.5}>
           <Box
             sx={{

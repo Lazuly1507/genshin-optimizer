@@ -101,7 +101,12 @@ function RowRefMenu({
         width: fullWidth ? '100%' : undefined,
         maxWidth: '100%',
         justifyContent: 'flex-start',
-        textWrap: 'nowrap',
+        // Long target names (Flins Lunar-Charged) wrap to two lines
+        // instead of ellipsizing early in the row.
+        textWrap: 'wrap',
+        whiteSpace: 'normal',
+        textAlign: 'left',
+        lineHeight: 1.35,
         overflow: 'hidden',
       }}
     >
@@ -236,7 +241,12 @@ export function MultiOptPanel() {
               minWidth: 0,
             }}
           >
-            <Box sx={{ flex: '1 1 200px', minWidth: 0 }}>
+            <Box
+              sx={{
+                flex: `1 1 ${showReaction || showCrit ? 200 : 320}px`,
+                minWidth: 0,
+              }}
+            >
               <RowRefMenu
                 testId={`multiOptRef-${i}`}
                 fullWidth
