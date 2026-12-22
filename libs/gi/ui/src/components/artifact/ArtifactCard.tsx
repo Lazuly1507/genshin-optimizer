@@ -356,7 +356,7 @@ export function ArtifactCardObj({
               {/* {process.env.NODE_ENV === "development" && <Typography color="common.black">{id || `""`} </Typography>} */}
             </Box>
             <Box
-              sx={{ height: '100%', position: 'absolute', right: 0, top: 0 }}
+              sx={{ height: '100%', position: 'absolute', right: 0, top: 0, overflow: 'hidden', maxWidth: '55%' }}
             >
               <Box
                 component="img"
@@ -368,7 +368,7 @@ export function ArtifactCardObj({
                   float: 'right',
                   marginBottom: '-5%',
                   marginTop: '-5%',
-                  marginRight: '-5%',
+                  marginRight: '-18%',
                 }}
               />
             </Box>
