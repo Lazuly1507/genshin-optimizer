@@ -6,6 +6,7 @@ import {
   allArtifactSlotKeys,
   charKeyToLocCharKey,
 } from '@genshin-optimizer/gi/consts'
+import { setFilterConfigOf } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
   PandoOptConfigContext,
@@ -130,6 +131,12 @@ function OptimizeWrapper() {
       setFilter2: optConfig.setFilter2,
       setFilter4: optConfig.setFilter4,
       allowRainbow: optConfig.allowRainbow,
+      // M4b: modes + artSetExclusion + required set, one derivation
+      // (`setFilterConfigOf`) shared with the UI summary/warning. When
+      // present the solver ignores the three legacy fields above; a
+      // filter that bans every build yields 0 groups and `cfg` is null,
+      // so Generate disables instead of hanging a worker.
+      setFilter: setFilterConfigOf(optConfig),
       weapons: filteredWeapons,
       artsBySlot,
       numWorkers,
@@ -144,6 +151,11 @@ function OptimizeWrapper() {
     optConfig.setFilter2,
     optConfig.setFilter4,
     optConfig.allowRainbow,
+    optConfig.allow4pc,
+    optConfig.allow2pc2pc,
+    optConfig.artSetExclusion,
+    optConfig.requiredArtSet,
+    optConfig,
     optConfig.maxBuildsToShow,
     filteredWeapons,
     artsBySlot,

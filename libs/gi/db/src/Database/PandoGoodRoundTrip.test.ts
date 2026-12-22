@@ -91,6 +91,15 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         excludedLocations: [lockedLocation],
         artExclusion: [artIds['flower']],
         useExcludedArts: true,
+        // M4b-2 set filter: modes, exclusion (rainbow included), pin
+        // lists and the required set must survive export/import.
+        allow4pc: false,
+        allow2pc2pc: true,
+        allowRainbow: false,
+        artSetExclusion: { ViridescentVenerer: [4], rainbow: [2] },
+        requiredArtSet: 'CrimsonWitchOfFlames',
+        setFilter2: ['GladiatorsFinale'],
+        setFilter4: ['NoblesseOblige'],
       },
     ]
     input.pandoTeams = [
@@ -206,6 +215,16 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(config?.excludedLocations).toEqual([lockedLocation])
     expect(config?.artExclusion).toEqual([artIds['flower']])
     expect(config?.useExcludedArts).toBe(true)
+    expect(config?.allow4pc).toBe(false)
+    expect(config?.allow2pc2pc).toBe(true)
+    expect(config?.allowRainbow).toBe(false)
+    expect(config?.artSetExclusion).toEqual({
+      ViridescentVenerer: [4],
+      rainbow: [2],
+    })
+    expect(config?.requiredArtSet).toBe('CrimsonWitchOfFlames')
+    expect(config?.setFilter2).toEqual(['GladiatorsFinale'])
+    expect(config?.setFilter4).toEqual(['NoblesseOblige'])
 
     const list = firstExport.pandoGeneratedBuildList?.find(
       (l: any) => l.id === 'pandoGeneratedBuildList_0'

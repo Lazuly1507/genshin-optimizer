@@ -118,6 +118,14 @@ export function optConfigSignature({
     excludedLocations,
     setFilter2,
     setFilter4,
+    // M4b set filter, explicit (not via `configRest`) so a mode toggle,
+    // an exclusion edit or a required-set pin always flags stale, and
+    // the exclusion's per-set arrays are order-normalised below.
+    allow4pc,
+    allow2pc2pc,
+    allowRainbow,
+    artSetExclusion,
+    requiredArtSet,
     sands,
     goblet,
     circlet,
@@ -151,6 +159,19 @@ export function optConfigSignature({
       excludedLocations: sortedSet(excludedLocations),
       setFilter2: sortedSet(setFilter2),
       setFilter4: sortedSet(setFilter4),
+      // Always present, migration defaults included: M4b changed what
+      // the pin lists mean under rainbow, so a pre-M4b list must flag
+      // stale once rather than silently keep old-semantics builds.
+      allow4pc,
+      allow2pc2pc,
+      allowRainbow,
+      artSetExclusion: Object.fromEntries(
+        Object.entries(artSetExclusion).map(([key, entry]) => [
+          key,
+          [...(entry ?? [])].sort(),
+        ])
+      ),
+      requiredArtSet,
       sands: sortedSet(sands),
       goblet: sortedSet(goblet),
       circlet: sortedSet(circlet),

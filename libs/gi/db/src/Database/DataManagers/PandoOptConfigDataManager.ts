@@ -22,6 +22,11 @@ import {
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
 import { DataManager } from '../DataManager'
+import type {
+  ArtSetExclusion,
+  ArtSetExclusionKey,
+} from './OptConfigDataManager'
+import { allArtifactSetExclusionKeys } from './OptConfigDataManager'
 import type { PandoGeneratedBuildList } from './PandoGeneratedBuildListDataManager'
 
 export const pandoMaxBuildsToShowList = [1, 2, 3, 5, 10] as const
@@ -67,6 +72,54 @@ const statFilterSchema = z.object({
 export type PandoStatFilter = z.infer<typeof statFilterSchema>
 export type PandoStatFilters = PandoStatFilter[]
 
+/** M4b set filter, stored on the per-member opt config (each team member
+ * owns an `optConfigId`, so switching character tabs never overwrites
+ * another member's filter). Structurally the solver's `SetFilterConfig`
+ * (`gi/pando-solver`), restated here because gi/db must not depend on the
+ * solver; `setFilterConfigOf` below is the one derivation from the stored
+ * fields, and the solver helpers (`normalizeSetFilter`,
+ * `setFilterSummary`, `isSetFilterEmpty`) derive everything else. */
+export type PandoSetFilterConfig = {
+  /** 4+1 and 5pc builds. */
+  allow4pc: boolean
+  /** 2+2+1 and 3+2 builds. */
+  allow2pc2pc: boolean
+  /** 3+1+1, 2+1+1+1 and five-singleton builds. */
+  allowRainbow: boolean
+  exclusion: ArtSetExclusion
+  /** Pin at least 4 pieces of this set; overrides modes/exclusions. */
+  requiredSet?: ArtifactSetKey
+  /** If non-empty, only these sets may reach 4 pieces (`setFilter4`). */
+  fourPcSets: ArtifactSetKey[]
+  /** If non-empty, only these sets may reach 2-3 pieces (`setFilter2`). */
+  twoPcSets: ArtifactSetKey[]
+}
+
+// Layered `.catch`, same disease as the team fields: a non-object catches
+// to `{}`, an unknown/`Prayers*` key drops alone, a non-array entry drops
+// alone, and inside an entry only the literal `2`/`4` values survive
+// (deduped, sorted) -- one malformed set never wipes the other bans.
+const artSetExclusionSchema = z
+  .preprocess(
+    (val) => {
+      if (typeof val !== 'object' || val === null || Array.isArray(val))
+        return {}
+      const result: ArtSetExclusion = {}
+      for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+        if (!allArtifactSetExclusionKeys.includes(k as ArtSetExclusionKey))
+          continue
+        if (!Array.isArray(v)) continue
+        const filtered = [...new Set(v.filter((n) => n === 2 || n === 4))].sort(
+          (a, b) => a - b
+        ) as (2 | 4)[]
+        if (filtered.length) result[k as ArtSetExclusionKey] = filtered
+      }
+      return result
+    },
+    z.record(z.string(), z.array(z.union([z.literal(2), z.literal(4)])))
+  )
+  .catch({}) as z.ZodType<ArtSetExclusion>
+
 const pandoOptConfigSchema = z.object({
   statFilters: z.array(statFilterSchema).catch([]),
   maxBuildsToShow: zodNumericLiteralWithDefault(
@@ -85,13 +138,31 @@ const pandoOptConfigSchema = z.object({
   circlet: zodFilteredArray(artSlotMainKeys.circlet, [
     ...artSlotMainKeys.circlet,
   ]) as z.ZodType<MainStatKey[]>,
+  // M4b set filter. `setFilter2`/`setFilter4` keep their stored names and
+  // become the pin lists (`twoPcSets`/`fourPcSets` above); `allowRainbow`
+  // keeps its name and becomes the rainbow mode. `allow4pc`/`allow2pc2pc`
+  // are optional-with-catch so migration can tell a pre-M4b save (absent)
+  // from an explicit `false`; `validate` fills them in (see
+  // `persistSetModes`), so the persisted config always carries booleans.
   setFilter2: zodFilteredArray(allArtifactSetKeys, []) as z.ZodType<
     ArtifactSetKey[]
   >,
   setFilter4: zodFilteredArray(allArtifactSetKeys, []) as z.ZodType<
     ArtifactSetKey[]
   >,
+  allow4pc: z.boolean().optional().catch(undefined),
+  allow2pc2pc: z.boolean().optional().catch(undefined),
   allowRainbow: zodBoolean(),
+  artSetExclusion: artSetExclusionSchema,
+  // Pin one 4pc set (legacy `requiredArtSet` name/semantics): overrides
+  // the modes and exclusions in the solver. A malformed/unknown key drops
+  // alone instead of failing the whole config.
+  requiredArtSet: z
+    .enum(
+      allArtifactSetKeys as unknown as [ArtifactSetKey, ...ArtifactSetKey[]]
+    )
+    .optional()
+    .catch(undefined),
   useEquipped: zodBoolean(),
   // M1d, same three fields as the legacy oracle config: characters whose
   // equipped artifacts are locked out of the search, individual excluded
@@ -113,7 +184,53 @@ const pandoOptConfigSchema = z.object({
   generatedBuildListId: z.string().optional().catch(undefined),
 })
 
-export type PandoOptConfig = z.infer<typeof pandoOptConfigSchema>
+type ParsedPandoOptConfig = z.infer<typeof pandoOptConfigSchema>
+export type PandoOptConfig = Omit<
+  ParsedPandoOptConfig,
+  'allow4pc' | 'allow2pc2pc'
+> & {
+  allow4pc: boolean
+  allow2pc2pc: boolean
+}
+
+/** M4b migration convention for the legacy `allowRainbow` boolean.
+ * Pre-M4b saves have no `allow4pc`/`allow2pc2pc`:
+ * - `allowRainbow: true` meant "no shape restriction" (every build shape
+ *   passed, subject only to the pin lists), so it migrates to all three
+ *   modes on;
+ * - `allowRainbow: false` (also the old default) meant "4+1/5pc only"
+ *   (the old rainbow filter groups), so it migrates to `allow4pc` only,
+ *   keeping the old behaviour bit-for-bit in shape terms.
+ * A present boolean always wins; only a missing/malformed one is derived,
+ * so a half-corrupt new save keeps the half that survived. `validate`
+ * writes both booleans back, so migration happens once. */
+function persistSetModes(raw: {
+  allow4pc?: boolean
+  allow2pc2pc?: boolean
+  allowRainbow: boolean
+}): { allow4pc: boolean; allow2pc2pc: boolean } {
+  return {
+    allow4pc: raw.allow4pc ?? true,
+    allow2pc2pc: raw.allow2pc2pc ?? raw.allowRainbow,
+  }
+}
+
+/** The one derivation from stored fields to the solver/UI set filter. */
+export function setFilterConfigOf(
+  optConfig: PandoOptConfig
+): PandoSetFilterConfig {
+  return {
+    allow4pc: optConfig.allow4pc,
+    allow2pc2pc: optConfig.allow2pc2pc,
+    allowRainbow: optConfig.allowRainbow,
+    exclusion: optConfig.artSetExclusion,
+    ...(optConfig.requiredArtSet
+      ? { requiredSet: optConfig.requiredArtSet }
+      : {}),
+    fourPcSets: optConfig.setFilter4,
+    twoPcSets: optConfig.setFilter2,
+  }
+}
 
 const storageHash = 'pandoOptConfig_'
 
@@ -142,6 +259,10 @@ export class PandoOptConfigDataManager extends DataManager<
       sands,
       goblet,
       circlet,
+      allow4pc: rawAllow4pc,
+      allow2pc2pc: rawAllow2pc2pc,
+      setFilter2: rawSetFilter2,
+      setFilter4: rawSetFilter4,
       ...rest
     } = result.data
 
@@ -186,6 +307,15 @@ export class PandoOptConfigDataManager extends DataManager<
 
     return {
       ...rest,
+      // M4b modes (migration in `persistSetModes`); pin lists deduped so
+      // the signature/UI never see the same set twice.
+      ...persistSetModes({
+        allow4pc: rawAllow4pc,
+        allow2pc2pc: rawAllow2pc2pc,
+        allowRainbow: rest.allowRainbow,
+      }),
+      setFilter2: [...new Set(rawSetFilter2)],
+      setFilter4: [...new Set(rawSetFilter4)],
       sands: sands.length ? sands : [...artSlotMainKeys.sands],
       goblet: goblet.length ? goblet : [...artSlotMainKeys.goblet],
       circlet: circlet.length ? circlet : [...artSlotMainKeys.circlet],
@@ -220,8 +350,11 @@ export class PandoOptConfigDataManager extends DataManager<
   }
 }
 
-const initialPandoOptConfig = (): PandoOptConfig =>
-  pandoOptConfigSchema.parse({})
+const initialPandoOptConfig = (): PandoOptConfig => {
+  const parsed = pandoOptConfigSchema.parse({})
+  // Same defaults a pre-M4b save migrates to: 4+1 only.
+  return { ...parsed, ...persistSetModes(parsed) }
+}
 
 export function newPandoStatFilterTag(
   q: PandoStatFilterStatKey

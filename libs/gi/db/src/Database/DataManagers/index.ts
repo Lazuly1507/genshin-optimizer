@@ -41,6 +41,7 @@ import type {
 } from './PandoGeneratedBuildListDataManager'
 import type {
   PandoOptConfig,
+  PandoSetFilterConfig,
   PandoStatFilter,
   PandoStatFilterStatKey,
   PandoStatFilterStatQtKey,
@@ -53,6 +54,7 @@ import {
   pandoMaxBuildsToShowList,
   pandoStatFilterStatKeys,
   pandoStatFilterStatQtKeys,
+  setFilterConfigOf,
 } from './PandoOptConfigDataManager'
 import type {
   PandoBonusStatKey,
@@ -138,6 +140,7 @@ export type {
   PandoMultiOptReaction,
   PandoMultiOptRow,
   PandoOptConfig,
+  PandoSetFilterConfig,
   PandoStatFilter,
   PandoStatFilterStatKey,
   PandoStatFilterStatQtKey,
@@ -193,6 +196,7 @@ export {
   pandoTeamSrcKeys,
   projectTeamForMember,
   reconcileArtifactEditorDraft,
+  setFilterConfigOf,
   toBuildTc,
   validateArtifact,
   validateArtifactDraft,

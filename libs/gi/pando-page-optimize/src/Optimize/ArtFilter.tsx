@@ -1,11 +1,7 @@
 import { useBoolState } from '@genshin-optimizer/common/react-util'
 import { CardThemed, ModalWrapper, SqBadge } from '@genshin-optimizer/common/ui'
 import { handleMultiSelect } from '@genshin-optimizer/common/util'
-import type {
-  ArtifactSetKey,
-  ArtifactSlotKey,
-  MainStatKey,
-} from '@genshin-optimizer/gi/consts'
+import type { ArtifactSlotKey, MainStatKey } from '@genshin-optimizer/gi/consts'
 import {
   allArtifactSlotKeys,
   artSlotMainKeys,
@@ -31,10 +27,10 @@ import {
   Typography,
 } from '@mui/material'
 import { Box } from '@mui/system'
-import { Suspense, useCallback, useContext } from 'react'
+import { Suspense, useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArtLevelFilter } from './ArtLevelFilter'
-import { ArtSetFilter } from './ArtSetFilter'
+import { ArtSetFilter, SetFilterQuick } from './ArtSetFilter'
 import { ExcludeArtsSection } from './ExcludeArts'
 
 export function ArtFilter({
@@ -55,6 +51,7 @@ export function ArtFilter({
               <ArtTypo key={key} artsBySlot={artsBySlot} slotKey={key} />
             ))}
           </Box>
+          <SetFilterQuick artsBySlot={artsBySlot} />
           <ArtFilterModal
             show={show}
             onClose={onClose}
@@ -140,35 +137,8 @@ function ArtFilterModal({
               >
                 {t('useEquippedArts')}
               </Button>
-              <Button
-                disabled={disabled}
-                fullWidth
-                startIcon={
-                  optConfig.allowRainbow ? (
-                    <CheckBoxIcon />
-                  ) : (
-                    <CheckBoxOutlineBlankIcon />
-                  )
-                }
-                onClick={() =>
-                  database.pandoOptConfigs.set(optConfigId, {
-                    allowRainbow: !optConfig.allowRainbow,
-                  })
-                }
-                color={optConfig.allowRainbow ? 'success' : 'secondary'}
-              >
-                {t('allowRainbow')}
-              </Button>
-              <Typography
-                variant="body2"
-                sx={{
-                  color: 'text.secondary',
-                }}
-              >
-                {t('allowRainbowDesc')}
-              </Typography>
               <ExcludeArtsSection disabled={disabled} />
-              <SetFilter artsBySlot={artsBySlot} disabled={disabled} />
+              <ArtSetFilter artsBySlot={artsBySlot} disabled={disabled} />
             </Stack>
           </Suspense>
         </CardContent>
@@ -235,40 +205,5 @@ function MainStatSelector({
         </Stack>
       </CardContent>
     </CardThemed>
-  )
-}
-
-function SetFilter({
-  artsBySlot,
-  disabled,
-}: {
-  artsBySlot: Record<ArtifactSlotKey, ICachedArtifact[]>
-  disabled?: boolean
-}) {
-  const database = useDatabase()
-  const { optConfigId, optConfig } = useContext(PandoOptConfigContext)
-  const { setFilter2 = [], setFilter4 = [] } = optConfig
-
-  const setSetFilter2 = useCallback(
-    (setFilter2: ArtifactSetKey[]) => {
-      database.pandoOptConfigs.set(optConfigId, { setFilter2 })
-    },
-    [database, optConfigId]
-  )
-  const setSetFilter4 = useCallback(
-    (setFilter4: ArtifactSetKey[]) => {
-      database.pandoOptConfigs.set(optConfigId, { setFilter4 })
-    },
-    [database, optConfigId]
-  )
-  return (
-    <ArtSetFilter
-      artsBySlot={artsBySlot}
-      disabled={disabled}
-      setFilter2={setFilter2}
-      setFilter4={setFilter4}
-      setSetFilter2={setSetFilter2}
-      setSetFilter4={setSetFilter4}
-    />
   )
 }

@@ -251,6 +251,15 @@ describe('M2.5d config signature', () => {
         i.optConfig.excludedLocations.push('Bennett' as never),
       useExcludedArts: (i) => (i.optConfig.useExcludedArts = true),
       setFilter: (i) => i.optConfig.setFilter4.push('NoblesseOblige' as never),
+      'set mode 4pc': (i) => (i.optConfig.allow4pc = !i.optConfig.allow4pc),
+      'set mode 2pc2pc': (i) =>
+        (i.optConfig.allow2pc2pc = !i.optConfig.allow2pc2pc),
+      'set mode rainbow': (i) =>
+        (i.optConfig.allowRainbow = !i.optConfig.allowRainbow),
+      'set exclusion': (i) =>
+        (i.optConfig.artSetExclusion = { ViridescentVenerer: [4] }),
+      'set required pin': (i) =>
+        (i.optConfig.requiredArtSet = 'CrimsonWitchOfFlames' as never),
       optWeapon: (i) => (i.optConfig.optWeapon = !i.optConfig.optWeapon),
       levelLow: (i) => (i.optConfig.levelLow = 16),
       character: (i) => (i.characterKey = 'Yelan'),
