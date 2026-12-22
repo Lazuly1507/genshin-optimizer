@@ -96,6 +96,12 @@ describe('WeaponExclusionControls', () => {
     expect(onChange).toHaveBeenCalledWith(['a', 'c'])
   })
 
+  test('1 copy with location shows holder name', () => {
+    const owned = [{ ...w('w1'), location: 'Bennett' } as ICachedWeapon]
+    renderControls(owned, [])
+    expect(screen.getByText(/Bennett/)).toBeTruthy()
+  })
+
   test('clear all', () => {
     const onClear = vi.fn()
     render(

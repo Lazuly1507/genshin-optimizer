@@ -194,7 +194,7 @@ function OptimizeWrapper() {
       // User cancel and a superseded run reject too; those stay silent.
       // Anything else (worker `{ty:'err'}`, solver throw) is shown with
       // its stack instead of leaving progress frozen with no build.
-      if (currentSolver.current !== optimizer || error === 'user cancelled')
+      if ((optimizer && currentSolver.current !== optimizer) || error === 'user cancelled')
         return
       console.error('Optimize failed', error)
       setSolverError(
@@ -202,7 +202,7 @@ function OptimizeWrapper() {
       )
       return
     } finally {
-      if (currentSolver.current === optimizer) {
+      if (!optimizer || currentSolver.current === optimizer) {
         currentSolver.current = null
         cancelToken.current = () => {}
         setOptimizing(false)
