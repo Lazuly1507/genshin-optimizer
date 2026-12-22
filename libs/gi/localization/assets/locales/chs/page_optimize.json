@@ -271,5 +271,9 @@
   "assumeMainStatLevel": "假设圣遗物主词条等级",
   "assumeMainStatOff": "关闭（真实等级）",
   "assumeMainStatBadge": "假设 +{{lvl}}",
-  "assumeMainStatNote": "仅主词条按假设等级计算；副词条与库存圣遗物不变。"
+  "assumeMainStatNote": "仅主词条按假设等级计算；副词条与库存圣遗物不变。",
+  "noMove": "任意攻击",
+  "statFilterHeal": "治疗加成",
+  "statFilterShield": "护盾强效",
+  "statFilterAtkSpd": "攻击速度"
 }

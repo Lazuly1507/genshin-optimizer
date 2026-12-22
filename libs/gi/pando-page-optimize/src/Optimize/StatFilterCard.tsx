@@ -49,6 +49,19 @@ const qtMap: Record<(typeof pandoStatFilterStatQtKeys)[number], string> = {
   base: 'Base',
 }
 
+const statFilterLabelKeys: Partial<Record<PandoStatFilterStatKey, string>> = {
+  heal_: 'statFilterHeal',
+  shield_: 'statFilterShield',
+  atkSPD_: 'statFilterAtkSpd',
+}
+
+function StatFilterStatLabel({ statKey }: { statKey: PandoStatFilterStatKey }) {
+  const { t } = useTranslation('page_optimize')
+  const labelKey = statFilterLabelKeys[statKey]
+  if (labelKey) return <span>{t(labelKey)}%</span>
+  return <StatFilterStatLabel statKey={statKey} />
+}
+
 export function StatFilterCard({ disabled = false }: { disabled?: boolean }) {
   const { t } = useTranslation('page_optimize')
   const {
@@ -193,12 +206,12 @@ function InitialStatDropdown({
         .filter((k) => k !== 'atkSPD_')
         .map((statKey) => (
           <MenuItem key={statKey} onClick={() => onSelect(statKey)}>
-            <StatWithUnit statKey={statKey as StatKey} />
+            <StatFilterStatLabel statKey={statKey} />
           </MenuItem>
         ))}
       <Divider />
       <MenuItem onClick={() => onSelect('atkSPD_')}>
-        <StatWithUnit statKey={'atkSPD_' as StatKey} />
+        <StatFilterStatLabel statKey="atkSPD_" />
       </MenuItem>
     </DropdownButton>
   )
@@ -236,7 +249,11 @@ function StatFilterItem({
           {valueDisabled ? <CheckBoxOutlineBlank /> : <CheckBox />}
         </Button>
         <Typography>
-          <TagDisplay tag={StatFilterTagToTag(tag)} />
+          {statFilterLabelKeys[tag.q] ? (
+            <StatFilterStatLabel statKey={tag.q} />
+          ) : (
+            <TagDisplay tag={StatFilterTagToTag(tag)} />
+          )}
         </Typography>
         <QtDropdown q={tag.q} qt={tag.qt} setQt={(qt) => setTarget({ ...tag, qt })} />
         {tag.q === 'dmg_' && (
@@ -299,17 +316,34 @@ function EleDropdown({
   tag: PandoStatFilterTag
   setEle: (ele: ElementWithPhyKey | null) => void
 }) {
-  const { t } = useTranslation('page_optimize')
+  const { t } = useTranslation(['page_optimize', 'sheet'])
+  const eleLabel = (ele: ElementWithPhyKey) =>
+    t(`sheet:elementBadge.${ele}`, { defaultValue: ele })
   return (
     <DropdownButton
       title={
-        tag.ele ? <ColorText color={tag.ele}>{tag.ele}</ColorText> : t('noEle')
+        tag.ele ? (
+          <Box
+            component="span"
+            sx={{
+              bgcolor: 'rgba(0,0,0,0.45)',
+              color: '#fff',
+              borderRadius: '1em',
+              px: 1,
+              py: 0.25,
+            }}
+          >
+            {eleLabel(tag.ele)}
+          </Box>
+        ) : (
+          t('noEle')
+        )
       }
     >
       <MenuItem onClick={() => setEle(null)}>{t('noEle')}</MenuItem>
       {allElementWithPhyKeys.map((ele) => (
         <MenuItem key={ele} onClick={() => setEle(ele)}>
-          <ColorText color={ele}>{ele}</ColorText>
+          <ColorText color={ele}>{eleLabel(ele)}</ColorText>
         </MenuItem>
       ))}
     </DropdownButton>
@@ -323,12 +357,15 @@ function MoveDropdown({
   tag: PandoStatFilterTag
   setMove: (move: PandoStatFilterMoveKey | null) => void
 }) {
+  const { t } = useTranslation(['page_optimize', 'sheet'])
+  const moveLabel = (move: PandoStatFilterMoveKey) =>
+    t(`sheet:moveBadge.${move}`, { defaultValue: move })
   return (
-    <DropdownButton title={tag.move ?? 'move'}>
-      <MenuItem onClick={() => setMove(null)}>move</MenuItem>
+    <DropdownButton title={tag.move ? moveLabel(tag.move) : t('noMove')}>
+      <MenuItem onClick={() => setMove(null)}>{t('noMove')}</MenuItem>
       {pandoStatFilterMoveKeys.map((move) => (
         <MenuItem key={move} onClick={() => setMove(move)}>
-          {move}
+          {moveLabel(move)}
         </MenuItem>
       ))}
     </DropdownButton>

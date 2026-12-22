@@ -271,5 +271,9 @@
   "assumeMainStatLevel": "Giả định cấp dòng chính TDV",
   "assumeMainStatOff": "Tắt (cấp thật)",
   "assumeMainStatBadge": "Giả định +{{lvl}}",
-  "assumeMainStatNote": "Chỉ tính dòng chính ở cấp giả định; dòng phụ và TDV thật trong kho không đổi."
+  "assumeMainStatNote": "Chỉ tính dòng chính ở cấp giả định; dòng phụ và TDV thật trong kho không đổi.",
+  "noMove": "Mọi đòn",
+  "statFilterHeal": "Tăng Trị Liệu",
+  "statFilterShield": "Hiệu Quả Khiên",
+  "statFilterAtkSpd": "Tốc Độ Đánh"
 }

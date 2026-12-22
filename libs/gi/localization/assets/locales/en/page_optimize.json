@@ -271,5 +271,9 @@
   "assumeMainStatLevel": "Assume artifact main stat level",
   "assumeMainStatOff": "Off (real level)",
   "assumeMainStatBadge": "Assumed +{{lvl}}",
-  "assumeMainStatNote": "Only main stats are projected; substats and inventory artifacts are unchanged."
+  "assumeMainStatNote": "Only main stats are projected; substats and inventory artifacts are unchanged.",
+  "noMove": "Any move",
+  "statFilterHeal": "Healing Bonus",
+  "statFilterShield": "Shield Strength",
+  "statFilterAtkSpd": "ATK SPD"
 }

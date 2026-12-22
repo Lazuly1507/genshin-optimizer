@@ -296,7 +296,22 @@ export function ArtifactCardObj({
                     <strong>{slotName}</strong>
                   </Typography>
                 )}
-                {!slotDescTooltip ? <Skeleton width={10} /> : slotDescTooltip}
+                {!slotDescTooltip ? (
+                  <Skeleton width={10} />
+                ) : (
+                  <Box
+                    component="span"
+                    sx={{
+                      display: 'inline-flex',
+                      bgcolor: 'rgba(0,0,0,0.45)',
+                      borderRadius: '50%',
+                      color: '#fff',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {slotDescTooltip}
+                  </Box>
+                )}
               </Box>
               <Typography
                 variant="body2"
@@ -451,7 +466,7 @@ export function ArtifactCardObj({
                 mt: 1,
               }}
             >
-              <Box component="span" sx={{ flex: '1 1 auto', minWidth: 0 }}>
+              <Box component="span" sx={{ flex: '0 1 auto', minWidth: 0 }}>
                 {(setKey && <ArtifactSetName setKey={setKey} />) ||
                   'Artifact Set'}
               </Box>

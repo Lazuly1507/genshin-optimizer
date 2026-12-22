@@ -86,7 +86,7 @@ const SavedBuildsDisplay = memo(function SavedBuildsDisplay() {
 export default SavedBuildsDisplay
 
 function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
-  const { t } = useTranslation('page_optimize')
+  const { t, i18n } = useTranslation('page_optimize')
   const database = useDatabase()
   const isEquipped = useIsEquipped(build)
   const [renameOpen, setRenameOpen] = useState(false)
@@ -133,9 +133,6 @@ function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
             >
               {build.name}
             </Typography>
-            {isEquipped && (
-              <Chip size="small" color="success" label={t('equippedBadge')} />
-            )}
             {missingCount > 0 && (
               <Chip
                 size="small"
@@ -164,7 +161,7 @@ function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
                 `${setSummary.length ? ' · ' : ''}${build.targetLabel}`}
               {build.score !== undefined &&
                 ` · ${t('savedScore', {
-                  score: Math.round(build.score).toLocaleString(),
+                  score: Math.round(build.score).toLocaleString(i18n.language),
                 })}`}
               {!!build.mainStatAssumptionLevel &&
                 ` · ${t('assumeMainStatBadge', {
