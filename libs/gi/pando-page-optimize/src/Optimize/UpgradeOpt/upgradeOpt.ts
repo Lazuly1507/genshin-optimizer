@@ -206,16 +206,6 @@ export function rollOutcomes(
         return
       }
       for (const step of steps[i]!) {
-        if (!step.values.length) {
-          // Unlock-draw marker: remaining rolls among known + drawn.
-          const rest = uniformSteps(
-            art,
-            [...lines, step.key],
-            rolls - 1
-          )
-          walk([...steps.slice(0, i), ...rest], i, added, prob)
-          continue
-        }
         for (const v of step.values)
           walk(
             steps,
@@ -225,11 +215,34 @@ export function rollOutcomes(
           )
       }
     }
-    walk(rollSteps(art), 0, {}, 1)
+    if (lines.length === 3 && !unactivated(art)?.key) {
+      // Unlock draw first (weighted), then uniform rolls among
+      // known + drawn — same shape as linearizedDistribution.
+      const pool = allSubstatKeys.filter(
+        (k) => k !== art.mainStatKey && !lines.includes(k)
+      )
+      const total = pool.reduce((n, k) => n + substatWeights[k], 0)
+      for (const drawn of pool) {
+        const unlock: RollStep[][] = [
+          [
+            {
+              key: drawn,
+              values: getSubstatValuesPercent(drawn, art.rarity),
+              prob: 1,
+            },
+          ],
+        ]
+        const rest = uniformSteps(art, [...lines, drawn], rolls - 1)
+        walk([...unlock, ...rest], 0, {}, substatWeights[drawn] / total)
+      }
+    } else {
+      walk(rollSteps(art), 0, {}, 1)
+    }
     return { outcomes: out, exact: true }
   }
   // Seeded xorshift sampling; deterministic per artifact id + seed.
-  let state = seed ^ [...art.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7)
+  let state =
+    (seed ^ [...art.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7)) || 1
   const rand = () => {
     state ^= state << 13
     state ^= state >>> 17
@@ -407,6 +420,7 @@ export type UpgradeScore = {
   /** Set-count changes vs equipped, e.g. { lost4: setKey }. */
   setChange: { lost4?: ArtifactSetKey; gained4?: ArtifactSetKey; lost2?: ArtifactSetKey; gained2?: ArtifactSetKey }
   elixirCrafted: boolean
+  astralMark: boolean
   /** True when EV/P/max came from exact Pando re-evaluation. */
   exact: boolean
 }
@@ -555,6 +569,7 @@ export function scoreUpgrades(input: UpgradeOptInput): {
       probBeat,
       setChange,
       elixirCrafted: !!art.elixirCrafted,
+      astralMark: !!art.astralMark,
       exact: false,
     }
   })

@@ -104,7 +104,7 @@ export default function UpgradeOptPanel() {
         : sort === 'max'
           ? s.max
           : sort === 'deltaEv'
-            ? s.ev - result.baseline
+            ? s.ev - s.current
             : s.ev
     return [...result.scores].sort((a, b) => key(b) - key(a)).slice(0, 50)
   }, [result, sort])
@@ -277,7 +277,7 @@ export default function UpgradeOptPanel() {
                       }
                     />
                   )}
-                  {s.elixirCrafted && (
+                  {(s.elixirCrafted || s.astralMark) && (
                     <Chip
                       size="small"
                       label={t('upgradeOptElixir')}
@@ -287,9 +287,10 @@ export default function UpgradeOptPanel() {
                 </Stack>
                 <Typography variant="body2" sx={{ mt: 0.5 }}>
                   {t('upgradeOptCurrent')}: {fmt(s.current)} ·{' '}
-                  {t('upgradeOptEv')}: {fmt(s.ev)} (
-                  {s.ev >= result.baseline ? '+' : ''}
-                  {pct(s.ev / result.baseline - 1)}) · {t('upgradeOptMax')}:{' '}
+                  {t('upgradeOptEv')}: {fmt(s.ev)}
+                  {result.baseline > 0 &&
+                    ` (${s.ev >= result.baseline ? '+' : ''}${pct(s.ev / result.baseline - 1)})`}{' '}
+                  · {t('upgradeOptMax')}:{' '}
                   {fmt(s.max)} · {t('upgradeOptProb')}: {pct(s.probBeat)}
                 </Typography>
               </Box>

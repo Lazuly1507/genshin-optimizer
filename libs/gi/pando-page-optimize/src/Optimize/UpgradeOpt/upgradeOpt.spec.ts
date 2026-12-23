@@ -283,6 +283,29 @@ describe('scoreUpgrades integration', () => {
     expect(scores[0]!.ev).toBeGreaterThan(0)
   })
 
+  test('3-line no unactivated level 12: exact outcomes sum to 1, one new key', () => {
+    const piece = art({
+      level: 12,
+      substats: [
+        { key: 'critRate_', value: 3.9, accurateValue: 3.9, rolls: [], efficiency: 0 },
+        { key: 'critDMG_', value: 7.8, accurateValue: 7.8, rolls: [], efficiency: 0 },
+        { key: 'atk_', value: 5.8, accurateValue: 5.8, rolls: [], efficiency: 0 },
+      ] as never,
+    })
+    expect(rollsRemaining(piece)).toBe(2)
+    const { outcomes, exact } = rollOutcomes(piece)
+    expect(exact).toBe(true)
+    expect(outcomes.reduce((n, o) => n + o.prob, 0)).toBeCloseTo(1, 9)
+    const known = new Set(['critRate_', 'critDMG_', 'atk_'])
+    for (const o of outcomes)
+      expect(Object.keys(o.added).filter((k) => !known.has(k)).length).toBeLessThanOrEqual(1)
+    const { scores } = score([piece])
+    expect(scores[0]!.current).toBeLessThanOrEqual(scores[0]!.ev)
+    expect(scores[0]!.ev).toBeLessThanOrEqual(scores[0]!.max)
+    expect(scores[0]!.probBeat).toBeGreaterThanOrEqual(0)
+    expect(scores[0]!.probBeat).toBeLessThanOrEqual(1)
+  })
+
   test('benchmark: 1000 synthetic pieces DP + top-20 exact', () => {
     const sets = ['GladiatorsFinale', 'CrimsonWitchOfFlames', 'EmblemOfSeveredFate', 'NoblesseOblige'] as const
     const candidates = Array.from({ length: 1000 }, (_, i) => {
