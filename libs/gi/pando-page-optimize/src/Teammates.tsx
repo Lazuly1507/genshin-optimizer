@@ -38,6 +38,7 @@ import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useResolvedMemberGear } from './hooks/useResolvedMemberGear'
+import { MemberLoadoutBar, TeamLoadoutConflictAlert } from './LoadoutPicker'
 import {
   EquippedConditionals,
   MemberConditionalProvider,
@@ -96,6 +97,7 @@ export function TeammatesSection() {
       />
       <OnFieldSelector />
       <ResonanceTicksSection />
+      <TeamLoadoutConflictAlert />
       <Suspense fallback={false}>
         <CharacterSingleSelectionModal
           show={pickingSlot !== undefined}
@@ -257,6 +259,7 @@ function TeammateSlotColumn({
             {t('removeTeammate')}
           </Button>
         </Box>
+        {inDb && <MemberLoadoutBar characterKey={teammateKey} />}
         <TeammateBuffs member={member} teammateKey={teammateKey} />
       </Stack>
     </Grid>

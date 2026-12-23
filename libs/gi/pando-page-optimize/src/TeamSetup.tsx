@@ -28,6 +28,7 @@ import {
 import { Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { EnemyStatsSection } from './EnemyStats'
+import { MemberLoadoutBar, TeamLoadoutConflictAlert } from './LoadoutPicker'
 import { Beta7350SelectorView } from './OptTargetRow/Beta7350Selector'
 import { ResonanceTicksView } from './ResonanceTicks'
 
@@ -39,7 +40,9 @@ type Slot = 0 | 1 | 2 | 3
  * canonical slots, who is on-field, resonance ticks, the team beta gate
  * and the enemy. Everything here is team-level — a member's target,
  * reactions, bonus stats and gear live on their own tab, and gear itself
- * is the shared `database.chars` inventory, never a per-team loadout.
+ * is the shared `database.chars` inventory; a member may additionally
+ * reference a saved build as this team's loadout (`savedBuildId`),
+ * which never moves equipped gear.
  *
  * Slot edits go through `setTeamMember`/`swapTeamMembers`, which move
  * conditionals (`src` and targeted `dst`) and on-field state with the
@@ -80,6 +83,7 @@ export function TeamSetup({
           {t('teamEmptyHint')}
         </Typography>
       )}
+      <TeamLoadoutConflictAlert teamId={team.id} />
       <Grid container spacing={1} columns={{ xs: 1, sm: 2, lg: 4 }}>
         {team.members.map((ck, i) => {
           const slot = i as Slot
@@ -180,6 +184,9 @@ export function TeamSetup({
                         </Button>
                       )}
                     </Box>
+                    {ck && (
+                      <MemberLoadoutBar characterKey={ck} teamId={team.id} />
+                    )}
                     <ToggleButton
                       size="small"
                       value={String(slot)}

@@ -14,6 +14,7 @@ import { type ReactNode, useCallback, useContext } from 'react'
 import { BonusStatsSection } from './BonusStats'
 import { useOptimizePage } from './context/OptimizePageContext'
 import { useResolvedMemberGear } from './hooks/useResolvedMemberGear'
+import { MemberLoadoutBar } from './LoadoutPicker'
 import {
   STATS_STICKY_PAD_PX,
   TeamHeaderHeightContext,
@@ -195,7 +196,13 @@ function CharacterOverview({ trailing }: { trailing?: ReactNode }) {
               </Stack>
             </SectionAnchor>
             <SectionAnchor sectionId={OPT_SECTION_IDS.eq}>
-              <EquippedGrid />
+              <Stack spacing={1}>
+                {/* Loadout chip + picker above the equipped grid; the
+                    grid itself keeps showing/editing equipped gear
+                    and the bar's note says so when a loadout is on. */}
+                <MemberLoadoutBar characterKey={characterKey} variant="main" />
+                <EquippedGrid />
+              </Stack>
             </SectionAnchor>
             <SectionAnchor sectionId={OPT_SECTION_IDS.playstyle}>
               <EquippedConditionals />

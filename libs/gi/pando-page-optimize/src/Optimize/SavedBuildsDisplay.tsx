@@ -1,6 +1,7 @@
 import { CardThemed } from '@genshin-optimizer/common/ui'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
 import type { PandoSavedBuildCached } from '@genshin-optimizer/gi/db'
+import { findTeamsUsingBuild } from '@genshin-optimizer/gi/db'
 import { CharacterContext, useDatabase } from '@genshin-optimizer/gi/db-ui'
 import { pandoCardSx } from '@genshin-optimizer/gi/formula-ui'
 import { ArtifactSetName } from '@genshin-optimizer/gi/ui'
@@ -24,9 +25,11 @@ import { memo, useContext, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CompactBuildEquipGrid } from '../CompactBuildEquipGrid'
 import {
-  DeleteBuildButton,
-  EquipBuildButton,
-} from './buildActions'
+  setMemberLoadout,
+  useMemberLoadoutGear,
+  useOpenTeamRecord,
+} from '../hooks/useLoadout'
+import { DeleteBuildButton, EquipBuildButton } from './buildActions'
 
 /** Re-render when saved builds or the inventory they reference change. */
 function useSavedBuildsVersion() {
@@ -38,6 +41,8 @@ function useSavedBuildsVersion() {
       database.pandoSavedBuilds.followAny(bump),
       database.arts.followAny(bump),
       database.weapons.followAny(bump),
+      // Loadout attach state + delete-used-by-teams count.
+      database.pandoTeams.followAny(bump),
     ]
     return () => unfollows.forEach((unfollow) => unfollow())
   }, [database])
@@ -90,6 +95,13 @@ function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
   const [renameOpen, setRenameOpen] = useState(false)
   const [name, setName] = useState(build.name)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  // M5: is this build the current team's loadout for its character?
+  // Independent of the Đang mặc badge (which compares database.chars).
+  const { teamId } = useOpenTeamRecord()
+  const gear = useMemberLoadoutGear(build.characterKey)
+  const attachedAsLoadout =
+    gear?.source === 'loadout' && gear.buildId === build.id
+  const teamsUsing = findTeamsUsingBuild(database, build.id).length
 
   const { missingCount, setSummary } = useMemo(() => {
     let missing = 0
@@ -176,6 +188,32 @@ function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
             }}
           >
             <EquipBuildButton build={build} testId={`equipSaved-${build.id}`} />
+            {attachedAsLoadout ? (
+              <Chip
+                size="small"
+                color="info"
+                label={t('loadoutTeamChipShort')}
+                data-testid={`loadoutTeamBadge-${build.id}`}
+              />
+            ) : (
+              teamId && (
+                <Button
+                  size="small"
+                  data-testid={`useLoadout-${build.id}`}
+                  onClick={() =>
+                    setMemberLoadout(
+                      database,
+                      teamId,
+                      build.characterKey,
+                      build.id
+                    )
+                  }
+                  sx={{ textTransform: 'none' }}
+                >
+                  {t('loadoutUseForTeam')}
+                </Button>
+              )
+            )}
             <Button
               size="small"
               data-testid={`renameSaved-${build.id}`}
@@ -230,7 +268,11 @@ function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
       <Dialog open={deleteOpen} onClose={() => setDeleteOpen(false)}>
         <DialogTitle>{t('deleteBuild')}</DialogTitle>
         <DialogContent>
-          <Typography variant="body2">{t('confirmDeleteSavedBody')}</Typography>
+          <Typography variant="body2" data-testid="deleteSavedBody">
+            {teamsUsing > 0
+              ? t('loadoutDeleteUsedBody', { count: teamsUsing })
+              : t('confirmDeleteSavedBody')}
+          </Typography>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setDeleteOpen(false)}>{t('cancel')}</Button>
