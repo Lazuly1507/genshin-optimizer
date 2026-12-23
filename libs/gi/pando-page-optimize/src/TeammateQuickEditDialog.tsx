@@ -1,13 +1,23 @@
+import { DropdownButton, NumberInputLazy } from '@genshin-optimizer/common/ui'
+import { clamp } from '@genshin-optimizer/common/util'
 import { characterAsset } from '@genshin-optimizer/gi/assets'
-import type { CharacterKey } from '@genshin-optimizer/gi/consts'
-import { allTravelerKeys, talentLimits } from '@genshin-optimizer/gi/consts'
+import type { AscensionKey, CharacterKey } from '@genshin-optimizer/gi/consts'
+import {
+  allTravelerKeys,
+  ambiguousLevel,
+  ascensionMaxLevel,
+  charMaxLevel,
+  getCharMaxLevel,
+  milestoneLevels,
+  talentLimits,
+} from '@genshin-optimizer/gi/consts'
 import {
   useCharacter,
   useDatabase,
   useDBMeta,
 } from '@genshin-optimizer/gi/db-ui'
 import { displayedTalent } from '@genshin-optimizer/gi/pando-page-characters/talentBoosts'
-import { CharacterLevelSelect, CharacterName } from '@genshin-optimizer/gi/ui'
+import { CharacterName } from '@genshin-optimizer/gi/ui'
 import {
   Alert,
   Box,
@@ -18,6 +28,7 @@ import {
   DialogTitle,
   FormControl,
   FormHelperText,
+  InputAdornment,
   InputLabel,
   MenuItem,
   Select,
@@ -25,7 +36,7 @@ import {
   ToggleButtonGroup,
   Typography,
 } from '@mui/material'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const talentKeys = ['auto', 'skill', 'burst'] as const
@@ -86,7 +97,7 @@ export function TeammateQuickEditDialog({
         <Alert severity="info" sx={{ py: 0 }}>
           {t('teammateSharedDbNote')}
         </Alert>
-        <CharacterLevelSelect
+        <TeammateLevelSelect
           level={level}
           ascension={ascension}
           setBoth={setLevel}
@@ -180,15 +191,128 @@ export function TeammateQuickEditDialog({
             onOpenTab(teammateKey)
           }}
         >
-          {t('openTeammateTab')}
-          <Box component="span" sx={{ ml: 0.5 }}>
+          <span>
+            {t('openTeammateTab')}{' '}
             <CharacterName characterKey={teammateKey} gender={gender ?? 'F'} />
-          </Box>
+          </span>
         </Button>
         <Button variant="contained" onClick={onClose}>
           {t('close')}
         </Button>
       </DialogActions>
     </Dialog>
+  )
+}
+
+/**
+ * Copied from the original app's `CharacterLevelSelect`
+ * (libs/gi/ui) — same layout/helpers — with the level label
+ * localized via the existing `ui:sortMap.level` key and the
+ * "Select Level" dropdown kept on one line at 390px. Kept local
+ * because this batch may not edit the shared gi/ui component.
+ */
+function TeammateLevelSelect({
+  level,
+  ascension,
+  setBoth,
+}: {
+  level: number
+  ascension: AscensionKey
+  setBoth: (action: { level?: number; ascension?: AscensionKey }) => void
+}) {
+  const { t } = useTranslation('ui')
+  const setLevel = useCallback(
+    (level = 1) => {
+      level = clamp(level, 1, charMaxLevel)
+      const ascension = ascensionMaxLevel.findIndex(
+        (ascenML) => level <= ascenML
+      ) as AscensionKey
+      setBoth({ level, ascension })
+    },
+    [setBoth]
+  )
+  const setAscension = useCallback(() => {
+    const lowerAscension = ascensionMaxLevel.findIndex(
+      (ascenML) => level !== 90 && level === ascenML
+    ) as AscensionKey
+    if (ascension === lowerAscension)
+      setBoth({ ascension: (ascension + 1) as AscensionKey })
+    else setBoth({ ascension: lowerAscension })
+  }, [setBoth, ascension, level])
+  return (
+    <Box sx={{ display: 'flex', flexWrap: 'nowrap', rowGap: '4px' }}>
+      <NumberInputLazy
+        variant="filled"
+        value={level}
+        onChange={(e) => {
+          setLevel(e || 1)
+        }}
+        type="number"
+        slotProps={{
+          htmlInput: {
+            min: 0,
+            max: 100,
+            sx: { width: '4em' },
+          },
+          input: {
+            endAdornment: (
+              <InputAdornment position="end" sx={{ width: '100%' }}>
+                <Button
+                  sx={{ ml: 'auto' }}
+                  disabled={!ambiguousLevel(level, charMaxLevel)}
+                  onClick={setAscension}
+                >
+                  <strong>/ {getCharMaxLevel(level, ascension)}</strong>
+                </Button>
+              </InputAdornment>
+            ),
+          },
+        }}
+        sx={{ height: '100%', mr: '4px', flexGrow: 1, minWidth: 0 }}
+        label={t('sortMap.level')}
+      />
+      <DropdownButton
+        title={t('selectlevel')}
+        sx={{
+          borderRadius: '4px',
+          width: '100px',
+          flexGrow: 1,
+          flexShrink: 0,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        <MenuItem
+          key="100"
+          selected={100 === level && 6 === ascension}
+          disabled={100 === level && 6 === ascension}
+          onClick={() => setBoth({ level: 100, ascension: 6 })}
+        >
+          Lv. 100
+        </MenuItem>
+        <MenuItem
+          key="95"
+          selected={95 === level && 6 === ascension}
+          disabled={95 === level && 6 === ascension}
+          onClick={() => setBoth({ level: 95, ascension: 6 })}
+        >
+          Lv. 95
+        </MenuItem>
+        {[...milestoneLevels].map(([lv, as]) => {
+          const selected = lv === level && as === ascension
+          return (
+            <MenuItem
+              key={`${lv}/${as}`}
+              selected={selected}
+              disabled={selected}
+              onClick={() => setBoth({ level: lv, ascension: as })}
+            >
+              {lv === ascensionMaxLevel[as]
+                ? `Lv. ${lv}`
+                : `Lv. ${lv}/${ascensionMaxLevel[as]}`}
+            </MenuItem>
+          )
+        })}
+      </DropdownButton>
+    </Box>
   )
 }

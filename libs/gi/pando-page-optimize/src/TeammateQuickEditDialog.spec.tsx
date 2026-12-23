@@ -14,13 +14,18 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   CharacterName: ({ characterKey }: { characterKey: string }) => (
     <span>{characterKey}</span>
   ),
-  CharacterLevelSelect: ({
-    setBoth,
+}))
+vi.mock('@genshin-optimizer/common/ui', () => ({
+  DropdownButton: ({ title }: { title: string }) => <button>{title}</button>,
+  NumberInputLazy: ({
+    label,
+    onChange,
   }: {
-    setBoth: (d: { level: number; ascension: number }) => void
+    label: string
+    onChange: (n: number) => void
   }) => (
-    <button onClick={() => setBoth({ level: 80, ascension: 5 })}>
-      setLevel80
+    <button onClick={() => onChange(80)}>
+      {label}:setLevel80
     </button>
   ),
 }))
@@ -34,6 +39,12 @@ const locale = JSON.parse(
     'utf8'
   )
 ) as Record<string, string>
+const uiLocale = JSON.parse(
+  readFileSync(
+    join(__dirname, '../../localization/assets/locales/vi/ui.json'),
+    'utf8'
+  )
+)
 
 async function setup() {
   const database = new ArtCharDatabase(1, new SandboxStorage())
@@ -51,9 +62,9 @@ async function setup() {
   await i18n.use(initReactI18next).init({
     lng: 'vi',
     fallbackLng: false,
-    ns: ['page_optimize'],
+    ns: ['page_optimize', 'ui'],
     defaultNS: 'page_optimize',
-    resources: { vi: { page_optimize: locale } },
+    resources: { vi: { page_optimize: locale, ui: uiLocale } },
     react: { useSuspense: false },
   })
   const onClose = vi.fn()
@@ -110,7 +121,7 @@ describe('TeammateQuickEditDialog', () => {
     fireEvent.mouseDown(selects[2]!)
     fireEvent.click(screen.getByRole('option', { name: '10' }))
     expect(database.chars.get('Bennett')?.talent.burst).toBe(10)
-    fireEvent.click(screen.getByText('setLevel80'))
+    fireEvent.click(screen.getByText('Cấp:setLevel80'))
     expect(database.chars.get('Bennett')?.level).toBe(80)
     fireEvent.click(screen.getByLabelText('C6'))
     expect(database.chars.get('Bennett')?.constellation).toBe(6)
@@ -119,7 +130,12 @@ describe('TeammateQuickEditDialog', () => {
 
   test('open-tab footer closes then navigates; removal while open closes cleanly', async () => {
     const { onClose, onOpenTab } = await setup()
-    fireEvent.click(screen.getByText(/Mở tab/))
+    // Real whitespace in textContent, localized level label/button.
+    const openTab = screen.getByRole('button', { name: 'Mở tab Bennett' })
+    expect(openTab.textContent).toContain('Mở tab Bennett')
+    expect(document.body.textContent).not.toContain('Mở tabBennett')
+    expect(screen.getByText('Chọn cấp')).toBeTruthy()
+    fireEvent.click(openTab)
     expect(onClose).toHaveBeenCalled()
     expect(onOpenTab).toHaveBeenCalledWith('Bennett')
 

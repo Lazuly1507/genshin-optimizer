@@ -109,10 +109,19 @@ export default function UpgradeOptPanel() {
     return [...result.scores].sort((a, b) => key(b) - key(a)).slice(0, 50)
   }, [result, sort])
 
-  const fmt = (n: number) =>
-    n.toLocaleString(i18n.language, { maximumFractionDigits: 0 })
-  const pct = (n: number) =>
-    `${(n * 100).toLocaleString(i18n.language, { maximumFractionDigits: 1 })}%`
+  // Normalize rounded-to-zero so tiny negative deltas never show "-0".
+  const fmt = (n: number) => {
+    const r = Math.round(n)
+    return (r === 0 ? 0 : r).toLocaleString(i18n.language, {
+      maximumFractionDigits: 0,
+    })
+  }
+  const pct = (n: number) => {
+    const r = Math.round(n * 1000) / 10
+    return `${(r === 0 ? 0 : r).toLocaleString(i18n.language, {
+      maximumFractionDigits: 1,
+    })}%`
+  }
 
   return (
     <Paper sx={{ p: 1.5, pb: { xs: 10, sm: 1.5 } }} data-testid="upgradeOptPanel">
@@ -217,6 +226,7 @@ export default function UpgradeOptPanel() {
                 gap: 1,
                 flexWrap: 'wrap',
                 alignItems: 'flex-start',
+                pr: { xs: 7, sm: 0 },
               }}
               data-testid="upgradeOptRow"
             >
