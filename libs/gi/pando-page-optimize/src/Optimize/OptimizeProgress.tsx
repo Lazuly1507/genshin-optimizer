@@ -41,7 +41,8 @@ export function OptimizeProgress({ store }: { store: ProgressStore }) {
 }
 
 function Monospace({ value }: { value: number }): JSX.Element {
-  const str = value.toLocaleString()
+  const { i18n } = useTranslation('page_optimize')
+  const str = value.toLocaleString(i18n.language)
   return (
     <Box component="span" sx={{ fontFamily: 'Monospace', display: 'inline' }}>
       {str}

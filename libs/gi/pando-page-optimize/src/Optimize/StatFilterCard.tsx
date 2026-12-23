@@ -59,7 +59,7 @@ function StatFilterStatLabel({ statKey }: { statKey: PandoStatFilterStatKey }) {
   const { t } = useTranslation('page_optimize')
   const labelKey = statFilterLabelKeys[statKey]
   if (labelKey) return <span>{t(labelKey)}%</span>
-  return <StatFilterStatLabel statKey={statKey} />
+  return <StatWithUnit statKey={statKey as StatKey} />
 }
 
 export function StatFilterCard({ disabled = false }: { disabled?: boolean }) {

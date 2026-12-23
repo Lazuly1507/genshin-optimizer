@@ -259,7 +259,7 @@ function OptimizeContextControls({
           >
             <Stack spacing={0} sx={{ minWidth: 0, width: '100%' }}>
               {pandoTeam.multiOpt.enabled || (currentRef && tag) ? (
-                <Typography variant="body2" noWrap>
+                <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>
                   {pandoTeam.multiOpt.enabled ? (
                     t('multiOptSummary', {
                       count: pandoTeam.multiOpt.rows.length,

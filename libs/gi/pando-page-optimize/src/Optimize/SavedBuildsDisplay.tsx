@@ -26,7 +26,6 @@ import { CompactBuildEquipGrid } from '../CompactBuildEquipGrid'
 import {
   DeleteBuildButton,
   EquipBuildButton,
-  useIsEquipped,
 } from './buildActions'
 
 /** Re-render when saved builds or the inventory they reference change. */
@@ -88,7 +87,6 @@ export default SavedBuildsDisplay
 function SavedBuildCard({ build }: { build: PandoSavedBuildCached }) {
   const { t, i18n } = useTranslation('page_optimize')
   const database = useDatabase()
-  const isEquipped = useIsEquipped(build)
   const [renameOpen, setRenameOpen] = useState(false)
   const [name, setName] = useState(build.name)
   const [deleteOpen, setDeleteOpen] = useState(false)

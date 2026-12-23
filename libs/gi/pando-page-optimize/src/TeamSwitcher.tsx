@@ -99,7 +99,7 @@ export function TeamSwitcher({
   const [confirmDelete, setConfirmDelete] = useState(false)
   return (
     <CardThemed bgt="light" sx={pandoCardSx} data-testid="teamSwitcher">
-      <CardContent sx={{ pt: 1.25, pb: 0.5, '&:last-child': { pb: 0.5 } }}>
+      <CardContent sx={{ pt: 1.25, pb: 0.5, px: { xs: 1, sm: 2 }, '&:last-child': { pb: 0.5 } }}>
         <Stack spacing={0.5}>
           <Box
             sx={{
@@ -115,7 +115,7 @@ export function TeamSwitcher({
               label={t('teamRowLabel')}
               value={team.id}
               onChange={(e) => onSelectTeam(e.target.value)}
-              sx={{ flex: '2 1 16em', minWidth: '16em' }}
+              sx={{ flex: '2 1 16em', minWidth: { xs: 0, sm: '16em' } }}
               slotProps={{ htmlInput: { 'data-testid': 'teamSelect' } }}
             >
               {teams.map((x) => (

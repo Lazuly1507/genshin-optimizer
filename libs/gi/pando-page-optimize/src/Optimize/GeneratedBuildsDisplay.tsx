@@ -112,15 +112,24 @@ const GeneratedBuildsDisplay = memo(function GeneratedBuildsDisplay() {
       )}
       {!!generatedBuildList?.mainStatAssumptionLevel && (
         <Alert severity="info" data-testid="assumeMainStatBadge">
-          <Chip
-            size="small"
-            color="info"
-            label={t('assumeMainStatBadge', {
-              lvl: generatedBuildList.mainStatAssumptionLevel,
-            })}
-            sx={{ mr: 1, fontWeight: 600 }}
-          />
-          {t('assumeMainStatNote')}
+          <Box
+            sx={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: 1,
+              alignItems: 'center',
+            }}
+          >
+            <Chip
+              size="small"
+              color="info"
+              label={t('assumeMainStatBadge', {
+                lvl: generatedBuildList.mainStatAssumptionLevel,
+              })}
+              sx={{ fontWeight: 600 }}
+            />
+            <span>{t('assumeMainStatNote')}</span>
+          </Box>
         </Alert>
       )}
       <Table size="small" sx={{ display: { xs: 'none', md: 'table' } }}>

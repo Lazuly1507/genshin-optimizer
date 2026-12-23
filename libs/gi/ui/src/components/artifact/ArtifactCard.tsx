@@ -257,7 +257,7 @@ export function ArtifactCardObj({
                 <ExcludeIcon />
               </SvgIcon>
             )}
-            <Box sx={{ pt: 2, px: 2, boxSizing: 'border-box' }}>
+            <Box sx={{ pt: 2, px: 2, pb: 3, boxSizing: 'border-box' }}>
               {/* header tier 1: level + piece name + info, full width */}
               <Box
                 component="div"
