@@ -391,7 +391,8 @@
   "upgradeOptPair": "Pair",
   "upgradeOptReshapeEstimated": "Estimated, missing starting data",
   "upgradeOptReshapeElixir": "Elixir: locked pair unknown",
-  "upgradeOptProbSelf": "P(better than itself)",
+  "upgradeOptProbSelf": "P(beats original)",
   "upgradeOptPairsShow": "Show 6 pairs",
+  "upgradeOptPairsNote": "Per-pair numbers are DP estimates; the summary line is exact-scored.",
   "upgradeOptPairsHide": "Hide 6 pairs"
 }

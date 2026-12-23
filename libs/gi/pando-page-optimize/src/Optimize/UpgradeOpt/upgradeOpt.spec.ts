@@ -530,6 +530,33 @@ describe('reshape (+20 Dust reroll, estimated when initial data missing)', () =>
     expect(est.ev).toBeGreaterThanOrEqual(est.current)
   }, 30000)
 
+
+  test('estimated reshape: exact max ranges over all posterior scenarios', () => {
+    // Regression: exact max used only the modal starting scenario,
+    // understating it vs the DP pairs list (full posterior).
+    const piece = art({
+      level: 20, slotKey: 'plume', mainStatKey: 'atk', mainStatVal: 311,
+      substats: [
+        { key: 'critRate_', value: 10.5, accurateValue: 10.5, rolls: [], efficiency: 0 },
+        { key: 'critDMG_', value: 14.0, accurateValue: 14.0, rolls: [], efficiency: 0 },
+        { key: 'atk_', value: 10.5, accurateValue: 10.5, rolls: [], efficiency: 0 },
+        { key: 'eleMas', value: 42, accurateValue: 42, rolls: [], efficiency: 0 },
+      ],
+    } as never)
+    const dp = scoreUpgradesDp({
+      calc, frames, weapon, equipped, candidates: [piece],
+      mode: 'reshape', mintotal: 2,
+    })
+    const s = dp.scores[0]!
+    const ex = dp.scoreExact(s)
+    expect(s.reshape!.estimated).toBe(true)
+    // Remaining gap is DP linearization only (<1%), not the modal
+    // scenario truncation (was ~1.3% on this fixture).
+    expect(ex.max).toBeGreaterThan(s.max * 0.99)
+    expect(Math.abs(ex.ev - s.ev)).toBeLessThan(s.current * 0.01)
+    expect(Math.abs(ex.probBeat - s.probBeat)).toBeLessThan(0.05)
+  }, 30000)
+
   test('benchmark: 1000 reshape pieces DP + top-20 exact', () => {
     const candidates = Array.from({ length: 1000 }, (_, i) => {
       const slot = allArtifactSlotKeys[i % 5]!

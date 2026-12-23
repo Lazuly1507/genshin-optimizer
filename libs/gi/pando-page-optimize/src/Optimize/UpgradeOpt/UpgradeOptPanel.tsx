@@ -10,7 +10,7 @@ import {
   ArtifactCard,
   ArtifactSetName,
   ArtifactSlotName,
-  StatWithUnit,
+  ArtifactStatWithUnit,
 } from '@genshin-optimizer/gi/ui'
 import {
   Box,
@@ -418,9 +418,9 @@ export default function UpgradeOptPanel() {
                         label={
                           <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
                             <span>{t('upgradeOptPair')}</span>
-                            <StatWithUnit statKey={s.reshape.pair[0]} />
+                            <ArtifactStatWithUnit statKey={s.reshape.pair[0]} />
                             <span>+</span>
-                            <StatWithUnit statKey={s.reshape.pair[1]} />
+                            <ArtifactStatWithUnit statKey={s.reshape.pair[1]} />
                           </Stack>
                         }
                         data-testid="upgradeOptPairBadge"
@@ -542,6 +542,9 @@ export default function UpgradeOptPanel() {
                     </Button>
                     {expandedId === s.art.id && (
                       <Stack spacing={0.25} data-testid="upgradeOptPairs">
+                        <Typography variant="caption" color="text.secondary">
+                          {t('upgradeOptPairsNote')}
+                        </Typography>
                         {[...s.reshape.pairs]
                           .sort((a, b) => b.ev - a.ev)
                           .map((pair) => (
@@ -558,11 +561,12 @@ export default function UpgradeOptPanel() {
                                 useFlexGap
                                 sx={{ flexWrap: 'wrap', alignItems: 'center' }}
                               >
-                                <StatWithUnit statKey={pair.pair[0]} />
+                                <ArtifactStatWithUnit statKey={pair.pair[0]} />
                                 <span>+</span>
-                                <StatWithUnit statKey={pair.pair[1]} />
+                                <ArtifactStatWithUnit statKey={pair.pair[1]} />
+                                <span aria-hidden>·</span>
                                 <span>
-                                  {`: ${t('upgradeOptEv')} ${fmt(pair.ev)} · ${t('upgradeOptProbSelf')} ${pct(pair.probBeat)} · ${t('upgradeOptMax')} ${fmt(pair.max)}`}
+                                  {`${t('upgradeOptEv')} ${fmt(pair.ev)} · ${t('upgradeOptProbSelf')} ${pct(pair.probBeat)} · ${t('upgradeOptMax')} ${fmt(pair.max)}`}
                                 </span>
                               </Stack>
                             </Typography>

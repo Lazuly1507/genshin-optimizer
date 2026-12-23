@@ -33,7 +33,7 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   ArtifactSlotName: ({ slotKey }: { slotKey: string }) => (
     <span>{slotKey}</span>
   ),
-  StatWithUnit: ({ statKey }: { statKey: string }) => <span>{statKey}</span>,
+  ArtifactStatWithUnit: ({ statKey }: { statKey: string }) => <span>{statKey}</span>,
 }))
 
 const calc = genshinCalculatorWithEntries([
@@ -295,11 +295,13 @@ describe('UpgradeOptPanel reshape mode', () => {
       'cặp khóa không rõ'
     )
     expect(screen.getByTestId('upgradeOptPanel').textContent).toContain(
-      'P(tốt hơn chính món)'
+      'P(vượt bản gốc)'
     )
     fireEvent.click(screen.getByTestId('upgradeOptPairsToggle'))
-    expect(
-      screen.getByTestId('upgradeOptPairs').querySelectorAll(':scope > *')
-    ).toHaveLength(6)
+    const pairs = screen.getByTestId('upgradeOptPairs')
+    // DP-estimate note + 6 pair rows; no row starts with a stray ':'.
+    expect(pairs.querySelectorAll(':scope > *')).toHaveLength(7)
+    expect(pairs.textContent).toContain('ước lượng DP')
+    expect(pairs.textContent).not.toContain(': Kỳ vọng')
   }, 30000)
 })

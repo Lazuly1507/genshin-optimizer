@@ -391,7 +391,8 @@
   "upgradeOptPair": "词条对",
   "upgradeOptReshapeEstimated": "估算，缺初始数据",
   "upgradeOptReshapeElixir": "祝圣之霜：锁定词条对未知",
-  "upgradeOptProbSelf": "P(优于自身)",
+  "upgradeOptProbSelf": "P(优于原胚)",
   "upgradeOptPairsShow": "查看 6 对",
+  "upgradeOptPairsNote": "每对数值为 DP 估算；汇总行是精确评分。",
   "upgradeOptPairsHide": "隐藏 6 对"
 }

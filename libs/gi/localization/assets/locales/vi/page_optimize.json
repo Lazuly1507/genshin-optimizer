@@ -391,7 +391,8 @@
   "upgradeOptPair": "Cặp",
   "upgradeOptReshapeEstimated": "Ước lượng thiếu dữ liệu gốc",
   "upgradeOptReshapeElixir": "Elixir: cặp khóa không rõ",
-  "upgradeOptProbSelf": "P(tốt hơn chính món)",
+  "upgradeOptProbSelf": "P(vượt bản gốc)",
   "upgradeOptPairsShow": "Xem 6 cặp",
+  "upgradeOptPairsNote": "Số theo cặp là ước lượng DP; dòng tóm tắt là chấm chính xác.",
   "upgradeOptPairsHide": "Ẩn 6 cặp"
 }

@@ -1037,49 +1037,57 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
         if (value > score.current) probBeat += 1 / samples
         max = Math.max(max, value)
       }
-      // Exact max: best allocation on the highest-probability
-      // starting scenario (the only one when data is exact).
-      const scenario = [...scenarios].sort((a, b) => b.prob - a.prob)[0]!
-      for (let li = 0; li < 4; li++) {
-        const subs: StatMap = {}
-        lines.forEach((k, i) => (subs[k] = scenario.initial[i]))
-        const inPair = pair.includes(li)
-        const counts = [0, 0, 0, 0]
-        counts[li] = inPair ? scenario.rolls : scenario.rolls - mintotal
-        if (!inPair) {
-          // Guarantee rolls go to the better pair line at max tier;
-          // try both, objective decides.
-          for (const pi of pair) {
-            const trial = { ...subs }
-            const c = [...counts]
-            c[pi] = mintotal
-            lines.forEach((k, i) => {
-              trial[k] =
-                (trial[k] ?? 0) +
-                c[i]! * Math.max(...getSubstatValuesPercent(k, art.rarity))
-            })
-            max = Math.max(
-              max,
-              evaluate([
-                weaponRecord,
-                ...build(art.slotKey, artRecordSubs(art, trial)),
-              ])[0]!
-            )
+      // Exact max: best allocation over EVERY starting scenario
+      // (the only one when data is exact). Restricting to the
+      // highest-probability scenario understated the max for
+      // estimated pieces vs the DP pairs list, which ranges over
+      // the full posterior.
+      const seenScenarios = new Set<string>()
+      for (const scenario of scenarios) {
+        const scenarioKey = `${scenario.rolls}|${scenario.initial.join(',')}`
+        if (seenScenarios.has(scenarioKey)) continue
+        seenScenarios.add(scenarioKey)
+        for (let li = 0; li < 4; li++) {
+          const subs: StatMap = {}
+          lines.forEach((k, i) => (subs[k] = scenario.initial[i]))
+          const inPair = pair.includes(li)
+          const counts = [0, 0, 0, 0]
+          counts[li] = inPair ? scenario.rolls : scenario.rolls - mintotal
+          if (!inPair) {
+            // Guarantee rolls go to the better pair line at max tier;
+            // try both, objective decides.
+            for (const pi of pair) {
+              const trial = { ...subs }
+              const c = [...counts]
+              c[pi] = mintotal
+              lines.forEach((k, i) => {
+                trial[k] =
+                  (trial[k] ?? 0) +
+                  c[i]! * Math.max(...getSubstatValuesPercent(k, art.rarity))
+              })
+              max = Math.max(
+                max,
+                evaluate([
+                  weaponRecord,
+                  ...build(art.slotKey, artRecordSubs(art, trial)),
+                ])[0]!
+              )
+            }
+            continue
           }
-          continue
+          lines.forEach((k, i) => {
+            subs[k] =
+              (subs[k] ?? 0) +
+              counts[i]! * Math.max(...getSubstatValuesPercent(k, art.rarity))
+          })
+          max = Math.max(
+            max,
+            evaluate([
+              weaponRecord,
+              ...build(art.slotKey, artRecordSubs(art, subs)),
+            ])[0]!
+          )
         }
-        lines.forEach((k, i) => {
-          subs[k] =
-            (subs[k] ?? 0) +
-            counts[i]! * Math.max(...getSubstatValuesPercent(k, art.rarity))
-        })
-        max = Math.max(
-          max,
-          evaluate([
-            weaponRecord,
-            ...build(art.slotKey, artRecordSubs(art, subs)),
-          ])[0]!
-        )
       }
       return { ...score, ev, probBeat, max, exact: true }
     }
