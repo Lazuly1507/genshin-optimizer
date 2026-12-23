@@ -1,4 +1,6 @@
+import { tagVal } from '@genshin-optimizer/game-opt/engine'
 import {
+  cmpGE,
   custom,
   lookup,
   min,
@@ -92,8 +94,31 @@ const data: TagMapNodeEntries = [
     })
   ),
 
+  // Đợt B per-row infusion: the `inf` tag dimension pins one Multi-Opt
+  // row's infusion (physical/pyro/hydro/cryo/electro). Unset -- single-opt,
+  // stats, default rows -- reads the natural infusion exactly as before.
+  // A nonOverridable self infusion (index >= 14, Hu Tao E, Pingmo C6)
+  // wins over the pin, matching WR `stringPrio(nonOverridableSelf, team,
+  // overridableSelf)`; below that tier the pin replaces team/overridable
+  // infusion directly, `physical` included. Listing-local fixed-element
+  // hits never read this node (prep.ele is stamped), so they stay locked.
   ownBuff.reaction.infusion.add(
-    subscript(own.reaction.infusionIndex.max, infusionTable)
+    cmpGE(
+      own.reaction.infusionIndex.max,
+      infusionPrio.nonOverridable.hydro,
+      subscript(own.reaction.infusionIndex.max, infusionTable),
+      lookup(
+        tagVal('inf'),
+        {
+          physical: 'physical',
+          pyro: 'pyro',
+          hydro: 'hydro',
+          cryo: 'cryo',
+          electro: 'electro',
+        },
+        subscript(own.reaction.infusionIndex.max, infusionTable)
+      )
+    )
   ),
   ownBuff.reaction.infusionIndex.add(0),
 ]

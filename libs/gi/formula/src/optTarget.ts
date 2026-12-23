@@ -64,6 +64,10 @@ export type RowReaction =
 /** M4a row crit mode; absent on a row = the team crit mode. Same strings
  * as `PandoCritModeKey` in gi/db, restated for the dependency direction. */
 export type RowCritMode = 'avg' | 'crit' | 'nonCrit'
+/** Đợt B row infusion; absent = inherit team/character infusion. A pinned
+ * element replaces overridable/team infusion, never a nonOverridable self
+ * infusion (see data/common/dmg.ts). Same strings as gi/db restates. */
+export type RowInfusion = 'physical' | 'pyro' | 'hydro' | 'cryo' | 'electro'
 
 /** Does a per-row reaction override act on this catalog tag? Decided by
  * the tag's real `qt`/`q`, never the listing name: only `formula.dmg`
@@ -80,6 +84,15 @@ export function rowReactionApplies(tag: Tag): boolean {
  * `transCrit` / `special` (`trans.critMulti`). `formula.trans` is the
  * non-crittable classic listing and has none, nor do heal / shield /
  * param / stats. */
+/** Does a per-row infusion override act on this catalog tag? Only
+ * `formula.dmg` hits whose element is not stamped on the tag: melee
+ * NA/CA/plunge read `own.reaction.infusion` for prep.ele, while
+ * skill/burst/catalyst/bow and listing-local infused twins carry `ele`
+ * and never read it, so the UI hides the selector there. */
+export function rowInfusionApplies(tag: Tag): boolean {
+  const { qt, q, ele } = tag as { qt?: string; q?: string; ele?: string }
+  return qt === 'formula' && q === 'dmg' && !ele
+}
 export function rowCritModeApplies(tag: Tag): boolean {
   const { qt, q } = tag as { qt?: string; q?: string }
   return (
@@ -96,6 +109,8 @@ export type OptTargetRowInput = {
   reaction?: RowReaction
   /** Absent = the team crit mode. */
   critMode?: RowCritMode
+  /** Absent = inherit infusion. */
+  infusion?: RowInfusion
 }
 export type OptTargetInput = {
   ref?: { sheet: string; name: string; dim: string }
@@ -116,6 +131,7 @@ export type ResolvedOptTargetRow = {
   reaction: RowReaction
   /** `undefined` = the team crit mode, nothing pinned. */
   critMode?: RowCritMode
+  infusion?: RowInfusion
   /** `undefined` = team context, exactly as the solver frames expect. */
   preset: Preset | undefined
 }
@@ -154,17 +170,19 @@ function resolveRow(
     // Defaults pin nothing: the catalog tag as-is, so single-opt and
     // default rows compile to the identical nodes as before M4a.
     tag:
-      reaction === 'team' && !row.critMode
+      reaction === 'team' && !row.critMode && !row.infusion
         ? looked.tag
         : {
             ...looked.tag,
             ...(reaction === 'team' ? {} : { rxn: reaction }),
             ...(row.critMode ? { crit: row.critMode } : {}),
+            ...(row.infusion ? { inf: row.infusion } : {}),
           },
     weight: row.weight,
     fieldContext,
     reaction,
     ...(row.critMode ? { critMode: row.critMode } : {}),
+    ...(row.infusion ? { infusion: row.infusion } : {}),
     preset: presetForFieldContext(fieldContext, memberKeys, activeMember),
   }
 }

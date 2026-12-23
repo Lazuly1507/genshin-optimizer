@@ -55,6 +55,9 @@ export const fixedTags = {
   // M4a per-row crit mode (see data/common/critMode.ts): unset = the team
   // crit mode, so every read that does not pin it keeps the old behaviour.
   crit: ['avg', 'crit', 'nonCrit'],
+  // Đợt B per-row infusion override (see data/common/dmg.ts): unset =
+  // inherit team/character infusion; pinned values are the aura set.
+  inf: ['physical', 'pyro', 'hydro', 'cryo', 'electro'],
 } as const
 export type Tag = BaseTag<Sheet, Src, Dst, EntryType>
 
