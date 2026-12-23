@@ -338,8 +338,7 @@ export default function UpgradeOptPanel() {
                     ` (${s.ev >= result.baseline ? '+' : ''}${pct(s.ev / result.baseline - 1)})`}{' '}
                   · {t('upgradeOptMax')}:{' '}
                   {fmt(s.max)} · {t('upgradeOptProb')}: {pct(s.probBeat)}
-                  {sort === 'deltaEv' &&
-                    ` · ΔEV: ${s.ev >= s.current ? '+' : ''}${fmt(s.ev - s.current)}`}
+                  {` · ΔEV: ${s.ev >= s.current ? '+' : ''}${fmt(s.ev - s.current)}`}
                 </Typography>
               </Box>
             </Box>

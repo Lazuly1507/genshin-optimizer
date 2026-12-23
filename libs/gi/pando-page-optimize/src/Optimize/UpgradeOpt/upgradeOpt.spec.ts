@@ -326,6 +326,29 @@ describe('scoreUpgrades integration', () => {
     expect(scores[0]!.probBeat).toBeLessThanOrEqual(1)
   })
 
+  test('critHeadroom follows the candidate circlet, not the equipped one', () => {
+    // Equipped circlet is CR main (31.1); a +0 CD-main candidate has far
+    // more CR headroom, so its DP must value CR rolls instead of
+    // clamping them against the equipped piece's CR. topExact: 0 keeps
+    // the linearized DP visible (exact re-score would mask it).
+    const cdCirclet = art({
+      level: 0,
+      slotKey: 'circlet',
+      mainStatKey: 'critDMG_' as never,
+      mainStatVal: 62.2 / 4,
+    })
+    const crCirclet = art({
+      level: 0,
+      slotKey: 'circlet',
+      mainStatKey: 'critRate_' as never,
+      mainStatVal: 31.1 / 4,
+    })
+    const { scores } = score([cdCirclet, crCirclet], { topExact: 0 })
+    const gain = (s: (typeof scores)[number]) => s.ev - s.current
+    expect(gain(scores[0]!)).toBeGreaterThan(0)
+    expect(scores.every((s) => !s.exact)).toBe(true)
+  })
+
   test('benchmark: 1000 synthetic pieces DP + top-20 exact', () => {
     const sets = ['GladiatorsFinale', 'CrimsonWitchOfFlames', 'EmblemOfSeveredFate', 'NoblesseOblige'] as const
     const candidates = Array.from({ length: 1000 }, (_, i) => {
@@ -339,9 +362,16 @@ describe('scoreUpgrades integration', () => {
       })
     })
     const t0 = performance.now()
+    score(candidates, { topExact: 0 })
+    const dpMs = performance.now() - t0
+    const t1 = performance.now()
     const { scores } = score(candidates)
-    const ms = performance.now() - t0
-    console.log(`upgradeOpt 1000 pieces: ${ms.toFixed(0)}ms`)
+    const ms = performance.now() - t1
+    console.log(
+      `upgradeOpt 1000 pieces: DP ${dpMs.toFixed(0)}ms, ` +
+        `DP+top20 exact ${ms.toFixed(0)}ms ` +
+        `(exact phase ~${Math.max(0, ms - dpMs).toFixed(0)}ms warm)`
+    )
     expect(scores).toHaveLength(1000)
     expect(scores.filter((s) => s.exact)).toHaveLength(20)
     expect(ms).toBeLessThan(30000)

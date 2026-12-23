@@ -155,6 +155,11 @@ describe('UpgradeOptPanel', () => {
     expect(screen.getByTestId('upgradeOptPanel').textContent).toContain(
       'P(vượt)'
     )
+    // ΔEV is on the row by default, not only under the ΔEV sort.
+    expect(screen.getByTestId('upgradeOptPanel').textContent).toContain('ΔEV:')
+    expect(
+      screen.getByTestId('upgradeOptExactBadge').textContent
+    ).toBeTruthy()
   })
 
   test('empty state when no candidate matches', async () => {
