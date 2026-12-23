@@ -79,6 +79,21 @@ function Stats() {
           .val as number,
         dmg('skill'),
         dmg('normal_0'),
+        dmg('overloaded'),
+        dmg('burning'),
+        calc
+          .withTag({ move: 'skill', ele: 'pyro' })
+          .compute(own.formula.base as never).val as number,
+        calc
+          .withTag({ move: 'normal', ele: 'physical' })
+          .compute(own.formula.base as never).val as number,
+        calc.withTag({ ele: 'pyro' }).compute(own.formula.shield as never)
+          .val as number,
+        v(own.trans.critRate_.burning as never),
+        v(own.final.critRate_.burning as never),
+        calc
+          .withTag({ trans: 'lunarcharged', ele: 'electro' })
+          .compute(own.formula.transCrit as never).val as number,
       ].join('|')}
     </div>
   )
@@ -125,9 +140,24 @@ const setInput = (label: string, value: string) => {
   fireEvent.blur(input)
 }
 
-const [B_ATK, F_ATK, ATK_, EM, CD, DMG_, SKILL, NORMAL] = [
-  0, 1, 2, 3, 4, 5, 6, 7,
-] as const
+const [
+  B_ATK,
+  F_ATK,
+  ATK_,
+  EM,
+  CD,
+  DMG_,
+  SKILL,
+  NORMAL,
+  OVERLOADED,
+  BURNING,
+  BASE_SKILL,
+  BASE_NORMAL,
+  SHIELD_PYRO,
+  TRANS_CR_BURNING,
+  ,
+  LUNARCHARGED,
+] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] as const
 
 /** One Generate score: real detached solver nodes from the live calc. */
 function solverScore(tag: object): number {
@@ -273,6 +303,141 @@ describe('manual bonus stats (M1c)', { timeout: 60_000 }, () => {
     expect(stats()).toEqual(crit)
   })
 
+  test('scoped groups: dmgInc, reaction DMG%, scoped CRIT, no leak/double', async () => {
+    const database = setupDatabase()
+    await renderIn('vi', database)
+    const team = () => database.pandoTeams.get('Xiangling')!
+    const set = (k: never, v: number | undefined) =>
+      act(() => database.pandoTeams.setBonusStat('Xiangling', k, v))
+    const base = stats()
+    expect(base[OVERLOADED]).toBeGreaterThan(0)
+    expect(base[BURNING]).toBeGreaterThan(0)
+
+    // Picker: pattern labels + group headers, no per-stat locale keys.
+    fireEvent.mouseDown(screen.getByLabelText('Thêm chỉ số'))
+    for (const name of [
+      'Sát Thương Cộng Phẳng Kỹ Năng Nguyên Tố',
+      'Sát Thương Cộng Phẳng Quá Tải',
+      'Tăng Sát Thương Quá Tải (%)',
+      'Tỷ Lệ Bạo Kích Hỏa (%)',
+      'Tỷ Lệ Bạo Kích Sum Suê (%)',
+    ])
+      expect(screen.getByRole('option', { name })).toBeTruthy()
+    expect(screen.getByText('Sát Thương Cộng Phẳng')).toBeTruthy()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+
+    // Move flat: formula.base in skill context +1000 exactly, the
+    // physical normal base and listing bit-for-bit unchanged.
+    set('skill_dmgInc' as never, 1000)
+    expect(stats()[BASE_SKILL]).toBeCloseTo(base[BASE_SKILL]! + 1000, 6)
+    expect(stats()[BASE_NORMAL]).toBe(base[BASE_NORMAL])
+    expect(stats()[SKILL]).toBeGreaterThan(base[SKILL]!)
+    expect(stats()[NORMAL]).toBe(base[NORMAL])
+    expect(stats()[OVERLOADED]).toBe(base[OVERLOADED])
+    set('skill_dmgInc' as never, undefined)
+    expect(stats()).toEqual(base)
+
+    // Element flat: Pyro skill base +500; pinned leak — the Pyro shield
+    // formula carries the ele tag, so it rises by the same flat 500
+    // (shield_ is 0). Physical normal untouched.
+    set('pyro_dmgInc' as never, 500)
+    expect(stats()[BASE_SKILL]).toBeCloseTo(base[BASE_SKILL]! + 500, 6)
+    expect(stats()[SHIELD_PYRO]).toBeCloseTo(base[SHIELD_PYRO]! + 500, 6)
+    expect(stats()[BASE_NORMAL]).toBe(base[BASE_NORMAL])
+    expect(stats()[NORMAL]).toBe(base[NORMAL])
+    set('pyro_dmgInc' as never, undefined)
+    expect(stats()).toEqual(base)
+
+    // Transformative flat: after the EM curve, before RES (10%):
+    // +1000 x 0.9 on Overloaded only.
+    set('overloaded_dmgInc' as never, 1000)
+    expect(stats()[OVERLOADED]).toBeCloseTo(base[OVERLOADED]! + 900, 6)
+    expect(stats()[BURNING]).toBe(base[BURNING])
+    expect(stats()[SKILL]).toBe(base[SKILL])
+    set('overloaded_dmgInc' as never, undefined)
+    expect(stats()).toEqual(base)
+
+    // Reaction DMG% (transformative): additive with the EM curve
+    // 16x96/2096, and the DMG Bonus bucket stays 0 — no double count.
+    const emCurve = (16 * 96) / 2096
+    set('overloaded_dmg_' as never, 50)
+    expect(stats()[OVERLOADED]! / base[OVERLOADED]!).toBeCloseTo(
+      (1 + emCurve + 0.5) / (1 + emCurve),
+      9
+    )
+    expect(stats()[DMG_]).toBe(0)
+    expect(stats()[SKILL]).toBe(base[SKILL])
+    // Solver: detached final.dmg_ in trans context gains exactly 0.5.
+    const transTag = {
+      et: 'own',
+      sheet: 'agg',
+      src: '0',
+      qt: 'final',
+      q: 'dmg_',
+      trans: 'overloaded',
+    }
+    const solverTrans = solverScore(transTag)
+    set('overloaded_dmg_' as never, undefined)
+    expect(solverTrans - solverScore(transTag)).toBeCloseTo(0.5, 9)
+    expect(stats()).toEqual(base)
+
+    // Reaction DMG% (amplifying): Vaporize bonus additive with the amp
+    // EM curve (25/9)x96/1496 on the Pyro skill, bucket still 0.
+    act(() => database.pandoTeams.set('Xiangling', { amp: 'vaporize' }))
+    const vap = stats()
+    const ampCurve = ((25 / 9) * 96) / 1496
+    set('vaporize_dmg_' as never, 50)
+    expect(stats()[SKILL]! / vap[SKILL]!).toBeCloseTo(
+      (1 + ampCurve + 0.5) / (1 + ampCurve),
+      9
+    )
+    expect(stats()[DMG_]).toBe(0)
+    set('vaporize_dmg_' as never, undefined)
+    act(() => database.pandoTeams.set('Xiangling', { amp: '' }))
+    expect(stats()).toEqual(base)
+
+    // Scoped CRIT Rate in avg mode (base CR 5%, CD 50%): element and
+    // move scope move only the Pyro skill, by (1+0.25x0.5)/(1+0.05x0.5).
+    act(() => database.pandoTeams.set('Xiangling', { critMode: 'avg' }))
+    const avg = stats()
+    const critRatio = (1 + 0.25 * 0.5) / (1 + 0.05 * 0.5)
+    for (const key of ['pyro_critRate_', 'skill_critRate_']) {
+      set(key as never, 20)
+      expect(stats()[SKILL]! / avg[SKILL]!).toBeCloseTo(critRatio, 9)
+      expect(stats()[NORMAL]).toBe(avg[NORMAL])
+      set(key as never, undefined)
+      expect(stats()).toEqual(avg)
+    }
+    // Crittable transformative CRIT: Burning base trans CRIT Rate is 0
+    // (classic reactions ignore the character's own CRIT, rate and DMG
+    // alike), so the +50 lands in the bucket exactly and the skill is
+    // untouched; the avg hit itself needs a reaction CRIT DMG writer
+    // (kit-side) before it can move.
+    expect(avg[TRANS_CR_BURNING]).toBe(0)
+    set('burning_critRate_' as never, 50)
+    expect(stats()[TRANS_CR_BURNING]).toBe(0.5)
+    expect(stats()[SKILL]).toBe(avg[SKILL])
+    set('burning_critRate_' as never, undefined)
+    expect(stats()).toEqual(avg)
+    // Lunar/Stellar take standard CRIT, so their scoped rate moves the
+    // avg hit by the same ratio as the skill above.
+    expect(avg[LUNARCHARGED]).toBeGreaterThan(0)
+    set('lunarcharged_critRate_' as never, 20)
+    expect(stats()[LUNARCHARGED]! / avg[LUNARCHARGED]!).toBeCloseTo(
+      critRatio,
+      9
+    )
+    expect(stats()[SKILL]).toBe(avg[SKILL])
+    set('lunarcharged_critRate_' as never, undefined)
+    expect(stats()).toEqual(avg)
+
+    // all_dmgInc is rejected even when cast past the type: the DB drops
+    // it on write and the calc never sees it.
+    set('all_dmgInc' as never, 500)
+    expect(team().bonusStats).toEqual({})
+    expect(stats()).toEqual(avg)
+  })
+
   test('labels localized in en/chs', async () => {
     for (const [lng, title, add] of [
       ['en', 'Other Buffs', 'Add stat'],
@@ -280,11 +445,17 @@ describe('manual bonus stats (M1c)', { timeout: 60_000 }, () => {
     ] as const) {
       const database = setupDatabase()
       database.pandoTeams.setBonusStat('Xiangling', 'pyro_dmg_', 30)
+      database.pandoTeams.setBonusStat('Xiangling', 'pyro_critRate_', 20)
       const { unmount } = await renderIn(lng, database)
       expect(screen.getByText(title)).toBeTruthy()
       expect(screen.getByLabelText(add)).toBeTruthy()
       expect(
         screen.getByLabelText(lng === 'en' ? 'Pyro DMG (%)' : '火伤害 (%)')
+      ).toBeTruthy()
+      expect(
+        screen.getByLabelText(
+          lng === 'en' ? 'Pyro CRIT Rate (%)' : '火暴击率 (%)'
+        )
       ).toBeTruthy()
       unmount()
     }

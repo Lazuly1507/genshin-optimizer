@@ -25,10 +25,35 @@ function databaseWithSavedTeam(overrides: Record<string, unknown> = {}) {
 describe('PandoTeam bonus stats (M1c)', () => {
   it('defaults empty and offers only live-bucket keys', () => {
     expect(initialPandoTeam().bonusStats).toEqual({})
-    // 16 core/base/all + 8 element DMG% + 5 move DMG%
-    expect(pandoBonusStatKeys).toHaveLength(29)
-    expect(pandoBonusStatKeys).toContain('pyro_dmg_')
-    expect(pandoBonusStatKeys).not.toContain('all_dmgInc' as never)
+    // 29 core (16 core/base/all + 8 element DMG% + 5 move DMG%) + 68
+    // scoped: dmgInc 5 move + 8 element + 14 transformative, reaction
+    // DMG% x18, scoped CRIT Rate 8 element + 5 move + 10 crittable trans.
+    expect(pandoBonusStatKeys).toHaveLength(97)
+    expect(new Set(pandoBonusStatKeys).size).toBe(97)
+    for (const key of [
+      'pyro_dmg_',
+      'skill_dmgInc',
+      'pyro_dmgInc',
+      'overloaded_dmgInc',
+      'stellarswirl_dmgInc',
+      'overloaded_dmg_',
+      'vaporize_dmg_',
+      'aggravate_dmg_',
+      'pyro_critRate_',
+      'skill_critRate_',
+      'bloom_critRate_',
+      'swirl_critRate_',
+    ])
+      expect(pandoBonusStatKeys).toContain(key)
+    // Untagged flat leaks everywhere; non-crittable trans CRIT and
+    // amplifying/catalyze flat have no bucket. None are offered.
+    for (const key of [
+      'all_dmgInc',
+      'overloaded_critRate_',
+      'vaporize_dmgInc',
+      'spread_dmgInc',
+    ])
+      expect(pandoBonusStatKeys).not.toContain(key as never)
   })
 
   it('old save without the field loads intact', () => {
@@ -45,11 +70,20 @@ describe('PandoTeam bonus stats (M1c)', () => {
         eleMas: 'lots',
         critDMG_: Number.NaN,
         pyro_dmg_: 30,
+        skill_dmgInc: 1000,
+        overloaded_dmg_: 50,
+        pyro_critRate_: 'lots',
+        bloom_critRate_: Number.POSITIVE_INFINITY,
         all_dmgInc: 500,
         bogus: 1,
       },
     }).pandoTeams.get('Xiangling')!
-    expect(team.bonusStats).toEqual({ atk_: 20, pyro_dmg_: 30 })
+    expect(team.bonusStats).toEqual({
+      atk_: 20,
+      pyro_dmg_: 30,
+      skill_dmgInc: 1000,
+      overloaded_dmg_: 50,
+    })
     expect(team.conditionals).toEqual([conditional])
   })
 

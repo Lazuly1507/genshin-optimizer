@@ -146,7 +146,15 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         teammates: ['Nahida', 'Bennett', ''],
         activeMember: '1',
         // M1c: manual bonus stats, oracle units (percent points / flat).
-        bonusStats: { atk_: 20, eleMas: 100, geo_dmg_: 30, critDMG_: 50 },
+        bonusStats: {
+          atk_: 20,
+          eleMas: 100,
+          geo_dmg_: 30,
+          critDMG_: 50,
+          skill_dmgInc: 1000,
+          overloaded_dmg_: 50,
+          pyro_critRate_: 20,
+        },
         // M2/M2.5c: tri-state row plus a pre-tri-state legacy boolean row.
         multiOpt: {
           enabled: true,
@@ -224,6 +232,9 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       eleMas: 100,
       geo_dmg_: 30,
       critDMG_: 50,
+      skill_dmgInc: 1000,
+      overloaded_dmg_: 50,
+      pyro_critRate_: 20,
     })
 
     expect(memberConfig.multiOpt).toEqual({

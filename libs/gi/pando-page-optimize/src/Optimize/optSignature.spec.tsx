@@ -214,6 +214,8 @@ describe('M2.5d config signature', () => {
       amp: (i) => (i.team.amp = 'vaporize' as never),
       cata: (i) => (i.team.cata = 'spread' as never),
       bonusStats: (i) => (i.team.bonusStats = { atk_: 20 }),
+      'bonusStats scoped': (i) =>
+        (i.team.bonusStats = { skill_dmgInc: 1000, overloaded_dmg_: 50 }),
       enemyLvl: (i) => (i.team.enemyLvl = 90),
       enemyDefRed: (i) => (i.team.enemyDefRed_ = 0.3),
       enemyDefIgn: (i) => (i.team.enemyDefIgn = 0.2),

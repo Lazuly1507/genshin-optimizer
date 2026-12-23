@@ -7,6 +7,7 @@ import {
   allCatalyzeReactionKeys,
   allCharacterKeys,
   allElementWithPhyKeys,
+  allTransformativeReactionKeys,
 } from '@genshin-optimizer/gi/consts'
 import { z } from 'zod'
 import type { ArtCharDatabase } from '../ArtCharDatabase'
@@ -106,14 +107,37 @@ function persistEnemyRes(
  * the oracle's `InputPremodKey` ones: a trailing `_` is percent points
  * (`20` = 20%), everything else is flat. Only keys with a live Pando
  * bucket are offered — see `bonusStatsEntries` in gi/formula-ui for the
- * mapping and what was deliberately left out (flat `*_dmgInc`, reaction
- * DMG%, talent boosts, display-only stats, enemy stats already in M1b). */
+ * mapping. Deliberately left out: `all_dmgInc` (an untagged flat would
+ * leak into heal/shield/param/special rows through `formula.base`),
+ * talent boosts, display-only stats, enemy stats already in M1b. */
 export const pandoBonusMoves = [
   'normal',
   'charged',
   'plunging',
   'skill',
   'burst',
+] as const
+/** Every reaction with a Reaction Bonus bucket: 14 transformative +
+ * 2 amplifying + 2 catalyze. */
+export const pandoBonusReactions = [
+  ...allTransformativeReactionKeys,
+  ...allAmplifyingReactionKeys,
+  ...allCatalyzeReactionKeys,
+] as const
+/** Transformative reactions that can CRIT (the oracle's
+ * `crittableTransformativeReactions` in gi/keymap, restated because
+ * gi/db must not depend on gi/keymap). */
+export const pandoBonusCritTrans = [
+  'lunarcharged',
+  'burning',
+  'bloom',
+  'burgeon',
+  'hyperbloom',
+  'lunarbloom',
+  'swirl',
+  'lunarcrystallize',
+  'stellarconduct',
+  'stellarswirl',
 ] as const
 export const pandoBonusStatKeys = [
   'hp',
@@ -134,6 +158,18 @@ export const pandoBonusStatKeys = [
   'all_dmg_',
   ...allElementWithPhyKeys.map((ele) => `${ele}_dmg_` as const),
   ...pandoBonusMoves.map((move) => `${move}_dmg_` as const),
+  // Flat DMG Increase: move x5 + element x8 (`formula.base.<tag>`) and
+  // transformative x14 (`trans.dmgInc.<trans>`). No `all_dmgInc`.
+  ...pandoBonusMoves.map((move) => `${move}_dmgInc` as const),
+  ...allElementWithPhyKeys.map((ele) => `${ele}_dmgInc` as const),
+  ...allTransformativeReactionKeys.map((trans) => `${trans}_dmgInc` as const),
+  // Reaction DMG% x18 (`premod.dmg_.<reaction>`).
+  ...pandoBonusReactions.map((rxn) => `${rxn}_dmg_` as const),
+  // Scoped CRIT Rate: element x8 + move x5 + crittable trans x10
+  // (`premod.critRate_.<tag>`).
+  ...[...allElementWithPhyKeys, ...pandoBonusMoves, ...pandoBonusCritTrans].map(
+    (tag) => `${tag}_critRate_` as const
+  ),
 ] as const
 export type PandoBonusStatKey = (typeof pandoBonusStatKeys)[number]
 export type PandoBonusStats = Partial<Record<PandoBonusStatKey, number>>
