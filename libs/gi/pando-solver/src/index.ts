@@ -36,6 +36,7 @@ import {
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
 import {
   cmpGE,
+  compile,
   constant,
   detach,
   max,
@@ -132,6 +133,66 @@ export function StatFilterTagToTag(tag: PandoStatFilterTag): Tag {
   }
 }
 
+
+/** Which reads become candidate-sum keys when detaching: member 0's own
+ * premod stats, artifact set counts, and weapon identity/level. Shared
+ * by the solver config and the Upgrade Opt evaluator so both score a
+ * build from the identical detached objective. */
+function detachCandidateMapper(tag: Tag) {
+  if (tag['src'] !== '0') return undefined
+  if (tag['et'] !== 'own') return undefined
+  // Candidate keys are StatKeys (`geo_dmg_`), so keep `ele` for dmg_/res_
+  if (tag['sheet'] === 'dyn' && tag['qt'] === 'premod')
+    return { q: tagToStat(tag) }
+  if (tag['q'] === 'count' && artSetKeys.has(tag['sheet'] as string))
+    return { q: tag['sheet']! }
+  if (
+    tag['qt'] === 'weapon' &&
+    ['lvl', 'ascension', 'refinement'].includes(tag['q'] as string)
+  )
+    return { q: tag['q']! }
+  if (tag['q'] === 'count' && weaponKeys.has(tag['sheet'] as string))
+    return { q: tag['sheet']! }
+  return undefined
+}
+
+/**
+ * Exact objective evaluator for one concrete build (Upgrade Opt):
+ * detaches the same frame sum the solver optimizes (reaction / crit /
+ * infusion pins ride the frame tags) and compiles it over the six
+ * candidate records (weapon + five artifact slots). `extraTags` are
+ * read alongside, e.g. final critRate_ for the CR-cap clamp. No stat
+ * filters: Upgrade Opt scores the objective only.
+ */
+export function createObjectiveEvaluator(
+  calc: Calculator,
+  frames: Frames,
+  extraTags: Tag[] = []
+): (candidates: Array<Record<string, number>>) => number[] {
+  const nodes = detach(
+    [
+      sum(
+        ...frames.map((frame) =>
+          prod(
+            frame.multiplier,
+            new Read({ src: '0', ...frame.tag }, undefined).with(
+              'preset',
+              frame.preset ?? TEAM_PRESET
+            )
+          )
+        )
+      ),
+      ...extraTags.map(
+        (tag) => new Read({ src: '0', ...tag }, undefined)
+      ),
+    ],
+    calc,
+    detachCandidateMapper
+  )
+  const fn = compile(nodes, 'q', 6)
+  return (candidates) => fn(candidates)
+}
+
 type DetachedSolverBase = {
   nodes: NumTagFree[]
   minimum: number[]
@@ -181,28 +242,7 @@ function buildDetachedSolverBase({
     }),
   ]
 
-  const nodes = detach(undetachedNodes, calc, (tag: Tag) => {
-    if (tag['src'] !== '0') return undefined
-    if (tag['et'] !== 'own') return undefined
-
-    // Candidate keys are StatKeys (`geo_dmg_`), so keep `ele` for dmg_/res_
-    if (tag['sheet'] === 'dyn' && tag['qt'] === 'premod')
-      return { q: tagToStat(tag) }
-
-    if (tag['q'] === 'count' && artSetKeys.has(tag['sheet'] as string))
-      return { q: tag['sheet']! }
-
-    if (
-      tag['qt'] === 'weapon' &&
-      ['lvl', 'ascension', 'refinement'].includes(tag['q'] as string)
-    )
-      return { q: tag['q']! }
-
-    if (tag['q'] === 'count' && weaponKeys.has(tag['sheet'] as string))
-      return { q: tag['sheet']! }
-
-    return undefined
-  })
+  const nodes = detach(undetachedNodes, calc, detachCandidateMapper)
 
   const fourPcSets = setFilter4.length ? setFilter4 : [...allArtifactSetKeys]
   const needFourPc = !!setFilter4.length || !allowRainbow

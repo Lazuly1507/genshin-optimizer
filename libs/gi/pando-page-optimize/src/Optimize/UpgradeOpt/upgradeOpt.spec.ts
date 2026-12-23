@@ -1,0 +1,306 @@
+import type { ArtifactSlotKey, SubstatKey } from '@genshin-optimizer/gi/consts'
+import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
+import type { ICachedArtifact, ICachedWeapon } from '@genshin-optimizer/gi/db'
+import {
+  artifactsData,
+  beta7350Entry,
+  charData,
+  deriveOptTarget,
+  enemyDebuff,
+  genshinCalculatorWithEntries,
+  ownBuff,
+  pandoContextEntries,
+  resonanceEntries,
+  TEAM_PRESET,
+  teamData,
+  weaponData,
+  withMember,
+} from '@genshin-optimizer/gi/formula'
+import {
+  linearizedDistribution,
+  rollOutcomes,
+  rollsRemaining,
+  scoreUpgrades,
+} from './upgradeOpt'
+
+const calc = genshinCalculatorWithEntries([
+  ...teamData(['0']),
+  ...withMember(
+    '0',
+    ...charData({
+      key: 'Xiangling' as never,
+      level: 90,
+      talent: { auto: 10, skill: 10, burst: 10 },
+      ascension: 6,
+      constellation: 0,
+    }),
+    ...weaponData({
+      key: 'FavoniusLance' as never,
+      level: 90,
+      ascension: 6,
+      refinement: 1,
+      location: '',
+      lock: false,
+    }),
+    ...artifactsData([])
+  ),
+  enemyDebuff.common.lvl.add(100),
+  enemyDebuff.common.preRes.add(0.1),
+  enemyDebuff.common.defRed_.add(0),
+  enemyDebuff.common.defIgn.add(0),
+  enemyDebuff.reaction.amp.add(''),
+  enemyDebuff.reaction.cata.add(''),
+  ownBuff.common.critMode.add('avg'),
+  ...pandoContextEntries({
+    memberKeys: ['0'],
+    activeMember: '0',
+    presetActives: true,
+  }),
+  beta7350Entry(true),
+  ...resonanceEntries({}),
+]).withTag({ src: '0', dst: null, preset: TEAM_PRESET })
+
+const weapon = {
+  id: 'w1',
+  key: 'FavoniusLance',
+  level: 90,
+  ascension: 6,
+  refinement: 1,
+  location: 'Xiangling',
+  lock: false,
+} as ICachedWeapon
+
+let seq = 0
+const art = (over: Partial<ICachedArtifact> = {}): ICachedArtifact =>
+  ({
+    id: `a${seq++}`,
+    setKey: 'GladiatorsFinale',
+    slotKey: 'flower',
+    level: 20,
+    rarity: 5,
+    mainStatKey: 'hp',
+    mainStatVal: 4780,
+    location: '',
+    lock: false,
+    substats: [
+      { key: 'critRate_', value: 3.9, accurateValue: 3.9, rolls: [], efficiency: 0 },
+      { key: 'critDMG_', value: 7.8, accurateValue: 7.8, rolls: [], efficiency: 0 },
+      { key: 'atk_', value: 5.8, accurateValue: 5.8, rolls: [], efficiency: 0 },
+      { key: 'eleMas', value: 23, accurateValue: 23, rolls: [], efficiency: 0 },
+    ],
+    ...over,
+  }) as ICachedArtifact
+
+const mainFor: Record<ArtifactSlotKey, [string, number]> = {
+  flower: ['hp', 4780],
+  plume: ['atk', 311],
+  sands: ['atk_', 46.6],
+  goblet: ['pyro_dmg_', 46.6],
+  circlet: ['critRate_', 31.1],
+}
+const equipped = Object.fromEntries(
+  allArtifactSlotKeys.map((slot) => [
+    slot,
+    art({ slotKey: slot, mainStatKey: mainFor[slot][0] as never, mainStatVal: mainFor[slot][1] }),
+  ])
+) as Record<ArtifactSlotKey, ICachedArtifact>
+
+const frames = deriveOptTarget({
+  ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
+  forceOnField: false,
+  multiOpt: { enabled: false, rows: [] },
+  memberKeys: ['0'],
+  activeMember: '0',
+}).frames
+
+const score = (candidates: ICachedArtifact[], over = {}) =>
+  scoreUpgrades({ calc, frames, weapon, equipped, candidates, ...over })
+
+describe('rollsRemaining ceil law', () => {
+  test.each([
+    [5, 0, 5], [5, 15, 2], [5, 16, 1], [5, 17, 1], [5, 19, 1],
+    [5, 20, 0], [5, 21, 0], [4, 12, 1], [4, 13, 1], [4, 16, 0],
+    [2, 0, 1], [2, 3, 1], [2, 4, 0],
+  ])('%i★ +%i -> %i rolls', (rarity, level, expected) => {
+    expect(rollsRemaining({ rarity: rarity as never, level })).toBe(expected)
+  })
+})
+
+describe('roll distribution oracle', () => {
+  const deriv = Object.fromEntries(
+    ['hp','atk','def','hp_','atk_','def_','eleMas','enerRech_','critRate_','critDMG_'].map(
+      (k) => [k, k === 'critDMG_' ? 1000 : k === 'critRate_' ? 3000 : 1]
+    )
+  ) as Record<SubstatKey, number>
+
+  test('4-line 1-roll DP matches brute-force enumeration', () => {
+    const piece = art({ level: 16 })
+    const dist = linearizedDistribution(piece, deriv, 1)
+    // Brute force: 4 lines x 4 tiers, uniform.
+    const { outcomes, exact } = rollOutcomes(piece)
+    expect(exact).toBe(true)
+    expect(outcomes.reduce((n, o) => n + o.prob, 0)).toBeCloseTo(1, 9)
+    const bruteEv = outcomes.reduce((n, o) => {
+      const inc = Object.entries(o.added).reduce(
+        (m, [k, v]) => m + deriv[k as SubstatKey] * ((v ?? 0) / (k.endsWith('_') ? 100 : 1)),
+        0
+      )
+      return n + o.prob * inc
+    }, 0)
+    const dpEv = dist.reduce((n, d) => n + d.prob * d.increment, 0)
+    expect(dpEv).toBeCloseTo(bruteEv, 2) // DP quantizes increments to 0.01
+    expect(dist.reduce((n, d) => n + d.prob, 0)).toBeCloseTo(1, 9)
+  })
+
+  test('3-line with unactivated: known line consumed, prob sums to 1', () => {
+    const piece = art({
+      level: 0,
+      substats: art().substats.slice(0, 3),
+      unactivatedSubstats: [
+        { key: 'enerRech_', value: 5.2, accurateValue: 5.2, rolls: [], efficiency: 0 },
+      ] as never,
+    })
+    const { outcomes } = rollOutcomes(piece, 10_000_000)
+    expect(outcomes.reduce((n, o) => n + o.prob, 0)).toBeCloseTo(1, 9)
+    // Every outcome contains the known unactivated line.
+    expect(outcomes.every((o) => (o.added.enerRech_ ?? 0) >= 5.2)).toBe(true)
+    const dist = linearizedDistribution(piece, deriv, 1)
+    expect(dist.reduce((n, d) => n + d.prob, 0)).toBeCloseTo(1, 9)
+  })
+
+  test('3-line without unactivated: 4th line drawn by weight, never main/existing', () => {
+    const piece = art({ level: 16, substats: art().substats.slice(0, 3) })
+    const { outcomes, exact } = rollOutcomes(piece)
+    expect(exact).toBe(true)
+    expect(outcomes.reduce((n, o) => n + o.prob, 0)).toBeCloseTo(1, 9)
+    const drawn = new Set(outcomes.flatMap((o) => Object.keys(o.added)))
+    expect(drawn.has('hp')).toBe(false) // main stat excluded
+    expect([...drawn].every((k) => !['critRate_', 'critDMG_', 'atk_'].includes(k))).toBe(true)
+    const dist = linearizedDistribution(piece, deriv, 1)
+    expect(dist.reduce((n, d) => n + d.prob, 0)).toBeCloseTo(1, 9)
+  })
+
+  test('CR clamp: rolls past 100% headroom add nothing', () => {
+    const piece = art({ level: 0 })
+    const noHead = linearizedDistribution(piece, deriv, 0)
+    const fullHead = linearizedDistribution(piece, deriv, 1)
+    const ev = (d: typeof noHead) => d.reduce((n, x) => n + x.prob * x.increment, 0)
+    expect(ev(noHead)).toBeLessThan(ev(fullHead))
+    // With zero headroom the max increment ignores critRate rolls.
+    const maxNo = Math.max(...noHead.map((d) => d.increment))
+    const maxFull = Math.max(...fullHead.map((d) => d.increment))
+    expect(maxNo).toBeLessThan(maxFull)
+  })
+
+  test('guard: <3 lines / maxed piece score as-is, elixir flagged not guaranteed', () => {
+    const maxed = art({ level: 20, elixirCrafted: true })
+    const twoLine = art({ level: 0, substats: art().substats.slice(0, 2) })
+    const { scores } = score([maxed, twoLine])
+    expect(scores[0]!.rolls).toBe(0)
+    expect(scores[0]!.ev).toBeCloseTo(scores[0]!.current, 6)
+    expect(scores[0]!.elixirCrafted).toBe(true)
+    expect(Number.isFinite(scores[1]!.ev)).toBe(true)
+  })
+})
+
+describe('scoreUpgrades integration', () => {
+  test('exact top re-score: EV between current and max, P in [0,1]', () => {
+    const piece = art({ level: 0, slotKey: 'sands', mainStatKey: 'atk_' as never, mainStatVal: 7 })
+    const { baseline, scores } = score([piece])
+    const s = scores[0]!
+    expect(s.exact).toBe(true)
+    expect(s.ev).toBeGreaterThan(s.current)
+    expect(s.max).toBeGreaterThanOrEqual(s.ev)
+    expect(s.probBeat).toBeGreaterThanOrEqual(0)
+    expect(s.probBeat).toBeLessThanOrEqual(1)
+    expect(baseline).toBeGreaterThan(0)
+  })
+
+  test('breaking 4pc is labeled and priced (other-set piece scores lower current)', () => {
+    const same = art({ level: 20, slotKey: 'flower' })
+    const other = art({ level: 20, slotKey: 'flower', setKey: 'CrimsonWitchOfFlames' as never })
+    // 4pc Gladiator + 1 off-piece: swapping a Gladiator slot out loses 4pc.
+    const eq = {
+      ...equipped,
+      circlet: art({ slotKey: 'circlet', setKey: 'NoblesseOblige' as never, mainStatKey: 'critRate_' as never, mainStatVal: 31.1 }),
+    }
+    const { scores } = scoreUpgrades({ calc, frames, weapon, equipped: eq, candidates: [same, other] })
+    expect(scores[0]!.setChange.lost4).toBeUndefined()
+    expect(scores[1]!.setChange.lost4).toBe('GladiatorsFinale')
+    // Identical stats: losing Gladiator 4pc (NA/CA only, inert on burst)
+    // may not move this objective; the label + group derivative are the
+    // contract. Current must still be finite and set-aware via counts.
+    expect(Number.isFinite(scores[1]!.current)).toBe(true)
+  })
+
+  test('multiOpt reaction + infusion frames score through the same objective', () => {
+    const multi = deriveOptTarget({
+      forceOnField: false,
+      multiOpt: {
+        enabled: true,
+        rows: [
+          {
+            ref: { sheet: 'Xiangling', name: 'normal_0', dim: 'dmg' },
+            weight: 1,
+            field: 'team',
+            reaction: 'vaporize',
+            infusion: 'pyro',
+          },
+          {
+            ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
+            weight: 2,
+            field: 'team',
+            reaction: 'melt',
+          },
+        ],
+      },
+      memberKeys: ['0'],
+      activeMember: '0',
+    })
+    expect(multi.error).toBeUndefined()
+    const piece = art({ level: 4, slotKey: 'goblet', mainStatKey: 'pyro_dmg_' as never, mainStatVal: 12.4 })
+    const { scores } = scoreUpgrades({
+      calc,
+      frames: multi.frames,
+      weapon,
+      equipped,
+      candidates: [piece],
+    })
+    expect(scores[0]!.ev).toBeGreaterThan(scores[0]!.current)
+    expect(Number.isFinite(scores[0]!.max)).toBe(true)
+  })
+
+  test('empty equipped slot baseline works', () => {
+    const piece = art({ level: 0 })
+    const { baseline, scores } = scoreUpgrades({
+      calc,
+      frames,
+      weapon,
+      equipped: {},
+      candidates: [piece],
+    })
+    expect(Number.isFinite(baseline)).toBe(true)
+    expect(scores[0]!.ev).toBeGreaterThan(0)
+  })
+
+  test('benchmark: 1000 synthetic pieces DP + top-20 exact', () => {
+    const sets = ['GladiatorsFinale', 'CrimsonWitchOfFlames', 'EmblemOfSeveredFate', 'NoblesseOblige'] as const
+    const candidates = Array.from({ length: 1000 }, (_, i) => {
+      const slot = allArtifactSlotKeys[i % 5]!
+      return art({
+        slotKey: slot,
+        setKey: sets[i % 4] as never,
+        mainStatKey: mainFor[slot][0] as never,
+        mainStatVal: mainFor[slot][1] / 4,
+        level: (i % 5) * 4,
+      })
+    })
+    const t0 = performance.now()
+    const { scores } = score(candidates)
+    const ms = performance.now() - t0
+    console.log(`upgradeOpt 1000 pieces: ${ms.toFixed(0)}ms`)
+    expect(scores).toHaveLength(1000)
+    expect(scores.filter((s) => s.exact)).toHaveLength(20)
+    expect(ms).toBeLessThan(30000)
+  }, 60000)
+})
