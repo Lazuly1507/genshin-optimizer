@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { compileKitToPando } from '../../src/compiler/pando-compiler'
+import { validateParsedKitData } from '../../src/validate-kits'
 
 describe('pando-compiler.ts unit & safety gate tests', () => {
   it('blocks NEEDS_REVIEW effects from compiling into executable Pando entries', () => {
@@ -191,6 +194,84 @@ describe('pando-compiler.ts unit & safety gate tests', () => {
     })
 
     expect(res.code).toContain('cmpGE(own.char.constellation, 6, 0,')
+  })
+
+  it('enhancement replaces the base value in one node, never adds', () => {
+    const res = compileKitToPando({
+      characterKey: 'EnhanceChar',
+      states: [
+        {
+          id: 'EnhanceChar:state:accord_active' as never,
+          localeNames: { en: 'Accord' },
+          stackPolicy: 'replace',
+          maxStacks: 1,
+          effectIds: [],
+          evidence: [],
+        },
+        {
+          id: 'EnhanceChar:state:press_scope' as never,
+          localeNames: { en: 'Press' },
+          stackPolicy: 'replace',
+          maxStacks: 1,
+          effectIds: ['EnhanceChar:effect:p2_press' as never],
+          evidence: [],
+        },
+      ],
+      effects: [
+        {
+          id: 'EnhanceChar:effect:p2_press' as never,
+          kind: 'dmg-bonus',
+          recipient: 'party',
+          targetFilter: {
+            moves: ['normal', 'charged', 'plunging', 'skill', 'burst'],
+          },
+          value: 15,
+          enhancement: {
+            value: 60,
+            minimumConstellation: 2,
+            stateIds: ['EnhanceChar:state:accord_active'],
+          },
+          sourceQuote: {
+            en: '15% for 10s; Accord C2 enhances to 60%',
+            zh: '提高15%，持续10秒；小合仪强化至60%',
+          },
+          audit: { ambiguityFlag: 'NONE', reason: null },
+          evidence: [],
+        },
+      ],
+    })
+    // One node per move: 60 under C2 + Accord, else 15 — no separate
+    // +60 entry that would stack to 75, and Accord does not gate base.
+    expect(res.code).toContain(
+      'cmpGE(prod(cmpGE(own.char.constellation, 2, 1, 0), accord_active.ifOn(1)), 1, percent(0.6), percent(0.15))'
+    )
+    expect(res.code.match(/premod\.dmg_\./g)).toHaveLength(5)
+    expect(res.code).not.toContain('addOnce')
+    expect(res.code).not.toContain('percent(0.75)')
+  })
+
+  it('Shenhe parsed kit compiles to the checked-in generated file (60/15)', () => {
+    const root = join(__dirname, '..', '..')
+    const data = JSON.parse(
+      readFileSync(join(root, 'data/parsed-kits/Shenhe.json'), 'utf8')
+    )
+    const report = validateParsedKitData('Shenhe.json', data)
+    expect(report.schemaErrors).toEqual([])
+    expect(report.parityMissingNumbers).toEqual([])
+    expect(report.passed).toBe(true)
+    const generated = readFileSync(
+      join(root, 'data/generated-formulas/Shenhe.ts'),
+      'utf8'
+    )
+    expect(compileKitToPando(data).code).toBe(generated)
+    // Production Shenhe.ts is one 60/15 node per variant; the stale
+    // separate C2 addOnce entries (15 + 60 = 75) are gone, and both
+    // variants cover all five moves.
+    expect(generated).not.toContain('shenhe_c2_accord')
+    expect(generated).not.toContain('percent(0.75)')
+    expect(
+      generated.match(/percent\(0\.6\), percent\(0\.15\)/g)
+    ).toHaveLength(10)
   })
 
   it('routes move-filtered flat damage to matching base-damage formula nodes', () => {

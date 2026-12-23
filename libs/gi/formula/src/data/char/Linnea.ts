@@ -116,6 +116,12 @@ const { c1LumiStacks } = allNumConditionals(
 )
 
 const defAgg = own.premod.def.sheet('agg')
+// WR C1 flats read `total.def`, A4 eleMas reads `premod.def` (sheets
+// Linnea): only the C1 team/lumi flats below use final DEF, with the
+// `ele: null` convention so an element-tagged read context cannot gather
+// element-scoped DEF writers. No DEF writer reads `trans.dmgInc` (the
+// C1 destination) or final DEF, so this cannot cycle; A4 stays agg.
+const defTotal = own.final.def.withTag({ ele: null })
 const destMoonsign = cmpGE(target.common.moonsign, 1, 1)
 
 const a1Lumi_geo_enemyRes_ = a1Lumi.ifOn(
@@ -169,7 +175,7 @@ const c1TeamStacks_lunarcrystallize_dmgInc = c1TeamStacks.ifOn(
         ),
         percent(dm.constellation1.lunarcrystallize_dmgInc)
       ),
-      defAgg
+      defTotal
     )
   )
 )
@@ -187,7 +193,7 @@ const c1LumiStacks_lunarcrystallize_dmgInc = cmpGE(
       ),
       percent(dm.constellation1.lumi_dmgInc)
     ),
-    defAgg
+    defTotal
   )
 )
 // WR crush overlay: lumi and team do not stack

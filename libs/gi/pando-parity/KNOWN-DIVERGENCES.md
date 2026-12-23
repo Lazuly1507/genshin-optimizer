@@ -178,8 +178,12 @@ Still open, deliberate:
   `skill_nefer2Dmg` `dmg` target still validates at C6 and computes the
   inactive half (nonzero, shared base; M3.7c hid it on the sheet, it did
   not zero the read) — re-pick the Special Reaction dim there.
-- **Linnea C1 DEF:** `premod.def` agg vs WR total DEF kept as-is (debt,
-  pre-dates M3.7b).
+- **Linnea C1 DEF — closed:** the C1 team/lumi flats now read
+  `own.final.def.withTag({ ele: null })` (WR `total.def`); A4 eleMas
+  stays `premod.def` agg (WR `premod.def`). No DEF writer reads
+  `trans.dmgInc` or final DEF, so no cycle. Pinned in
+  `lunarKits.spec.ts` (DEF% / flat DEF buffs and artifact DEF move the
+  flat by coefficient x final DEF).
 - **Polestar / Stellar `_mult_`, SS vortex, contributor ranking**
   unchanged (the Stellar kits, Cyno A4 and Qiqi C6 + Valeriy
   Stellar-Conduct migrated in M3.7d below);
@@ -291,9 +295,12 @@ Still open, deliberate:
 - **Cyno A4:** the bolt flat moved from `formula.base` to the
   listing-local `trans.dmgInc` `extra` (WR plain
   `stellarconduct_dmgInc` overlay), scope unchanged — his own direct
-  bolt only, never a teammate, sibling or indirect listing. Debt
-  kept: the EM read is agg, not WR total EM (same shape as Linnea C1
-  DEF above).
+  bolt only, never a teammate, sibling or indirect listing. The A4
+  EM read is now `final.eleMas` (WR `total.eleMas`, closed): final-tier
+  team EM (Nahida A1, Sucrose A4, Mizuki, Key of Khaj-Nisut) counts;
+  no eleMas writer reads `formula.base` / `trans.dmgInc`, so no cycle,
+  and the boltStellar flat did not move buckets. Pinned in
+  `stellarKits.spec.ts`.
 
 Divergences found during the migration (the first two closed in the
 M3.7d fixup, the rest recorded, not fixed):

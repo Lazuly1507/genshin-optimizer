@@ -169,6 +169,40 @@ function validateSchema(data: ParsedKitFile): string[] {
     if (ef.damageHit?.talentScaling?.some((value: number) => !Number.isFinite(value))) {
       errors.push(`${prefix}: damageHit.talentScaling must contain only finite numbers`)
     }
+    if (ef.enhancement !== undefined) {
+      const enh = ef.enhancement
+      if (!Number.isFinite(enh.value))
+        errors.push(`${prefix}: enhancement.value must be a finite number`)
+      if (
+        enh.minimumConstellation !== undefined &&
+        (enh.minimumConstellation < 0 || enh.minimumConstellation > 6)
+      )
+        errors.push(
+          `${prefix}: enhancement.minimumConstellation must be between 0 and 6`
+        )
+      const stateIds = new Set((data.states ?? []).map((st) => st.id))
+      for (const stateId of enh.stateIds ?? []) {
+        if (!stateIds.has(stateId as never))
+          errors.push(`${prefix}: enhancement state ${stateId} does not exist`)
+      }
+      // Plain values only: a scaled/capped/copied base would make the
+      // enhanced total's meaning ambiguous (it replaces, never adds).
+      if (
+        ef.statSource ||
+        ef.stackValues ||
+        ef.talentScaling ||
+        ef.refinementValues ||
+        ef.damageHit ||
+        ef.targetEffectId ||
+        ef.targetEffectIds?.length ||
+        ef.copyRatio !== undefined ||
+        ef.cap !== undefined ||
+        ef.dynamicCap
+      )
+        errors.push(
+          `${prefix}: enhancement requires a plain value (no statSource/stackValues/talentScaling/refinementValues/damageHit/targetEffect/copyRatio/cap)`
+        )
+    }
     if (ef.addOnce !== undefined && (typeof ef.addOnce !== 'string' || !ef.addOnce.trim())) {
       errors.push(`${prefix}: addOnce must be a non-empty string`)
     }

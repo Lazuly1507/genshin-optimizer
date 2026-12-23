@@ -17,8 +17,7 @@
       "stackPolicy": "replace",
       "maxStacks": 1,
       "effectIds": [
-        "Shenhe:effect:p2_press_added_moves",
-        "Shenhe:effect:c2_accord_tap_dmg"
+        "Shenhe:effect:p2_press_added_moves"
       ],
       "evidence": []
     },
@@ -32,8 +31,7 @@
       "stackPolicy": "replace",
       "maxStacks": 1,
       "effectIds": [
-        "Shenhe:effect:p2_hold_added_moves",
-        "Shenhe:effect:c2_accord_hold_dmg"
+        "Shenhe:effect:p2_hold_added_moves"
       ],
       "evidence": []
     },
@@ -88,8 +86,6 @@
       "maxStacks": 1,
       "effectIds": [
         "Shenhe:effect:accord_p4_hydro_quill",
-        "Shenhe:effect:c2_accord_tap_dmg",
-        "Shenhe:effect:c2_accord_hold_dmg",
         "Shenhe:effect:c6_accord_crit_dmg"
       ],
       "evidence": []
@@ -147,18 +143,27 @@
         "moves": [
           "normal",
           "charged",
-          "plunging"
+          "plunging",
+          "skill",
+          "burst"
         ]
       },
       "value": 15,
       "durationSec": 10,
+      "enhancement": {
+        "value": 60,
+        "minimumConstellation": 2,
+        "stateIds": [
+          "Shenhe:state:accord_active"
+        ]
+      },
       "sourceQuote": {
-        "en": "Press: Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 10s.",
-        "zh": "点按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续10秒。"
+        "en": "Press: Normal Attack, Charged Attack, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 10s. Accord: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
+        "zh": "点按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续10秒。 小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。"
       },
       "audit": {
         "ambiguityFlag": "NONE",
-        "reason": null
+        "reason": "Beta A4 grants all five moves at 15% for both variants; C2 Accord enhances that same passive to a 60% total (production Shenhe.ts one node 60/15), never 15% + 60% = 75%. Modeled as enhancement replacing the base value under C2 + Accord."
       },
       "evidence": [],
       "modeCondition": {
@@ -251,76 +256,6 @@
       "evidence": []
     },
     {
-      "id": "Shenhe:effect:c2_accord_tap_dmg",
-      "kind": "dmg-bonus",
-      "recipient": "party",
-      "targetFilter": {
-        "moves": [
-          "normal",
-          "charged",
-          "plunging",
-          "skill",
-          "burst"
-        ]
-      },
-      "value": 60,
-      "durationSec": 10,
-      "minimumConstellation": 2,
-      "modeCondition": {
-        "group": "shenhe_skill_variant",
-        "value": "tap",
-        "options": [
-          "tap",
-          "hold"
-        ]
-      },
-      "addOnce": "shenhe_c2_accord_tap",
-      "sourceQuote": {
-        "en": "Accord: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
-        "zh": "小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。"
-      },
-      "audit": {
-        "ambiguityFlag": "NONE",
-        "reason": null
-      },
-      "evidence": []
-    },
-    {
-      "id": "Shenhe:effect:c2_accord_hold_dmg",
-      "kind": "dmg-bonus",
-      "recipient": "party",
-      "targetFilter": {
-        "moves": [
-          "normal",
-          "charged",
-          "plunging",
-          "skill",
-          "burst"
-        ]
-      },
-      "value": 60,
-      "durationSec": 15,
-      "minimumConstellation": 2,
-      "modeCondition": {
-        "group": "shenhe_skill_variant",
-        "value": "hold",
-        "options": [
-          "tap",
-          "hold"
-        ]
-      },
-      "addOnce": "shenhe_c2_accord_hold",
-      "sourceQuote": {
-        "en": "Accord: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
-        "zh": "小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。"
-      },
-      "audit": {
-        "ambiguityFlag": "NONE",
-        "reason": null
-      },
-      "evidence": []
-    },
-    {
       "id": "Shenhe:effect:c4_skill_crit_rate_threshold",
       "kind": "crit",
       "targetStat": "critRate",
@@ -402,12 +337,22 @@
       "recipient": "party",
       "targetFilter": {
         "moves": [
+          "normal",
+          "charged",
+          "plunging",
           "skill",
           "burst"
         ]
       },
       "value": 15,
       "durationSec": 15,
+      "enhancement": {
+        "value": 60,
+        "minimumConstellation": 2,
+        "stateIds": [
+          "Shenhe:state:accord_active"
+        ]
+      },
       "modeCondition": {
         "group": "shenhe_skill_variant",
         "value": "hold",
@@ -417,12 +362,12 @@
         ]
       },
       "sourceQuote": {
-        "en": "Hold: Normal, Charged, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 15s.",
-        "zh": "长按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续15秒。"
+        "en": "Hold: Normal, Charged, Plunging Attack, Elemental Skill, and Elemental Burst DMG increases by 15% for 15s. Accord: The DMG dealt by nearby party members' Normal Attacks, Charged Attacks, Plunging Attacks, Elemental Skills, and Elemental Bursts increases by 60% after Shenhe uses her Elemental Skill Spring Spirit Summoning. This effect lasts for 10/15s for the Tap/Hold versions, respectively.",
+        "zh": "长按：普通攻击、重击、下落攻击、元素战技和元素爆发造成的伤害提高15%，持续15秒。 小合仪：突破天赋「缚灵通真法印」获得强化：施放元素战技仰灵威召将役咒后，使队伍中附近的所有角色的普通攻击、重击、下落攻击、元素战技与元素爆发造成的伤害提升60%，依据点按、长按，该效果分别持续10/15秒。"
       },
       "audit": {
         "ambiguityFlag": "NONE",
-        "reason": null
+        "reason": "Beta A4 grants all five moves at 15% for both variants; C2 Accord enhances that same passive to a 60% total (production Shenhe.ts one node 60/15), never 15% + 60% = 75%. Modeled as enhancement replacing the base value under C2 + Accord."
       },
       "evidence": []
     },

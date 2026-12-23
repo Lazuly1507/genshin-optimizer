@@ -118,6 +118,19 @@ export interface ModeCondition {
   readonly options: readonly string[]
 }
 
+/**
+ * An enhanced total that REPLACES the effect's `value` (never adds to
+ * it) while every gate holds — e.g. Shenhe's A4 15% becoming 60% under
+ * C2 + Accord, one node, never 15% + 60% = 75%. `stateIds` name states
+ * that must be on for the enhanced value only; they are not the
+ * state's `effectIds` (those gate the whole effect, base included).
+ */
+export interface EffectEnhancement {
+  readonly value: number
+  readonly minimumConstellation?: number
+  readonly stateIds?: readonly string[]
+}
+
 export interface DynamicCapSpec {
   readonly stat: StatSource
   readonly multiplier: number
@@ -225,6 +238,8 @@ export interface EffectDefinition {
   readonly stackValues?: readonly number[]
   /** Percent of the source buff copied to other recipients. */
   readonly copyRatio?: number
+  /** Enhanced total replacing `value` under its gates; plain values only. */
+  readonly enhancement?: EffectEnhancement
   readonly addOnce?: string
   /** Gate a character effect at the minimum constellation. */
   readonly minimumConstellation?: number

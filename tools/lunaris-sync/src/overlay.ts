@@ -140,6 +140,7 @@ function collectExtractedNumbers(
 
   for (const ef of effects) {
     pushIfFinite(ef.value)
+    pushIfFinite(ef.enhancement?.value)
     pushIfFinite(ef.copyRatio)
     pushIfFinite(ef.casterFaction?.bonusPercent)
     for (const value of ef.refinementValues ?? []) pushIfFinite(value)

@@ -57,12 +57,14 @@ const weapon: Partial<Record<CharacterKey, WeaponKey>> = {
   YumemizukiMizuki: "FavoniusCodex",
   Cyno: "FavoniusLance",
   YaeMiko: "FavoniusCodex",
+  Nahida: "FavoniusCodex",
 };
 type Member = {
   key: CharacterKey;
   c?: number;
   conds?: Record<string, number>;
   hp?: number;
+  arts?: Parameters<typeof artifactsData>[0];
 };
 type Opts = {
   crit?: "crit" | "nonCrit" | "avg";
@@ -93,7 +95,7 @@ function build(members: Member[], opts: Opts = {}) {
           location: m.key,
           lock: false,
         }),
-        ...artifactsData([]),
+        ...artifactsData(m.arts ?? []),
         ...(m.hp ? [ownBuff.premod.hp.add(m.hp)] : []),
       ),
     ),
@@ -715,6 +717,112 @@ describe("M3.7d Stellar kits (real kits, WR assembly)", () => {
         wrHit(yae, name, "stellarconduct", "electro", 1).value,
         4,
       );
+  });
+
+  test("Cyno A4 flats read total EM (final tier + artifacts)", () => {
+    // WR sheets Cyno: A4 flats are `total.eleMas` — burst-normal 150%,
+    // bolt 250%, Stellar bolt 600% (passive2). Nahida A1 writes the
+    // final tier, so agg EM misses it; artifact EM is in both.
+    const cyno = (extra: Partial<Member> = {}): Member => ({
+      key: "Cyno",
+      conds: {
+        afterBurst: 1,
+        lockRevelation: 1,
+        lockStellarRadianceSc: 1,
+      },
+      ...extra,
+    });
+    const scenarios: [string, Member[], number][] = [
+      ["solo afterBurst", [cyno()], 100],
+      [
+        "Nahida A1 final-tier team EM",
+        [
+          cyno(),
+          {
+            key: "Nahida",
+            conds: { a1ActiveInBurst: 1, partyInBurst: 1 },
+          },
+        ],
+        128.8,
+      ],
+      [
+        "artifact EM 187+23",
+        [
+          cyno({
+            arts: [
+              {
+                set: "GildedDreams",
+                stats: [
+                  { key: "eleMas", value: 187 },
+                  { key: "eleMas", value: 23 },
+                ],
+              },
+            ],
+          }),
+        ],
+        310,
+      ],
+      [
+        "Gilded Dreams 2pc",
+        [
+          cyno({
+            arts: [
+              { set: "GildedDreams", stats: [] },
+              { set: "GildedDreams", stats: [] },
+            ],
+          }),
+        ],
+        180,
+      ],
+    ];
+    const baseOf = (calc: Calc, name: string) =>
+      calc.withTag({ name }).compute(own.formula.base).val as number;
+    let soloBolt = 0;
+    let soloBurst = 0;
+    for (const [label, team, em] of scenarios) {
+      const calc = at(build(team));
+      expect(calc.compute(own.final.eleMas).val, label).toBeCloseTo(em, 6);
+      if (!soloBolt) {
+        soloBolt = baseOf(calc, "a1_bolt");
+        soloBurst = baseOf(calc, "burst_normal_0");
+      }
+      // ATK is unchanged across scenarios, so the base delta is the
+      // flat delta exactly: coefficient x (total EM - 100).
+      expect(baseOf(calc, "a1_bolt") - soloBolt, label).toBeCloseTo(
+        2.5 * (em - 100),
+        6,
+      );
+      expect(baseOf(calc, "burst_normal_0") - soloBurst, label).toBeCloseTo(
+        1.5 * (em - 100),
+        6,
+      );
+      // Stellar bolt flat stayed listing-local trans.dmgInc (not
+      // formula.base, not directDmgInc): 600% total EM in its name
+      // context, 0 in the plain bucket.
+      const stellar = calc.withTag({
+        trans: "stellarconduct",
+        ele: "electro",
+        name: "a1_bolt_stellar",
+      });
+      expect(stellar.compute(own.trans.dmgInc).val, label).toBeCloseTo(
+        6 * em,
+        6,
+      );
+      expect(stellar.compute(own.trans.directDmgInc).val, label).toBe(0);
+      expect(
+        calc
+          .withTag({ trans: "stellarconduct", ele: "electro" })
+          .compute(own.trans.dmgInc).val,
+        label,
+      ).toBe(0);
+    }
+    // The Nahida case is the one agg missed: final > agg there.
+    const nahida = at(build(scenarios[1]![1]));
+    expect(nahida.compute(own.premod.eleMas.sheet("agg")).val).toBeCloseTo(
+      100,
+      6,
+    );
+    expect(nahida.compute(own.final.eleMas).val).toBeGreaterThan(100);
   });
 
   test("Vesna / Vodyanitsa C3 Skill +3, C5 Burst +3 (M3.7d fixup)", () => {

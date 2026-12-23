@@ -196,7 +196,29 @@ function buildElementTargetFilter(ef: EffectDefinition): string[] {
   return checks
 }
 
-function buildValueExpression(ef: EffectDefinition, stackValue?: string): string {
+function buildValueExpression(
+  ef: EffectDefinition,
+  stackValue?: string,
+  enhancementGate?: string
+): string {
+  const base = buildBaseValueExpression(ef, stackValue)
+  if (!ef.enhancement) return base
+  // Enhanced total replaces the base value in one node (never adds):
+  // cmpGE(gate, 1, enhanced, base). Plain percent/flat values only —
+  // validate-kits rejects enhancement with scaling/cap/copy fields.
+  const enh = ef.enhancement.value
+  const enhanced = isFlatTargetStat(ef)
+    ? `constant(${enh})`
+    : ef.kind === 'res-shred'
+      ? `percent(${cleanPct(enh === 0 ? 0 : -Math.abs(enh))})`
+      : `percent(${cleanPct(enh)})`
+  return `cmpGE(${enhancementGate ?? '1'}, 1, ${enhanced}, ${base})`
+}
+
+function buildBaseValueExpression(
+  ef: EffectDefinition,
+  stackValue?: string
+): string {
   if (ef.kind === 'infusion') {
     return resolveInfusionPrioExpr(ef) ?? '0'
   }
@@ -630,6 +652,23 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
     )
     return gated.length ? `prod(${gated.join(', ')})` : undefined
   }
+  const enhancementGateFor = (ef: EffectDefinition) => {
+    if (!ef.enhancement) return undefined
+    const gates: string[] = []
+    if (ef.enhancement.minimumConstellation !== undefined)
+      gates.push(
+        `cmpGE(own.char.constellation, ${ef.enhancement.minimumConstellation}, 1, 0)`
+      )
+    for (const stateId of ef.enhancement.stateIds ?? []) {
+      const cond = stateCondMap.get(stateId as never)
+      if (!cond) throw new Error(`enhancement state ${stateId} not found (${ef.id})`)
+      const state = states.find((s) => s.id === stateId)
+      gates.push(
+        state && state.maxStacks > 1 ? `cmpGE(${cond}, 1, 1, 0)` : cond
+      )
+    }
+    return gates.length ? `prod(${gates.join(', ')})` : '1'
+  }
   const stackValueFor = (effectId: EffectDefinition['id']) => {
     if (!data.effects.some((effect) => effect.id === effectId && effect.stackValues)) return undefined
     const state = states.find(
@@ -699,7 +738,7 @@ export function compileKitToPando(data: ParsedKitFile): CompiledKitOutput {
     }
 
     const stackVar = stackValueFor(ef.id)
-    const baseExpr = buildValueExpression(ef, stackVar)
+    const baseExpr = buildValueExpression(ef, stackVar, enhancementGateFor(ef))
     const condExpr = stateConditionFor(ef.id)
     let entry: string
     if (ef.damageHit) {

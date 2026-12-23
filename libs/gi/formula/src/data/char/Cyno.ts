@@ -132,18 +132,23 @@ const afterBurst_eleMas = afterBurst.ifOn(dm.burst.eleMas)
 const a1Judication_soulfarer_dmg_ = a1Judication.ifOn(
   cmpGE(ascension, 1, dm.passive1.skill_dmg_)
 )
+// WR A4 flats read `total.eleMas` (sheets Cyno), so team EM buffs that
+// write the final tier (Nahida A1, Sucrose A4, Mizuki dream, Key of
+// Khaj-Nisut) count, not only premod/agg EM. No eleMas writer reads
+// `formula.base` / `trans.dmgInc` (the A4 destinations) or final EM of
+// the recipient — Nahida reads team premod max, Sucrose/Mizuki read
+// their own premod/agg — so this cannot cycle. Bucket placement is
+// unchanged: burst-normal/bolt flats stay `formula.base`, the Stellar
+// bolt flat stays the listing-local `trans.dmgInc` extra below.
 const a4_burstNormal_dmgInc = cmpGE(
   ascension,
   4,
-  prod(
-    percent(dm.passive2.burst_normal_dmgInc_),
-    own.premod.eleMas.sheet('agg')
-  )
+  prod(percent(dm.passive2.burst_normal_dmgInc_), final.eleMas)
 )
 const a4_bolt_dmgInc = cmpGE(
   ascension,
   4,
-  prod(percent(dm.passive2.bolt_dmgInc_), own.premod.eleMas.sheet('agg'))
+  prod(percent(dm.passive2.bolt_dmgInc_), final.eleMas)
 )
 const a4_boltStellar_dmgInc = cmpGE(
   ascension,
@@ -152,7 +157,7 @@ const a4_boltStellar_dmgInc = cmpGE(
     hexOn,
     radianceOn,
     percent(dm.passive2.boltStellar_dmgInc_),
-    own.premod.eleMas.sheet('agg')
+    final.eleMas
   )
 )
 const c1Together_eleMas = c1Together.ifOn(

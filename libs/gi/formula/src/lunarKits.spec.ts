@@ -54,11 +54,13 @@ const weapon: Partial<Record<CharacterKey, WeaponKey>> = {
   Columbina: 'FavoniusCodex',
   Zibai: 'FavoniusSword',
   Linnea: 'FavoniusWarbow',
+  Gorou: 'FavoniusWarbow',
 }
 type Member = {
   key: CharacterKey
   c?: number
   conds?: Record<string, number>
+  arts?: Parameters<typeof artifactsData>[0]
 }
 type Opts = {
   crit?: 'crit' | 'nonCrit' | 'avg'
@@ -89,7 +91,7 @@ function build(members: Member[], opts: Opts = {}) {
           location: m.key,
           lock: false,
         }),
-        ...artifactsData([])
+        ...artifactsData(m.arts ?? [])
       )
     ),
     ...members.flatMap((m, i) =>
@@ -323,6 +325,79 @@ describe('M3.7b Lunar kits (real kits, WR assembly)', () => {
       wrHit(zibai, 'burst_skill2Dmg', 'lunarcrystallize', 'geo', 1.6).dmgInc
     ).toBeCloseTo(hammer.dmgInc, 6)
     expect(indirect(calc, 'lunarcrystallize')).toBe(0)
+  })
+
+  test('Linnea C1 flats read total DEF; A4 eleMas stays premod DEF', () => {
+    // WR sheets Linnea: C1 team/lumi flats are `total.def`, A4 eleMas is
+    // `premod.def`. At C1 the coefficients are constellation1[3]=0.75
+    // (team) and constellation1[5]=1.5/stack (lumi); A4 is 5% premod.
+    const linnea = (extra: Partial<Member> = {}): Member => ({
+      key: 'Linnea',
+      c: 1,
+      conds: { c1TeamStacks: 1, c1LumiStacks: 2 },
+      ...extra,
+    })
+    const scenarios: [string, Member[]][] = [
+      ['solo', [linnea()]],
+      [
+        'Gorou flat DEF + DEF% team buffs',
+        [
+          linnea(),
+          { key: 'Gorou', conds: { inField: 1, afterBurst: 1 } },
+        ],
+      ],
+      [
+        'artifact DEF% + flat DEF',
+        [
+          linnea({
+            arts: [
+              {
+                set: 'HuskOfOpulentDreams',
+                stats: [
+                  { key: 'def_', value: 0.583 },
+                  { key: 'def', value: 19 },
+                ],
+              },
+            ],
+          }),
+        ],
+      ],
+      [
+        'Husk 2pc DEF%',
+        [
+          linnea({
+            arts: [
+              { set: 'HuskOfOpulentDreams', stats: [] },
+              { set: 'HuskOfOpulentDreams', stats: [] },
+            ],
+          }),
+        ],
+      ],
+    ]
+    let baseDef = 0
+    for (const [label, team] of scenarios) {
+      const calc = at(build(team))
+      const finalDef = calc.compute(own.final.def).val as number
+      const aggDef = calc.compute(own.premod.def.sheet('agg')).val as number
+      if (!baseDef) baseDef = finalDef
+      else expect(finalDef, label).toBeGreaterThan(baseDef)
+      expect(
+        hit(calc, 'c1TeamStacks_lunarcrystallize_dmgInc'),
+        label
+      ).toBeCloseTo(0.75 * finalDef, 6)
+      expect(
+        hit(calc, 'c1LumiStacks_lunarcrystallize_dmgInc'),
+        label
+      ).toBeCloseTo(2 * 1.5 * finalDef, 6)
+      // Hammer reads the team flat through trans.dmgInc exactly once.
+      expect(
+        wrHit(calc, 'skill_hammerDmg', 'lunarcrystallize', 'geo', 1.6)
+          .dmgInc,
+        label
+      ).toBeCloseTo(0.75 * finalDef, 6)
+      // A4 did not move to total DEF with C1.
+      expect(hit(calc, 'a4_eleMas'), label).toBeCloseTo(0.05 * aggDef, 6)
+    }
   })
 
   test('Columbina: domain dmg_ / A0 base / C1-6 special, C4 flat listing-local', () => {
