@@ -18,6 +18,9 @@ import {
 } from '@genshin-optimizer/gi/formula'
 import {
   linearizedDistribution,
+  reshapeCountProb,
+  reshapeDistribution,
+  reshapeScenarios,
   rollOutcomes,
   rollsRemaining,
   scoreUpgrades,
@@ -414,4 +417,150 @@ describe('scoreUpgrades integration', () => {
     expect(exact.every((x) => x.exact)).toBe(true)
     expect(dpMs + exactMs).toBeLessThan(30000)
   }, 60000)
+})
+
+describe('reshape (+20 Dust reroll, estimated when initial data missing)', () => {
+  const exactPiece = (over = {}) =>
+    art({
+      level: 20,
+      totalRolls: 9,
+      substats: [
+        { key: 'critRate_', value: 10.5, accurateValue: 10.5, initialValue: 3.9, rolls: [], efficiency: 0 },
+        { key: 'critDMG_', value: 14.0, accurateValue: 14.0, initialValue: 7.8, rolls: [], efficiency: 0 },
+        { key: 'atk_', value: 10.5, accurateValue: 10.5, initialValue: 5.8, rolls: [], efficiency: 0 },
+        { key: 'eleMas', value: 42, accurateValue: 42, initialValue: 23, rolls: [], efficiency: 0 },
+      ],
+      ...over,
+    } as never)
+
+  test('reshapeCountProb: mintotal 2/3/4 sums to 1, below-guarantee is 0', () => {
+    for (const mintotal of [2, 3, 4]) {
+      let total = 0
+      for (let a = 0; a <= 5; a++)
+        for (let b = 0; b <= 5 - a; b++)
+          for (let c = 0; c <= 5 - a - b; c++) {
+            const d = 5 - a - b - c
+            const p = reshapeCountProb([a, b, c, d], [0, 1], mintotal)
+            if (a + b < mintotal) expect(p).toBe(0)
+            total += p
+          }
+      expect(total).toBeCloseTo(1, 9)
+    }
+    // Above-guarantee vectors keep plain multinomial probability.
+    expect(reshapeCountProb([3, 2, 0, 0], [0, 1], 2)).toBeCloseTo(
+      10 / 1024,
+      12
+    )
+  })
+
+  test('exact data: one scenario, 5 rolls; 3-line start redistributes 4', () => {
+    const exact = reshapeScenarios(exactPiece())!
+    expect(exact.estimated).toBe(false)
+    expect(exact.scenarios).toHaveLength(1)
+    expect(exact.scenarios[0]!.rolls).toBe(5)
+    const three = reshapeScenarios(exactPiece({ totalRolls: 8 }))!
+    expect(three.scenarios[0]!.rolls).toBe(4)
+    expect(reshapeScenarios(art({ level: 16 }))).toBeUndefined()
+    expect(reshapeScenarios(art({ rarity: 4 }))).toBeUndefined()
+  })
+
+  test('missing initialValue/totalRolls: posterior estimate, not excluded, no 9-default', () => {
+    const piece = exactPiece()
+    const stripped = art({
+      level: 20,
+      substats: piece.substats.map(({ initialValue, ...rest }: never) => rest),
+    } as never)
+    const est = reshapeScenarios(stripped)!
+    expect(est.estimated).toBe(true)
+    expect(est.scenarios.length).toBeGreaterThan(1)
+    expect(est.scenarios.reduce((n, x) => n + x.prob, 0)).toBeCloseTo(1, 9)
+    // Observed totals strongly identify the roll count (this piece
+    // really had 5); the estimate must land in [4,5], never default 9.
+    const rolls = new Set(est.scenarios.map((x) => x.rolls))
+    expect([...rolls].every((r) => r === 4 || r === 5)).toBe(true)
+    const expected = est.scenarios.reduce((n, x) => n + x.prob * x.rolls, 0)
+    expect(expected).toBeGreaterThan(4.5)
+    expect(expected).toBeLessThanOrEqual(5)
+  })
+
+  test('distribution sums to 1 for mintotal 2/3/4; higher guarantee shifts EV up', () => {
+    const piece = exactPiece()
+    const { scenarios } = reshapeScenarios(piece)!
+    const deriv = Object.fromEntries(
+      ['hp','atk','def','hp_','atk_','def_','eleMas','enerRech_','critRate_','critDMG_'].map(
+        (k) => [k, k === 'critDMG_' ? 1000 : k === 'critRate_' ? 3000 : 1]
+      )
+    ) as Record<SubstatKey, number>
+    const evs = [2, 3, 4].map((mintotal) => {
+      const dist = reshapeDistribution(
+        piece, scenarios, [0, 1], mintotal as 2, deriv, 1
+      )
+      expect(dist.reduce((n, d) => n + d.prob, 0)).toBeCloseTo(1, 9)
+      return dist.reduce((n, d) => n + d.prob * Math.max(0, d.increment), 0)
+    })
+    expect(evs[1]).toBeGreaterThan(evs[0]!)
+    expect(evs[2]).toBeGreaterThan(evs[1]!)
+  })
+
+  test('score reshape: keep-original EV >= current, best pair, dust cost, estimated label', () => {
+    const piece = exactPiece({ slotKey: 'sands', mainStatKey: 'atk_', mainStatVal: 46.6 })
+    const { scores } = score([piece], { mode: 'reshape', mintotal: 2 })
+    const s = scores[0]!
+    expect(s.reshape).toBeDefined()
+    expect(s.reshape!.estimated).toBe(false)
+    expect(s.reshape!.dustCost).toBe(2)
+    expect(s.reshape!.pairs).toHaveLength(6)
+    expect(s.ev).toBeGreaterThanOrEqual(s.current)
+    expect(s.max).toBeGreaterThanOrEqual(s.ev)
+    expect(s.probBeat).toBeGreaterThanOrEqual(0)
+    expect(s.probBeat).toBeLessThanOrEqual(1)
+    expect(s.exact).toBe(true)
+    // Best pair by EV is the reported pair (DP pairs list).
+    const bestDp = [...s.reshape!.pairs].sort((a, b) => b.ev - a.ev)[0]!
+    expect(s.reshape!.pair).toEqual(bestDp.pair)
+
+    const stripped = art({
+      level: 20,
+      slotKey: 'flower',
+      substats: piece.substats.map(({ initialValue, ...rest }: never) => rest),
+    } as never)
+    const est = score([stripped], { mode: 'reshape' }).scores[0]!
+    expect(est.reshape!.estimated).toBe(true)
+    expect(est.reshape!.dustCost).toBe(1)
+    expect(est.ev).toBeGreaterThanOrEqual(est.current)
+  }, 30000)
+
+  test('benchmark: 1000 reshape pieces DP + top-20 exact', () => {
+    const candidates = Array.from({ length: 1000 }, (_, i) => {
+      const slot = allArtifactSlotKeys[i % 5]!
+      return exactPiece({
+        slotKey: slot,
+        mainStatKey: mainFor[slot][0],
+        mainStatVal: mainFor[slot][1],
+        // Vary one line so posterior/DP caches cannot collapse all.
+        substats: [
+          { key: 'critRate_', value: 3.9 + (i % 7), accurateValue: 3.9 + (i % 7), initialValue: 3.9, rolls: [], efficiency: 0 },
+          { key: 'critDMG_', value: 14.0, accurateValue: 14.0, initialValue: 7.8, rolls: [], efficiency: 0 },
+          { key: 'atk_', value: 10.5, accurateValue: 10.5, initialValue: 5.8, rolls: [], efficiency: 0 },
+          { key: 'eleMas', value: 42, accurateValue: 42, initialValue: 23, rolls: [], efficiency: 0 },
+        ],
+      })
+    })
+    const t0 = performance.now()
+    const dp = scoreUpgradesDp({
+      calc, frames, weapon, equipped, candidates,
+      mode: 'reshape', mintotal: 2,
+    })
+    const dpMs = performance.now() - t0
+    expect(dp.scores).toHaveLength(1000)
+    const t1 = performance.now()
+    const exact = dp.exactTop.map((x) => dp.scoreExact(x))
+    const exactMs = performance.now() - t1
+    console.log(
+      `reshape 1000 pieces: DP-first ${dpMs.toFixed(0)}ms, ` +
+        `deferred top20 exact ${exactMs.toFixed(0)}ms`
+    )
+    expect(exact.every((x) => x.exact && x.ev >= x.current)).toBe(true)
+    expect(dpMs + exactMs).toBeLessThan(60000)
+  }, 90000)
 })

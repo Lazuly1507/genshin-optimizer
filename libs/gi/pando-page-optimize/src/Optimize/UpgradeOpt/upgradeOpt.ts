@@ -360,6 +360,325 @@ export function linearizedDistribution(
   return [...out.entries()].map(([increment, prob]) => ({ increment, prob }))
 }
 
+
+/** Dust of Enlightenment cost by slot: flower/plume 1, others 2. */
+export function reshapeDustCost(slot: ArtifactSlotKey): number {
+  return slot === 'flower' || slot === 'plume' ? 1 : 2
+}
+
+const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1))
+
+/**
+ * Probability of an ordered roll-count vector under the reshape
+ * guarantee (legacy gi/upopt rollCountProb semantics): uniform
+ * 4-line rolls, except count vectors landing fewer than `mintotal`
+ * rolls in the chosen pair are impossible and their mass moves onto
+ * exactly-`mintotal` vectors. Equivalent sequential process: roll
+ * uniformly, but force pair lines when the remaining rolls are
+ * exactly what the guarantee still needs.
+ */
+export function reshapeCountProb(
+  counts: number[],
+  pair: [number, number],
+  mintotal: number
+): number {
+  const rolls = counts.reduce((a, b) => a + b, 0)
+  const pairTotal = counts[pair[0]]! + counts[pair[1]]!
+  if (pairTotal < mintotal) return 0
+  const uniform =
+    (factorial(rolls) / counts.reduce((a, c) => a * factorial(c), 1)) *
+    4 ** -rolls
+  if (pairTotal > mintotal) return uniform
+  // P(uniform pair total <= mintotal) / P(uniform pair total = mintotal)
+  let cdf = 0
+  for (let k = 0; k <= mintotal; k++)
+    cdf +=
+      (factorial(rolls) / factorial(k) / factorial(rolls - k)) * 2 ** -rolls
+  const exact =
+    (factorial(rolls) / factorial(mintotal) / factorial(rolls - mintotal)) *
+    2 ** -rolls
+  return uniform * (cdf / exact)
+}
+
+export type ReshapeScenario = {
+  /** Starting (initial) display value per line, aligned with substats. */
+  initial: number[]
+  /** Upgrade rolls redistributed: 5 (4-line start) or 4 (3-line). */
+  rolls: number
+  prob: number
+}
+
+/**
+ * Starting-line scenarios for a reshape. With initialValue +
+ * totalRolls present this is one exact scenario. The game never
+ * shows initialValue, so when data is missing we estimate instead
+ * of excluding the piece: posterior over (3-line vs 4-line start,
+ * initial tier, upgrade-roll allocation and tiers) conditioned on
+ * each line's observed total (display rounding), with uniform tier
+ * priors and a 20% 4-line-start prior. Never defaults to 9 total
+ * rolls. `estimated` flags any missing input for the UI label.
+ */
+export function reshapeScenarios(
+  art: ICachedArtifact
+): { scenarios: ReshapeScenario[]; estimated: boolean } | undefined {
+  const lines = knownLines(art)
+  if (art.rarity !== 5 || art.level < 20 || lines.length !== 4)
+    return undefined
+  const subs = art.substats.filter((s) => s.key)
+  const exactInitial = subs.every((s) => s.initialValue !== undefined)
+  const totalKnown = art.totalRolls === 8 || art.totalRolls === 9
+  if (exactInitial && totalKnown)
+    return {
+      scenarios: [
+        {
+          initial: subs.map((s) => s.initialValue!),
+          rolls: art.totalRolls! - 4,
+          prob: 1,
+        },
+      ],
+      estimated: false,
+    }
+  const observed = subs.map((s) => s.accurateValue || s.value)
+  const tiers = lines.map((k) => getSubstatValuesPercent(k, art.rarity))
+  const flat = (k: SubstatKey) =>
+    k === 'hp' || k === 'atk' || k === 'def' || k === 'eleMas'
+  type LineOption = { initial: number; rolls: number; weight: number }
+  const lineOptions = (i: number, tolScale: number): LineOption[] => {
+    const tol = (flat(lines[i]!) ? 0.51 : 0.051) * tolScale
+    const initials =
+      subs[i]!.initialValue !== undefined
+        ? [{ value: subs[i]!.initialValue!, weight: 1 }]
+        : tiers[i]!.map((value) => ({ value, weight: 0.25 }))
+    const out: LineOption[] = []
+    for (const init of initials)
+      for (let k = 0; k <= 5; k++) {
+        // Sum distribution of k upgrade tiers matching the observed
+        // total; weight carries tier priors, allocation is joint.
+        let ways = 0
+        const walk = (left: number, sum: number) => {
+          if (!left) {
+            if (Math.abs(init.value + sum - observed[i]!) <= tol) ways++
+            return
+          }
+          for (const v of tiers[i]!) walk(left - 1, sum + v)
+        }
+        walk(k, 0)
+        if (ways)
+          out.push({
+            initial: init.value,
+            rolls: k,
+            weight: init.weight * ways * 0.25 ** k,
+          })
+      }
+    return out
+  }
+  for (const tolScale of [1, 2, 4, 8, 16, 32]) {
+    const perLine = lines.map((_, i) => lineOptions(i, tolScale))
+    if (perLine.some((o) => !o.length)) continue
+    const collapsed = new Map<string, ReshapeScenario>()
+    for (const rolls of totalKnown ? [art.totalRolls! - 4] : [4, 5]) {
+      const startPrior = totalKnown ? 1 : rolls === 5 ? 0.2 : 0.8
+      const chosen: LineOption[] = []
+      const combine = (i: number, left: number, weight: number) => {
+        if (i === 4) {
+          if (left) return
+          const initial = chosen.map((c) => c.initial)
+          const key = `${rolls}|${initial.join(',')}`
+          const prob =
+            startPrior *
+            weight *
+            ((factorial(rolls) /
+              chosen.reduce((a, c) => a * factorial(c.rolls), 1)) *
+              4 ** -rolls)
+          const prev = collapsed.get(key)
+          if (prev) prev.prob += prob
+          else collapsed.set(key, { initial, rolls, prob })
+          return
+        }
+        for (const opt of perLine[i]!)
+          if (opt.rolls <= left) {
+            chosen.push(opt)
+            combine(i + 1, left - opt.rolls, weight * opt.weight)
+            chosen.pop()
+          }
+      }
+      combine(0, rolls, 1)
+    }
+    const scenarios = [...collapsed.values()]
+    const total = scenarios.reduce((n, s) => n + s.prob, 0)
+    if (total > 0)
+      return {
+        scenarios: scenarios.map((s) => ({ ...s, prob: s.prob / total })),
+        estimated: true,
+      }
+  }
+  // Observed totals match no tier combination (edited/corrupt data):
+  // conservative fallback, expected initial tier, 4 rolls, labeled.
+  return {
+    scenarios: [
+      {
+        initial: tiers.map((t, i) =>
+          Math.min(observed[i]!, t.reduce((a, b) => a + b, 0) / t.length)
+        ),
+        rolls: 4,
+        prob: 1,
+      },
+    ],
+    estimated: true,
+  }
+}
+
+/**
+ * Linearized distribution of score increment (vs the piece as-is)
+ * after reshaping with `pair` guaranteed `mintotal` rolls, over the
+ * starting-line scenarios. Sequential forced-roll process matching
+ * reshapeCountProb; critRate clamped at the 100% headroom.
+ */
+function reshapeDistributionUncached(
+  art: ICachedArtifact,
+  scenarios: ReshapeScenario[],
+  pair: [number, number],
+  mintotal: number,
+  deriv: Record<SubstatKey, number>,
+  critHeadroom: number
+): Array<{ increment: number; prob: number }> {
+  void critHeadroom
+  const lines = knownLines(art)
+  // Precomputed per-line tier transitions; score quantized to whole
+  // objective points so estimated pieces (many starting scenarios)
+  // stay fast -- exact top-20 re-score fixes the top rows anyway.
+  const transitions = lines.map((key) =>
+    getSubstatValuesPercent(key, art.rarity).map((v) => {
+      const d = toDecimal(v, key)
+      return key === 'critRate_'
+        ? { ds: 0, dcr: d }
+        : { ds: deriv[key] * d, dcr: 0 }
+    })
+  )
+  const out = new Map<number, number>()
+  for (const rolls of [4, 5]) {
+    type State = { score: number; cr: number; pairCount: number; prob: number }
+    let states = new Map<number, State>()
+    for (const scenario of scenarios) {
+      if (scenario.rolls !== rolls) continue
+      let score = 0
+      let cr = 0
+      lines.forEach((key, i) => {
+        const d = toDecimal(scenario.initial[i]!, key)
+        if (key === 'critRate_') cr += d
+        else score += deriv[key] * d
+      })
+      const id = (Math.round(score) + 100000) * 1000 + Math.round(cr * 1000)
+      const prev = states.get(id)
+      if (prev) prev.prob += scenario.prob
+      else states.set(id, { score, cr, pairCount: 0, prob: scenario.prob })
+    }
+    if (!states.size) continue
+    for (let step = 0; step < rolls; step++) {
+      const merged = new Map<number, State>()
+      for (const st of states.values()) {
+        const forced =
+          st.pairCount < mintotal &&
+          st.pairCount + (rolls - step) === mintotal
+        const allowed = forced ? pair : [0, 1, 2, 3]
+        for (const li of allowed) {
+          const pairCount = Math.min(
+            mintotal,
+            st.pairCount + (pair.includes(li) ? 1 : 0)
+          )
+          for (const tr of transitions[li]!) {
+            const score = st.score + tr.ds
+            const cr = st.cr + tr.dcr
+            const prob = st.prob / allowed.length / 4
+            const id =
+              ((Math.round(score) + 100000) * 1000 +
+                Math.round(cr * 1000)) *
+                8 +
+              pairCount
+            const prev = merged.get(id)
+            if (prev) prev.prob += prob
+            else merged.set(id, { score, cr, pairCount, prob })
+          }
+        }
+      }
+      states = merged
+    }
+    for (const st of states.values()) {
+      const key = Math.round(st.score) * 1000 + Math.round(st.cr * 1000)
+      out.set(key, (out.get(key) ?? 0) + st.prob)
+    }
+  }
+  return [...out.entries()].map(([key, prob]) => ({
+    increment: key,
+    prob,
+  }))
+}
+
+const reshapeDistCache = new Map<
+  string,
+  Array<{ increment: number; prob: number }>
+>()
+
+export function reshapeDistribution(
+  art: ICachedArtifact,
+  scenarios: ReshapeScenario[],
+  pair: [number, number],
+  mintotal: number,
+  deriv: Record<SubstatKey, number>,
+  critHeadroom: number
+): Array<{ increment: number; prob: number }> {
+  // Cache the final-score distribution (independent of the piece's
+  // current totals, so pieces sharing lines/initial tiers reuse it);
+  // the increment transform below is per-piece and cheap.
+  const key = [
+    knownLines(art).join(','),
+    scenarios
+      .map((sc) => `${sc.rolls}:${sc.initial.join(',')}:${sc.prob.toFixed(6)}`)
+      .join(';'),
+    pair.join(','),
+    mintotal,
+    allSubstatKeys.map((k) => deriv[k].toFixed(4)).join(','),
+  ].join('|')
+  let finalDist = reshapeDistCache.get(key)
+  if (!finalDist) {
+    if (reshapeDistCache.size > 4000) reshapeDistCache.clear()
+    finalDist = reshapeDistributionUncached(
+      art, scenarios, pair, mintotal, deriv, critHeadroom
+    )
+    reshapeDistCache.set(key, finalDist)
+  }
+  const current = currentSubstats(art)
+  const currentCr = toDecimal(current.critRate_ ?? 0, 'critRate_')
+  const capCr = currentCr + Math.max(0, critHeadroom)
+  let currentLin = deriv.critRate_ * Math.min(currentCr, capCr)
+  for (const k of knownLines(art))
+    if (k !== 'critRate_')
+      currentLin += deriv[k] * toDecimal(current[k] ?? 0, k)
+  const out = new Map<number, number>()
+  for (const { increment: encoded, prob } of finalDist) {
+    const cr = (encoded % 1000) / 1000
+    const score = Math.floor(encoded / 1000)
+    const increment =
+      score + deriv.critRate_ * Math.min(cr, capCr) - currentLin
+    const q = Math.round(increment * 100) / 100
+    out.set(q, (out.get(q) ?? 0) + prob)
+  }
+  return [...out.entries()].map(([increment, prob]) => ({ increment, prob }))
+}
+
+function artRecordSubs(
+  art: ICachedArtifact,
+  subs: StatMap
+): Record<string, number> {
+  return {
+    [art.mainStatKey]: toDecimal(projectedMainStatVal(art), art.mainStatKey),
+    ...Object.fromEntries(
+      Object.entries(subs).map(([k, v]) => [k, toDecimal(v ?? 0, k)])
+    ),
+    [art.setKey]: 1,
+  }
+}
+
 function artRecord(
   art: ICachedArtifact,
   added: StatMap = {}
@@ -409,6 +728,23 @@ export type UpgradeScore = {
   astralMark: boolean
   /** True when EV/P/max came from exact Pando re-evaluation. */
   exact: boolean
+  /** Dust reshape (+20 reroll) detail, reshape mode only. ev already
+   * includes the keep-original option; probBeat is P(reshaped piece
+   * beats this same piece), not the equipped baseline. */
+  reshape?: {
+    pair: [SubstatKey, SubstatKey]
+    mintotal: number
+    dustCost: number
+    /** True when initialValue/totalRolls were missing and the
+     * starting lines were estimated from the observed totals. */
+    estimated: boolean
+    pairs: Array<{
+      pair: [SubstatKey, SubstatKey]
+      ev: number
+      probBeat: number
+      max: number
+    }>
+  }
 }
 
 export type UpgradeOptInput = {
@@ -419,6 +755,12 @@ export type UpgradeOptInput = {
   candidates: ICachedArtifact[]
   /** Exact re-score count (default 20). */
   topExact?: number
+  /** 'upgrade' (default): level to max. 'reshape': Dust reroll of
+   * 5-star +20 pieces, best guaranteed pair per piece. */
+  mode?: 'upgrade' | 'reshape'
+  /** Reshape guarantee: at least this many upgrade rolls land in the
+   * chosen pair (2 normal, 3/4 pity tiers). Default 2. */
+  mintotal?: 2 | 3 | 4
 }
 
 const derivDelta: Record<SubstatKey, number> = {
@@ -453,7 +795,12 @@ export type UpgradeScoring = {
  * in chunks (UpgradeOptPanel does; `scoreUpgrades` runs it inline).
  */
 export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
-  const { calc, frames, weapon, equipped, candidates } = input
+  const { calc, frames, weapon, equipped } = input
+  const reshapeMode = input.mode === 'reshape'
+  const mintotal = input.mintotal ?? 2
+  const candidates = reshapeMode
+    ? input.candidates.filter((a) => reshapeScenarios(a))
+    : input.candidates
   const evaluate = createObjectiveEvaluator(calc, frames, [
     { et: 'own', sheet: 'agg', src: '0', qt: 'final', q: 'critRate_' } as never,
   ])
@@ -531,6 +878,68 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
     // CR headroom from the candidate itself (main projected, current
     // subs), not the equipped piece it replaces.
     const critHeadroom = 1 - (candCritRate ?? 0)
+
+    const setChange: UpgradeScore['setChange'] = {}
+    const allSets = new Set([...equippedCounts.keys(), ...group.counts.keys()])
+    for (const setKey of allSets) {
+      const before = equippedCounts.get(setKey) ?? 0
+      const after = group.counts.get(setKey) ?? 0
+      if (before >= 4 && after < 4) setChange.lost4 = setKey
+      if (before < 4 && after >= 4) setChange.gained4 = setKey
+      if (before >= 2 && after < 2) setChange.lost2 = setKey
+      if (before < 2 && after >= 2) setChange.gained2 = setKey
+    }
+    if (reshapeMode) {
+      const { scenarios, estimated } = reshapeScenarios(art)!
+      const lines = knownLines(art)
+      const pairIdx: Array<[number, number]> = [
+        [0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3],
+      ]
+      const pairs = pairIdx.map((pair) => {
+        const dist = reshapeDistribution(
+          art, scenarios, pair, mintotal, group.deriv, critHeadroom
+        )
+        let ev = 0
+        let probBeat = 0
+        let maxInc = 0
+        for (const { increment, prob } of dist) {
+          // Keep-original option: never below the piece as-is.
+          ev += prob * Math.max(current, current + increment)
+          if (increment > 0) probBeat += prob
+          maxInc = Math.max(maxInc, increment)
+        }
+        return {
+          pair: [lines[pair[0]]!, lines[pair[1]]!] as [SubstatKey, SubstatKey],
+          ev,
+          probBeat,
+          max: Math.max(current, current + maxInc),
+        }
+      })
+      const best = [...pairs].sort(
+        (a, b) => b.ev - a.ev || b.probBeat - a.probBeat
+      )[0]!
+      return {
+        art,
+        rolls: Math.round(
+          scenarios.reduce((n, sc) => n + sc.prob * sc.rolls, 0)
+        ),
+        current,
+        ev: best.ev,
+        max: best.max,
+        probBeat: best.probBeat,
+        setChange,
+        elixirCrafted: !!art.elixirCrafted,
+        astralMark: !!art.astralMark,
+        exact: false,
+        reshape: {
+          pair: best.pair,
+          mintotal,
+          dustCost: reshapeDustCost(art.slotKey),
+          estimated,
+          pairs,
+        },
+      }
+    }
     const distKey = [
       art.rarity,
       art.level,
@@ -554,16 +963,6 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
       if (current + increment > baseline) probBeat += prob
       maxInc = Math.max(maxInc, increment)
     }
-    const setChange: UpgradeScore['setChange'] = {}
-    const allSets = new Set([...equippedCounts.keys(), ...group.counts.keys()])
-    for (const setKey of allSets) {
-      const before = equippedCounts.get(setKey) ?? 0
-      const after = group.counts.get(setKey) ?? 0
-      if (before >= 4 && after < 4) setChange.lost4 = setKey
-      if (before < 4 && after >= 4) setChange.gained4 = setKey
-      if (before >= 2 && after < 2) setChange.lost2 = setKey
-      if (before < 2 && after >= 2) setChange.gained2 = setKey
-    }
     return {
       art,
       rolls: rollsRemaining(art),
@@ -580,10 +979,110 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
 
   // Exact re-score of one top candidate by linearized EV.
   const exactTop = [...scores]
-    .sort((a, b) => b.ev - a.ev)
+    .sort((a, b) =>
+      reshapeMode ? b.ev - b.current - (a.ev - a.current) : b.ev - a.ev
+    )
     .slice(0, input.topExact ?? 20)
   const scoreExact = (score: UpgradeScore): UpgradeScore => {
     const { art } = score
+
+    if (reshapeMode && score.reshape) {
+      const { scenarios } = reshapeScenarios(art)!
+      const lines = knownLines(art)
+      const pair = score.reshape.pair.map((k) => lines.indexOf(k)) as [
+        number,
+        number,
+      ]
+      let state =
+        (0x9e3779b9 ^
+          [...art.id].reduce((n, c) => n * 31 + c.charCodeAt(0), 7) ^
+          (pair[0] * 4 + pair[1]) ^
+          (mintotal << 8)) ||
+        1
+      const rand = () => {
+        state ^= state << 13
+        state ^= state >>> 17
+        state ^= state << 5
+        return (state >>> 0) / 4294967296
+      }
+      const samples = 2000
+      let ev = 0
+      let probBeat = 0
+      let max = score.current
+      for (let n = 0; n < samples; n++) {
+        let r = rand()
+        const scenario =
+          scenarios.find((sc) => (r -= sc.prob) < 0) ??
+          scenarios[scenarios.length - 1]!
+        const subs: StatMap = {}
+        lines.forEach((k, i) => (subs[k] = scenario.initial[i]))
+        let pairCount = 0
+        for (let step = 0; step < scenario.rolls; step++) {
+          const forced =
+            pairCount < mintotal &&
+            pairCount + (scenario.rolls - step) === mintotal
+          const allowed = forced ? pair : [0, 1, 2, 3]
+          const li = allowed[Math.floor(rand() * allowed.length)]!
+          if (pair.includes(li)) pairCount++
+          const key = lines[li]!
+          const tiers = getSubstatValuesPercent(key, art.rarity)
+          subs[key] =
+            (subs[key] ?? 0) + tiers[Math.floor(rand() * tiers.length)]!
+        }
+        const value = evaluate([
+          weaponRecord,
+          ...build(art.slotKey, artRecordSubs(art, subs)),
+        ])[0]!
+        ev += Math.max(score.current, value) / samples
+        if (value > score.current) probBeat += 1 / samples
+        max = Math.max(max, value)
+      }
+      // Exact max: best allocation on the highest-probability
+      // starting scenario (the only one when data is exact).
+      const scenario = [...scenarios].sort((a, b) => b.prob - a.prob)[0]!
+      for (let li = 0; li < 4; li++) {
+        const subs: StatMap = {}
+        lines.forEach((k, i) => (subs[k] = scenario.initial[i]))
+        const inPair = pair.includes(li)
+        const counts = [0, 0, 0, 0]
+        counts[li] = inPair ? scenario.rolls : scenario.rolls - mintotal
+        if (!inPair) {
+          // Guarantee rolls go to the better pair line at max tier;
+          // try both, objective decides.
+          for (const pi of pair) {
+            const trial = { ...subs }
+            const c = [...counts]
+            c[pi] = mintotal
+            lines.forEach((k, i) => {
+              trial[k] =
+                (trial[k] ?? 0) +
+                c[i]! * Math.max(...getSubstatValuesPercent(k, art.rarity))
+            })
+            max = Math.max(
+              max,
+              evaluate([
+                weaponRecord,
+                ...build(art.slotKey, artRecordSubs(art, trial)),
+              ])[0]!
+            )
+          }
+          continue
+        }
+        lines.forEach((k, i) => {
+          subs[k] =
+            (subs[k] ?? 0) +
+            counts[i]! * Math.max(...getSubstatValuesPercent(k, art.rarity))
+        })
+        max = Math.max(
+          max,
+          evaluate([
+            weaponRecord,
+            ...build(art.slotKey, artRecordSubs(art, subs)),
+          ])[0]!
+        )
+      }
+      return { ...score, ev, probBeat, max, exact: true }
+    }
     const { outcomes } = rollOutcomes(art)
     let ev = 0
     let probBeat = 0
