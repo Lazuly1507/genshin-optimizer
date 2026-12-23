@@ -37,6 +37,7 @@ import {
 import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { useResolvedMemberGear } from './hooks/useResolvedMemberGear'
 import {
   EquippedConditionals,
   MemberConditionalProvider,
@@ -271,6 +272,9 @@ function TeammateBuffs({
 }) {
   const { t } = useTranslation('page_optimize')
   const teammate = useCharacter(teammateKey)
+  // Tick cards follow the resolved loadout gear the calc uses (M5),
+  // resolved by the teammate's original characterKey.
+  const gear = useResolvedMemberGear(teammateKey)
   const tag = useMemo(
     () => ({ src: member, dst: '0' as const, preset: 'preset0' as const }),
     [member]
@@ -289,7 +293,11 @@ function TeammateBuffs({
               <Typography variant="subtitle2">
                 {t('teammateEquipment')}
               </Typography>
-              <EquippedConditionals character={teammate} layout="stack" />
+              <EquippedConditionals
+                character={teammate}
+                layout="stack"
+                gear={gear}
+              />
             </>
           ) : null}
         </Stack>

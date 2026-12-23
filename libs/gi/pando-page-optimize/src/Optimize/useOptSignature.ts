@@ -1,7 +1,10 @@
 import { useDataManagerBase } from '@genshin-optimizer/common/database-ui'
 import type { CharacterKey } from '@genshin-optimizer/gi/consts'
 import { allArtifactSlotKeys } from '@genshin-optimizer/gi/consts'
-import type { ICachedCharacter } from '@genshin-optimizer/gi/db'
+import type {
+  ICachedCharacter,
+  ResolvedMemberGear,
+} from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
   PandoOptConfigContext,
@@ -11,15 +14,36 @@ import {
   useWeapon,
 } from '@genshin-optimizer/gi/db-ui'
 import { useContext, useMemo } from 'react'
+import {
+  loadoutGearOverride,
+  useResolvedMemberGear,
+} from '../hooks/useResolvedMemberGear'
 import type { OptSignatureMember } from './optSignature'
 import { optConfigSignature } from './optSignature'
 
 function useMemberSignature(
   character: ICachedCharacter | undefined,
-  withArts: boolean
+  withArts: boolean,
+  gear: ResolvedMemberGear | undefined
 ): OptSignatureMember | null {
-  const weapon = useWeapon(character?.equippedWeapon)
-  const arts = useArtifacts(withArts ? character?.equippedArtifacts : undefined)
+  // M5 loadout: the signature covers the gear the calc scores with.
+  // No loadout (or deleted-build fallback) resolves to equipped and
+  // passes no override, so the member object — and the signature — is
+  // bit-for-bit the pre-loadout one. Main arts stay omitted
+  // (`withArts` false): a main loadout artifact change must not flag
+  // stale, exactly like equipping a generated build; a main loadout
+  // WEAPON change does, through `weapon` below.
+  const override = loadoutGearOverride(gear)
+  const weapon = useWeapon(
+    override ? override.weaponId : character?.equippedWeapon
+  )
+  const arts = useArtifacts(
+    withArts
+      ? override
+        ? override.artIds
+        : character?.equippedArtifacts
+      : undefined
+  )
   return useMemo(() => {
     if (!character) return null
     const { key, level, ascension, constellation, talent } = character
@@ -66,7 +90,8 @@ function useMemberSignature(
 function useTeammateSignature(key: CharacterKey | '') {
   const database = useDatabase()
   const character = useDataManagerBase(database.chars, key as CharacterKey)
-  return useMemberSignature(key ? character : undefined, true)
+  const gear = useResolvedMemberGear(key)
+  return useMemberSignature(key ? character : undefined, true, gear)
 }
 
 /** Current config signature (see `optSignature`), memoised on the team,
@@ -76,7 +101,8 @@ export function useOptSignature(): string {
   const { character } = useContext(CharacterContext)
   const team = useRequiredPandoTeam()
   const { optConfig } = useContext(PandoOptConfigContext)
-  const main = useMemberSignature(character, false)
+  const mainGear = useResolvedMemberGear(character.key)
+  const main = useMemberSignature(character, false, mainGear)
   const t1 = useTeammateSignature(team.teammates[0])
   const t2 = useTeammateSignature(team.teammates[1])
   const t3 = useTeammateSignature(team.teammates[2])

@@ -5,7 +5,11 @@ import {
   SrcDstDisplayContext,
 } from '@genshin-optimizer/game-opt/sheet-ui'
 import type { ArtifactSetKey, CharacterKey } from '@genshin-optimizer/gi/consts'
-import type { ICachedCharacter, PandoMember } from '@genshin-optimizer/gi/db'
+import type {
+  ICachedCharacter,
+  PandoMember,
+  ResolvedMemberGear,
+} from '@genshin-optimizer/gi/db'
 import { useArtifacts, useDBMeta, useWeapon } from '@genshin-optimizer/gi/db-ui'
 import {
   ArtSheetDisplay,
@@ -15,6 +19,7 @@ import { CharacterName } from '@genshin-optimizer/gi/ui'
 import { Box, Grid } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useCallback, useContext, useMemo } from 'react'
+import { loadoutGearOverride } from './hooks/useResolvedMemberGear'
 
 /**
  * Scopes conditional UI to one party member (`src`).
@@ -97,24 +102,37 @@ export function equippedSetCounts(
 }
 
 /**
- * Weapon + artifact-set conditional cards for one character's equipped
- * gear, through the shared Pando sheet UI (`WeaponSheetDisplay` /
+ * Weapon + artifact-set conditional cards for one character's gear,
+ * through the shared Pando sheet UI (`WeaponSheetDisplay` /
  * `ArtSheetDisplay`, whose conditionals come from the formula metadata).
  * Callers wrap this in `MemberConditionalProvider` for the wearer, so a
  * tick is always stored with the wearer's `src`; the calc decides from the
  * formula whether it buffs the team, the enemy, or only the wearer.
  * Sets below 2 pieces show no card and inactive 2pc/4pc sections hide
  * their ticks — only activated set bonuses offer conditionals.
+ *
+ * `gear` is the member's resolved loadout gear (M5): the cards must
+ * offer the ticks of the gear the calc actually uses, so a loadout
+ * with 3 pieces of a set shows no 4pc tick even when the equipped set
+ * is complete (and vice versa). Absent/equipped-resolved `gear` reads
+ * equipped gear exactly as before.
  */
 export function EquippedConditionals({
   character,
   layout,
+  gear,
 }: {
   character: ICachedCharacter
   layout: 'grid' | 'stack'
+  gear?: ResolvedMemberGear
 }) {
-  const weapon = useWeapon(character.equippedWeapon)
-  const arts = useArtifacts(character.equippedArtifacts)
+  const override = loadoutGearOverride(gear)
+  const weapon = useWeapon(
+    override ? override.weaponId : character.equippedWeapon
+  )
+  const arts = useArtifacts(
+    override ? override.artIds : character.equippedArtifacts
+  )
   const sets = useMemo(() => equippedSetCounts(arts), [arts])
   const cards = [
     ...(weapon

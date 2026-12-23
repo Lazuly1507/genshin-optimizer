@@ -13,6 +13,7 @@ import { Box, Grid, Stack, useMediaQuery, useTheme } from '@mui/material'
 import { type ReactNode, useCallback, useContext } from 'react'
 import { BonusStatsSection } from './BonusStats'
 import { useOptimizePage } from './context/OptimizePageContext'
+import { useResolvedMemberGear } from './hooks/useResolvedMemberGear'
 import {
   STATS_STICKY_PAD_PX,
   TeamHeaderHeightContext,
@@ -227,11 +228,17 @@ function CharacterOverview({ trailing }: { trailing?: ReactNode }) {
 
 function EquippedConditionals() {
   const { character } = useContext(CharacterContext)
+  // Tick cards follow the resolved loadout gear the calc uses (M5).
+  const gear = useResolvedMemberGear(character.key)
   // Scoped to member `0`: a teammate wearing the same set/weapon has their
   // own tick (M1a), which must not surface here as the main character's.
   return (
     <MemberConditionalProvider member="0">
-      <MemberEquippedConditionals character={character} layout="grid" />
+      <MemberEquippedConditionals
+        character={character}
+        layout="grid"
+        gear={gear}
+      />
     </MemberConditionalProvider>
   )
 }

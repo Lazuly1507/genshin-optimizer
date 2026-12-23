@@ -10,16 +10,23 @@ import type { PandoOptConfig, PandoTeam } from '@genshin-optimizer/gi/db'
  * Covered: single target + its field flag, Multi-Opt rows, crit mode,
  * reactions, bonus stats, the enemy (level, all 8 base RES, DEF), beta
  * gate, team composition and who is on-field, every member's level /
- * ascension / constellation / talents and equipped weapon, teammates'
- * equipped artifacts, conditionals, resonance ticks, and the solver config
- * (stat filters, exclusions, set/main-stat/level/weapon filters).
+ * ascension / constellation / talents and weapon, teammates' artifacts,
+ * conditionals, resonance ticks, and the solver config (stat filters,
+ * exclusions, set/main-stat/level/weapon filters). Gear is the RESOLVED
+ * gear (M5 loadout, see `useOptSignature`): a teammate loadout change,
+ * upgrade or item deletion flags stale, as does a main loadout weapon
+ * change. With no loadout anywhere the member objects are the equipped
+ * ones, so the signature is bit-for-bit the pre-loadout one.
  *
  * Deliberately NOT covered, because they do not change what Generate
- * scores: the optimized character's own equipped artifacts (they are the
- * search space -- equipping a generated build must not flag that very list
- * stale), the artifact/weapon inventory at large (hashing thousands of
- * items per render is not "light"; importing new gear will not raise the
- * banner), `maxBuildsToShow`, collapsed UI categories and row ids/order.
+ * scores: the optimized character's own artifacts, equipped or loadout
+ * (they are the search space -- equipping a generated build must not flag
+ * that very list stale), the `savedBuildId` reference itself (switching
+ * to a build with identical gear scores identically; the resolved gear
+ * above is what matters), the artifact/weapon inventory at large
+ * (hashing thousands of items per render is not "light"; importing new
+ * gear will not raise the banner), `maxBuildsToShow`, collapsed UI
+ * categories and row ids/order.
  */
 export type OptSignatureMember = {
   key: string

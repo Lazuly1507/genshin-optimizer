@@ -56,6 +56,10 @@ import {
 import { useTranslation } from 'react-i18next'
 import { BuildEquipGrid } from '../BuildEquipGrid'
 import { useOptimizePage } from '../context/OptimizePageContext'
+import {
+  loadoutGearOverride,
+  useResolvedMemberGear,
+} from '../hooks/useResolvedMemberGear'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
 import { deltaString, MultiOptBuildRows } from '../OptTargetRow/MultiOptPanel'
 import {
@@ -536,12 +540,22 @@ function BuildDetail({ build }: { build: PandoGeneratedBuild }) {
     () => objKeyMap(allArtifactSlotKeys, (slot) => build.artIds[slot]),
     [build.artIds]
   )
+  // Teammates keep their resolved loadout gear in the build preview
+  // calc (M5), same as the page calc; only the main character's gear
+  // is replaced by the generated build being previewed.
+  const teammate1Gear = useResolvedMemberGear(pandoTeam.teammates[0])
+  const teammate2Gear = useResolvedMemberGear(pandoTeam.teammates[1])
+  const teammate3Gear = useResolvedMemberGear(pandoTeam.teammates[2])
+  const teammateGear = [teammate1Gear, teammate2Gear, teammate3Gear].map(
+    loadoutGearOverride
+  )
   return (
     <CharCalcProvider
       character={character}
       pandoTeam={pandoTeam}
       equippedWeapon={build.weaponId}
       equippedArtifacts={equippedArtifacts}
+      teammateGear={teammateGear}
     >
       <CompareCalcContext.Provider value={baseCalc as Calculator}>
         <Box>

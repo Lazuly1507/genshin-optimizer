@@ -36,10 +36,7 @@ import {
   isMember,
   isSheet,
 } from '@genshin-optimizer/gi/formula'
-import {
-  CharCalcProvider,
-  OptTargetTagRowSxProvider,
-} from '@genshin-optimizer/gi/formula-ui'
+import { OptTargetTagRowSxProvider } from '@genshin-optimizer/gi/formula-ui'
 import {
   CharacterName,
   CharacterSingleSelectionModal,
@@ -63,6 +60,7 @@ import {
 } from './context/OptimizePageContext'
 import { TeamHeaderHeightProvider } from './context/TeamHeaderHeightContext'
 import { OptimizeChrome } from './OptimizeChrome'
+import { TeamCharCalcProvider } from './TeamCharCalcProvider'
 import { TeamSetup } from './TeamSetup'
 import type { TeamTab } from './TeamSwitcher'
 import { TeamSwitcher } from './TeamSwitcher'
@@ -372,8 +370,12 @@ export default function PageOptimize() {
                   >
                     <ConditionalValuesContext.Provider value={conditionals}>
                       <SetConditionalContext.Provider value={setConditional}>
-                        <CharCalcProvider
+                        {/* Loadouts resolve against the unprojected
+                            record (memberConfigs keyed by original
+                            characterKey), not the projection. */}
+                        <TeamCharCalcProvider
                           character={character}
+                          team={team}
                           pandoTeam={pandoTeam}
                         >
                           <DebugReadProvider>
@@ -382,7 +384,7 @@ export default function PageOptimize() {
                               teamId={projectionContext.teamId}
                             />
                           </DebugReadProvider>
-                        </CharCalcProvider>
+                        </TeamCharCalcProvider>
                       </SetConditionalContext.Provider>
                     </ConditionalValuesContext.Provider>
                   </SrcDstDisplayContext.Provider>

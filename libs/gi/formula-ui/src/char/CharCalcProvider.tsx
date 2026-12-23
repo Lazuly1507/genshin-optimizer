@@ -78,17 +78,37 @@ const EMPTY_ENTRIES: TagMapNodeEntries = []
 const fieldTitleColor: TagTitleColorFunc = (tag) =>
   tag ? tagTitleColor(tag as Tag) : undefined
 
+/**
+ * Gear override for one member (M5 loadout): the weapon/artifacts the
+ * calc must use instead of `database.chars` equipped gear. A slot left
+ * `undefined` is an EMPTY slot, never a fallback to the equipped piece;
+ * `weaponId: undefined` is no weapon (the caller resolves the equipped
+ * fallback itself, see `resolveMemberGear` in gi-db).
+ */
+export type CharCalcGearOverride = {
+  weaponId?: string
+  artIds: Record<ArtifactSlotKey, string | undefined>
+}
+
 export function CharCalcProvider({
   character,
   pandoTeam,
   equippedWeapon,
   equippedArtifacts,
+  teammateGear,
   children,
 }: {
   character: ICachedCharacter
   pandoTeam: PandoTeam
   equippedWeapon?: string
   equippedArtifacts?: Record<ArtifactSlotKey, string | undefined>
+  /**
+   * Per-teammate gear override, aligned with `pandoTeam.teammates`
+   * (M5 loadout). `undefined` for a slot (or the whole prop) keeps the
+   * equipped-gear behaviour bit for bit; the main character's override
+   * stays the `equippedWeapon`/`equippedArtifacts` props above.
+   */
+  teammateGear?: ReadonlyArray<CharCalcGearOverride | undefined>
   children: ReactNode
 }) {
   const database = useDatabase()
@@ -101,17 +121,20 @@ export function CharCalcProvider({
   const teammate1 = useTeammateMemberEntries(
     teammates[0],
     pandoTeammateMembers[0],
-    character.key
+    character.key,
+    teammateGear?.[0]
   )
   const teammate2 = useTeammateMemberEntries(
     teammates[1],
     pandoTeammateMembers[1],
-    character.key
+    character.key,
+    teammateGear?.[1]
   )
   const teammate3 = useTeammateMemberEntries(
     teammates[2],
     pandoTeammateMembers[2],
-    character.key
+    character.key,
+    teammateGear?.[2]
   )
   const memberKeys = useMemo(() => pandoTeamMemberKeys(teammates), [teammates])
   const travelerSrcs = useMemo(
@@ -328,15 +351,20 @@ function useCharacterAndEquipment(
 function useTeammateMemberEntries(
   teammateKey: CharacterKey | '',
   src: Member,
-  mainCharacterKey: CharacterKey
+  mainCharacterKey: CharacterKey,
+  gear?: CharCalcGearOverride
 ) {
   const database = useDatabase()
   const character = useDataManagerBase(
     database.chars,
     teammateKey as CharacterKey
   )
-  const weapon = useWeapon(character?.equippedWeapon)
-  const arts = useArtifacts(character?.equippedArtifacts)
+  // Loadout override (M5): ids come from the resolved gear, so an
+  // `undefined` slot subscribes to '' and stays empty — the equipped
+  // piece in that slot must not leak back into the calc. No override
+  // reads equipped gear exactly as before.
+  const weapon = useWeapon(gear ? gear.weaponId : character?.equippedWeapon)
+  const arts = useArtifacts(gear ? gear.artIds : character?.equippedArtifacts)
   return useMemo(() => {
     if (
       !teammateKey ||

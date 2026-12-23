@@ -45,6 +45,7 @@ import {
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOptimizePage } from '../context/OptimizePageContext'
+import { useResolvedMemberGear } from '../hooks/useResolvedMemberGear'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
 import { ArtFilter } from './ArtFilter'
 import { filterArtsBySlot } from './artSearchSet'
@@ -102,10 +103,20 @@ function OptimizeWrapper() {
     [arts, optConfig, locKey]
   )
   const weapons = useDataManagerValues(database.weapons)
+  // M5 loadout: the member's weapon for solver purposes is the
+  // resolved one (loadout, else equipped fallback) — the calc and the
+  // opt signature already score with it, so the fixed weapon when
+  // weapon optimization is off, and `equippedWeaponKey` below, must
+  // name the same weapon. Candidate-pool location filtering is
+  // unchanged.
+  const mainGear = useResolvedMemberGear(characterKey)
+  const resolvedWeaponId = mainGear
+    ? mainGear.weaponId
+    : character.equippedWeapon
   const charWeaponType = getCharStat(characterKey).weaponType
   const filteredWeapons = useMemo(() => {
     return weapons.filter(({ id, key, level, location }) => {
-      if (!optConfig.optWeapon) return id === character.equippedWeapon
+      if (!optConfig.optWeapon) return id === resolvedWeaponId
 
       if (level < optConfig.wlevelLow || level > optConfig.wlevelHigh)
         return false
@@ -116,7 +127,7 @@ function OptimizeWrapper() {
       return true
     })
   }, [
-    character.equippedWeapon,
+    resolvedWeaponId,
     locKey,
     weapons,
     optConfig.wlevelLow,
@@ -157,8 +168,7 @@ function OptimizeWrapper() {
       // so Generate disables instead of hanging a worker.
       setFilter: setFilterConfigOf(optConfig),
       weapons: filteredWeapons,
-      equippedWeaponKey: weapons.find((w) => w.id === character.equippedWeapon)
-        ?.key,
+      equippedWeaponKey: weapons.find((w) => w.id === resolvedWeaponId)?.key,
       excludedWeaponIds: optConfig.optWeapon ? optConfig.weaponExclusion : [],
       artsBySlot,
       numWorkers,
@@ -180,6 +190,7 @@ function OptimizeWrapper() {
     optConfig,
     optConfig.maxBuildsToShow,
     filteredWeapons,
+    resolvedWeaponId,
     artsBySlot,
     numWorkers,
     setProgress,

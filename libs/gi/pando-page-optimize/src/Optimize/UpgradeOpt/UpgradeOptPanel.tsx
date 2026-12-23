@@ -24,6 +24,10 @@ import {
 } from '@mui/material'
 import { useContext, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  loadoutGearOverride,
+  useResolvedMemberGear,
+} from '../../hooks/useResolvedMemberGear'
 import { rollsRemaining, scoreUpgrades } from './upgradeOpt'
 
 type SortKey = 'ev' | 'prob' | 'deltaEv' | 'max'
@@ -31,8 +35,9 @@ type SortKey = 'ev' | 'prob' | 'deltaEv' | 'max'
 /**
  * Upgrade Opt panel (Đợt C), lazy-loaded from /optimize: ranks
  * not-yet-maxed artifacts by expected objective after leveling,
- * against the equipped build. Session state only (filters/sort);
- * nothing is persisted.
+ * against the member's current build — the resolved loadout gear
+ * when one is set (M5), else equipped, matching the calc baseline.
+ * Session state only (filters/sort); nothing is persisted.
  */
 export default function UpgradeOptPanel() {
   const { t, i18n } = useTranslation('page_optimize')
@@ -40,6 +45,15 @@ export default function UpgradeOptPanel() {
   const calc = useGiCalcContext()
   const { frames, error } = useOptTargetDerivation()
   const { character } = useContext(CharacterContext)
+  const mainGear = useResolvedMemberGear(character.key)
+  const loadout = loadoutGearOverride(mainGear)
+  // Primitive baseline identity for the scoring memo below: the
+  // resolved object is rebuilt per render, its ids are what matter.
+  const baselineWeaponId = loadout ? loadout.weaponId : character.equippedWeapon
+  const baselineArtIds = loadout?.artIds
+  const baselineArtKey = baselineArtIds
+    ? allArtifactSlotKeys.map((s) => baselineArtIds[s] ?? '').join('|')
+    : ''
   const arts = useDataManagerValues(database.arts)
   const weapons = useDataManagerValues(database.weapons)
   const [slot, setSlot] = useState<'all' | ArtifactSlotKey>('all')
@@ -59,7 +73,11 @@ export default function UpgradeOptPanel() {
     const byId = new Map(arts.map((a) => [a.id, a]))
     const equipped = Object.fromEntries(
       allArtifactSlotKeys.flatMap((s) => {
-        const art = byId.get(character.equippedArtifacts[s])
+        const art = byId.get(
+          baselineArtIds
+            ? (baselineArtIds[s] ?? '')
+            : character.equippedArtifacts[s]
+        )
         return art ? [[s, art]] : []
       })
     )
@@ -77,10 +95,11 @@ export default function UpgradeOptPanel() {
     return scoreUpgrades({
       calc,
       frames,
-      weapon: weapons.find((w) => w.id === character.equippedWeapon),
+      weapon: weapons.find((w) => w.id === baselineWeaponId),
       equipped,
       candidates,
     })
+    // `baselineArtIds` is covered by its primitive `baselineArtKey`.
   }, [
     calc,
     error,
@@ -88,6 +107,8 @@ export default function UpgradeOptPanel() {
     arts,
     weapons,
     character,
+    baselineWeaponId,
+    baselineArtKey,
     slot,
     rarity,
     notMaxedOnly,
