@@ -378,5 +378,20 @@
   "loadoutMissingWeapon": "Vũ khí trong loadout không dùng được (đã bị xóa hoặc sai loại) — đang dùng vũ khí đang mặc.",
   "loadoutConflict": "Trùng đồ trong đội — các thành viên sau đang dùng chung một món (vẫn tính như vậy, kiểm tra lại nếu không cố ý):",
   "loadoutDeleteUsedBody": "Build này đang là loadout của {{count}} đội. Xóa build? Các đội đó sẽ quay về đồ đang mặc. Đồ trong kho không bị xóa.",
-  "loadoutEquippedGridNote": "Đang tính theo loadout {{name}}. Lưới bên dưới vẫn hiện đồ đang mặc — sửa ở đó là sửa đồ đang mặc, không phải loadout."
+  "loadoutEquippedGridNote": "Đang tính theo loadout {{name}}. Lưới bên dưới vẫn hiện đồ đang mặc — sửa ở đó là sửa đồ đang mặc, không phải loadout.",
+  "upgradeOptMode": "Chế độ",
+  "upgradeOptModeUpgrade": "Nâng cấp",
+  "upgradeOptModeReshape": "Đập lại +20 (Dust)",
+  "upgradeOptMintotal": "Bảo đảm roll vào cặp",
+  "upgradeOptMintotal2": "Bảo đảm ≥2 roll",
+  "upgradeOptMintotal3": "Bảo đảm ≥3 roll",
+  "upgradeOptMintotal4": "Bảo đảm ≥4 roll",
+  "upgradeOptReshapeNote": "Đập lại món 5★ +20 bằng Dust: chọn cặp 2 dòng bảo đảm, EV đã gồm quyền giữ bản gốc. Thiếu dữ liệu dòng khởi đầu thì ước lượng theo tổng giá trị quan sát.",
+  "upgradeOptDustCost": "{{count}} Dust",
+  "upgradeOptPair": "Cặp",
+  "upgradeOptReshapeEstimated": "Ước lượng thiếu dữ liệu gốc",
+  "upgradeOptReshapeElixir": "Elixir: cặp khóa không rõ",
+  "upgradeOptProbSelf": "P(tốt hơn chính món)",
+  "upgradeOptPairsShow": "Xem 6 cặp",
+  "upgradeOptPairsHide": "Ẩn 6 cặp"
 }

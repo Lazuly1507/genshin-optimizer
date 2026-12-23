@@ -378,5 +378,20 @@
   "loadoutMissingWeapon": "The loadout weapon is unusable (deleted or wrong type) — the equipped weapon is used instead.",
   "loadoutConflict": "Shared gear in this team — these members use the same item (still calculated as-is; check if unintended):",
   "loadoutDeleteUsedBody": "This build is the loadout for {{count}} team(s). Delete it? Those teams will fall back to equipped gear. Inventory gear is not deleted.",
-  "loadoutEquippedGridNote": "Calculated with loadout {{name}}. The grid below still shows equipped gear — editing there edits equipped gear, not the loadout."
+  "loadoutEquippedGridNote": "Calculated with loadout {{name}}. The grid below still shows equipped gear — editing there edits equipped gear, not the loadout.",
+  "upgradeOptMode": "Mode",
+  "upgradeOptModeUpgrade": "Level up",
+  "upgradeOptModeReshape": "Reshape +20 (Dust)",
+  "upgradeOptMintotal": "Guaranteed rolls into pair",
+  "upgradeOptMintotal2": "Guarantee ≥2 rolls",
+  "upgradeOptMintotal3": "Guarantee ≥3 rolls",
+  "upgradeOptMintotal4": "Guarantee ≥4 rolls",
+  "upgradeOptReshapeNote": "Reshape 5★ +20 pieces with Dust: best guaranteed pair, EV includes keeping the original. Missing starting-line data is estimated from observed totals.",
+  "upgradeOptDustCost": "{{count}} Dust",
+  "upgradeOptPair": "Pair",
+  "upgradeOptReshapeEstimated": "Estimated, missing starting data",
+  "upgradeOptReshapeElixir": "Elixir: locked pair unknown",
+  "upgradeOptProbSelf": "P(better than itself)",
+  "upgradeOptPairsShow": "Show 6 pairs",
+  "upgradeOptPairsHide": "Hide 6 pairs"
 }

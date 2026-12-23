@@ -10,9 +10,11 @@ import {
   ArtifactCard,
   ArtifactSetName,
   ArtifactSlotName,
+  StatWithUnit,
 } from '@genshin-optimizer/gi/ui'
 import {
   Box,
+  Button,
   Checkbox,
   Chip,
   FormControlLabel,
@@ -85,6 +87,9 @@ export default function UpgradeOptPanel() {
   const [setKey, setSetKey] = useState('all')
   const [locked, setLocked] = useState<'all' | 'locked' | 'unlocked'>('all')
   const [sort, setSort] = useState<SortKey>('ev')
+  const [mode, setMode] = useState<'upgrade' | 'reshape'>('upgrade')
+  const [mintotal, setMintotal] = useState<2 | 3 | 4>(2)
+  const [expandedId, setExpandedId] = useState<string | undefined>()
 
   const setOptions = useMemo(
     () => [...new Set(arts.map((a) => a.setKey))].sort(),
@@ -105,13 +110,16 @@ export default function UpgradeOptPanel() {
     )
     const candidates = arts.filter((a) => {
       if (slot !== 'all' && a.slotKey !== slot) return false
+      if (setKey !== 'all' && a.setKey !== setKey) return false
+      if (locked === 'locked' && !a.lock) return false
+      if (locked === 'unlocked' && a.lock) return false
+      if (mode === 'reshape')
+        // Dust reroll: 5-star +20 only; equipped pieces included.
+        return a.rarity === 5 && a.level >= 20
       if (rarity !== 'all' && a.rarity !== Number(rarity)) return false
       if (notMaxedOnly && a.level >= (artMaxLevel[a.rarity] ?? 20))
         return false
       if (hideEquipped && a.location) return false
-      if (setKey !== 'all' && a.setKey !== setKey) return false
-      if (locked === 'locked' && !a.lock) return false
-      if (locked === 'unlocked' && a.lock) return false
       return rollsRemaining(a) > 0
     })
     // DP phase only: render these scores immediately (exact: false);
@@ -122,6 +130,8 @@ export default function UpgradeOptPanel() {
       weapon: weapons.find((w) => w.id === baselineWeaponId),
       equipped,
       candidates,
+      mode,
+      mintotal,
     })
     // `baselineArtIds` is covered by its primitive `baselineArtKey`.
   }, [
@@ -139,6 +149,8 @@ export default function UpgradeOptPanel() {
     hideEquipped,
     setKey,
     locked,
+    mode,
+    mintotal,
   ])
 
   // Deferred exact top-20: 1-2 pieces per idle slice (2nd only with
@@ -237,7 +249,7 @@ export default function UpgradeOptPanel() {
     <Paper sx={{ p: 1.5, pb: { xs: 10, sm: 1.5 } }} data-testid="upgradeOptPanel">
       <Typography variant="h6">{t('upgradeOptTitle')}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        {t('upgradeOptNote')}
+        {t(mode === 'reshape' ? 'upgradeOptReshapeNote' : 'upgradeOptNote')}
       </Typography>
       <Stack
         direction="row"
@@ -245,6 +257,34 @@ export default function UpgradeOptPanel() {
         useFlexGap
         sx={{ mb: 1, flexWrap: 'wrap' }}
       >
+        <Select
+          size="small"
+          value={mode}
+          onChange={(e) => {
+            const next = e.target.value as typeof mode
+            setMode(next)
+            // Reshape EV includes the piece itself; rank by gain.
+            setSort(next === 'reshape' ? 'deltaEv' : 'ev')
+          }}
+          aria-label={t('upgradeOptMode')}
+          data-testid="upgradeOptMode"
+        >
+          <MenuItem value="upgrade">{t('upgradeOptModeUpgrade')}</MenuItem>
+          <MenuItem value="reshape">{t('upgradeOptModeReshape')}</MenuItem>
+        </Select>
+        {mode === 'reshape' && (
+          <Select
+            size="small"
+            value={mintotal}
+            onChange={(e) => setMintotal(Number(e.target.value) as 2 | 3 | 4)}
+            aria-label={t('upgradeOptMintotal')}
+            data-testid="upgradeOptMintotal"
+          >
+            <MenuItem value={2}>{t('upgradeOptMintotal2')}</MenuItem>
+            <MenuItem value={3}>{t('upgradeOptMintotal3')}</MenuItem>
+            <MenuItem value={4}>{t('upgradeOptMintotal4')}</MenuItem>
+          </Select>
+        )}
         <Select
           size="small"
           value={slot}
@@ -258,6 +298,7 @@ export default function UpgradeOptPanel() {
             </MenuItem>
           ))}
         </Select>
+        {mode === 'upgrade' && (
         <Select
           size="small"
           value={rarity}
@@ -268,6 +309,7 @@ export default function UpgradeOptPanel() {
           <MenuItem value="4">4★</MenuItem>
           <MenuItem value="all">{t('upgradeOptAllRarity')}</MenuItem>
         </Select>
+        )}
         <Select
           size="small"
           value={setKey}
@@ -302,6 +344,8 @@ export default function UpgradeOptPanel() {
           <MenuItem value="deltaEv">{t('upgradeOptSortDeltaEv')}</MenuItem>
           <MenuItem value="max">{t('upgradeOptSortMax')}</MenuItem>
         </Select>
+        {mode === 'upgrade' && (
+        <>
         <FormControlLabel
           control={
             <Checkbox
@@ -320,6 +364,8 @@ export default function UpgradeOptPanel() {
           }
           label={t('upgradeOptHideEquipped')}
         />
+        </>
+        )}
       </Stack>
       {!result || !scores.length ? (
         <Typography color="text.secondary">{t('upgradeOptEmpty')}</Typography>
@@ -357,10 +403,43 @@ export default function UpgradeOptPanel() {
               </Box>
               <Box sx={{ flex: 1, minWidth: 220 }}>
                 <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
-                  <Chip
-                    size="small"
-                    label={t('upgradeOptRollsLeft', { count: s.rolls })}
-                  />
+                  {s.reshape ? (
+                    <>
+                      <Chip
+                        size="small"
+                        color="primary"
+                        label={t('upgradeOptDustCost', {
+                          count: s.reshape.dustCost,
+                        })}
+                        data-testid="upgradeOptDustBadge"
+                      />
+                      <Chip
+                        size="small"
+                        label={
+                          <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                            <span>{t('upgradeOptPair')}</span>
+                            <StatWithUnit statKey={s.reshape.pair[0]} />
+                            <span>+</span>
+                            <StatWithUnit statKey={s.reshape.pair[1]} />
+                          </Stack>
+                        }
+                        data-testid="upgradeOptPairBadge"
+                      />
+                      {s.reshape.estimated && (
+                        <Chip
+                          size="small"
+                          color="warning"
+                          label={t('upgradeOptReshapeEstimated')}
+                          data-testid="upgradeOptEstimatedBadge"
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <Chip
+                      size="small"
+                      label={t('upgradeOptRollsLeft', { count: s.rolls })}
+                    />
+                  )}
                   {s.setChange.lost4 && (
                     <Chip
                       size="small"
@@ -412,7 +491,7 @@ export default function UpgradeOptPanel() {
                   {s.elixirCrafted && (
                     <Chip
                       size="small"
-                      label={t('upgradeOptElixir')}
+                      label={t(s.reshape ? 'upgradeOptReshapeElixir' : 'upgradeOptElixir')}
                       data-testid="upgradeOptElixirBadge"
                     />
                   )}
@@ -435,12 +514,63 @@ export default function UpgradeOptPanel() {
                 <Typography variant="body2" sx={{ mt: 0.5 }}>
                   {t('upgradeOptCurrent')}: {fmt(s.current)} ·{' '}
                   {t('upgradeOptEv')}: {fmt(s.ev)}
-                  {result.baseline > 0 &&
+                  {!s.reshape &&
+                    result.baseline > 0 &&
                     ` (${s.ev >= result.baseline ? '+' : ''}${pct(s.ev / result.baseline - 1)})`}{' '}
                   · {t('upgradeOptMax')}:{' '}
-                  {fmt(s.max)} · {t('upgradeOptProb')}: {pct(s.probBeat)}
+                  {fmt(s.max)} ·{' '}
+                  {t(s.reshape ? 'upgradeOptProbSelf' : 'upgradeOptProb')}:{' '}
+                  {pct(s.probBeat)}
                   {` · ΔEV: ${s.ev >= s.current ? '+' : ''}${fmt(s.ev - s.current)}`}
                 </Typography>
+                {s.reshape && (
+                  <>
+                    <Button
+                      size="small"
+                      onClick={() =>
+                        setExpandedId(
+                          expandedId === s.art.id ? undefined : s.art.id
+                        )
+                      }
+                      data-testid="upgradeOptPairsToggle"
+                    >
+                      {t(
+                        expandedId === s.art.id
+                          ? 'upgradeOptPairsHide'
+                          : 'upgradeOptPairsShow'
+                      )}
+                    </Button>
+                    {expandedId === s.art.id && (
+                      <Stack spacing={0.25} data-testid="upgradeOptPairs">
+                        {[...s.reshape.pairs]
+                          .sort((a, b) => b.ev - a.ev)
+                          .map((pair) => (
+                            <Typography
+                              key={pair.pair.join('+')}
+                              variant="body2"
+                              color="text.secondary"
+                              component="div"
+                            >
+                              <Stack
+                                direction="row"
+                                spacing={0.5}
+                                component="span"
+                                useFlexGap
+                                sx={{ flexWrap: 'wrap', alignItems: 'center' }}
+                              >
+                                <StatWithUnit statKey={pair.pair[0]} />
+                                <span>+</span>
+                                <StatWithUnit statKey={pair.pair[1]} />
+                                <span>
+                                  {`: ${t('upgradeOptEv')} ${fmt(pair.ev)} · ${t('upgradeOptProbSelf')} ${pct(pair.probBeat)} · ${t('upgradeOptMax')} ${fmt(pair.max)}`}
+                                </span>
+                              </Stack>
+                            </Typography>
+                          ))}
+                      </Stack>
+                    )}
+                  </>
+                )}
               </Box>
             </Box>
           ))}

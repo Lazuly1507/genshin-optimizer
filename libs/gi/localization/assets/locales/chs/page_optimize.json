@@ -378,5 +378,20 @@
   "loadoutMissingWeapon": "配装武器不可用（已被删除或类型不符）——已改用当前装备的武器。",
   "loadoutConflict": "队内装备重复——以下成员共用同一件装备（仍按此计算，如非有意请检查）：",
   "loadoutDeleteUsedBody": "此构建是 {{count}} 支队伍的配装。删除后这些队伍将回到已装备。仓库装备不会被删除。",
-  "loadoutEquippedGridNote": "正在按配装 {{name}} 计算。下方格子仍显示已装备——在那里修改的是已装备，不是配装。"
+  "loadoutEquippedGridNote": "正在按配装 {{name}} 计算。下方格子仍显示已装备——在那里修改的是已装备，不是配装。",
+  "upgradeOptMode": "模式",
+  "upgradeOptModeUpgrade": "升级",
+  "upgradeOptModeReshape": "重塑 +20（尘）",
+  "upgradeOptMintotal": "保底进入所选词条",
+  "upgradeOptMintotal2": "保底 ≥2 次",
+  "upgradeOptMintotal3": "保底 ≥3 次",
+  "upgradeOptMintotal4": "保底 ≥4 次",
+  "upgradeOptReshapeNote": "用尘重塑 5★ +20 圣遗物：最佳保底词条对，EV 已包含保留原版。缺少初始词条数据时按观测总值估算。",
+  "upgradeOptDustCost": "{{count}} 尘",
+  "upgradeOptPair": "词条对",
+  "upgradeOptReshapeEstimated": "估算，缺初始数据",
+  "upgradeOptReshapeElixir": "祝圣之霜：锁定词条对未知",
+  "upgradeOptProbSelf": "P(优于自身)",
+  "upgradeOptPairsShow": "查看 6 对",
+  "upgradeOptPairsHide": "隐藏 6 对"
 }

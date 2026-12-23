@@ -33,6 +33,7 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   ArtifactSlotName: ({ slotKey }: { slotKey: string }) => (
     <span>{slotKey}</span>
   ),
+  StatWithUnit: ({ statKey }: { statKey: string }) => <span>{statKey}</span>,
 }))
 
 const calc = genshinCalculatorWithEntries([
@@ -102,7 +103,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-async function renderPanel(withCandidate: boolean, candidateCount = 1) {
+async function renderPanel(withCandidate: boolean, candidateCount = 1, reshape = false) {
   const database = new ArtCharDatabase(1, new SandboxStorage())
   const character = database.chars.getWithInitWeapon('Xiangling')
   database.pandoTeams.getOrCreate('Xiangling')
@@ -115,18 +116,25 @@ async function renderPanel(withCandidate: boolean, candidateCount = 1) {
     database.arts.set(i === 0 ? 'artifact_elixir_flower' : `artifact_${i}`, {
       setKey: 'GladiatorsFinale',
       rarity: 5,
-      level: 0,
+      level: reshape ? 20 : 0,
       slotKey: 'flower',
       mainStatKey: 'hp',
       location: '',
       lock: false,
       elixirCrafted: true,
-      substats: [
-        { key: 'critRate_', value: 3.9 },
-        { key: 'critDMG_', value: 7.8 },
-        { key: 'atk_', value: 5.8 },
-        { key: 'eleMas', value: 23 },
-      ],
+      substats: reshape
+        ? [
+            { key: 'critRate_', value: 10.5 },
+            { key: 'critDMG_', value: 14 },
+            { key: 'atk_', value: 10.5 },
+            { key: 'eleMas', value: 42 },
+          ]
+        : [
+            { key: 'critRate_', value: 3.9 },
+            { key: 'critDMG_', value: 7.8 },
+            { key: 'atk_', value: 5.8 },
+            { key: 'eleMas', value: 23 },
+          ],
     } as never)
   const i18n = createInstance()
   await i18n.use(initReactI18next).init({
@@ -268,4 +276,30 @@ describe('UpgradeOptPanel', () => {
       'Không có phôi'
     )
   })
+})
+
+describe('UpgradeOptPanel reshape mode', () => {
+  test('reshape +20 estimated: dust/pair/estimated badges, 6 pairs expand', async () => {
+    await renderPanel(true, 1, true)
+    fireEvent.mouseDown(screen.getByTestId('upgradeOptMode').querySelector('[role="combobox"]')!)
+    fireEvent.click(await screen.findByText('Đập lại +20 (Dust)'))
+    expect(screen.getAllByTestId('upgradeOptRow')).toHaveLength(1)
+    expect(screen.getByTestId('upgradeOptDustBadge').textContent).toContain(
+      '1 Dust'
+    )
+    expect(screen.getByTestId('upgradeOptPairBadge')).toBeTruthy()
+    expect(
+      screen.getByTestId('upgradeOptEstimatedBadge').textContent
+    ).toContain('Ước lượng thiếu dữ liệu gốc')
+    expect(screen.getByTestId('upgradeOptElixirBadge').textContent).toContain(
+      'cặp khóa không rõ'
+    )
+    expect(screen.getByTestId('upgradeOptPanel').textContent).toContain(
+      'P(tốt hơn chính món)'
+    )
+    fireEvent.click(screen.getByTestId('upgradeOptPairsToggle'))
+    expect(
+      screen.getByTestId('upgradeOptPairs').querySelectorAll(':scope > *')
+    ).toHaveLength(6)
+  }, 30000)
 })
