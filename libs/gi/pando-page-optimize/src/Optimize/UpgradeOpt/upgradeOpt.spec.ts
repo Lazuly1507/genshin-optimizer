@@ -21,6 +21,7 @@ import {
   rollOutcomes,
   rollsRemaining,
   scoreUpgrades,
+  scoreUpgradesDp,
 } from './upgradeOpt'
 
 const calc = genshinCalculatorWithEntries([
@@ -349,6 +350,40 @@ describe('scoreUpgrades integration', () => {
     expect(scores.every((s) => !s.exact)).toBe(true)
   })
 
+  test('deferred: DP first (all exact=false), batch exact = sync scoreUpgrades', () => {
+    const candidates = Array.from({ length: 25 }, (_, i) =>
+      art({ level: (i % 5) * 4, slotKey: allArtifactSlotKeys[i % 5]! })
+    )
+    const dp = scoreUpgradesDp({ calc, frames, weapon, equipped, candidates })
+    expect(dp.scores).toHaveLength(25)
+    expect(dp.scores.every((x) => !x.exact)).toBe(true)
+    expect(dp.exactTop).toHaveLength(20)
+    // exactTop is the top 20 by DP EV, descending.
+    const dpEvs = [...dp.scores].sort((a, b) => b.ev - a.ev).slice(0, 20)
+    expect(dp.exactTop.map((x) => x.art.id)).toEqual(
+      dpEvs.map((x) => x.art.id)
+    )
+    // scoreExact returns a new exact score, DP score untouched.
+    const first = dp.exactTop[0]!
+    const exactFirst = dp.scoreExact(first)
+    expect(exactFirst.exact).toBe(true)
+    expect(first.exact).toBe(false)
+    // Completing every batch lands exactly on the synchronous result.
+    const byId = new Map(
+      dp.exactTop.map((x) => [x.art.id, dp.scoreExact(x)])
+    )
+    const merged = dp.scores.map((x) => byId.get(x.art.id) ?? x)
+    const sync = score(candidates)
+    expect(merged.filter((x) => x.exact)).toHaveLength(20)
+    for (let i = 0; i < merged.length; i++) {
+      expect(merged[i]!.exact).toBe(sync.scores[i]!.exact)
+      expect(merged[i]!.ev).toBeCloseTo(sync.scores[i]!.ev, 9)
+      expect(merged[i]!.probBeat).toBeCloseTo(sync.scores[i]!.probBeat, 9)
+      expect(merged[i]!.max).toBeCloseTo(sync.scores[i]!.max, 9)
+    }
+    expect(dp.baseline).toBeCloseTo(sync.baseline, 9)
+  })
+
   test('benchmark: 1000 synthetic pieces DP + top-20 exact', () => {
     const sets = ['GladiatorsFinale', 'CrimsonWitchOfFlames', 'EmblemOfSeveredFate', 'NoblesseOblige'] as const
     const candidates = Array.from({ length: 1000 }, (_, i) => {
@@ -362,18 +397,21 @@ describe('scoreUpgrades integration', () => {
       })
     })
     const t0 = performance.now()
-    score(candidates, { topExact: 0 })
+    const dp = scoreUpgradesDp({ calc, frames, weapon, equipped, candidates })
     const dpMs = performance.now() - t0
+    // First render happens here: DP only, nothing exact yet.
+    expect(dp.scores).toHaveLength(1000)
+    expect(dp.scores.every((x) => !x.exact)).toBe(true)
+    expect(dp.exactTop).toHaveLength(20)
     const t1 = performance.now()
-    const { scores } = score(candidates)
-    const ms = performance.now() - t1
+    const exact = dp.exactTop.map((x) => dp.scoreExact(x))
+    const exactMs = performance.now() - t1
     console.log(
-      `upgradeOpt 1000 pieces: DP ${dpMs.toFixed(0)}ms, ` +
-        `DP+top20 exact ${ms.toFixed(0)}ms ` +
-        `(exact phase ~${Math.max(0, ms - dpMs).toFixed(0)}ms warm)`
+      `upgradeOpt 1000 pieces: DP-first render ${dpMs.toFixed(0)}ms, ` +
+        `deferred top20 exact total ${exactMs.toFixed(0)}ms ` +
+        `(was blocking first render; now chunked over idle slices)`
     )
-    expect(scores).toHaveLength(1000)
-    expect(scores.filter((s) => s.exact)).toHaveLength(20)
-    expect(ms).toBeLessThan(30000)
+    expect(exact.every((x) => x.exact)).toBe(true)
+    expect(dpMs + exactMs).toBeLessThan(30000)
   }, 60000)
 })

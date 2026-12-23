@@ -323,6 +323,7 @@
   "upgradeOptExact": "Chấm chính xác",
   "upgradeOptEstimate": "Ước lượng DP",
   "upgradeOptProb": "P(vượt)",
+  "upgradeOptExactProgress": "Đang chấm chính xác top {{total}}: {{done}}/{{total}}",
   "quickEditTeammate": "Sửa nhanh đồng đội",
   "openTeammateTab": "Mở tab",
   "teammateSharedDbNote": "Sửa trực tiếp trên dữ liệu nhân vật dùng chung giữa các đội — thay đổi áp dụng cho mọi đội có nhân vật này. Đổi vũ khí/thánh di vật ở tab của nhân vật.",

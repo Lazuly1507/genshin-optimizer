@@ -22,15 +22,37 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { useContext, useMemo, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   loadoutGearOverride,
   useResolvedMemberGear,
 } from '../../hooks/useResolvedMemberGear'
-import { rollsRemaining, scoreUpgrades } from './upgradeOpt'
+import type { UpgradeScore, UpgradeScoring } from './upgradeOpt'
+import { rollsRemaining, scoreUpgradesDp } from './upgradeOpt'
 
 type SortKey = 'ev' | 'prob' | 'deltaEv' | 'max'
+
+type IdleDeadlineLike = { timeRemaining: () => number }
+
+/** requestIdleCallback when available, else setTimeout(0); returns a
+ * cancel function. The timeout cap keeps exact scoring progressing
+ * even on a busy main thread. */
+function scheduleIdle(cb: (deadline?: IdleDeadlineLike) => void): () => void {
+  const g = globalThis as {
+    requestIdleCallback?: (
+      cb: (deadline: IdleDeadlineLike) => void,
+      opts?: { timeout: number }
+    ) => number
+    cancelIdleCallback?: (id: number) => void
+  }
+  if (typeof g.requestIdleCallback === 'function') {
+    const id = g.requestIdleCallback(cb, { timeout: 100 })
+    return () => g.cancelIdleCallback?.(id)
+  }
+  const id = setTimeout(() => cb(), 0)
+  return () => clearTimeout(id)
+}
 
 /**
  * Upgrade Opt panel (Đợt C), lazy-loaded from /optimize: ranks
@@ -92,7 +114,9 @@ export default function UpgradeOptPanel() {
       if (locked === 'unlocked' && a.lock) return false
       return rollsRemaining(a) > 0
     })
-    return scoreUpgrades({
+    // DP phase only: render these scores immediately (exact: false);
+    // the exact top-20 re-score is deferred below.
+    return scoreUpgradesDp({
       calc,
       frames,
       weapon: weapons.find((w) => w.id === baselineWeaponId),
@@ -117,8 +141,73 @@ export default function UpgradeOptPanel() {
     locked,
   ])
 
+  // Deferred exact top-20: 1-2 pieces per idle slice (2nd only with
+  // idle time to spare), updating rows in place as each lands. The
+  // token + cleanup cancel in-flight work on any input change --
+  // filter / target / loadout / baseline all rebuild `result`, sort
+  // re-runs this effect -- and on unmount, so a stale chunk can
+  // never overwrite newer DP results. Progress is kept in a ref so
+  // a sort change resumes instead of restarting; exact rows are
+  // only merged while they belong to the current `result`.
+  type ExactProgress = {
+    forResult: UpgradeScoring
+    byId: Map<string, UpgradeScore>
+    done: number
+  }
+  const [exactState, setExactState] = useState<ExactProgress | undefined>()
+  const exactProgressRef = useRef<ExactProgress | undefined>(undefined)
+  const exactTokenRef = useRef(0)
+  useEffect(() => {
+    if (!result || !result.exactTop.length) return
+    let progress: ExactProgress =
+      exactProgressRef.current?.forResult === result
+        ? exactProgressRef.current
+        : { forResult: result, byId: new Map(), done: 0 }
+    exactProgressRef.current = progress
+    if (progress.done >= result.exactTop.length) return
+    const token = ++exactTokenRef.current
+    let cancelled = false
+    let cancelScheduled: (() => void) | undefined
+    const step = (deadline?: IdleDeadlineLike) => {
+      if (cancelled || token !== exactTokenRef.current) return
+      let n = 0
+      while (progress.done < result.exactTop.length && n < 2) {
+        if (n === 1 && !(deadline && deadline.timeRemaining() > 8)) break
+        const exact = result.scoreExact(result.exactTop[progress.done]!)
+        progress = {
+          forResult: result,
+          byId: new Map(progress.byId).set(exact.art.id, exact),
+          done: progress.done + 1,
+        }
+        exactProgressRef.current = progress
+        n++
+      }
+      if (cancelled || token !== exactTokenRef.current) return
+      setExactState(progress)
+      if (progress.done < result.exactTop.length)
+        cancelScheduled = scheduleIdle(step)
+    }
+    cancelScheduled = scheduleIdle(step)
+    return () => {
+      cancelled = true
+      exactTokenRef.current++
+      cancelScheduled?.()
+    }
+    // `sort` is a deliberate dependency: changing it cancels the
+    // in-flight chunk (resumed above from the ref), per spec.
+  }, [result, sort])
+
+  const exactTotal = result?.exactTop.length ?? 0
+  const exactDone =
+    result && exactState?.forResult === result ? exactState.done : 0
+
   const scores = useMemo(() => {
     if (!result) return []
+    const byId =
+      exactState?.forResult === result ? exactState.byId : undefined
+    const merged = byId?.size
+      ? result.scores.map((s) => byId.get(s.art.id) ?? s)
+      : result.scores
     const key = (s: (typeof result.scores)[number]) =>
       sort === 'prob'
         ? s.probBeat
@@ -127,8 +216,8 @@ export default function UpgradeOptPanel() {
           : sort === 'deltaEv'
             ? s.ev - s.current
             : s.ev
-    return [...result.scores].sort((a, b) => key(b) - key(a)).slice(0, 50)
-  }, [result, sort])
+    return [...merged].sort((a, b) => key(b) - key(a)).slice(0, 50)
+  }, [result, exactState, sort])
 
   // Normalize rounded-to-zero so tiny negative deltas never show "-0".
   const fmt = (n: number) => {
@@ -239,6 +328,18 @@ export default function UpgradeOptPanel() {
           <Typography variant="body2">
             {t('upgradeOptBaseline', { value: fmt(result.baseline) })}
           </Typography>
+          {exactTotal > 0 && exactDone < exactTotal && (
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              data-testid="upgradeOptExactProgress"
+            >
+              {t('upgradeOptExactProgress', {
+                done: exactDone,
+                total: exactTotal,
+              })}
+            </Typography>
+          )}
           {scores.map((s) => (
             <Box
               key={s.art.id}

@@ -434,10 +434,25 @@ const derivDelta: Record<SubstatKey, number> = {
   critDMG_: 0.01,
 }
 
-export function scoreUpgrades(input: UpgradeOptInput): {
+export type UpgradeScoring = {
   baseline: number
+  /** DP scores for every candidate, all `exact: false` -- renderable
+   * immediately, before any exact re-score runs. */
   scores: UpgradeScore[]
-} {
+  /** Top candidates by DP EV awaiting exact re-score (<= topExact). */
+  exactTop: UpgradeScore[]
+  /** Exact re-score of one DP score; returns a NEW score with
+   * `exact: true`, never mutates the DP score it was given. */
+  scoreExact: (score: UpgradeScore) => UpgradeScore
+}
+
+/**
+ * DP phase only: scores every candidate with the linearized DP and
+ * hands back the top-`topExact` queue plus a per-piece exact scorer,
+ * so callers can render DP results first and defer the exact phase
+ * in chunks (UpgradeOptPanel does; `scoreUpgrades` runs it inline).
+ */
+export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
   const { calc, frames, weapon, equipped, candidates } = input
   const evaluate = createObjectiveEvaluator(calc, frames, [
     { et: 'own', sheet: 'agg', src: '0', qt: 'final', q: 'critRate_' } as never,
@@ -563,11 +578,11 @@ export function scoreUpgrades(input: UpgradeOptInput): {
     }
   })
 
-  // Exact re-score of the top candidates by linearized EV.
-  const top = [...scores]
+  // Exact re-score of one top candidate by linearized EV.
+  const exactTop = [...scores]
     .sort((a, b) => b.ev - a.ev)
     .slice(0, input.topExact ?? 20)
-  for (const score of top) {
+  const scoreExact = (score: UpgradeScore): UpgradeScore => {
     const { art } = score
     const { outcomes } = rollOutcomes(art)
     let ev = 0
@@ -623,10 +638,20 @@ export function scoreUpgrades(input: UpgradeOptInput): {
           evaluate([weaponRecord, ...build(art.slotKey, artRecord(art, added))])[0]!
         )
     }
-    score.ev = ev
-    score.probBeat = probBeat
-    score.max = max
-    score.exact = true
+    return { ...score, ev, probBeat, max, exact: true }
   }
-  return { baseline, scores }
+  return { baseline, scores, exactTop, scoreExact }
+}
+
+/** Synchronous DP + inline exact top re-score (tests / non-UI). */
+export function scoreUpgrades(input: UpgradeOptInput): {
+  baseline: number
+  scores: UpgradeScore[]
+} {
+  const { baseline, scores, exactTop, scoreExact } = scoreUpgradesDp(input)
+  const exactByScore = new Map(exactTop.map((s) => [s, scoreExact(s)]))
+  return {
+    baseline,
+    scores: scores.map((s) => exactByScore.get(s) ?? s),
+  }
 }

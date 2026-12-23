@@ -323,6 +323,7 @@
   "upgradeOptExact": "精确评分",
   "upgradeOptEstimate": "DP 估算",
   "upgradeOptProb": "超越概率",
+  "upgradeOptExactProgress": "正在精确评分前 {{total}} 件：{{done}}/{{total}}",
   "quickEditTeammate": "快速编辑队友",
   "openTeammateTab": "打开页签",
   "teammateSharedDbNote": "直接编辑所有队伍共用的角色数据——修改会对包含该角色的每个队伍生效。武器/圣遗物请在角色页签更换。",

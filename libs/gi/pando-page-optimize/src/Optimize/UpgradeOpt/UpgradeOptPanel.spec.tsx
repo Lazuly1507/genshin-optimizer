@@ -17,7 +17,7 @@ import {
   weaponData,
   withMember,
 } from '@genshin-optimizer/gi/formula'
-import { render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { readFileSync } from 'fs'
 import { createInstance } from 'i18next'
 import { join } from 'path'
@@ -72,7 +72,37 @@ const calc = genshinCalculatorWithEntries([
   ...resonanceEntries({}),
 ]).withTag({ src: '0', dst: null, preset: TEAM_PRESET })
 
-async function renderPanel(withCandidate: boolean) {
+// Manual requestIdleCallback queue: exact scoring only advances when
+// a test flushes it, so DP-first rendering and cancellation are
+// observable deterministically.
+type IdleCb = (deadline: { timeRemaining: () => number }) => void
+let idleQueue = new Map<number, IdleCb>()
+let idleSeq = 0
+const cancelledIdle: number[] = []
+function flushIdle(timeRemaining = 0) {
+  const queued = [...idleQueue.values()]
+  idleQueue.clear()
+  act(() => queued.forEach((cb) => cb({ timeRemaining: () => timeRemaining })))
+}
+beforeEach(() => {
+  idleQueue = new Map()
+  cancelledIdle.length = 0
+  vi.stubGlobal(
+    'requestIdleCallback',
+    (cb: IdleCb) => {
+      const id = ++idleSeq
+      idleQueue.set(id, cb)
+      return id
+    }
+  )
+  vi.stubGlobal('cancelIdleCallback', (id: number) => {
+    cancelledIdle.push(id)
+    idleQueue.delete(id)
+  })
+})
+afterEach(() => vi.unstubAllGlobals())
+
+async function renderPanel(withCandidate: boolean, candidateCount = 1) {
   const database = new ArtCharDatabase(1, new SandboxStorage())
   const character = database.chars.getWithInitWeapon('Xiangling')
   database.pandoTeams.getOrCreate('Xiangling')
@@ -81,8 +111,8 @@ async function renderPanel(withCandidate: boolean) {
     activeMember: '0',
     ref: { sheet: 'Xiangling', name: 'burst_dmgNado', dim: 'dmg' },
   })
-  if (withCandidate)
-    database.arts.set('artifact_elixir_flower', {
+  for (let i = 0; withCandidate && i < candidateCount; i++)
+    database.arts.set(i === 0 ? 'artifact_elixir_flower' : `artifact_${i}`, {
       setKey: 'GladiatorsFinale',
       rarity: 5,
       level: 0,
@@ -157,9 +187,78 @@ describe('UpgradeOptPanel', () => {
     )
     // ΔEV is on the row by default, not only under the ΔEV sort.
     expect(screen.getByTestId('upgradeOptPanel').textContent).toContain('ΔEV:')
+    // DP renders first: estimate badge + exact progress, before any
+    // idle slice runs.
+    expect(screen.getByTestId('upgradeOptExactBadge').textContent).toContain(
+      'Ước lượng DP'
+    )
     expect(
-      screen.getByTestId('upgradeOptExactBadge').textContent
-    ).toBeTruthy()
+      screen.getByTestId('upgradeOptExactProgress').textContent
+    ).toContain('0/1')
+    flushIdle()
+    expect(screen.getByTestId('upgradeOptExactBadge').textContent).toContain(
+      'Chấm chính xác'
+    )
+    expect(screen.queryByTestId('upgradeOptExactProgress')).toBeNull()
+  })
+
+  test('exact advances in chunks of 1-2 with progress', async () => {
+    await renderPanel(true, 3)
+    expect(screen.getAllByTestId('upgradeOptRow')).toHaveLength(3)
+    expect(
+      screen.getByTestId('upgradeOptExactProgress').textContent
+    ).toContain('0/3')
+    // Idle time to spare: 2 in one slice.
+    flushIdle(50)
+    expect(
+      screen
+        .getAllByTestId('upgradeOptExactBadge')
+        .filter((b) => b.textContent?.includes('Chấm chính xác'))
+    ).toHaveLength(2)
+    expect(
+      screen.getByTestId('upgradeOptExactProgress').textContent
+    ).toContain('2/3')
+    flushIdle()
+    expect(
+      screen
+        .getAllByTestId('upgradeOptExactBadge')
+        .filter((b) => b.textContent?.includes('Chấm chính xác'))
+    ).toHaveLength(3)
+    expect(screen.queryByTestId('upgradeOptExactProgress')).toBeNull()
+  })
+
+  test('input change cancels in-flight exact; stale chunk cannot overwrite', async () => {
+    await renderPanel(true)
+    const stale = [...idleQueue.entries()][0]!
+    // Toggling a filter rebuilds the DP result.
+    fireEvent.click(screen.getByLabelText('Bỏ đồ đang mặc'))
+    expect(cancelledIdle).toContain(stale[0])
+    expect(
+      screen.getByTestId('upgradeOptExactProgress').textContent
+    ).toContain('0/1')
+    // Invoking the stale chunk directly must not mark anything exact.
+    act(() => stale[1]({ timeRemaining: () => 50 }))
+    expect(screen.getByTestId('upgradeOptExactBadge').textContent).toContain(
+      'Ước lượng DP'
+    )
+    expect(
+      screen.getByTestId('upgradeOptExactProgress').textContent
+    ).toContain('0/1')
+    // The fresh chunk still completes.
+    flushIdle()
+    expect(screen.getByTestId('upgradeOptExactBadge').textContent).toContain(
+      'Chấm chính xác'
+    )
+  })
+
+  test('unmount cancels in-flight exact', async () => {
+    const { unmount } = await renderPanel(true)
+    const stale = [...idleQueue.entries()][0]!
+    unmount()
+    expect(cancelledIdle).toContain(stale[0])
+    expect(() =>
+      act(() => stale[1]({ timeRemaining: () => 50 }))
+    ).not.toThrow()
   })
 
   test('empty state when no candidate matches', async () => {
