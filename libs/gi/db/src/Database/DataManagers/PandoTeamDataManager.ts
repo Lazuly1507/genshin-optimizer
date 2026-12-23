@@ -177,6 +177,17 @@ export const pandoMultiOptReactions = [
   ...allCatalyzeReactionKeys,
 ] as const
 export type PandoMultiOptReaction = (typeof pandoMultiOptReactions)[number]
+/** Đợt B per-row infusion override: absent inherits, a named element (or
+ * physical) replaces overridable/team infusion. Same strings as
+ * `RowInfusion` in gi/formula, restated for the dependency direction. */
+export const pandoMultiOptInfusions = [
+  'physical',
+  'pyro',
+  'hydro',
+  'cryo',
+  'electro',
+] as const
+export type PandoMultiOptInfusion = (typeof pandoMultiOptInfusions)[number]
 export type PandoMultiOptRow = {
   id?: string
   ref: { sheet: string; name: string; dim: string }
@@ -186,6 +197,9 @@ export type PandoMultiOptRow = {
   /** M4a per-row crit mode; absent = the team crit mode. Optional, not a
    * `'team'` string, so a default row persists exactly its pre-M4a shape. */
   critMode?: PandoCritModeKey
+  /** Đợt B per-row infusion; absent = inherit. Optional like critMode so
+   * a default row persists exactly its pre-Đợt-B shape. */
+  infusion?: PandoMultiOptInfusion
 }
 export type PandoMultiOpt = { enabled: boolean; rows: PandoMultiOptRow[] }
 export const pandoMultiOptDefault: PandoMultiOpt = { enabled: false, rows: [] }
@@ -217,6 +231,8 @@ const multiOptRowSchema = z
     // Absent (pre-M4a / default row) or malformed: that row alone
     // inherits the team crit mode.
     critMode: z.enum(pandoCritModeKeys).optional().catch(undefined),
+    // Absent (pre-Đợt-B / default row) or malformed: inherit infusion.
+    infusion: z.enum(pandoMultiOptInfusions).optional().catch(undefined),
   })
   .optional()
   .catch(undefined)
@@ -265,6 +281,7 @@ function persistMultiOpt(raw: {
           field: persistMultiOptField(row),
           reaction: row.reaction,
           ...(row.critMode ? { critMode: row.critMode } : {}),
+          ...(row.infusion ? { infusion: row.infusion } : {}),
         },
       ]
     }),

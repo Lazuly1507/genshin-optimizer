@@ -199,6 +199,10 @@ describe('M2.5d config signature', () => {
       'multiOpt critMode': (i) => (i.team.multiOpt.rows[0]!.critMode = 'crit'),
       'multiOpt critMode nonCrit': (i) =>
         (i.team.multiOpt.rows[1]!.critMode = 'nonCrit'),
+      'multiOpt infusion': (i) =>
+        (i.team.multiOpt.rows[0]!.infusion = 'pyro'),
+      'multiOpt infusion physical': (i) =>
+        (i.team.multiOpt.rows[1]!.infusion = 'physical'),
       'multiOpt row added': (i) =>
         i.team.multiOpt.rows.push({
           ref,

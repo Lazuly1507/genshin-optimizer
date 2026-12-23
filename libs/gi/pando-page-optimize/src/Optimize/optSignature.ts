@@ -144,7 +144,7 @@ export function optConfigSignature({
         enabled: multiOpt.enabled,
         // Row id and order are UI identity, not the objective.
         rows: sortedSet(
-          multiOpt.rows.map(({ ref, weight, field, reaction, critMode }) => ({
+          multiOpt.rows.map(({ ref, weight, field, reaction, critMode, infusion }) => ({
             ref,
             weight,
             field,
@@ -153,6 +153,8 @@ export function optConfigSignature({
             ...(reaction && reaction !== 'team' ? { reaction } : {}),
             // Absent = team crit mode, omitted for the same reason.
             ...(critMode ? { critMode } : {}),
+            // Absent = inherit infusion, omitted for the same reason.
+            ...(infusion ? { infusion } : {}),
           }))
         ),
       },

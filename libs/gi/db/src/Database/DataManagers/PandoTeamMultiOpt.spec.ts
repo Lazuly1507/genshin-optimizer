@@ -326,4 +326,27 @@ describe('PandoTeam multiOpt', () => {
     expect(JSON.stringify(team?.multiOpt.rows[0])).not.toContain('critMode')
     expect(team?.conditionals).toEqual([conditional])
   })
+  it('Đợt B: infusion optional; missing/malformed inherits for that row only', () => {
+    const team = teamOf(
+      savedTeam({
+        multiOpt: {
+          enabled: true,
+          rows: [
+            { id: 'old', ref, weight: 1, field: 'team', reaction: 'team' },
+            { id: 'bad', ref, weight: 1, field: 'team', reaction: 'team', infusion: 'geo' },
+            { id: 'pyro', ref, weight: 1, field: 'team', reaction: 'vaporize', infusion: 'pyro' },
+            { id: 'phys', ref: ref2, weight: 1, field: 'team', reaction: 'none', infusion: 'physical' },
+          ],
+        },
+      })
+    )
+    expect(team?.multiOpt.rows.map((r) => [r.id, r.infusion])).toEqual([
+      ['old', undefined],
+      ['bad', undefined],
+      ['pyro', 'pyro'],
+      ['phys', 'physical'],
+    ])
+    expect(JSON.stringify(team?.multiOpt.rows[0])).not.toContain('infusion')
+    expect(team?.conditionals).toEqual([conditional])
+  })
 })
