@@ -103,6 +103,16 @@ import {
   pandoTeamSrcKeys,
   projectTeamForMember,
 } from './PandoTeamDataManager'
+import type {
+  ResolvedMemberGear,
+  ResolvedMemberGearSource,
+  TeamLoadoutConflict,
+} from './resolveMemberGear'
+import {
+  detectTeamLoadoutConflicts,
+  findTeamsUsingBuild,
+  resolveMemberGear,
+} from './resolveMemberGear'
 import type { TeamCharacter } from './TeamCharacterDataManager'
 import type {
   ArtifactData,
@@ -170,10 +180,13 @@ export type {
   PandoTeammates,
   PandoTeamProjection,
   PandoTeamRecord,
+  ResolvedMemberGear,
+  ResolvedMemberGearSource,
   StatFilterSetting,
   StatFilters,
   Team,
   TeamCharacter,
+  TeamLoadoutConflict,
 }
 export {
   allArtifactSetExclusionKeys,
@@ -182,7 +195,9 @@ export {
   defaultInitialWeapon,
   defaultInitialWeaponKey,
   defLoadoutExportSetting,
+  detectTeamLoadoutConflicts,
   equipPandoBuild,
+  findTeamsUsingBuild,
   handleArtSetExclusion,
   initCharTC,
   initCustomMultiTarget,
@@ -214,6 +229,7 @@ export {
   pandoTeamSrcKeys,
   projectTeamForMember,
   reconcileArtifactEditorDraft,
+  resolveMemberGear,
   setFilterConfigOf,
   toBuildTc,
   validateArtifact,

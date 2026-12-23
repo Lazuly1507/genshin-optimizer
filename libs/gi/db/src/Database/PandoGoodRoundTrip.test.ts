@@ -102,6 +102,19 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         setFilter4: ['NoblesseOblige'],
       },
     ]
+    // M5 loadout: a saved build plus the member reference to it. Import
+    // order validates pandoTeams BEFORE pandoSavedBuilds, so the link
+    // only survives if a dangling-at-validate-time id is kept.
+    input.pandoSavedBuilds = [
+      {
+        id: 'pandoSavedBuild_0',
+        name: 'Noelle loadout',
+        characterKey: 'Noelle',
+        artIds,
+        weaponId,
+        createdAt: 1700000000000,
+      },
+    ]
     input.pandoTeams = [
       {
         id: 'Noelle',
@@ -129,6 +142,7 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
         ref,
         collapsedOptCategories: ['skill'],
         optConfigId: 'pandoOptConfig_0',
+        savedBuildId: 'pandoSavedBuild_0',
         teammates: ['Nahida', 'Bennett', ''],
         activeMember: '1',
         // M1c: manual bonus stats, oracle units (percent points / flat).
@@ -174,6 +188,26 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(memberConfig.forceOnField).toBe(true)
     expect(memberConfig.critMode).toBe('crit')
     expect(memberConfig.optConfigId).toBe('pandoOptConfig_0')
+    expect(memberConfig.savedBuildId).toBe('pandoSavedBuild_0')
+    expect(team.savedBuildId).toBeUndefined()
+    expect(firstExport.pandoSavedBuilds).toEqual([
+      expect.objectContaining({
+        id: 'pandoSavedBuild_0',
+        name: 'Noelle loadout',
+        characterKey: 'Noelle',
+        weaponId,
+        artIds,
+      }),
+    ])
+    // The loadout reference/build never leak into standard GOOD fields.
+    for (const key of ['characters', 'weapons', 'artifacts']) {
+      expect(JSON.stringify(firstExport[key] ?? [])).not.toContain(
+        'savedBuildId'
+      )
+      expect(JSON.stringify(firstExport[key] ?? [])).not.toContain(
+        'pandoSavedBuild_0'
+      )
+    }
     expect(team.enemyRes).toEqual({
       physical: 0.7,
       anemo: 0.1,
@@ -242,6 +276,7 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
       'pandoTeams',
       'pandoOptConfigs',
       'pandoGeneratedBuildList',
+      'pandoSavedBuilds',
     ])
       expect(JSON.stringify(secondExport[key]), key).toBe(
         JSON.stringify(firstExport[key])

@@ -331,6 +331,16 @@ const pandoTeamSchema = z.object({
   ref: formulaRefSchema,
   collapsedOptCategories: z.array(z.string()).catch([]),
   optConfigId: z.string().optional().catch(undefined),
+  // M5 loadout: reference to a `pandoSavedBuilds` record, per member
+  // (picked into `memberConfigSchema` below, like `optConfigId`).
+  // `.catch(undefined)` so a malformed value drops only the reference,
+  // never the team. Unlike `optConfigId` it is NOT filtered against
+  // existing builds in `persistMemberConfig`: GOOD import runs
+  // `pandoTeams` before `pandoSavedBuilds` (see `dataManagers` order),
+  // so a dangling-at-validate-time id is usually a build that has not
+  // been imported yet — dropping it would silently break the link.
+  // `resolveMemberGear` reports a genuinely deleted build at read time.
+  savedBuildId: z.string().optional().catch(undefined),
   teammates: z
     .tuple([z.string().catch(''), z.string().catch(''), z.string().catch('')])
     .catch(emptyTeammates),
@@ -424,12 +434,14 @@ function persistActiveMember(
  *   booleans, never `src: null` conditional entries);
  * - per member (`memberConfigs[characterKey]`): optimization target
  *   `ref`, `multiOpt`, `critMode`, reaction `amp`/`cata`, `bonusStats`,
- *   `forceOnField`, `optConfigId`, `collapsedOptCategories` — everything
- *   that belongs to optimizing ONE character, so step 2 can switch tabs
- *   inside a team without members overwriting each other.
+ *   `forceOnField`, `optConfigId`, `collapsedOptCategories`, and (M5)
+ *   `savedBuildId` — everything that belongs to optimizing ONE
+ *   character, so step 2 can switch tabs inside a team without members
+ *   overwriting each other.
  *
- * Equipment loadouts are deliberately NOT per team: weapon/artifacts
- * still point at the shared `database.chars` records.
+ * Equipment loadouts are a reference, not a copy: `savedBuildId` points
+ * at a shared `pandoSavedBuilds` record (absent = the member's equipped
+ * gear from `database.chars`); see `resolveMemberGear`.
  *
  * `primaryFor` marks the one team the step-1 shim serves for a character
  * (see `PandoTeamDataManager`); `''` for every other team.
@@ -443,6 +455,7 @@ export type PandoTeamMemberConfig = Pick<
   | 'ref'
   | 'collapsedOptCategories'
   | 'optConfigId'
+  | 'savedBuildId'
   | 'bonusStats'
   | 'multiOpt'
 >
@@ -494,6 +507,7 @@ const memberConfigKeys = [
   'ref',
   'collapsedOptCategories',
   'optConfigId',
+  'savedBuildId',
   'bonusStats',
   'multiOpt',
 ] as const
@@ -536,6 +550,7 @@ const memberConfigSchema = pandoTeamSchema.pick({
   ref: true,
   collapsedOptCategories: true,
   optConfigId: true,
+  savedBuildId: true,
   bonusStats: true,
   multiOpt: true,
 })
@@ -580,12 +595,15 @@ function persistMemberConfig(
   raw: z.infer<typeof memberConfigSchema>,
   optConfigExists: (id: string) => boolean
 ): PandoTeamMemberConfig {
-  const { ref, optConfigId, bonusStats, multiOpt, ...rest } = raw
+  const { ref, optConfigId, savedBuildId, bonusStats, multiOpt, ...rest } = raw
   return {
     ...rest,
     ref: persistFormulaRef(ref),
     optConfigId:
       optConfigId && optConfigExists(optConfigId) ? optConfigId : undefined,
+    // Dangling ids are kept on purpose (see the schema comment); only
+    // the empty string, which is not an id, normalizes away.
+    savedBuildId: savedBuildId || undefined,
     bonusStats: persistBonusStats(bonusStats),
     multiOpt: persistMultiOpt(multiOpt),
   }
@@ -974,6 +992,7 @@ export class PandoTeamDataManager extends DataManager<
       ref,
       collapsedOptCategories,
       optConfigId,
+      savedBuildId,
       bonusStats,
       multiOpt,
       ...record
@@ -1090,7 +1109,10 @@ export class PandoTeamDataManager extends DataManager<
   }
   /** Deep copy under a new id. Never primary, and each member's solver
    * config is cloned (generated builds dropped) so optimizing the copy
-   * cannot overwrite the original's config or results. */
+   * cannot overwrite the original's config or results. A member's
+   * `savedBuildId` loadout reference is copied as-is (`structuredClone`
+   * of the record): both teams point at the same saved build, the build
+   * record itself is not cloned. */
   duplicateTeam(teamId: string): string | undefined {
     const team = this.data[teamId]
     if (!team) return undefined
