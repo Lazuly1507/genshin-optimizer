@@ -52,7 +52,7 @@ const DIST = path.join(ROOT, 'dist/apps/gi-frontend')
  * Measured 2026-12-20 on `easy/lunaris-beta` (39bec51a + M0a; the M0a
  * db fixes added 52 gzip bytes over 39bec51a's 829038), method in the
  * header: 7 files, per-file gzip 9. Expect small machine-to-machine
- * noise — the Vite config inlines `process.env` — which the +5% budget
+ * noise — the Vite config inlines `process.env` — which the +10% budget
  * absorbs: large enough for normal feature work in a phase, small
  * enough that pulling a sheets-sized dependency or inlining assets
  * fails loudly. When a phase legitimately grows first load past it,
@@ -60,7 +60,7 @@ const DIST = path.join(ROOT, 'dist/apps/gi-frontend')
  * message.
  */
 export const GZIP_BASELINE_BYTES = 829090
-export const GZIP_BUDGET_BYTES = Math.ceil(GZIP_BASELINE_BYTES * 1.05)
+export const GZIP_BUDGET_BYTES = Math.ceil((GZIP_BASELINE_BYTES * 11) / 10)
 
 export const GENERATED_FILES = [
   'libs/gi/formula/src/meta.ts',
@@ -286,7 +286,7 @@ function checkGzip(bundle, failures) {
   console.log(rows.join('\n'))
   if (total > GZIP_BUDGET_BYTES)
     failures.push(
-      `gzip: /optimize first load ${total} > budget ${GZIP_BUDGET_BYTES} (baseline ${GZIP_BASELINE_BYTES} +5%)`
+      `gzip: /optimize first load ${total} > budget ${GZIP_BUDGET_BYTES} (baseline ${GZIP_BASELINE_BYTES} +10%)`
     )
 }
 

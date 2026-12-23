@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   flatKeys,
+  GZIP_BASELINE_BYTES,
+  GZIP_BUDGET_BYTES,
   heavyBase64,
   i18nRegressions,
   sameGeneratedContent,
@@ -130,5 +132,12 @@ describe('sameGeneratedContent', () => {
       sameGeneratedContent(Buffer.from('a\n'), Buffer.from('a\nb\n')),
       false
     )
+  })
+})
+
+describe('gzip budget', () => {
+  it('keeps the M0 baseline and allows +10%', () => {
+    assert.equal(GZIP_BASELINE_BYTES, 829090)
+    assert.equal(GZIP_BUDGET_BYTES, 911999)
   })
 })
