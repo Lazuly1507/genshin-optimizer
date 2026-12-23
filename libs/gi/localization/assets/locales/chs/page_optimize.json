@@ -319,5 +319,8 @@
   "upgradeOptCurrent": "当前",
   "upgradeOptEv": "期望 (EV)",
   "upgradeOptMax": "上限",
+  "upgradeOptAstral": "Astral Mark（普通概率）",
+  "upgradeOptExact": "精确评分",
+  "upgradeOptEstimate": "DP 估算",
   "upgradeOptProb": "超越概率"
 }

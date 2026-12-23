@@ -106,7 +106,7 @@ type RollStep = { key: SubstatKey; values: number[]; prob: number }
  * every later roll picks uniformly among the 4 lines x 4 tiers.
  * Guard: <3 known lines or 0 rolls -> no steps (scored as-is).
  */
-export function rollSteps(art: ICachedArtifact): RollStep[][] {
+function rollSteps(art: ICachedArtifact): RollStep[][] {
   const rolls = rollsRemaining(art)
   const lines = knownLines(art)
   if (!rolls || lines.length < 3) return []
@@ -132,23 +132,9 @@ export function rollSteps(art: ICachedArtifact): RollStep[][] {
           prob: substatWeights[key] / total,
         }))
       )
-      // Later rolls pick among the 3 known + the drawn line; the DP /
-      // sampler handle the drawn line through the step itself, so the
-      // remaining steps are expressed per drawn key below.
-      left -= 1
-      if (left > 0) {
-        // Represent remaining rolls as a second phase keyed by the
-        // drawn line: encode by expanding each pool choice into its
-        // own step list via `phaseSteps` in the consumers. Here we
-        // return the unlock step plus a marker handled there.
-        steps.push(
-          pool.map((key) => ({
-            key,
-            values: [],
-            prob: substatWeights[key] / total,
-          }))
-        )
-      }
+      // Consumers (rollOutcomes / linearizedDistribution) handle the
+      // unknown-unlock case themselves per drawn key; this unlock step
+      // alone is never consumed for that case.
       return steps
     }
     left -= 1
@@ -483,7 +469,6 @@ export function scoreUpgrades(input: UpgradeOptInput): {
   // Group by set-count signature after the swap.
   type Group = {
     deriv: Record<SubstatKey, number>
-    critHeadroom: number
     counts: Map<ArtifactSetKey, number>
   }
   const groups = new Map<string, Group>()
@@ -506,7 +491,7 @@ export function scoreUpgrades(input: UpgradeOptInput): {
     if (old) delete slotRecord[old.setKey]
     slotRecord[art.setKey] = (slotRecord[art.setKey] ?? 0) + 1
     const records = [weaponRecord, ...build(art.slotKey, slotRecord)]
-    const [base, critRate] = evaluate(records) as [number, number]
+    const [base] = evaluate(records) as [number, number]
     const deriv = {} as Record<SubstatKey, number>
     for (const key of allSubstatKeys) {
       const bumped = records.map((r, i) =>
@@ -516,7 +501,7 @@ export function scoreUpgrades(input: UpgradeOptInput): {
       )
       deriv[key] = (evaluate(bumped)[0]! - base) / derivDelta[key]
     }
-    group = { deriv, critHeadroom: 1 - (critRate ?? 0), counts }
+    group = { deriv, counts }
     groups.set(sig, group)
     return group
   }
@@ -524,10 +509,13 @@ export function scoreUpgrades(input: UpgradeOptInput): {
   const distCache = new Map<string, ReturnType<typeof linearizedDistribution>>()
   const scores: UpgradeScore[] = candidates.map((art) => {
     const group = groupFor(art)
-    const current = evaluate([
+    const [current, candCritRate] = evaluate([
       weaponRecord,
       ...build(art.slotKey, artRecord(art)),
-    ])[0]!
+    ]) as [number, number]
+    // CR headroom from the candidate itself (main projected, current
+    // subs), not the equipped piece it replaces.
+    const critHeadroom = 1 - (candCritRate ?? 0)
     const distKey = [
       art.rarity,
       art.level,
@@ -536,10 +524,11 @@ export function scoreUpgrades(input: UpgradeOptInput): {
       unactivated(art)?.key ?? '',
       unactivated(art)?.value ?? '',
       [...group.counts.entries()].sort().join(','),
+      Math.round(critHeadroom * 10000),
     ].join('|')
     let dist = distCache.get(distKey)
     if (!dist) {
-      dist = linearizedDistribution(art, group.deriv, group.critHeadroom)
+      dist = linearizedDistribution(art, group.deriv, critHeadroom)
       distCache.set(distKey, dist)
     }
     let ev = 0

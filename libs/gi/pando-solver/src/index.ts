@@ -182,8 +182,13 @@ export function createObjectiveEvaluator(
           )
         )
       ),
-      ...extraTags.map(
-        (tag) => new Read({ src: '0', ...tag }, undefined)
+      // Extra reads follow a single forced frame's preset (same rule
+      // as stat filters); team/mixed frames keep TEAM_PRESET.
+      ...extraTags.map((tag) =>
+        new Read({ src: '0', ...tag }, undefined).with(
+          'preset',
+          statFilterPreset(frames)
+        )
       ),
     ],
     calc,

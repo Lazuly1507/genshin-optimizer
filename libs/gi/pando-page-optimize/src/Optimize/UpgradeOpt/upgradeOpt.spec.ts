@@ -270,6 +270,26 @@ describe('scoreUpgrades integration', () => {
     expect(Number.isFinite(scores[0]!.max)).toBe(true)
   })
 
+  test('crit headroom comes from candidate, not equipped piece', () => {
+    const mk = (cr: number) =>
+      art({
+        level: 16,
+        slotKey: 'circlet',
+        mainStatKey: 'critRate_' as never,
+        mainStatVal: 24.9,
+        substats: [
+          { key: 'critRate_', value: cr, accurateValue: cr, rolls: [], efficiency: 0 },
+          { key: 'critDMG_', value: 7.8, accurateValue: 7.8, rolls: [], efficiency: 0 },
+          { key: 'atk_', value: 5.8, accurateValue: 5.8, rolls: [], efficiency: 0 },
+          { key: 'eleMas', value: 23, accurateValue: 23, rolls: [], efficiency: 0 },
+        ],
+      } as never)
+    // topExact 0: linearized DP only, where the clamp applies.
+    const { scores } = score([mk(3.9), mk(90)], { topExact: 0 })
+    const [low, high] = scores as [(typeof scores)[0], (typeof scores)[0]]
+    expect(high.ev - high.current).toBeLessThan(low.ev - low.current)
+  })
+
   test('empty equipped slot baseline works', () => {
     const piece = art({ level: 0 })
     const { baseline, scores } = scoreUpgrades({

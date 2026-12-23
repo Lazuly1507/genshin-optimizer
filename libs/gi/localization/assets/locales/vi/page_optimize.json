@@ -319,5 +319,8 @@
   "upgradeOptCurrent": "Hiện tại",
   "upgradeOptEv": "Kỳ vọng (EV)",
   "upgradeOptMax": "Tối đa",
+  "upgradeOptAstral": "Astral Mark (xác suất thường)",
+  "upgradeOptExact": "Chấm chính xác",
+  "upgradeOptEstimate": "Ước lượng DP",
   "upgradeOptProb": "P(vượt)"
 }

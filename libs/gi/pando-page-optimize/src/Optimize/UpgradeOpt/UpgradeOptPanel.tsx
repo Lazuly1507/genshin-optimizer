@@ -115,7 +115,7 @@ export default function UpgradeOptPanel() {
     `${(n * 100).toLocaleString(i18n.language, { maximumFractionDigits: 1 })}%`
 
   return (
-    <Paper sx={{ p: 1.5 }} data-testid="upgradeOptPanel">
+    <Paper sx={{ p: 1.5, pb: { xs: 10, sm: 1.5 } }} data-testid="upgradeOptPanel">
       <Typography variant="h6">{t('upgradeOptTitle')}</Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
         {t('upgradeOptNote')}
@@ -277,13 +277,28 @@ export default function UpgradeOptPanel() {
                       }
                     />
                   )}
-                  {(s.elixirCrafted || s.astralMark) && (
+                  {s.elixirCrafted && (
                     <Chip
                       size="small"
                       label={t('upgradeOptElixir')}
                       data-testid="upgradeOptElixirBadge"
                     />
                   )}
+                  {s.astralMark && (
+                    <Chip
+                      size="small"
+                      label={t('upgradeOptAstral')}
+                      data-testid="upgradeOptAstralBadge"
+                    />
+                  )}
+                  <Chip
+                    size="small"
+                    variant="outlined"
+                    label={t(
+                      s.exact ? 'upgradeOptExact' : 'upgradeOptEstimate'
+                    )}
+                    data-testid="upgradeOptExactBadge"
+                  />
                 </Stack>
                 <Typography variant="body2" sx={{ mt: 0.5 }}>
                   {t('upgradeOptCurrent')}: {fmt(s.current)} ·{' '}
@@ -292,6 +307,8 @@ export default function UpgradeOptPanel() {
                     ` (${s.ev >= result.baseline ? '+' : ''}${pct(s.ev / result.baseline - 1)})`}{' '}
                   · {t('upgradeOptMax')}:{' '}
                   {fmt(s.max)} · {t('upgradeOptProb')}: {pct(s.probBeat)}
+                  {sort === 'deltaEv' &&
+                    ` · ΔEV: ${s.ev >= s.current ? '+' : ''}${fmt(s.ev - s.current)}`}
                 </Typography>
               </Box>
             </Box>
