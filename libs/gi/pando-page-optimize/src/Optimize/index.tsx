@@ -33,6 +33,8 @@ import {
   useTheme,
 } from '@mui/material'
 import {
+  lazy,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -40,6 +42,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOptimizePage } from '../context/OptimizePageContext'
 import { OPT_SECTION_IDS } from '../nav/optimizeSections'
@@ -50,6 +53,15 @@ import { createProgressStore, OptimizeProgress } from './OptimizeProgress'
 import { StatFilterCard } from './StatFilterCard'
 import { useOptSignature } from './useOptSignature'
 import { WeaponFilter } from './WeaponFilter'
+
+// Upgrade Opt (Đợt C): panel + scoring math load only on first open,
+// keeping the /optimize initial chunk delta to this trigger.
+const UpgradeOptPanel = lazy(
+  () =>
+    import('./UpgradeOpt/UpgradeOptPanel.js') as unknown as Promise<{
+      default: React.ComponentType
+    }>
+)
 
 export default function Optimize() {
   return <OptimizeWrapper />
@@ -115,6 +127,7 @@ function OptimizeWrapper() {
   ])
 
   const [optimizing, setOptimizing] = useState(false)
+  const [upgradeOptOpen, setUpgradeOptOpen] = useState(false)
   // A worker/solver failure must surface, not freeze progress at 0: the
   // last Generate error (message + stack) shown under the progress bar.
   const [solverError, setSolverError] = useState<string | null>(null)
@@ -306,6 +319,20 @@ function OptimizeWrapper() {
       </Drawer>
 
       <OptimizeProgress store={progressStore} />
+      <Box>
+        <Button
+          variant="outlined"
+          onClick={() => setUpgradeOptOpen((v) => !v)}
+          data-testid="upgradeOptToggle"
+        >
+          {t('upgradeOptOpen')}
+        </Button>
+      </Box>
+      {upgradeOptOpen && (
+        <Suspense fallback={false}>
+          <UpgradeOptPanel />
+        </Suspense>
+      )}
       {solverError && (
         <Alert severity="error" data-testid="solverError">
           {t('solverError')}
