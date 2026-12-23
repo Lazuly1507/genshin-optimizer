@@ -7,6 +7,7 @@ import {
   flatKeys,
   heavyBase64,
   i18nRegressions,
+  sameGeneratedContent,
   sheetsModules,
   staticImports,
   translationNamespaces,
@@ -103,5 +104,31 @@ describe('heavyBase64', () => {
       [2048]
     )
     assert.deepEqual(heavyBase64('x="data:image/png;base64,iVBORw0KGgo="'), [])
+  })
+})
+
+describe('sameGeneratedContent', () => {
+  it('passes when only CRLF vs LF differs, either direction', () => {
+    const lf = Buffer.from('a\nb\n')
+    const crlf = Buffer.from('a\r\nb\r\n')
+    assert.equal(sameGeneratedContent(crlf, lf), true)
+    assert.equal(sameGeneratedContent(lf, crlf), true)
+  })
+  it('fails on a one-character content difference, with or without CRLF', () => {
+    assert.equal(
+      sameGeneratedContent(Buffer.from('a\nb\n'), Buffer.from('a\nc\n')),
+      false
+    )
+    assert.equal(
+      sameGeneratedContent(
+        Buffer.from('a\r\nb\r\n'),
+        Buffer.from('a\nc\n')
+      ),
+      false
+    )
+    assert.equal(
+      sameGeneratedContent(Buffer.from('a\n'), Buffer.from('a\nb\n')),
+      false
+    )
   })
 })

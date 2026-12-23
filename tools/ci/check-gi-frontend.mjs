@@ -67,6 +67,16 @@ export const GENERATED_FILES = [
   'libs/gi/formula/src/formulaCatalog.ts',
 ]
 
+/**
+ * Generated-file content equality ignoring line endings only: a Windows
+ * checkout may hold CRLF while regen writes LF (or vice versa). Any other
+ * difference, even one character, still counts as stale.
+ */
+export function sameGeneratedContent(before, after) {
+  const normalize = (buf) => buf.toString('utf8').replace(/\r\n/g, '\n')
+  return normalize(before) === normalize(after)
+}
+
 const LOCALE_DIRS = [
   'libs/gi/localization/assets/locales',
   'libs/common/localization/assets/locales',
@@ -174,7 +184,7 @@ function checkRegen(failures) {
   const changed = []
   for (const [f, before] of originals) {
     const after = readFileSync(path.join(ROOT, f))
-    if (!before.equals(after))
+    if (!sameGeneratedContent(before, after))
       changed.push(`${f} (${before.length} -> ${after.length} bytes)`)
     writeFileSync(path.join(ROOT, f), before) // gate never dirties the tree
   }
