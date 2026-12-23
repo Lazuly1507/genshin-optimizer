@@ -169,8 +169,12 @@ export default register(
   // stays. A Jade Shield only protects the current on-field character, so
   // the +50% DMG Bonus is destIsActive-gated too: off-field members get 0
   // even with the shield tick on.
-  // BETA ASSUMPTION: the raw C2 text does not itself say on-field; the gate
-  // is inferred from who a Jade Shield can protect, not quoted text.
+  // BETA ASSUMPTION: the raw EN/CHS C2 text
+  // (`accord_c2_shielded_dmg_bonus`) has no "Active characters" /
+  // 当前场上角色 clause (unlike `accord_p4_lithic_unity`); the on-field
+  // gate is kept by the Jade Shield / Lithic Unity convention (only the
+  // on-field character is shielded), not quoted text, until the live
+  // version is verified.
   teamBuff.premod.dmg_.add(cmpGE(constellation, 2, prod(destIsActive, accordActive, jade_shielded.ifOn(1), percent(0.5)), 0)),
   allElementWithPhyKeys.map((ele) => enemyDebuff.common.preRes[ele].add(resonanceShred)),
   ownBuff.formula.base.normal.add(p4AutoDmgInc),

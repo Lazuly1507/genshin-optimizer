@@ -13,10 +13,12 @@ the beta 7.3.50 audits and James's 2A decision.
    much.
 2. **Shenhe** — C4 double-counted at 10%/stack (correct: 5%); C6 not
    filtered by element; quill without the 5-move filter.
-3. **Zhongli C2** — the +50% is team-wide in sheets. Pando provisionally
-   keeps it on-field only, pending a recheck of the beta 7.3.50 wording
-   (EN and CHS). This is the one entry here that may still move; do not
-   resolve it from live-game sources (rule 11).
+3. **Zhongli C2** — the +50% is team-wide in sheets. Decided: Pando
+   keeps it on-field only until the live version is verified. The raw
+   EN/CHS `accord_c2_shielded_dmg_bonus` has no "Active characters" /
+   当前场上角色 clause (unlike `accord_p4_lithic_unity`); the gate
+   follows the Jade Shield / Lithic Unity convention. Do not resolve it
+   from live-game sources before that check (rule 11).
 4. **Chongyun** — blade is 0 while off-field in sheets.
 5. **Ganyu** — no Cryo-count condition, and multi-target stacking.
 6. **Sara C6 and Candace Q** — team-wide in sheets (Sara C6 +60% Electro
@@ -330,3 +332,15 @@ M3.7d fixup, the rest recorded, not fixed):
   labels but no authored sheet field/tick), Cyno, TravelerCryo locked
   passive, Qiqi `burst_stellar`, Mizuki, Odette C1. The optimizer
   catalog still lists the hits; the talent sheets do not show them.
+
+## Decisions recorded 2026-12-24
+
+- **Nefer / Zibai `cond`/`showIf`:** decided not to force 0 at the
+  formula layer. The UI/`listFormulas` already hide the inactive
+  `skill_nefer2Dmg` half and `skill_shift4GleamDmg` below its gate; an
+  old saved target on the wrong dim is handled by re-picking it.
+- **Stat Filter group B:** the five low-cost keys opened in `41b5f222`
+  (`incHeal_`, `moveSPD_`, `cdRed_`, `<ele>_res_` as character RES,
+  `<reaction>_dmg_`) stay as-is. `baseDmg_` / `specialDmg_` are
+  postponed indefinitely; the merged `transformative_dmg_` and
+  `elevated_` are dropped, not to be invented.
