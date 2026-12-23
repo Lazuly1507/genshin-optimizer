@@ -331,6 +331,43 @@ describe('forceOnField golden invariance', () => {
       expect(vals(frames)[1]).toBe(off[1])
   })
 
+  test('group A dmg_ filter: single forced frame moves it, multi stays team', () => {
+    const calc = buildCalc(xiangling, '1')
+    const team = { tag: xiangling.target, multiplier: 1 }
+    const forced = { ...team, preset: FORCED }
+    // Group A key with ele/move tags (dmg_ burst): Yelan A4 dmg_ is
+    // 19.5% in the team context and 32.5% forced on-field.
+    const filters = [
+      {
+        tag: { qt: 'final' as const, q: 'dmg_' as const, move: 'burst' as const },
+        value: 0,
+        isMax: false,
+      },
+    ]
+    const vals = (frames: Array<typeof team & { preset?: Preset }>) =>
+      objective(solverConfig(xiangling, calc, frames, filters))
+    const off = vals([team])
+    const on = vals([forced])
+    expect(on[1]).toBeGreaterThan(off[1]!)
+    expect(vals([forced, team])[1]).toBe(off[1])
+    expect(vals([forced, forced])[1]).toBe(off[1])
+  })
+
+  test('all stat filters off: no constraint node, output unchanged', () => {
+    const calc = buildCalc(xiangling, '1')
+    const frames = [{ tag: xiangling.target, multiplier: 1 }]
+    const none = solverConfig(xiangling, calc, frames, [])
+    const again = solverConfig(xiangling, calc, frames, [])
+    // Objective + the two set-count minima only; a filter adds exactly
+    // one constraint node/minimum.
+    expect(none.minimum).toHaveLength(3)
+    expect(JSON.stringify(none.nodes)).toBe(JSON.stringify(again.nodes))
+    expect(objective(none)).toEqual(objective(again))
+    const one = solverConfig(xiangling, calc, frames, minFilter('atk', 1))
+    expect(one.minimum).toHaveLength(4)
+    expect(one.nodes.length).toBe(none.nodes.length + 1)
+  })
+
   test('Golden Troupe manual set4 tick does not auto-turn-off', () => {
     // 4pc equipped, set4 (off-field +25% Skill DMG) ticked by hand. The
     // tick is a manual conditional, not isActive, so forcing on-field

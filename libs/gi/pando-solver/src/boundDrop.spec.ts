@@ -233,6 +233,65 @@ describe('dropHopelessGroups', () => {
     expect(topBuilds(survivors)).toEqual(topBuilds(filter))
   })
 
+  test('conditional + conversion writers: no bail, no wrongful drop', () => {
+    // Objective mixes a conversion curve (sumfrac, EM-style) with a
+    // conditional threshold writer; a group A style constraint reads
+    // `b`. The flat bound must neither bail (returning the original
+    // filter) nor drop a group holding a top build: survivors' top-3
+    // feasible builds equal the full filter's (under = 0, diff = 0).
+    const rand = rng(23)
+    const slots = [0, 1, 2].map((slot) =>
+      [...Array(30)].map((_, i) => ({
+        id: `s${slot}-${i}`,
+        a: Math.floor(rand() * 40),
+        b: Math.floor(rand() * 40),
+      }))
+    )
+    const readA = read({ q: 'a' }, 'sum')
+    const readB = read({ q: 'b' }, 'sum')
+    const nodes = [
+      sum(prod(100, sumfrac(readA, 20)), cmpGE(readB, 50, 10), readB),
+      cmpGE(readB, 40, 1),
+    ]
+    const minimum = [Number.NEGATIVE_INFINITY, 1]
+    const filter: Set<string>[] = []
+    for (const x of slots[0])
+      for (const y of slots[1])
+        filter.push(new Set([x.id, y.id, ...slots[2].map((c) => c.id)]))
+    const cfg: SolverConfig<string> = {
+      nodes,
+      minimum,
+      candidates: slots as unknown as SolverConfig<string>['candidates'],
+      topN: 3,
+      numWorkers: 1,
+      setProgress: () => {},
+      filter,
+    }
+    const value = (build: (typeof slots)[0]) => {
+      const a = build.reduce((s, c) => s + c.a, 0)
+      const b = build.reduce((s, c) => s + c.b, 0)
+      return (100 * a) / (a + 20) + (b >= 50 ? 10 : 0) + b
+    }
+    const topBuilds = (groups: Set<string>[]) => {
+      const seen = new Map<string, number>()
+      for (const g of groups) {
+        const cols = slots.map((col) => col.filter((c) => g.has(c.id)))
+        for (const x of cols[0]!)
+          for (const y of cols[1]!)
+            for (const z of cols[2]!) {
+              const build = [x, y, z]
+              if (build.reduce((s, c) => s + c.b, 0) >= 40)
+                seen.set(build.map((c) => c.id).join(','), value(build))
+            }
+      }
+      return [...seen].sort((a, b) => b[1] - a[1]).slice(0, 3)
+    }
+    const survivors = dropHopelessGroups(cfg)!
+    expect(survivors).not.toBe(cfg.filter)
+    expect(survivors.length).toBeLessThan(filter.length)
+    expect(topBuilds(survivors)).toEqual(topBuilds(filter))
+  })
+
   test('small filters are left alone', () => {
     const cfg: SolverConfig<string> = {
       nodes: [read({ q: 'a' }, 'sum')],
