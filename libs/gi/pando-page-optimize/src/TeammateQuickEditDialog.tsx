@@ -224,8 +224,15 @@ function TeammateLevelSelect({
   const setLevel = useCallback(
     (level = 1) => {
       level = clamp(level, 1, charMaxLevel)
-      const ascension = ascensionMaxLevel.findIndex(
+      const ascensionIndex = ascensionMaxLevel.findIndex(
         (ascenML) => level <= ascenML
+      )
+      // Levels 91..charMaxLevel exceed every ascension cap: keep the
+      // highest ascension instead of findIndex's -1.
+      const ascension = (
+        ascensionIndex === -1
+          ? ascensionMaxLevel.length - 1
+          : ascensionIndex
       ) as AscensionKey
       setBoth({ level, ascension })
     },

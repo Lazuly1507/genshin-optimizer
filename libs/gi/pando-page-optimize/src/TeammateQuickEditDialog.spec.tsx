@@ -24,9 +24,13 @@ vi.mock('@genshin-optimizer/common/ui', () => ({
     label: string
     onChange: (n: number) => void
   }) => (
-    <button onClick={() => onChange(80)}>
-      {label}:setLevel80
-    </button>
+    <>
+      {[1, 80, 90, 95, 100].map((lv) => (
+        <button key={lv} onClick={() => onChange(lv)}>
+          {label}:setLevel{lv}
+        </button>
+      ))}
+    </>
   ),
 }))
 vi.mock('@genshin-optimizer/gi/assets', () => ({
@@ -126,6 +130,21 @@ describe('TeammateQuickEditDialog', () => {
     fireEvent.click(screen.getByLabelText('C6'))
     expect(database.chars.get('Bennett')?.constellation).toBe(6)
     expect(sig()).not.toBe(before)
+  })
+
+  test('typing level 95/100 keeps ascension 6; boundaries keep old ascension', async () => {
+    const { database } = await setup()
+    for (const [lv, asc] of [
+      [95, 6],
+      [100, 6],
+      [1, 0],
+      [80, 5],
+      [90, 6],
+    ] as const) {
+      fireEvent.click(screen.getByText(`Cấp:setLevel${lv}`))
+      expect(database.chars.get('Bennett')?.level).toBe(lv)
+      expect(database.chars.get('Bennett')?.ascension).toBe(asc)
+    }
   })
 
   test('open-tab footer closes then navigates; removal while open closes cleanly', async () => {
