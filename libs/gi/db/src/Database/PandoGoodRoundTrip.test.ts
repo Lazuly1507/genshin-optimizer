@@ -84,6 +84,27 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
             isMax: false,
             disabled: false,
           },
+          // Group B stat filters (own RES + reaction bucket) are
+          // Pando-only config: they round-trip under their own key
+          // and never leak into standard GOOD fields.
+          {
+            tag: { q: 'res_', qt: 'final', ele: 'pyro' },
+            value: 40,
+            isMax: false,
+            disabled: false,
+          },
+          {
+            tag: { q: 'reaction_dmg_', qt: 'final', reaction: 'vaporize' },
+            value: 15,
+            isMax: false,
+            disabled: true,
+          },
+          {
+            tag: { q: 'incHeal_', qt: 'premod' },
+            value: 20,
+            isMax: true,
+            disabled: false,
+          },
         ],
         generatedBuildListId: 'pandoGeneratedBuildList_0',
         // M1d: real fixture character and artifact id, so validate's
@@ -256,7 +277,32 @@ describe('GOOD round trip with Pando data', { timeout: 60_000 }, () => {
     expect(config?.generatedBuildListId).toBe('pandoGeneratedBuildList_0')
     expect(config?.levelLow).toBe(5)
     expect(config?.maxBuildsToShow).toBe(10)
-    expect(config?.statFilters).toHaveLength(1)
+    expect(config?.statFilters).toEqual([
+      {
+        tag: { q: 'enerRech_', qt: 'final' },
+        value: 1.8,
+        isMax: false,
+        disabled: false,
+      },
+      {
+        tag: { q: 'res_', qt: 'final', ele: 'pyro' },
+        value: 40,
+        isMax: false,
+        disabled: false,
+      },
+      {
+        tag: { q: 'reaction_dmg_', qt: 'final', reaction: 'vaporize' },
+        value: 15,
+        isMax: false,
+        disabled: true,
+      },
+      {
+        tag: { q: 'incHeal_', qt: 'premod' },
+        value: 20,
+        isMax: true,
+        disabled: false,
+      },
+    ])
     expect(config?.excludedLocations).toEqual([lockedLocation])
     expect(config?.artExclusion).toEqual([artIds['flower']])
     expect(config?.useExcludedArts).toBe(true)

@@ -13,9 +13,12 @@ import type {
   MainStatKey,
 } from '@genshin-optimizer/gi/consts'
 import {
+  allAmplifyingReactionKeys,
   allArtifactSetKeys,
+  allCatalyzeReactionKeys,
   allElementWithPhyKeys,
   allLocationCharacterKeys,
+  allTransformativeReactionKeys,
   artSlotMainKeys,
   defaultOptArtifactLevel,
 } from '@genshin-optimizer/gi/consts'
@@ -47,6 +50,17 @@ export const pandoStatFilterStatKeys = [
   'heal_',
   'shield_',
   'atkSPD_',
+  // Group B (low-cost buckets that already exist in the formula tag
+  // map): `res_` is the character's own RES and always carries `ele`
+  // (`<ele>_res_`, never the enemy RES shred); `reaction_dmg_` is the
+  // per-reaction DMG Bonus bucket and always carries `reaction`
+  // (`<reaction>_dmg_`). `baseDmg_`/`specialDmg_` are postponed and
+  // `transformative_dmg_`/`elevated_` are not offered: no such bucket.
+  'incHeal_',
+  'moveSPD_',
+  'cdRed_',
+  'res_',
+  'reaction_dmg_',
 ] as const
 export type PandoStatFilterStatKey = (typeof pandoStatFilterStatKeys)[number]
 export const pandoStatFilterStatQtKeys = ['final', 'premod', 'base'] as const
@@ -60,14 +74,24 @@ export const pandoStatFilterMoveKeys = [
   'skill',
   'burst',
 ] as const
-export type PandoStatFilterMoveKey =
-  (typeof pandoStatFilterMoveKeys)[number]
+export type PandoStatFilterMoveKey = (typeof pandoStatFilterMoveKeys)[number]
+
+/** Every reaction with a DMG Bonus bucket: 14 transformative +
+ * 2 amplifying + 2 catalyze (same list as `pandoBonusReactions`). */
+export const pandoStatFilterReactionKeys = [
+  ...allTransformativeReactionKeys,
+  ...allAmplifyingReactionKeys,
+  ...allCatalyzeReactionKeys,
+] as const
+export type PandoStatFilterReactionKey =
+  (typeof pandoStatFilterReactionKeys)[number]
 
 export type PandoStatFilterTag = {
   q: PandoStatFilterStatKey
   qt?: PandoStatFilterStatQtKey
   ele?: ElementWithPhyKey
   move?: PandoStatFilterMoveKey
+  reaction?: PandoStatFilterReactionKey
 }
 
 const statFilterTagSchema = z.object({
@@ -75,6 +99,7 @@ const statFilterTagSchema = z.object({
   qt: z.string().optional(),
   ele: z.string().optional(),
   move: z.string().optional(),
+  reaction: z.string().optional(),
 }) as z.ZodType<PandoStatFilterTag>
 
 const statFilterSchema = z.object({
@@ -148,7 +173,10 @@ export type MainStatAssumptionLevel = z.infer<
 >
 
 const pandoOptConfigSchema = z.object({
-  statFilters: z.array(statFilterSchema).catch([]),
+  // Per-row catch: one malformed filter drops alone (filtered out in
+  // `validate`); a plain array schema would `.catch([])` the whole
+  // list and silently delete every valid filter beside the garbage.
+  statFilters: z.array(statFilterSchema.nullable().catch(null)).catch([]),
   maxBuildsToShow: zodNumericLiteralWithDefault(
     pandoMaxBuildsToShowList,
     pandoMaxBuildsToShowDefault
@@ -220,10 +248,11 @@ const pandoOptConfigSchema = z.object({
 type ParsedPandoOptConfig = z.infer<typeof pandoOptConfigSchema>
 export type PandoOptConfig = Omit<
   ParsedPandoOptConfig,
-  'allow4pc' | 'allow2pc2pc'
+  'allow4pc' | 'allow2pc2pc' | 'statFilters'
 > & {
   allow4pc: boolean
   allow2pc2pc: boolean
+  statFilters: PandoStatFilters
 }
 
 /** M4b migration convention for the legacy `allowRainbow` boolean.
@@ -317,6 +346,8 @@ export class PandoOptConfigDataManager extends DataManager<
     )
 
     const statFilters = rawStatFilters.flatMap((statFilter) => {
+      // A row the schema could not parse at all drops alone.
+      if (!statFilter) return []
       const { tag, value, isMax, disabled } = statFilter
       const q = validateValue(tag.q, pandoStatFilterStatKeys)
       // Drop only the garbage element; valid filters survive a bad save.
@@ -325,20 +356,45 @@ export class PandoOptConfigDataManager extends DataManager<
         validateValue(tag.qt, pandoStatFilterStatQtKeys) ??
         pandoStatFilterStatQtKeys[0]
       // shield_/atkSPD_ have no final/base vocabulary in the formula
-      // tag map (premod only); heal_/dmg_ have no meaningful base.
+      // tag map (premod only); heal_/dmg_ and every group B key have
+      // no meaningful base (final = premod for these % buckets).
       if (q === 'shield_' || q === 'atkSPD_') qt = 'premod'
-      else if ((q === 'heal_' || q === 'dmg_') && qt === 'base')
+      else if (
+        (q === 'heal_' ||
+          q === 'dmg_' ||
+          q === 'incHeal_' ||
+          q === 'moveSPD_' ||
+          q === 'cdRed_' ||
+          q === 'res_' ||
+          q === 'reaction_dmg_') &&
+        qt === 'base'
+      )
         qt = 'final'
-      let ele = tag.ele
-      if (q !== 'dmg_') ele = undefined
+      // `ele` scopes dmg_ (optional) and res_ (required: an untagged
+      // res_ read gathers no writer, so a missing/garbage element
+      // drops the row instead of silently constraining ~0).
+      let ele = q === 'dmg_' || q === 'res_' ? tag.ele : undefined
       if (ele) ele = validateValue(ele, allElementWithPhyKeys)
-      let move = tag.move
-      if (q !== 'dmg_') move = undefined
+      if (q === 'res_' && !ele) return []
+      let move = q === 'dmg_' ? tag.move : undefined
       if (move) move = validateValue(move, pandoStatFilterMoveKeys)
+      // `reaction` scopes reaction_dmg_ only and is required there:
+      // without a valid reaction there is no bucket to constrain.
+      const reaction =
+        q === 'reaction_dmg_'
+          ? validateValue(tag.reaction, pandoStatFilterReactionKeys)
+          : undefined
+      if (q === 'reaction_dmg_' && !reaction) return []
 
       return [
         {
-          tag: removeUndefinedFields({ q, qt, ele, move }) as PandoStatFilterTag,
+          tag: removeUndefinedFields({
+            q,
+            qt,
+            ele,
+            move,
+            reaction,
+          }) as PandoStatFilterTag,
           value,
           isMax,
           disabled,
@@ -401,7 +457,7 @@ export class PandoOptConfigDataManager extends DataManager<
 const initialPandoOptConfig = (): PandoOptConfig => {
   const parsed = pandoOptConfigSchema.parse({})
   // Same defaults a pre-M4b save migrates to: 4+1 only.
-  return { ...parsed, ...persistSetModes(parsed) }
+  return { ...parsed, statFilters: [], ...persistSetModes(parsed) }
 }
 
 export function newPandoStatFilterTag(
@@ -410,5 +466,11 @@ export function newPandoStatFilterTag(
   return {
     q,
     qt: q === 'shield_' || q === 'atkSPD_' ? 'premod' : 'final',
+    // Required dimensions start at the first whitelist value; the UI
+    // dropdowns next to the label change them in place.
+    ...(q === 'res_' ? { ele: allElementWithPhyKeys[0] } : {}),
+    ...(q === 'reaction_dmg_'
+      ? { reaction: pandoStatFilterReactionKeys[0] }
+      : {}),
   }
 }

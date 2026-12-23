@@ -199,8 +199,7 @@ describe('M2.5d config signature', () => {
       'multiOpt critMode': (i) => (i.team.multiOpt.rows[0]!.critMode = 'crit'),
       'multiOpt critMode nonCrit': (i) =>
         (i.team.multiOpt.rows[1]!.critMode = 'nonCrit'),
-      'multiOpt infusion': (i) =>
-        (i.team.multiOpt.rows[0]!.infusion = 'pyro'),
+      'multiOpt infusion': (i) => (i.team.multiOpt.rows[0]!.infusion = 'pyro'),
       'multiOpt infusion physical': (i) =>
         (i.team.multiOpt.rows[1]!.infusion = 'physical'),
       'multiOpt row added': (i) =>
@@ -249,6 +248,20 @@ describe('M2.5d config signature', () => {
         i.optConfig.statFilters.push({
           tag: { q: 'atk', qt: 'final' },
           value: 1000,
+          isMax: false,
+          disabled: false,
+        }),
+      'group B statFilter res ele': (i) =>
+        i.optConfig.statFilters.push({
+          tag: { q: 'res_', qt: 'final', ele: 'pyro' },
+          value: 40,
+          isMax: false,
+          disabled: false,
+        }),
+      'group B statFilter reaction': (i) =>
+        i.optConfig.statFilters.push({
+          tag: { q: 'reaction_dmg_', qt: 'final', reaction: 'vaporize' },
+          value: 15,
           isMax: false,
           disabled: false,
         }),

@@ -9,6 +9,7 @@ import type { ElementWithPhyKey } from '@genshin-optimizer/gi/consts'
 import { allElementWithPhyKeys } from '@genshin-optimizer/gi/consts'
 import type {
   PandoStatFilterMoveKey,
+  PandoStatFilterReactionKey,
   PandoStatFilters,
   PandoStatFilterTag,
 } from '@genshin-optimizer/gi/db'
@@ -16,6 +17,7 @@ import {
   newPandoStatFilterTag,
   type PandoStatFilterStatKey,
   pandoStatFilterMoveKeys,
+  pandoStatFilterReactionKeys,
   pandoStatFilterStatKeys,
   pandoStatFilterStatQtKeys,
 } from '@genshin-optimizer/gi/db'
@@ -53,6 +55,13 @@ const statFilterLabelKeys: Partial<Record<PandoStatFilterStatKey, string>> = {
   heal_: 'statFilterHeal',
   shield_: 'statFilterShield',
   atkSPD_: 'statFilterAtkSpd',
+  incHeal_: 'statFilterIncHeal',
+  moveSPD_: 'statFilterMoveSpd',
+  cdRed_: 'statFilterCdRed',
+  // The character's own RES; the element dropdown beside it scopes
+  // it. Never the enemy RES shred (that lives in the enemy editor).
+  res_: 'statFilterCharRes',
+  reaction_dmg_: 'bonusGroupRxnDmg',
 }
 
 function StatFilterStatLabel({ statKey }: { statKey: PandoStatFilterStatKey }) {
@@ -239,7 +248,9 @@ function StatFilterItem({
   const isPercent = isPercentStat(tag.q ?? '')
   return (
     <CardThemed>
-      <CardContent sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+      <CardContent
+        sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}
+      >
         <Button
           color={valueDisabled ? 'secondary' : 'success'}
           onClick={() => setDisabled(!valueDisabled)}
@@ -255,7 +266,11 @@ function StatFilterItem({
             <TagDisplay tag={StatFilterTagToTag(tag)} />
           )}
         </Typography>
-        <QtDropdown q={tag.q} qt={tag.qt} setQt={(qt) => setTarget({ ...tag, qt })} />
+        <QtDropdown
+          q={tag.q}
+          qt={tag.qt}
+          setQt={(qt) => setTarget({ ...tag, qt })}
+        />
         {tag.q === 'dmg_' && (
           <MoveDropdown
             tag={tag}
@@ -272,6 +287,19 @@ function StatFilterItem({
               const { ele: _ele, ...rest } = tag
               setTarget(ele ? { ...rest, ele } : rest)
             }}
+          />
+        )}
+        {tag.q === 'res_' && (
+          <EleDropdown
+            tag={tag}
+            allowNone={false}
+            setEle={(ele) => ele && setTarget({ ...tag, ele })}
+          />
+        )}
+        {tag.q === 'reaction_dmg_' && (
+          <ReactionDropdown
+            tag={tag}
+            setReaction={(reaction) => setTarget({ ...tag, reaction })}
           />
         )}
         <Button onClick={() => setTargetisMax(!isMax)} size="small">
@@ -312,9 +340,12 @@ function StatFilterItem({
 function EleDropdown({
   tag,
   setEle,
+  allowNone = true,
 }: {
   tag: PandoStatFilterTag
   setEle: (ele: ElementWithPhyKey | null) => void
+  /** res_ always carries an element; dmg_ may stay unscoped. */
+  allowNone?: boolean
 }) {
   const { t } = useTranslation(['page_optimize', 'sheet'])
   const eleLabel = (ele: ElementWithPhyKey) =>
@@ -340,7 +371,9 @@ function EleDropdown({
         )
       }
     >
-      <MenuItem onClick={() => setEle(null)}>{t('noEle')}</MenuItem>
+      {allowNone && (
+        <MenuItem onClick={() => setEle(null)}>{t('noEle')}</MenuItem>
+      )}
       {allElementWithPhyKeys.map((ele) => (
         <MenuItem key={ele} onClick={() => setEle(ele)}>
           <ColorText color={ele}>{eleLabel(ele)}</ColorText>
@@ -372,6 +405,29 @@ function MoveDropdown({
   )
 }
 
+function ReactionDropdown({
+  tag,
+  setReaction,
+}: {
+  tag: PandoStatFilterTag
+  setReaction: (reaction: PandoStatFilterReactionKey) => void
+}) {
+  const { t } = useTranslation('page_optimize')
+  const reactionLabel = (reaction: PandoStatFilterReactionKey) =>
+    t(`reaction_${reaction}`, { defaultValue: reaction })
+  return (
+    <DropdownButton
+      title={tag.reaction ? reactionLabel(tag.reaction) : undefined}
+    >
+      {pandoStatFilterReactionKeys.map((reaction) => (
+        <MenuItem key={reaction} onClick={() => setReaction(reaction)}>
+          {reactionLabel(reaction)}
+        </MenuItem>
+      ))}
+    </DropdownButton>
+  )
+}
+
 function QtDropdown({
   q: statQ,
   qt,
@@ -381,13 +437,23 @@ function QtDropdown({
   qt: PandoStatFilterTag['qt']
   setQt: (qt: (typeof pandoStatFilterStatQtKeys)[number]) => void
 }) {
-  // shield_/atkSPD_ are premod-only; heal_/dmg_ have no base.
+  // shield_/atkSPD_ are premod-only; heal_/dmg_ and the group B keys
+  // have no meaningful base, so base is never offered for them.
   const allowed =
     statQ === 'shield_' || statQ === 'atkSPD_'
       ? (['premod'] as const)
-      : statQ === 'heal_' || statQ === 'dmg_'
+      : statQ === 'heal_' ||
+          statQ === 'dmg_' ||
+          statQ === 'incHeal_' ||
+          statQ === 'moveSPD_' ||
+          statQ === 'cdRed_' ||
+          statQ === 'res_' ||
+          statQ === 'reaction_dmg_'
         ? (['final', 'premod'] as const)
         : pandoStatFilterStatQtKeys
+  // A single allowed qt is not a choice; hide the dead control
+  // (also keeps the row inside a 390px viewport).
+  if (allowed.length < 2) return null
   return (
     <DropdownButton title={qt && qtMap[qt]}>
       {allowed.map((q) => (

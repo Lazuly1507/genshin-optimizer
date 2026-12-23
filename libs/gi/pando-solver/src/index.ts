@@ -13,8 +13,11 @@ import type {
   WeaponKey,
 } from '@genshin-optimizer/gi/consts'
 import {
+  allAmplifyingReactionKeys,
   allArtifactSetKeys,
   allArtifactSlotKeys,
+  allCatalyzeReactionKeys,
+  allTransformativeReactionKeys,
   allWeaponKeys,
   artMaxLevel,
 } from '@genshin-optimizer/gi/consts'
@@ -25,7 +28,6 @@ import type {
   PandoStatFilterTag,
 } from '@genshin-optimizer/gi/db'
 import type { Calculator, Tag } from '@genshin-optimizer/gi/formula'
-import { getMainStatDisplayValue } from '@genshin-optimizer/gi/util'
 import {
   calculatorWithExtraEntries,
   Read,
@@ -33,6 +35,7 @@ import {
   tagToStat,
   weaponCandidateEntries,
 } from '@genshin-optimizer/gi/formula'
+import { getMainStatDisplayValue } from '@genshin-optimizer/gi/util'
 import type { NumTagFree } from '@genshin-optimizer/pando/engine'
 import {
   cmpGE,
@@ -120,19 +123,74 @@ export type CreateSolverConfigArgs = {
   setProgress: (progress: Progress) => void
 }
 
-/** gi-db stores plain filter tags; map them to formula `Tag` here. */
+/** Which tag dimension a reaction's DMG Bonus writers carry. */
+function reactionDim(
+  reaction: PandoStatFilterTag['reaction']
+): 'trans' | 'amp' | 'cata' | undefined {
+  if (!reaction) return undefined
+  if ((allTransformativeReactionKeys as readonly string[]).includes(reaction))
+    return 'trans'
+  if ((allAmplifyingReactionKeys as readonly string[]).includes(reaction))
+    return 'amp'
+  if ((allCatalyzeReactionKeys as readonly string[]).includes(reaction))
+    return 'cata'
+  return undefined
+}
+
+/** gi-db stores plain filter tags; map them to formula `Tag` here.
+ * `res_` keeps its `ele` (the character's own `<ele>_res_`, not the
+ * enemy `preRes` shred); `reaction_dmg_` is the `dmg_` bucket scoped
+ * by the reaction's dimension. A reaction outside the whitelist
+ * (db drops those rows; this is only a cast-in guard) keeps the
+ * literal `reaction_dmg_` q, which no writer feeds, so the
+ * constraint reads 0 instead of silently becoming all-DMG%. */
 export function StatFilterTagToTag(tag: PandoStatFilterTag): Tag {
+  const dim = tag.q === 'reaction_dmg_' ? reactionDim(tag.reaction) : undefined
   return {
     et: 'own',
     sheet: 'agg',
     src: '0',
-    q: tag.q,
+    q: tag.q === 'reaction_dmg_' && dim ? 'dmg_' : tag.q,
     qt: tag.qt,
-    ...(tag.q === 'dmg_' && tag.ele ? { ele: tag.ele } : {}),
+    ...((tag.q === 'dmg_' || tag.q === 'res_') && tag.ele
+      ? { ele: tag.ele }
+      : {}),
     ...(tag.q === 'dmg_' && tag.move ? { move: tag.move } : {}),
+    ...(dim ? { [dim]: tag.reaction } : {}),
   }
 }
 
+/**
+ * Constraint node for one stat filter in `preset` context.
+ *
+ * `reaction_dmg_` must read the Reaction Bonus bucket only: a plain
+ * `dmg_` read in reaction context also gathers every untagged
+ * all-DMG% writer, so isolate by difference exactly like
+ * `reactionOnly` in gi/formula (`data/common/reaction.ts`) — the read
+ * keeping the reaction dimension (other dimensions/ele/move erased)
+ * minus the same read with every dimension erased. The second gather
+ * is a subset of the first, so the difference is exactly the
+ * reaction-tagged writers; interval bounds (boundDrop) only widen
+ * around it, never understate it. Every other key is a plain read.
+ */
+function statFilterNode(tag: PandoStatFilterTag, preset: Preset) {
+  const dim = tag.q === 'reaction_dmg_' ? reactionDim(tag.reaction) : undefined
+  if (!dim)
+    return new Read({ ...StatFilterTagToTag(tag), src: '0', preset }, undefined)
+  const erase = {
+    ele: null,
+    move: null,
+    trans: null,
+    amp: null,
+    cata: null,
+  } as const
+  const { [dim]: _kept, ...eraseOthers } = erase
+  const base: Tag = { ...StatFilterTagToTag(tag), src: '0', preset }
+  return sum(
+    new Read({ ...base, ...eraseOthers }, undefined),
+    prod(-1, new Read({ ...base, ...erase }, undefined))
+  )
+}
 
 /** Which reads become candidate-sum keys when detaching: member 0's own
  * premod stats, artifact set counts, and weapon identity/level. Shared
@@ -236,14 +294,8 @@ function buildDetachedSolverBase({
     // `statFilterPreset`). The stats table / build detail still show the
     // team context — the UI labels that difference.
     ...statFilters.map(({ tag, isMax }) => {
-      const newTag: Tag = {
-        ...StatFilterTagToTag(tag),
-        src: '0',
-        preset: statFilterPreset(frames),
-      }
-      return isMax
-        ? prod(-1, new Read(newTag, undefined))
-        : new Read(newTag, undefined)
+      const node = statFilterNode(tag, statFilterPreset(frames))
+      return isMax ? prod(-1, node) : node
     }),
   ]
 
