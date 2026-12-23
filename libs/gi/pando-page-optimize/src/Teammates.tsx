@@ -9,6 +9,7 @@ import {
 } from '@genshin-optimizer/gi/db'
 import {
   CharacterContext,
+  PandoTeamProjectionContext,
   useCharacter,
   useDatabase,
   useDBMeta,
@@ -21,21 +22,27 @@ import {
   CharacterName,
   CharacterSingleSelectionModal,
 } from '@genshin-optimizer/gi/ui'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import {
   Box,
   Button,
   Grid,
+  IconButton,
   Stack,
   ToggleButton,
+  Tooltip,
   Typography,
 } from '@mui/material'
-import { Suspense, useContext, useMemo, useState } from 'react'
+import { Suspense, useCallback, useContext, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   EquippedConditionals,
   MemberConditionalProvider,
 } from './MemberConditionals'
 import { ResonanceTicksSection } from './ResonanceTicks'
+import { TeammateQuickEditDialog } from './TeammateQuickEditDialog'
 
 export function TeammatesSection() {
   const { t } = useTranslation('page_optimize')
@@ -44,6 +51,27 @@ export function TeammatesSection() {
   const writer = usePandoTeamWriter(character.key)
   const pandoTeam = useRequiredPandoTeam()
   const [pickingSlot, setPickingSlot] = useState<0 | 1 | 2>()
+  const [editKey, setEditKey] = useState<CharacterKey>()
+  const navigate = useNavigate()
+  const projection = useContext(PandoTeamProjectionContext)
+  // Same tab jump as TeamSwitcher's onSelectTab (b2f5013b): same teamId,
+  // replace, no new route.
+  const openTab = useCallback(
+    (ck: CharacterKey) => {
+      const teamId = projection?.teamId
+      database.dbMeta.set({
+        optCharKey: ck,
+        ...(teamId ? { optTeamId: teamId } : {}),
+      })
+      navigate(`/optimize/${ck}${teamId ? `?team=${teamId}` : ''}`, {
+        replace: true,
+      })
+    },
+    [database.dbMeta, navigate, projection?.teamId]
+  )
+  // Dialog lifecycle: close if the edited teammate leaves the team.
+  const editValid =
+    editKey && pandoTeam.teammates.includes(editKey) ? editKey : undefined
   const slots = pandoTeammateMembers.map((member, slot) => ({
     member,
     slot,
@@ -60,6 +88,11 @@ export function TeammatesSection() {
         gap: 1,
       }}
     >
+      <TeammateQuickEditDialog
+        teammateKey={editValid}
+        onClose={() => setEditKey(undefined)}
+        onOpenTab={openTab}
+      />
       <OnFieldSelector />
       <ResonanceTicksSection />
       <Suspense fallback={false}>
@@ -92,6 +125,8 @@ export function TeammatesSection() {
               teammateKey={teammateKey}
               onPick={() => setPickingSlot(slot as 0 | 1 | 2)}
               onClear={() => writer.setTeammate(slot as 0 | 1 | 2, '')}
+              onQuickEdit={() => setEditKey(teammateKey)}
+              onOpenTab={() => openTab(teammateKey)}
             />
           ))}
         </Grid>
@@ -170,21 +205,53 @@ function TeammateSlotColumn({
   teammateKey,
   onPick,
   onClear,
+  onQuickEdit,
+  onOpenTab,
 }: {
   member: (typeof pandoTeammateMembers)[number]
   teammateKey: CharacterKey
   onPick: () => void
   onClear: () => void
+  onQuickEdit: () => void
+  onOpenTab: () => void
 }) {
   const { t } = useTranslation('page_optimize')
   const { gender } = useDBMeta()
+  const database = useDatabase()
+  const inDb = !!database.chars.get(teammateKey)
   return (
     <Grid size={1}>
       <Stack sx={{ gap: 1, minWidth: 0 }}>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button color="success" onClick={onPick} sx={{ flex: 1 }}>
+        <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center' }}>
+          <Button
+            color="success"
+            onClick={onPick}
+            sx={{ flex: 1, minWidth: 0 }}
+          >
             <CharacterName characterKey={teammateKey} gender={gender ?? 'F'} />
           </Button>
+          {inDb && (
+            <>
+              <Tooltip title={t('quickEditTeammate')}>
+                <IconButton
+                  size="small"
+                  aria-label={t('quickEditTeammate')}
+                  onClick={onQuickEdit}
+                >
+                  <EditOutlinedIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={t('openTeammateTab')}>
+                <IconButton
+                  size="small"
+                  aria-label={t('openTeammateTab')}
+                  onClick={onOpenTab}
+                >
+                  <OpenInNewIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
           <Button color="error" variant="outlined" onClick={onClear}>
             {t('removeTeammate')}
           </Button>

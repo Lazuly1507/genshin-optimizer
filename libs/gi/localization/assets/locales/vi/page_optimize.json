@@ -322,5 +322,14 @@
   "upgradeOptAstral": "Astral Mark (xác suất thường)",
   "upgradeOptExact": "Chấm chính xác",
   "upgradeOptEstimate": "Ước lượng DP",
-  "upgradeOptProb": "P(vượt)"
+  "upgradeOptProb": "P(vượt)",
+  "quickEditTeammate": "Sửa nhanh đồng đội",
+  "openTeammateTab": "Mở tab",
+  "teammateSharedDbNote": "Sửa trực tiếp trên dữ liệu nhân vật dùng chung giữa các đội — thay đổi áp dụng cho mọi đội có nhân vật này. Đổi vũ khí/thánh di vật ở tab của nhân vật.",
+  "constellation": "Cung mệnh",
+  "talentAuto": "Đánh thường (A)",
+  "talentSkill": "Kỹ năng (E)",
+  "talentBurst": "Nộ (Q)",
+  "talentBoostNote": "+3 từ C{{c}} → {{total}} (đang sửa cấp gốc)",
+  "close": "Đóng"
 }

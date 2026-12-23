@@ -322,5 +322,14 @@
   "upgradeOptAstral": "Astral Mark（普通概率）",
   "upgradeOptExact": "精确评分",
   "upgradeOptEstimate": "DP 估算",
-  "upgradeOptProb": "超越概率"
+  "upgradeOptProb": "超越概率",
+  "quickEditTeammate": "快速编辑队友",
+  "openTeammateTab": "打开页签",
+  "teammateSharedDbNote": "直接编辑所有队伍共用的角色数据——修改会对包含该角色的每个队伍生效。武器/圣遗物请在角色页签更换。",
+  "constellation": "命之座",
+  "talentAuto": "普通攻击 (A)",
+  "talentSkill": "元素战技 (E)",
+  "talentBurst": "元素爆发 (Q)",
+  "talentBoostNote": "C{{c}} +3 → {{total}}（编辑的是基础等级）",
+  "close": "关闭"
 }

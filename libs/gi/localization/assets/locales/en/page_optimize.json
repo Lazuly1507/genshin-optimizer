@@ -322,5 +322,14 @@
   "upgradeOptAstral": "Astral Mark (ordinary odds)",
   "upgradeOptExact": "Exact scoring",
   "upgradeOptEstimate": "DP estimate",
-  "upgradeOptProb": "P(beat)"
+  "upgradeOptProb": "P(beat)",
+  "quickEditTeammate": "Quick-edit teammate",
+  "openTeammateTab": "Open tab",
+  "teammateSharedDbNote": "Edits the shared character record used by every team — changes apply wherever this character is. Swap weapon/artifacts on the character tab.",
+  "constellation": "Constellation",
+  "talentAuto": "Normal Attack (A)",
+  "talentSkill": "Skill (E)",
+  "talentBurst": "Burst (Q)",
+  "talentBoostNote": "+3 from C{{c}} → {{total}} (editing the base level)",
+  "close": "Close"
 }
