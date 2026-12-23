@@ -66,7 +66,8 @@ export function useEquippedOptTargetRows(): {
       // reaction / crit dimensions here too -- preview = solver frame.
       const withRxn =
         row.reaction === 'team' ? read : read.with('rxn', row.reaction)
-      const pinned = row.critMode ? withRxn.with('crit', row.critMode) : withRxn
+      const withCrit = row.critMode ? withRxn.with('crit', row.critMode) : withRxn
+      const pinned = row.infusion ? withCrit.with('inf', row.infusion) : withCrit
       const value = calc.compute(
         row.preset ? pinned.with('preset', row.preset) : pinned
       ).val as number

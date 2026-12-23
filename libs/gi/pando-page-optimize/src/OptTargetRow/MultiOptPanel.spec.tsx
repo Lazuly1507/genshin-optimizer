@@ -326,6 +326,42 @@ describe('Multi-Opt panel UI', () => {
     expect(screen.getByTestId('multiOptCritMode-0')).toBeTruthy()
   })
 
+  test('Đợt B: infusion selector only on infusion-reading rows; pin moves preview', async () => {
+    const { database } = await renderPanel('vi', '1')
+    const vi = locale('vi')
+    // Burst row is fixed Pyro: no infusion knob.
+    expect(screen.queryByTestId('multiOptInfusion-0')).toBeNull()
+    act(() =>
+      database.pandoTeams.setMultiOpt('Xiangling', {
+        enabled: true,
+        rows: database.pandoTeams
+          .get('Xiangling')!
+          .multiOpt.rows.map((r, i) =>
+            i === 0
+              ? { ...r, reaction: 'vaporize' as const, ref: { sheet: 'Xiangling', name: 'normal_0', dim: 'dmg' } }
+              : r
+          ),
+      })
+    )
+    expect(screen.getByTestId('multiOptInfusion-0').textContent).toContain(
+      vi.multiOptInfusion
+    )
+    const before0 = parts(0).value
+    const before1 = parts(1).value
+    act(() =>
+      database.pandoTeams.setMultiOpt('Xiangling', {
+        enabled: true,
+        rows: database.pandoTeams
+          .get('Xiangling')!
+          .multiOpt.rows.map((r, i) =>
+            i === 0 ? { ...r, infusion: 'pyro' as const } : r
+          ),
+      })
+    )
+    expect(parts(0).value).toBeGreaterThan(before0)
+    expect(parts(1).value).toBe(before1)
+  })
+
   test('zero total weight warns; delta carries absolute and percent', async () => {
     const { database } = await renderPanel('en', '1')
     act(() =>

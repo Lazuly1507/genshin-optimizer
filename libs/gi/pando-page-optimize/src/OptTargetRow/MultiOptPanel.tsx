@@ -3,12 +3,14 @@ import { valueString } from '@genshin-optimizer/common/util'
 import type {
   PandoCritModeKey,
   PandoMultiOptField,
+  PandoMultiOptInfusion,
   PandoMultiOptReaction,
   PandoMultiOptRow,
 } from '@genshin-optimizer/gi/db'
 import {
   pandoCritModeKeys,
   pandoMultiOptFields,
+  pandoMultiOptInfusions,
   pandoMultiOptReactions,
 } from '@genshin-optimizer/gi/db'
 import {
@@ -20,6 +22,7 @@ import type { FormulaRef } from '@genshin-optimizer/gi/formula'
 import {
   lookupFormulaRef,
   rowCritModeApplies,
+  rowInfusionApplies,
   rowReactionApplies,
   sameFormula,
   validateFormulaRef,
@@ -231,6 +234,7 @@ export function MultiOptPanel() {
         // such a row stays inert in the graph, never wrong.
         const showReaction = !!looked && rowReactionApplies(looked.tag)
         const showCrit = !!looked && rowCritModeApplies(looked.tag)
+        const showInfusion = !!looked && rowInfusionApplies(looked.tag)
         const dims = entry ? Object.keys(entry.dims) : []
         const seen = preview.find((r) => r.index === i)
         return (
@@ -247,7 +251,7 @@ export function MultiOptPanel() {
           >
             <Box
               sx={{
-                flex: `1 1 ${showReaction || showCrit ? 200 : 320}px`,
+                flex: `1 1 ${showReaction || showCrit || showInfusion ? 200 : 320}px`,
                 minWidth: 0,
               }}
             >
@@ -404,6 +408,39 @@ export function MultiOptPanel() {
                       data-testid={`multiOptCritMode-${i}-${mode}`}
                     >
                       {t(`critMode_${mode}`)}
+                    </MenuItem>
+                  ))}
+                </TextField>
+              </Tooltip>
+            )}
+            {showInfusion && (
+              <Tooltip title={t('multiOptInfusionTip')} disableInteractive>
+                <TextField
+                  select
+                  size="small"
+                  label={t('multiOptInfusion')}
+                  value={row.infusion ?? 'team'}
+                  data-testid={`multiOptInfusion-${i}`}
+                  onChange={(e) =>
+                    patch(i, {
+                      infusion:
+                        e.target.value === 'team'
+                          ? undefined
+                          : (e.target.value as PandoMultiOptInfusion),
+                    })
+                  }
+                  sx={{ width: 132, flexShrink: 0 }}
+                >
+                  <MenuItem value="team" data-testid={`multiOptInfusion-${i}-team`}>
+                    {t('multiOptFieldTeam')}
+                  </MenuItem>
+                  {pandoMultiOptInfusions.map((infusion) => (
+                    <MenuItem
+                      key={infusion}
+                      value={infusion}
+                      data-testid={`multiOptInfusion-${i}-${infusion}`}
+                    >
+                      {t(`element_${infusion}`)}
                     </MenuItem>
                   ))}
                 </TextField>

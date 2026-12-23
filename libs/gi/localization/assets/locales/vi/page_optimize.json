@@ -236,6 +236,8 @@
   "multiOptReactionTip": "Phản ứng của riêng dòng này. Theo đội: dùng phản ứng khuếch đại/tăng cường đã chọn cho đội. Không có: dòng này không phản ứng. Chọn một phản ứng cụ thể thì chỉ phản ứng đó được tính, và chỉ khi nguyên tố của đòn đánh hợp lệ (vd. Bốc Hơi cho Hỏa/Thủy). Các dòng khác và bảng chỉ số không đổi.",
   "multiOptCritMode": "Bạo kích",
   "multiOptCritModeTip": "Chế độ bạo kích của riêng dòng này. Theo đội: dùng chế độ đã chọn cho đội. Chọn một chế độ cụ thể thì dòng này tính theo chế độ đó (trung bình / bạo kích / không bạo kích), kể cả đòn Nguyệt/Tinh trực tiếp. Các dòng khác và bảng chỉ số không đổi.",
+  "multiOptInfusion": "Đính kèm",
+  "multiOptInfusionTip": "Nguyên tố đính kèm của riêng dòng này. Theo đội: giữ đính kèm của đội/nhân vật. Chọn một nguyên tố (hoặc Vật Lý để bỏ đính kèm) thì dòng này ép nguyên tố đó, ghi đè đính kèm từ đồng đội như Nộ Candace — nhưng đính kèm tự thân không thể ghi đè (vd. Kỹ Năng Hu Tao) vẫn thắng. Phản ứng của dòng tính theo nguyên tố sau khi ép.",
   "buildsStale": "Cấu hình đã thay đổi kể từ lần tạo build này, nên các build dưới đây có thể không còn khớp. Hãy tạo lại để cập nhật — build cũ vẫn được giữ nguyên.",
   "teamSetup": "Thiết Lập Đội",
   "teamNew": "Đội mới",
