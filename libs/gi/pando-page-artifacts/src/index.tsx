@@ -38,7 +38,8 @@ import { pandoArtifactSortKeys, sortArtifacts } from './logic'
  * equipped-inventory-location/RV/lines/exclusion), `ArtifactCard`
  * (local assets; beta-set icons are the pre-existing gen remote URLs),
  * `QuickCreateArtifactSet` — with the legacy OCR editor replaced by
- * `ArtifactEditorSlim`. Filter state is the db `displayArtifact` Zod
+ * `ArtifactEditorSlim`, a port of that same add/edit dialog minus
+ * OCR (see its header). Filter state is the db `displayArtifact` Zod
  * entry, so it persists and old saves keep working. Rendering is
  * paginated (24/page) so 500-2000 artifact inventories stay light.
  * Every mutation goes through `gi/db`, so /optimize sees it at once
@@ -109,9 +110,22 @@ export default function PageArtifacts() {
       <ArtifactEditorSlim
         artifactId={editId}
         onClose={() => setEditId(undefined)}
+        allowEmpty
       />
       <QuickCreateArtifactSet open={quick} onClose={() => setQuick(false)} />
+      {/* Same order/emphasis as the legacy page: add-single first
+          (grow), then quick-create-set. */}
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+        <Button
+          color="info"
+          variant="contained"
+          size="large"
+          startIcon={<AddIcon />}
+          onClick={() => setEditId('new')}
+          sx={{ flexGrow: 1 }}
+        >
+          {t('artifact:addNew')}
+        </Button>
         <Button
           color="success"
           variant="contained"
@@ -121,13 +135,6 @@ export default function PageArtifacts() {
           sx={{ flexGrow: 1 }}
         >
           {t('artifact:quickCreate.button')}
-        </Button>
-        <Button
-          color="info"
-          startIcon={<AddIcon />}
-          onClick={() => setEditId('new')}
-        >
-          {t('artifact:addNew')}
         </Button>
       </Box>
       <CardThemed>

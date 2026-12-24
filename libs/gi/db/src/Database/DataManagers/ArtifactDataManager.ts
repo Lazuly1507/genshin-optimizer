@@ -359,13 +359,21 @@ export function cachedArtifact(
     Math.min(Math.max(0, flex.level), rarity >= 3 ? rarity * 4 : 4)
   )
   const mainStatVal = getMainStatDisplayValue(mainStatKey, rarity, level)
+  // Drop empty padding slots (older saves): a keyless entry is not an
+  // unactivated line, and keeping it makes the editor disable
+  // substat 4 (see validateArtifact).
+  const knownUnactivated = flex.unactivatedSubstats?.filter(
+    (substat) => substat.key
+  )
   let unactivatedSubstats: ICachedSubstat[] | undefined =
-    flex.unactivatedSubstats?.map((substat) => ({
-      ...substat,
-      rolls: [],
-      efficiency: 0,
-      accurateValue: substat.value,
-    }))
+    knownUnactivated?.length
+      ? knownUnactivated.map((substat) => ({
+          ...substat,
+          rolls: [],
+          efficiency: 0,
+          accurateValue: substat.value,
+        }))
+      : undefined
 
   const errors: string[] = []
   const substats: ICachedSubstat[] = flex.substats.map((substat) => ({
@@ -642,12 +650,18 @@ export function validateArtifact(
     if (plausibleMainStats.length === 1) mainStatKey = plausibleMainStats[0]
     else return undefined
 
+  // Only a real (keyed) line counts as unactivated. `parseSubstats`
+  // pads to 4 empty slots; keeping that padding made every artifact
+  // look like it had an unactivated line, so the editor treated
+  // substat 4 as unactivated and disabled its value input — a 4th
+  // substat could never be entered on a level 4+ piece.
+  const knownUnactivated = parsedUnactivated.filter((sub) => sub.key)
   // move unactivated to slot 4 if level >= 4
-  let finalUnactivated: ISubstat[] | undefined = parsedUnactivated.length
-    ? parsedUnactivated
+  let finalUnactivated: ISubstat[] | undefined = knownUnactivated.length
+    ? knownUnactivated
     : undefined
-  if (level >= 4 && !parsedSubstats[3].key && parsedUnactivated[0]) {
-    parsedSubstats[3] = parsedUnactivated[0]
+  if (level >= 4 && !parsedSubstats[3].key && knownUnactivated[0]) {
+    parsedSubstats[3] = knownUnactivated[0]
     finalUnactivated = []
   }
 

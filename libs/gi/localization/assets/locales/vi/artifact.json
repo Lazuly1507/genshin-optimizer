@@ -16,7 +16,8 @@
       "noStat": "Không có giá trị",
       "eff": "RV: <1></1>",
       "nextRolls": "Lượt UP tiếp theo:",
-      "RollCount_other": "{{count}} Roll"
+      "RollCount_other": "{{count}} Roll",
+      "initialRoll": "Roll ban đầu"
     },
     "rarity": "Phẩm chất",
     "level": "Cấp độ",
@@ -37,7 +38,8 @@
     "clearPrompt": "Đang có thánh di vật trong trình chỉnh sửa. Bạn có chắc chắn muốn xóa không?",
     "unknownSetName": "Tên bộ không rõ",
     "delete": "Xóa",
-    "confirmDelete": "Xác nhận xóa món thánh di vật này?"
+    "confirmDelete": "Xác nhận xóa món thánh di vật này?",
+    "unactivated": "Chưa kích hoạt"
   },
   "artifactFilter": "Bộ lọc Thánh Di Vật",
   "filterLocation": {

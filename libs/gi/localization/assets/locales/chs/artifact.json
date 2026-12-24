@@ -15,7 +15,8 @@
       "noRoll": "未升级",
       "noStat": "无评分",
       "eff": "评分： <1></1>",
-      "nextRolls": "下次升级："
+      "nextRolls": "下次升级：",
+      "initialRoll": "初始词条"
     },
     "rarity": "稀有度",
     "level": "等级",
@@ -34,7 +35,10 @@
     "btnRandom": "随机化",
     "btnUpdate": "更新圣遗物",
     "clearPrompt": "仍有圣遗物正在编辑，确定要清空编辑器吗？",
-    "unknownSetName": "未知套装"
+    "unknownSetName": "未知套装",
+    "unactivated": "未激活",
+    "delete": "删除",
+    "confirmDelete": "确定要删除这件圣遗物吗？"
   },
   "artifactFilter": "圣遗物筛选",
   "filterLocation": {

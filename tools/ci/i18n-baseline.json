@@ -4,8 +4,6 @@
       "missing": [
         "artifactUsage",
         "editor.substat.RollCount_one",
-        "editor.substat.initialRoll",
-        "editor.unactivated",
         "editor.uploadBtn",
         "editor.uploadExp.alert",
         "editor.uploadExp.section1",
@@ -24,12 +22,8 @@
       "missing": [
         "artifactUsage",
         "button.unequipArtifact",
-        "editor.confirmDelete",
-        "editor.delete",
         "editor.substat.RollCount_one",
         "editor.substat.RollCount_other",
-        "editor.substat.initialRoll",
-        "editor.unactivated",
         "editor.uploadBtn",
         "editor.uploadExp.alert",
         "editor.uploadExp.section1",
