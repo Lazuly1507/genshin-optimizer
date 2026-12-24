@@ -133,6 +133,7 @@ import Zhongli from './Zhongli'
 import Zibai from './Zibai'
 import Qingping from './Qingping'
 import Pingmo from './Pingmo'
+import Anastasya from './Anastasya'
 
 const data = {
   Aino,
@@ -269,5 +270,6 @@ const data = {
   Zibai,
   Qingping,
   Pingmo,
+  Anastasya,
 } as const
 export default data

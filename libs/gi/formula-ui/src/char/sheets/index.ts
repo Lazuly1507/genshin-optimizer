@@ -8,6 +8,7 @@ import Alhaitham from './Alhaitham'
 import Aloy from './Aloy'
 import Alyosha from './Alyosha'
 import Amber from './Amber'
+import Anastasya from './Anastasya'
 import AratakiItto from './AratakiItto'
 import Arlecchino from './Arlecchino'
 import Baizhu from './Baizhu'
@@ -144,6 +145,7 @@ export const uiSheets: Partial<
   Aloy,
   Alyosha,
   Amber,
+  Anastasya,
   AratakiItto,
   Arlecchino,
   Baizhu,

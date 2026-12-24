@@ -26,6 +26,7 @@ export const constellationTalentBoosts: Partial<
   Alhaitham: ['skill', 'burst'],
   Alyosha: ['skill', 'burst'],
   Amber: ['burst', 'skill'],
+  Anastasya: ['burst', 'skill'],
   AratakiItto: ['skill', 'burst'],
   Arlecchino: ['auto', 'burst'],
   Baizhu: ['burst', 'skill'],

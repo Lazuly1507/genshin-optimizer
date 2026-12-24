@@ -344,3 +344,37 @@ M3.7d fixup, the rest recorded, not fixed):
   `<reaction>_dmg_`) stay as-is. `baseDmg_` / `specialDmg_` are
   postponed indefinitely; the merged `transformative_dmg_` and
   `elevated_` are dropped, not to be invented.
+
+## Anastasya (10000149) — deferred pieces (2026-12-24)
+
+Production kit is ungated (base kit independent of `static.beta7350`)
+and hand-written in `libs/gi/formula/src/data/char/Anastasya.ts`.
+Deliberately not modeled, do not guess:
+
+- **P2 Lament for the Lost, whole passive:** Polestar Field further
+  enhancement per buff grant + Starlight Prism instant buff (no numeric
+  parameter in the payload; note `10000133` is Sandrone, Cryo Claymore,
+  not a Starlight Prism entity — the parsed-kit NEEDS_REVIEW note that
+  implies otherwise is wrong), Stellar Vortex / Drifting Vortex Lv.2
+  upgrade, and Stellar Swirl base reaction multiplier +10%. The +10%
+  bucket is unverified (direct multiplier vs indirect coefficient vs
+  `trans.baseDmg_`, additive vs multiplicative against
+  `polestarStacks`), so the shared `reaction.ts` sheet is untouched and
+  `stellarswirl` directMulti stays 1.
+- **Sealed Accolades sharing:** the dynamic division among un-Sealed
+  members (1/(4-k)), the 8s post-Seal linger, C1's no-dispel clause and
+  the C1 self-Seal "300% of original bonuses" clause (ambiguous: 300%
+  of the split share = one full Accolades per teammate, vs 300% of the
+  whole) are not simulated. `accoladesShare` is a manual one-share
+  conditional, default off, granting one extra full Accolades value
+  (C0-C3: +12% CRIT DMG, C1 Cryo ATK +15% / non-Cryo EM +60; C4+ x1.3).
+- **C6 Honor Accolades possession:** "considered to possess the
+  Accolades of all party members" for the Doom stage-3 proc is not
+  simulated (tick Accolades / share manually). The proc listing itself
+  is 250% of Doom stage 3, with C2 Honor 130% applied on top
+  (BETA ASSUMPTION in the formula file).
+- **Elevation bucket:** C2 +5% / C6 Love +10% party-wide and C6 Honor
+  +20% self are `trans.specialDmg_` (Odette C6 precedent, additive
+  within the bucket); whether Elevation stacks additively or
+  multiplicatively per source is unverified. `formula.special` and the
+  indirect pipeline both read `trans.specialDmg_`, so no pipeline gap.

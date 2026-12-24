@@ -8,6 +8,7 @@ import Alyosha from './Character_Alyosha_Card.webp'
 // gachaicon UI_Gacha_AvatarIcon_<key>.webp.
 import Pingmo from './Character_Pingmo_Card.webp'
 import Qingping from './Character_Qingping_Card.webp'
+import Anastasya from './Character_Anastasya_Card.webp'
 import Amber from './Character_Amber_Card.jpg'
 import AratakiItto from './Character_Arataki_Itto_Card.jpg'
 import Arlecchino from './Character_Arlecchino_Card.jpg'
@@ -257,6 +258,7 @@ const charCards = {
   Zibai,
   Pingmo,
   Qingping,
+  Anastasya,
 } as const
 
 export function charCard(charKey: CharacterKey, gender: GenderKey) {

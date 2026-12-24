@@ -17,6 +17,16 @@ type CondSrc =
 
 /** Formula cond name → locale, matching WR `name:` / `ct.ch()` / `st()`. */
 const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
+  // Ungated base kit (10000149); unset Blessing is Love, and the C2/C6
+  // Blessing effects ride the post-Skill tick (no manual sub-ticks).
+  Anastasya: {
+    blessing: { ch: 'blessingCond' },
+    love: { ch: 'blessingLove' },
+    honor: { ch: 'blessingHonor' },
+    afterSkill: { ch: 'afterSkillCond' },
+    toTheNewWorld: { ch: 'toTheNewWorldCond' },
+    accoladesShare: { ch: 'accoladesShareCond' },
+  },
   Albedo: {
     a1LockSilver: { ch: 'a1LockCond' },
     burstUsed: { sheet: 'afterUse.burst' },

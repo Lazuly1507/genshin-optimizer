@@ -10,15 +10,19 @@ deliberately **not** part of M0a.
 
 ## What is hand-edited
 
-- **`libs/gi/stats/src/allStat_gen.json`** — Pingmo, Qingping and the two
+- **`libs/gi/stats/src/allStat_gen.json`** — Pingmo, Qingping, Anastasya
+  (10000149, hand-fitted base stats + skillParam tables from the raw
+  Lunaris cache, 2026-12-24) and the two
   7.3 artifact sets (Epochal Advent, Empyrean Sojourn) were added by
   hand. This is also why the M0a gate runs `gi-formula:gen-file` with
   `--exclude-task-dependencies`: the `gi-stats:gen-file` dependency
   would rewrite this file from the GenshinData submodule.
 - **Localization `_gen`** (`libs/gi/dm-localization/assets/locales/`) —
   `char_Pingmo_gen.json`, `char_Qingping_gen.json`,
-  `artifact_EpochalAdvent_gen.json` and
-  `artifact_EmpyreanSojourn_gen.json` exist only as hand-written files
+  `artifact_EpochalAdvent_gen.json`,
+  `artifact_EmpyreanSojourn_gen.json` and `char_Anastasya_gen.json`
+  (plus the Anastasya entries in `charNames_gen.json`) exist only as
+  hand-written files
   (en/vi/chs), including the proper beta descriptions.
 - **`ef4350ae`** (local `c08e5b48`, the beta7350 audit patch) hand-edited
   `en/char_Xianyun_gen.json` and `en/char_Qingping_gen.json`. Xianyun's

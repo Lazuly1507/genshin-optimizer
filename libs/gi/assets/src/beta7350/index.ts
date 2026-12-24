@@ -25,6 +25,21 @@ import EpochalAdvent_plume from './artifacts/EpochalAdvent/UI_RelicIcon_15049_2.
 import EpochalAdvent_circlet from './artifacts/EpochalAdvent/UI_RelicIcon_15049_3.webp'
 import EpochalAdvent_flower from './artifacts/EpochalAdvent/UI_RelicIcon_15049_4.webp'
 import EpochalAdvent_sands from './artifacts/EpochalAdvent/UI_RelicIcon_15049_5.webp'
+import Anastasya_burst from './chars/Anastasya/Skill_E_Anastasya_01.webp'
+import Anastasya_skill from './chars/Anastasya/Skill_S_Anastasya_01.webp'
+import Anastasya_icon from './chars/Anastasya/UI_AvatarIcon_Anastasya.webp'
+import Anastasya_banner from './chars/Anastasya/UI_Gacha_AvatarImg_Anastasya.webp'
+import Anastasya_bar from './chars/Anastasya/UI_NameCardPic_Anastasya_Alpha.webp'
+import Anastasya_constellation1 from './chars/Anastasya/UI_Talent_S_Anastasya_01.webp'
+import Anastasya_constellation2 from './chars/Anastasya/UI_Talent_S_Anastasya_02.webp'
+import Anastasya_constellation4 from './chars/Anastasya/UI_Talent_S_Anastasya_03.webp'
+import Anastasya_constellation6 from './chars/Anastasya/UI_Talent_S_Anastasya_04.webp'
+import Anastasya_passive1 from './chars/Anastasya/UI_Talent_S_Anastasya_05.webp'
+import Anastasya_passive2 from './chars/Anastasya/UI_Talent_S_Anastasya_06.webp'
+import Anastasya_passive3 from './chars/Anastasya/UI_Talent_S_Anastasya_07.webp'
+import Anastasya_passive from './chars/Anastasya/UI_Talent_S_Anastasya_08.webp'
+import Anastasya_constellation3 from './chars/Anastasya/UI_Talent_U_Anastasya_01.webp'
+import Anastasya_constellation5 from './chars/Anastasya/UI_Talent_U_Anastasya_02.webp'
 import Chongyun_lockedPassive from './chars/Chongyun/UI_Talent_S_Chongyun_08.webp'
 import Ganyu_lockedPassive from './chars/Ganyu/UI_Talent_S_Ganyu_08.webp'
 import HuTao_lockedPassive from './chars/HuTao/UI_Talent_S_Hutao_08.webp'
@@ -71,6 +86,24 @@ import BetaPoleJiegui_icon from './weapons/BetaPoleJiegui/UI_EquipIcon_Pole_Jieg
 import BetaPoleJiegui_awakenIcon from './weapons/BetaPoleJiegui/UI_EquipIcon_Pole_Jiegui_Awaken.webp'
 
 export const betaCharAssets: Record<string, Partial<Record<string, string>>> = {
+  Anastasya: {
+    icon: Anastasya_icon,
+    banner: Anastasya_banner,
+    bar: Anastasya_bar,
+    skill: Anastasya_skill,
+    burst: Anastasya_burst,
+    passive1: Anastasya_passive1,
+    passive2: Anastasya_passive2,
+    passive3: Anastasya_passive3,
+    passive: Anastasya_passive,
+    constellation1: Anastasya_constellation1,
+    constellation2: Anastasya_constellation2,
+    constellation3: Anastasya_constellation3,
+    constellation4: Anastasya_constellation4,
+    constellation5: Anastasya_constellation5,
+    constellation6: Anastasya_constellation6,
+    iconSide: Anastasya_icon,
+  },
   Chongyun: { lockedPassive: Chongyun_lockedPassive },
   Ganyu: { lockedPassive: Ganyu_lockedPassive },
   HuTao: { lockedPassive: HuTao_lockedPassive },

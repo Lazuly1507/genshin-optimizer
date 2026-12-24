@@ -15,6 +15,7 @@ export const CHAR_UI_AUDIT_KEYS = [
   'Aloy',
   'Alyosha',
   'Amber',
+  'Anastasya',
   'AratakiItto',
   'Arlecchino',
   'Baizhu',
