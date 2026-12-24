@@ -41,6 +41,21 @@ import Anastasya_passive from './chars/Anastasya/UI_Talent_S_Anastasya_08.webp'
 import Anastasya_constellation3 from './chars/Anastasya/UI_Talent_U_Anastasya_01.webp'
 import Anastasya_constellation5 from './chars/Anastasya/UI_Talent_U_Anastasya_02.webp'
 import Chongyun_lockedPassive from './chars/Chongyun/UI_Talent_S_Chongyun_08.webp'
+import Danica_burst from './chars/Danica/Skill_E_Danica_01.webp'
+import Danica_skill from './chars/Danica/Skill_S_Danica_01.webp'
+import Danica_icon from './chars/Danica/UI_AvatarIcon_Danica.webp'
+import Danica_banner from './chars/Danica/UI_Gacha_AvatarImg_Danica.webp'
+import Danica_bar from './chars/Danica/UI_NameCardPic_Danica_Alpha.webp'
+import Danica_constellation1 from './chars/Danica/UI_Talent_S_Danica_01.webp'
+import Danica_constellation2 from './chars/Danica/UI_Talent_S_Danica_02.webp'
+import Danica_constellation4 from './chars/Danica/UI_Talent_S_Danica_03.webp'
+import Danica_constellation6 from './chars/Danica/UI_Talent_S_Danica_04.webp'
+import Danica_passive1 from './chars/Danica/UI_Talent_S_Danica_05.webp'
+import Danica_passive2 from './chars/Danica/UI_Talent_S_Danica_06.webp'
+import Danica_passive3 from './chars/Danica/UI_Talent_S_Danica_07.webp'
+import Danica_passive from './chars/Danica/UI_Talent_S_Danica_08.webp'
+import Danica_constellation3 from './chars/Danica/UI_Talent_U_Danica_01.webp'
+import Danica_constellation5 from './chars/Danica/UI_Talent_U_Danica_02.webp'
 import Ganyu_lockedPassive from './chars/Ganyu/UI_Talent_S_Ganyu_08.webp'
 import HuTao_lockedPassive from './chars/HuTao/UI_Talent_S_Hutao_08.webp'
 import Keqing_lockedPassive from './chars/Keqing/UI_Talent_S_Keqing_08.webp'
@@ -103,6 +118,24 @@ export const betaCharAssets: Record<string, Partial<Record<string, string>>> = {
     constellation5: Anastasya_constellation5,
     constellation6: Anastasya_constellation6,
     iconSide: Anastasya_icon,
+  },
+  Danica: {
+    icon: Danica_icon,
+    banner: Danica_banner,
+    bar: Danica_bar,
+    skill: Danica_skill,
+    burst: Danica_burst,
+    passive1: Danica_passive1,
+    passive2: Danica_passive2,
+    passive3: Danica_passive3,
+    passive: Danica_passive,
+    constellation1: Danica_constellation1,
+    constellation2: Danica_constellation2,
+    constellation3: Danica_constellation3,
+    constellation4: Danica_constellation4,
+    constellation5: Danica_constellation5,
+    constellation6: Danica_constellation6,
+    iconSide: Danica_icon,
   },
   Chongyun: { lockedPassive: Chongyun_lockedPassive },
   Ganyu: { lockedPassive: Ganyu_lockedPassive },

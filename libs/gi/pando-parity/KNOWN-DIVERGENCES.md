@@ -378,3 +378,34 @@ Deliberately not modeled, do not guess:
   within the bucket); whether Elevation stacks additively or
   multiplicatively per source is unverified. `formula.special` and the
   indirect pipeline both read `trans.specialDmg_`, so no pipeline gap.
+
+## Danica (10000147) — beta assumptions (2026-12-24)
+
+Pure-beta kit hand-written in `libs/gi/formula/src/data/char/Danica.ts`
+from the raw Lunaris EN/CHS cache; registered in
+`beta7350CharacterKeys` (quick-create hides her when beta is off).
+Unverified buckets, wired conservatively and pinned in
+`danica.spec.ts` — do not treat as confirmed:
+
+- **Q Cleaner Will to Purge DMG +70.27% (Lv.10):** bucket unverified.
+  Wired as a listing-local `premod.dmg_.stellarconduct` overlay on the
+  Purge listings only (Zibai C1 precedent), so it cannot leak into
+  ordinary `dmg_` or other Stellar-Conduct hits.
+- **C2 Raise a Chorus 500%:** read as the TOTAL flat for Danica's
+  Cleaner Stellar-Conduct hit (team 80% + own top-up 420%), never
+  80 + 500. Stack consumption timing (10 stacks, reset rules) is not
+  simulated; the flat applies while the Storm Anchor tick is on.
+- **C6 Royal Guard Stellar-Conduct DMG +10%/1000 ATK (cap 40%):**
+  bucket unverified; wired as `premod.dmg_.stellarconduct`
+  (Reaction Bonus), destIsActive-gated to the on-field member.
+- **C1 Q enhancement:** Royal Guard +100% / Cleaner +120% multiply the
+  capped values (cap 400 -> 800 at Lv.10); whether the cap itself is
+  enhanced is unverified.
+- **P3 base Stellar-Conduct DMG:** continuous linear 0.7%/100 ATK cap
+  14% (Anastasya/Odette shape), not stepped tiers. Stellar-Conduct
+  only, per text; no Stellar Swirl writer.
+- **Utility not modeled as numbers:** C1/C4 energy regeneration,
+  Will to Cleanse accumulation rates, form-change restrictions, and
+  the C4 shield-on-Cleaner-entry timing (shield listing is not
+  form-gated). HP base fit is off by 1 at Lv.31/Lv.89 in the beta
+  payload rounding.

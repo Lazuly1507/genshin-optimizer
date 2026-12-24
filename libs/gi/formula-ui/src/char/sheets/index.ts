@@ -27,6 +27,7 @@ import Collei from './Collei'
 import Columbina from './Columbina'
 import Cyno from './Cyno'
 import Dahlia from './Dahlia'
+import Danica from './Danica'
 import Dehya from './Dehya'
 import Diluc from './Diluc'
 import Diona from './Diona'
@@ -164,6 +165,7 @@ export const uiSheets: Partial<
   Columbina,
   Cyno,
   Dahlia,
+  Danica,
   Dehya,
   Diluc,
   Diona,

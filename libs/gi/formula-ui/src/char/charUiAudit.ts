@@ -34,6 +34,7 @@ export const CHAR_UI_AUDIT_KEYS = [
   'Columbina',
   'Cyno',
   'Dahlia',
+  'Danica',
   'Dehya',
   'Diluc',
   'Diona',

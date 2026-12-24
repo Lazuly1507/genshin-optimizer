@@ -27,6 +27,17 @@ const byChar: Partial<Record<CharacterKey, Record<string, CondSrc>>> = {
     toTheNewWorld: { ch: 'toTheNewWorldCond' },
     accoladesShare: { ch: 'accoladesShareCond' },
   },
+  // Pure beta (10000147); unset Attendant is no form, passive buffs
+  // ride the form/Anchor ticks (no manual sub-ticks).
+  Danica: {
+    attendant: { ch: 'attendantCond' },
+    royalGuard: { ch: 'attendantRoyalGuard' },
+    cleaner: { ch: 'attendantCleaner' },
+    stormAnchor: { ch: 'stormAnchorCond' },
+    afterBurst: { ch: 'afterBurstCond' },
+    radianceSc: { ch: 'radianceScCond' },
+    purgeStacks: { ch: 'purgeStacksCond' },
+  },
   Albedo: {
     a1LockSilver: { ch: 'a1LockCond' },
     burstUsed: { sheet: 'afterUse.burst' },

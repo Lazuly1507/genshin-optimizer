@@ -25,6 +25,7 @@ export type PandoCharacterSortKey = (typeof pandoCharacterSortKeys)[number]
 export const beta7350CharacterKeys: readonly CharacterKey[] = [
   'Pingmo',
   'Qingping',
+  'Danica',
 ]
 
 export interface PandoCharacterFilter {
