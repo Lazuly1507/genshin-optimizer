@@ -394,5 +394,12 @@
   "upgradeOptProbSelf": "P(优于原胚)",
   "upgradeOptPairsShow": "查看 6 对",
   "upgradeOptPairsNote": "每对数值为 DP 估算；汇总行是精确评分。",
-  "upgradeOptPairsHide": "隐藏 6 对"
+  "upgradeOptPairsHide": "隐藏 6 对",
+  "upgradeOptProbBaseline": "P(优于已装备套装)",
+  "upgradeOptDeltaBaseline": "Δ期望（相对已装备）",
+  "upgradeOptDeltaSelf": "Δ期望（相对原胚）",
+  "upgradeOptBelowBaseline": "未超过已装备套装",
+  "upgradeOptCannotBeatBaseline": "无法超过已装备套装",
+  "upgradeOptPotentialOnly": "仅显示可超过已装备套装的圣遗物",
+  "upgradeOptReshapePreview": "重塑后期望情景（估算，非确定结果）"
 }

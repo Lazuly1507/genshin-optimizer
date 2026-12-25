@@ -394,5 +394,12 @@
   "upgradeOptProbSelf": "P(beats original)",
   "upgradeOptPairsShow": "Show 6 pairs",
   "upgradeOptPairsNote": "Per-pair numbers are DP estimates; the summary line is exact-scored.",
-  "upgradeOptPairsHide": "Hide 6 pairs"
+  "upgradeOptPairsHide": "Hide 6 pairs",
+  "upgradeOptProbBaseline": "P(beats equipped build)",
+  "upgradeOptDeltaBaseline": "ΔEV vs equipped build",
+  "upgradeOptDeltaSelf": "ΔEV vs original",
+  "upgradeOptBelowBaseline": "Below equipped build",
+  "upgradeOptCannotBeatBaseline": "Cannot beat equipped build",
+  "upgradeOptPotentialOnly": "Only pieces that can beat equipped build",
+  "upgradeOptReshapePreview": "Expected post-reshape scenario (estimate, not guaranteed)"
 }

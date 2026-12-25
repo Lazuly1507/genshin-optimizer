@@ -531,6 +531,26 @@ describe('reshape (+20 Dust reroll, estimated when initial data missing)', () =>
   }, 30000)
 
 
+  test('reshape below baseline: probBeatBaseline separates self gain', () => {
+    const strong = Object.fromEntries(allArtifactSlotKeys.map(slot=>[slot,art({slotKey:slot,mainStatKey:mainFor[slot][0] as never,mainStatVal:mainFor[slot][1],substats:[
+      {key:'critRate_',value:19.5,accurateValue:19.5,rolls:[],efficiency:0},
+      {key:'critDMG_',value:38.9,accurateValue:38.9,rolls:[],efficiency:0},
+      {key:'atk_',value:17.5,accurateValue:17.5,rolls:[],efficiency:0},
+      {key:'eleMas',value:70,accurateValue:70,rolls:[],efficiency:0}]})])) as Record<ArtifactSlotKey,ICachedArtifact>
+    const weak=art({level:20,totalRolls:9,substats:[
+      {key:'hp_',value:5.8,accurateValue:5.8,initialValue:5.8,rolls:[],efficiency:0},
+      {key:'def_',value:7.3,accurateValue:7.3,initialValue:7.3,rolls:[],efficiency:0},
+      {key:'enerRech_',value:6.5,accurateValue:6.5,initialValue:6.5,rolls:[],efficiency:0},
+      {key:'eleMas',value:23,accurateValue:23,initialValue:23,rolls:[],efficiency:0}]} as never)
+    const {baseline,scores}=scoreUpgrades({calc,frames,weapon,equipped:strong,candidates:[weak],mode:'reshape',mintotal:2})
+    const s=scores[0]!
+    expect(baseline).toBeGreaterThan(s.ev)
+    expect(s.ev).toBeGreaterThanOrEqual(s.current)
+    expect(s.max).toBeLessThan(baseline)
+    expect(s.probBeatBaseline).toBe(0)
+    expect(s.reshape!.pairs.every(pair=>pair.probBeatBaseline===0)).toBe(true)
+  },30000)
+
   test('estimated reshape: exact max ranges over all posterior scenarios', () => {
     // Regression: exact max used only the modal starting scenario,
     // understating it vs the DP pairs list (full posterior).

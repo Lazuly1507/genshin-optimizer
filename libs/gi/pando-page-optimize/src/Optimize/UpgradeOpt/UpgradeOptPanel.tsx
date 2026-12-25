@@ -8,6 +8,7 @@ import {
 } from '@genshin-optimizer/gi/formula-ui'
 import {
   ArtifactCard,
+  ArtifactCardObj,
   ArtifactSetName,
   ArtifactSlotName,
   ArtifactStatWithUnit,
@@ -90,6 +91,7 @@ export default function UpgradeOptPanel() {
   const [mode, setMode] = useState<'upgrade' | 'reshape'>('upgrade')
   const [mintotal, setMintotal] = useState<2 | 3 | 4>(2)
   const [expandedId, setExpandedId] = useState<string | undefined>()
+  const [potentialOnly, setPotentialOnly] = useState(false)
 
   const setOptions = useMemo(
     () => [...new Set(arts.map((a) => a.setKey))].sort(),
@@ -222,14 +224,17 @@ export default function UpgradeOptPanel() {
       : result.scores
     const key = (s: (typeof result.scores)[number]) =>
       sort === 'prob'
-        ? s.probBeat
+        ? s.probBeatBaseline
         : sort === 'max'
           ? s.max
           : sort === 'deltaEv'
-            ? s.ev - s.current
+            ? s.ev - result.baseline
             : s.ev
-    return [...merged].sort((a, b) => key(b) - key(a)).slice(0, 50)
-  }, [result, exactState, sort])
+    return [...merged]
+      .filter((s) => !potentialOnly || s.max > result.baseline)
+      .sort((a, b) => key(b) - key(a))
+      .slice(0, 50)
+  }, [result, exactState, sort, potentialOnly])
 
   // Normalize rounded-to-zero so tiny negative deltas never show "-0".
   const fmt = (n: number) => {
@@ -344,6 +349,16 @@ export default function UpgradeOptPanel() {
           <MenuItem value="deltaEv">{t('upgradeOptSortDeltaEv')}</MenuItem>
           <MenuItem value="max">{t('upgradeOptSortMax')}</MenuItem>
         </Select>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={potentialOnly}
+              onChange={(e) => setPotentialOnly(e.target.checked)}
+              data-testid="upgradeOptPotentialOnly"
+            />
+          }
+          label={t('upgradeOptPotentialOnly')}
+        />
         {mode === 'upgrade' && (
         <>
         <FormControlLabel
@@ -502,6 +517,18 @@ export default function UpgradeOptPanel() {
                       data-testid="upgradeOptAstralBadge"
                     />
                   )}
+                  {s.ev < result.baseline && (
+                    <Chip
+                      size="small"
+                      color="warning"
+                      label={t(
+                        s.max <= result.baseline
+                          ? 'upgradeOptCannotBeatBaseline'
+                          : 'upgradeOptBelowBaseline'
+                      )}
+                      data-testid="upgradeOptBelowBaselineBadge"
+                    />
+                  )}
                   <Chip
                     size="small"
                     variant="outlined"
@@ -514,15 +541,37 @@ export default function UpgradeOptPanel() {
                 <Typography variant="body2" sx={{ mt: 0.5 }}>
                   {t('upgradeOptCurrent')}: {fmt(s.current)} ·{' '}
                   {t('upgradeOptEv')}: {fmt(s.ev)}
-                  {!s.reshape &&
-                    result.baseline > 0 &&
+                  {result.baseline > 0 &&
                     ` (${s.ev >= result.baseline ? '+' : ''}${pct(s.ev / result.baseline - 1)})`}{' '}
-                  · {t('upgradeOptMax')}:{' '}
-                  {fmt(s.max)} ·{' '}
-                  {t(s.reshape ? 'upgradeOptProbSelf' : 'upgradeOptProb')}:{' '}
-                  {pct(s.probBeat)}
-                  {` · ΔEV: ${s.ev >= s.current ? '+' : ''}${fmt(s.ev - s.current)}`}
+                  · {t('upgradeOptMax')}: {fmt(s.max)} ·{' '}
+                  {t('upgradeOptProbBaseline')}: {pct(s.probBeatBaseline)}
+                  {s.reshape &&
+                    ` · ${t('upgradeOptProbSelf')}: ${pct(s.probBeat)}`}
+                  {` · ${t('upgradeOptDeltaBaseline')}: ${s.ev >= result.baseline ? '+' : ''}${fmt(s.ev - result.baseline)}`}
+                  {s.reshape &&
+                    ` · ${t('upgradeOptDeltaSelf')}: ${s.ev >= s.current ? '+' : ''}${fmt(s.ev - s.current)}`}
                 </Typography>
+                {s.reshape && (
+                  <Box sx={{ mt: 1, maxWidth: 300 }} data-testid="upgradeOptReshapePreview">
+                    <Typography variant="caption" color="text.secondary">
+                      {t('upgradeOptReshapePreview')}
+                    </Typography>
+                    <ArtifactCardObj
+                      artifact={{
+                        ...s.art,
+                        location: '',
+                        substats: s.reshape.expectedSubs.map((sub) => ({
+                          key: sub.key,
+                          value: sub.value,
+                          accurateValue: sub.value,
+                          rolls: [],
+                          efficiency: 0,
+                        })),
+                      } as never}
+                      hideLocation
+                    />
+                  </Box>
+                )}
                 {s.reshape && (
                   <>
                     <Button
@@ -566,7 +615,17 @@ export default function UpgradeOptPanel() {
                                 <ArtifactStatWithUnit statKey={pair.pair[1]} />
                                 <span aria-hidden>·</span>
                                 <span>
-                                  {`${t('upgradeOptEv')} ${fmt(pair.ev)} · ${t('upgradeOptProbSelf')} ${pct(pair.probBeat)} · ${t('upgradeOptMax')} ${fmt(pair.max)}`}
+                                  {`${t('upgradeOptEv')} ${fmt(pair.ev)} · ${t('upgradeOptProbBaseline')} ${pct(pair.probBeatBaseline)} · ${t('upgradeOptProbSelf')} ${pct(pair.probBeat)} · ${t('upgradeOptMax')} ${fmt(pair.max)}`}
+                                </span>
+                                <span data-testid="upgradeOptPairPreview">
+                                  {pair.expectedSubs.map((sub) => (
+                                    <span key={sub.key}>
+                                      <ArtifactStatWithUnit statKey={sub.key} />{' '}
+                                      {sub.value.toLocaleString(i18n.language, {
+                                        maximumFractionDigits: 1,
+                                      })}{' '}
+                                    </span>
+                                  ))}
                                 </span>
                               </Stack>
                             </Typography>

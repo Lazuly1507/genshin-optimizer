@@ -720,8 +720,10 @@ export type UpgradeScore = {
   /** Best-case objective (all rolls best line, max tier; exact for
    * the re-scored top, linearized otherwise). */
   max: number
-  /** P(final objective > equipped baseline objective). */
+  /** Upgrade: P(final > baseline). Reshape: P(reshaped > this piece). */
   probBeat: number
+  /** P(final objective, keep-original included for reshape, > baseline). */
+  probBeatBaseline: number
   /** Set-count changes vs equipped, e.g. { lost4: setKey }. */
   setChange: { lost4?: ArtifactSetKey; gained4?: ArtifactSetKey; lost2?: ArtifactSetKey; gained2?: ArtifactSetKey }
   elixirCrafted: boolean
@@ -738,10 +740,15 @@ export type UpgradeScore = {
     /** True when initialValue/totalRolls were missing and the
      * starting lines were estimated from the observed totals. */
     estimated: boolean
+    /** Expected substat totals after reshape for the best pair
+     * (scenario, not a guaranteed outcome). */
+    expectedSubs: Array<{ key: SubstatKey; value: number }>
     pairs: Array<{
       pair: [SubstatKey, SubstatKey]
+      expectedSubs: Array<{ key: SubstatKey; value: number }>
       ev: number
       probBeat: number
+      probBeatBaseline: number
       max: number
     }>
   }
@@ -901,17 +908,40 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
         )
         let ev = 0
         let probBeat = 0
+        let probBeatBaseline = 0
         let maxInc = 0
         for (const { increment, prob } of dist) {
           // Keep-original option: never below the piece as-is.
-          ev += prob * Math.max(current, current + increment)
+          const value = Math.max(current, current + increment)
+          ev += prob * value
           if (increment > 0) probBeat += prob
+          if (value > baseline) probBeatBaseline += prob
           maxInc = Math.max(maxInc, increment)
         }
+        const expectedSubs = lines.map((key, i) => {
+          let value = 0
+          const tiers = getSubstatValuesPercent(key, art.rarity)
+          const meanTier = tiers.reduce((a, b) => a + b, 0) / tiers.length
+          for (const sc of scenarios) {
+            let expectedCount = 0
+            for (let a = 0; a <= sc.rolls; a++)
+              for (let b = 0; b <= sc.rolls - a; b++)
+                for (let c = 0; c <= sc.rolls - a - b; c++) {
+                  const counts = [a, b, c, sc.rolls - a - b - c]
+                  expectedCount +=
+                    counts[i]! *
+                    reshapeCountProb(counts, pair, mintotal)
+                }
+            value += sc.prob * (sc.initial[i]! + expectedCount * meanTier)
+          }
+          return { key, value }
+        })
         return {
           pair: [lines[pair[0]]!, lines[pair[1]]!] as [SubstatKey, SubstatKey],
+          expectedSubs,
           ev,
           probBeat,
+          probBeatBaseline,
           max: Math.max(current, current + maxInc),
         }
       })
@@ -927,6 +957,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
         ev: best.ev,
         max: best.max,
         probBeat: best.probBeat,
+        probBeatBaseline: best.probBeatBaseline,
         setChange,
         elixirCrafted: !!art.elixirCrafted,
         astralMark: !!art.astralMark,
@@ -936,6 +967,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
           mintotal,
           dustCost: reshapeDustCost(art.slotKey),
           estimated,
+          expectedSubs: best.expectedSubs,
           pairs,
         },
       }
@@ -970,6 +1002,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
       ev,
       max: current + maxInc,
       probBeat,
+      probBeatBaseline: probBeat,
       setChange,
       elixirCrafted: !!art.elixirCrafted,
       astralMark: !!art.astralMark,
@@ -979,9 +1012,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
 
   // Exact re-score of one top candidate by linearized EV.
   const exactTop = [...scores]
-    .sort((a, b) =>
-      reshapeMode ? b.ev - b.current - (a.ev - a.current) : b.ev - a.ev
-    )
+    .sort((a, b) => b.ev - baseline - (a.ev - baseline))
     .slice(0, input.topExact ?? 20)
   const scoreExact = (score: UpgradeScore): UpgradeScore => {
     const { art } = score
@@ -1008,6 +1039,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
       const samples = 2000
       let ev = 0
       let probBeat = 0
+      let probBeatBaseline = 0
       let max = score.current
       for (let n = 0; n < samples; n++) {
         let r = rand()
@@ -1035,6 +1067,8 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
         ])[0]!
         ev += Math.max(score.current, value) / samples
         if (value > score.current) probBeat += 1 / samples
+        if (Math.max(score.current, value) > baseline)
+          probBeatBaseline += 1 / samples
         max = Math.max(max, value)
       }
       // Exact max: best allocation over EVERY starting scenario
@@ -1089,7 +1123,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
           )
         }
       }
-      return { ...score, ev, probBeat, max, exact: true }
+      return { ...score, ev, probBeat, probBeatBaseline, max, exact: true }
     }
     const { outcomes } = rollOutcomes(art)
     let ev = 0
@@ -1145,7 +1179,7 @@ export function scoreUpgradesDp(input: UpgradeOptInput): UpgradeScoring {
           evaluate([weaponRecord, ...build(art.slotKey, artRecord(art, added))])[0]!
         )
     }
-    return { ...score, ev, probBeat, max, exact: true }
+    return { ...score, ev, probBeat, probBeatBaseline: probBeat, max, exact: true }
   }
   return { baseline, scores, exactTop, scoreExact }
 }

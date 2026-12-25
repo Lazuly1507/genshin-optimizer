@@ -394,5 +394,12 @@
   "upgradeOptProbSelf": "P(vượt bản gốc)",
   "upgradeOptPairsShow": "Xem 6 cặp",
   "upgradeOptPairsNote": "Số theo cặp là ước lượng DP; dòng tóm tắt là chấm chính xác.",
-  "upgradeOptPairsHide": "Ẩn 6 cặp"
+  "upgradeOptPairsHide": "Ẩn 6 cặp",
+  "upgradeOptProbBaseline": "P(vượt build đang mặc)",
+  "upgradeOptDeltaBaseline": "ΔEV so build đang mặc",
+  "upgradeOptDeltaSelf": "ΔEV so bản gốc",
+  "upgradeOptBelowBaseline": "Chưa vượt build đang mặc",
+  "upgradeOptCannotBeatBaseline": "Không vượt nổi build đang mặc",
+  "upgradeOptPotentialOnly": "Chỉ món có tiềm năng vượt build đang mặc",
+  "upgradeOptReshapePreview": "Kịch bản kỳ vọng sau đập (ước lượng, không phải kết quả chắc chắn)"
 }

@@ -29,6 +29,9 @@ vi.mock('@genshin-optimizer/gi/ui', () => ({
   ArtifactCard: ({ artifactId }: { artifactId: string }) => (
     <div data-testid="artCard">{artifactId}</div>
   ),
+  ArtifactCardObj: ({ artifact }: { artifact: { substats: Array<{key:string;value:number}> } }) => (
+    <div data-testid="artCardPreview">{artifact.substats.map(s=>`${s.key}:${s.value.toFixed(1)}`).join(' ')}</div>
+  ),
   ArtifactSetName: ({ setKey }: { setKey: string }) => <span>{setKey}</span>,
   ArtifactSlotName: ({ slotKey }: { slotKey: string }) => (
     <span>{slotKey}</span>
@@ -191,10 +194,10 @@ describe('UpgradeOptPanel', () => {
       'Kỳ vọng (EV)'
     )
     expect(screen.getByTestId('upgradeOptPanel').textContent).toContain(
-      'P(vượt)'
+      'P(vượt build đang mặc)'
     )
     // ΔEV is on the row by default, not only under the ΔEV sort.
-    expect(screen.getByTestId('upgradeOptPanel').textContent).toContain('ΔEV:')
+    expect(screen.getByTestId('upgradeOptPanel').textContent).toContain('ΔEV so build đang mặc:')
     // DP renders first: estimate badge + exact progress, before any
     // idle slice runs.
     expect(screen.getByTestId('upgradeOptExactBadge').textContent).toContain(
